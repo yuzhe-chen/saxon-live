@@ -7463,11 +7463,13 @@ function normalizeCourse(input){
   /* a message from the site into one account's inbox (false: no such account, or nothing to say) */
   SX.INBOX = 'inbox';
   SX.INBOX_KEEP = 200;
-  SX.inboxAdd = function (io, to, text, site) {
+  /* once: skip an inbox whose recent messages already hold this exact text (a retried announcement never lands twice) */
+  SX.inboxAdd = function (io, to, text, site, once) {
     to = String(to || '').trim().toLowerCase(); text = clip(text, SX.CHAT_LEN);
     if (!okName(to) || !text || !io.exists(to)) return false;
     var key = 'x:' + to, ch = jget(io, 'chat', key) || { m: [] }, now = io.now();
     if (!Array.isArray(ch.m)) ch.m = [];
+    if (once && ch.m.slice(-20).some(function (x) { return x && x[0] === 'system' && x[2] === text; })) return false;
     if (ch.m.length && ch.m[ch.m.length - 1][1] >= now) now = ch.m[ch.m.length - 1][1] + 1;
     ch.m.push(['system', now, text]); ch.m = ch.m.slice(-SX.INBOX_KEEP);
     io.put('chat', key, JSON.stringify(ch));
@@ -8455,7 +8457,11 @@ function shMode(sc){
   /* a regular day type that lists exactly one choice means the whole schedule depends on that choice */
   const t=L.times||{};
   if(sc.dayTypes.some(d=>!d.early&&t[d.name]&&Object.keys(t[d.name]).length===1&&L.choices.length>1))return 'group';
-  return 'period';
+  /* shifts that never fall inside a numbered class (block days whose classes carry no period number, like
+     Parkland's "Block 3 (Periods 5/6)") can't be picked per class: they are one choice for the whole day */
+  const inClass=sc.dayTypes.some(d=>{const td=t[d.name];return !!td&&d.periods.some(p=>p.kind==='class'&&p.per!=null&&
+    Object.keys(td).some(ch=>{const w=td[ch]&&td[ch].lunch;return !!w&&shMin(w[0])<shMin(p.end)&&shMin(p.start)<shMin(w[1]);}));});
+  return inClass?'period':'group';
 }
 /* day types that fit this student's group choice (all of them when the school has no per-group schedules) */
 function shFits(sc,dt,pick){
@@ -8543,11 +8549,13 @@ function schoolsAll(){if(SCHOOLS_ALL)return Promise.resolve(SCHOOLS_ALL);
   return SCHOOLS_P||(SCHOOLS_P=api('/api/schools').then(r=>{SCHOOLS_ALL=r&&r.schools?r:{schools:{},cal:{}};SCHOOLS_P=null;return SCHOOLS_ALL;},e=>{SCHOOLS_P=null;throw e;}));}
 function schoolFetch(id){schoolsAll().then(all=>{const sc=all.schools[id];if(!sc)return;const cal=sc.district==='MCPS'&&all.cal?all.cal.MCPS||null:null;
   try{cPut('sx-school:'+id,JSON.stringify({s:sc,cal}));}catch(_){}
-  if(schoolId()===id){SCHOOL=sc;SCHOOL_CAL=cal;dayTypesBuild();render();}}).catch(()=>{});}
+  if(schoolId()===id){SCHOOL=sc;SCHOOL_CAL=cal;dayTypesBuild();render();}}).catch(()=>{
+  /* a failed load (offline, a blocked network) tries again: until then the planner must not use Langley's rules */
+  setTimeout(()=>{if(schoolId()===id&&!SCHOOL){SCHOOL_ID='';render();}},15000);});}
 /* a period number some day of this school uses (a block school's classes have none: they count as meeting every day) */
 function schoolHasPer(p){return !!SCHOOL&&SCHOOL.dayTypes.some(d=>shMeets(d,p));}
 /* the class periods holding lettered lunch shifts and the letters offered (Langley: 5 and 6, A to D) */
-function lunchPeriodsNow(){return SCHOOL?shLunchPeriods(SCHOOL):{5:['A','B','C','D'],6:['A','B','C','D']};}
+function lunchPeriodsNow(){return SCHOOL?shLunchPeriods(SCHOOL):schoolId()?{}:{5:['A','B','C','D'],6:['A','B','C','D']};}
 function schoolDT(ds,early){if(!SCHOOL||!isSchoolDay(ds))return null;
   return shDayType(SCHOOL,{alt:ALT_IDX[ds]||0,dow:dow(ds),early:early===undefined?relMode(ds)==='early':early,flip:!!(state.settings&&state.settings.rotFlip),pick:((state.settings&&state.settings.lunch)||{}).g});}
 const shRange=(a,b)=>shFmt(a)+'-'+shFmt(b);
@@ -11524,7 +11532,7 @@ function suPickerHTML(){
     <div class="su-pl">${lang?`<button type="button" class="cdd-item${!schoolId()?' on':''}" data-act="schset" data-id="">Langley High School</button>`:''}${hit.map(x=>`<button type="button" class="cdd-item${x.id===schoolId()?' on':''}" data-act="schset" data-id="${esc(x.id)}">${esc(x.name)} <span class="sx-none">${esc(x.district)}</span></button>`).join('')}${!hit.length&&!lang?'<div class="sx-none">No school by that name yet</div>':''}</div></div>`;}
 function suRowsFromCourses(){const lunch=state.settings.lunch||{};
   return COURSES.map(c=>{const p=state.settings.periods[c.id]||'';
-    const LP=lunchPeriodsNow();return {id:c.id,name:c.name,raw:c.raw||'',per:p?String(p):'',lunch:LP[p]&&lunch[p]||'',col:color(c.id),p4ok:p==4};});}
+    const LP=lunchPeriodsNow();return {id:c.id,name:c.name,raw:c.raw||'',per:p?String(p):'',lunch:lunch[p]||'',col:color(c.id),p4ok:p==4};});}
 function suRowsFromDom(){return [...document.querySelectorAll('#v-setup .su-row')].map(r=>{
   const n=r.querySelector('.su-name'),p=r.querySelector('.su-per'),l=r.querySelector('.su-lunch'),c=r.querySelector('.su-col');
   return {id:n.dataset.id||'',name:n.value,raw:n.dataset.raw||'',per:p.value,lunch:l&&l.dataset.v||'',col:c?c.value:'',tn:n.dataset.touched==='1',tp:p.dataset.touched==='1',p4ok:p.dataset.p4ok==='1'};});}
@@ -12163,7 +12171,7 @@ document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classLis
 XDD_ON.lunch=()=>suAutoSave(true);
 /* period 4 is Advisory: typing 4 asks first; Change empties the box, I understand keeps 4 for that row */
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('su-per'))return;
-  if(t.value==='4'&&t.dataset.p4ok!=='1'&&!SCHOOL)suP4Ask(t);});
+  if(t.value==='4'&&t.dataset.p4ok!=='1'&&!schoolId())suP4Ask(t);});
 function suP4Ask(inp){
   if(document.getElementById('su-p4ask'))return;
   const o=document.createElement('div');o.className='qov su-p4-ov';o.id='su-p4ask';
@@ -12339,9 +12347,10 @@ async function saveSetup(stay,quiet){
     used.add(id);ni.dataset.id=id;
     list.push({id,name:n.name,abbr:n.abbr,raw:raw||typed,keys:[...new Set(n.keys.concat(extra))].filter(Boolean).slice(0,16)});
     /* period 4 only once "I understand" was pressed for that row */
-    const p=Number(pi.value);if(p>=1&&p<=8&&(p!==4||pi.dataset.p4ok==='1'||SCHOOL))periods[id]=p;
+    const p=Number(pi.value);if(p>=1&&p<=8&&(p!==4||pi.dataset.p4ok==='1'||schoolId()))periods[id]=p;
     const ci=r.querySelector('.su-col');if(ci&&/^#[0-9a-f]{6}$/i.test(ci.value))picked[id]=ci.value;
     const li=r.querySelector('.su-lunch');if(LPS[p]&&li&&LPS[p].indexOf(li.dataset.v||'')>=0)lunch[p]=li.dataset.v;
+    else if(schoolId()&&!SCHOOL&&p&&(state.settings.lunch||{})[p])lunch[p]=state.settings.lunch[p];
   });
   if(!list.length)return;
   const taken=new Set();
