@@ -1371,6 +1371,7 @@ html.home-on body::before{opacity:1}
 .mx-lab{font:800 13px/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-top:4px}
 .mx-pop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mx-fe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mx-fe.mx-fe3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mx-fe .mx-big img,.mx-fe .mx-plain{aspect-ratio:4/3}
 .mx-pop .mx-sq img,.mx-pop .mx-plain{aspect-ratio:16/10}
 .mx-gt{appearance:none;position:relative;display:block;padding:0;overflow:hidden;cursor:pointer;text-align:left;color:#fff;background:var(--panel2);border:2px solid var(--line);border-bottom-width:4px;border-radius:var(--r);min-width:0}
@@ -1413,7 +1414,7 @@ html.home-on body::before{opacity:1}
 .hm-btns.hm-tutonly{display:block}
 .hm-edap{margin-top:18px;padding-top:16px;border-top:2px solid var(--line);display:flex}
 @media (max-width:1100px){.mx{grid-template-columns:minmax(0,1fr)}.mx-games{grid-column:1/-1}.mx-pop{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:760px){.mx{grid-template-columns:minmax(0,1fr)}.mx-fe{grid-template-columns:minmax(0,1fr)}.mx-asg{max-height:none}.mx-pop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.mx{grid-template-columns:minmax(0,1fr)}.mx-fe,.mx-fe.mx-fe3{grid-template-columns:minmax(0,1fr)}.mx-asg{max-height:none}.mx-pop{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Desmos: the graphing calculator full screen, closed with × or Esc */
 #desmos{position:fixed;inset:0;z-index:1500;background:#171716;display:flex;flex-direction:column;animation:hmfade .25s ease both}
 #desmos[hidden]{display:none}
@@ -12381,13 +12382,13 @@ function mxGames(){
   let list;try{list=GAMES.filter(x=>!x.hide&&!sensHidden(x.id)&&!gameLocked(x));}catch(_){setTimeout(()=>{if(state.view==='home')renderHome();},800);return '<div class="mx-games"></div>';}
   gmStatsLoad();
   /* two featured at a time: the pinned one (selected for its week) and the rotating daily pick */
-  const pin=FEAT_PIN&&Date.now()<FEAT_PIN.until?list.find(x=>x.id===FEAT_PIN.id):null,rot=gmRotating(list,pin);
-  const fe=[pin,rot].filter(Boolean),used=new Set(fe.map(x=>x.id));
+  const pins=featPins(list),pin=pins[0]||null,rot=pins.length>1?null:gmRotating(list,pin);
+  const fe=(pins.length>1?pins:[pin,rot]).filter(Boolean),used=new Set(fe.map(x=>x.id));
   const pop=(GSTAT||[]).map(r=>list.find(x=>x.id===r.id)).filter(x=>x&&!used.has(x.id));
   for(const x of list){if(pop.length>=4)break;if(!used.has(x.id)&&!pop.includes(x)&&GAME_THUMB[x.id])pop.push(x);}
   const left=pin?Math.max(1,Math.ceil((FEAT_PIN.until-Date.now())/864e5)):0;
   return `<div class="mx-games"><div class="mx-gh"><h2 class="hm-ph">Games</h2><button type="button" class="btn mx-all" data-home-go="games">All games</button></div>
-    <div class="mx-fe">${fe.map(x=>mxTile(x,'mx-big','Featured',x===pin&&left?left+' day'+(left===1?'':'s')+' left':'')).join('')}</div>
+    <div class="mx-fe${fe.length>2?' mx-fe3':''}">${fe.map(x=>mxTile(x,'mx-big','Featured',pins.includes(x)&&left?left+' day'+(left===1?'':'s')+' left':'')).join('')}</div>
     <div class="mx-lab">Most played</div><div class="mx-pop">${pop.slice(0,4).map(x=>mxTile(x,'mx-sq','','')).join('')}</div>
 </div>`;
 }
@@ -12988,8 +12989,11 @@ const memeKey=()=>'sx-meme-'+(state.user?state.user.name:'');
    (so the first visits are the tutorial, not a meme) */
 const memeHeld=()=>!!(state.setup||document.documentElement.classList.contains('ob-on')||(typeof PT!=='undefined'&&PT)||
   (typeof PG_TOURS!=='undefined'&&PG_TOURS&&PG_TOURS.home&&!(state.settings.seenTips||[]).includes('home')));
+/* the meme no longer drops onto Home by itself (owner, 2026-12-01): it shows only when Meme is clicked. This only fetches
+   today's meme in the background so the button shows it at once; the old auto-drop below is kept but never reached */
 function memeMaybe(){
   if(state.user&&!memeGot&&Date.now()-memeMiss>600000)memeGet();
+  if(!window.SX_MEME_AUTO)return;
   if(state.user&&state.user.created&&Date.now()-state.user.created<864e5)return;
   if(memeHeld())return;
   if(!state.user||state.view!=='home'||memeT||gmPlaying()||document.getElementById('meme'))return;
@@ -15553,7 +15557,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"2dc945985c","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62"};
+const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"2dc945985c","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -16327,9 +16331,11 @@ function gmStatsLoad(){
     const g=document.getElementById('games');if(g&&!g.hidden&&g.querySelector('.gm-pick'))gmRenderPick();if(state.view==='home')renderHome();}).catch(()=>{});
 }
 /* a pinned Featured game: shown for its week, then the daily pick takes over again */
-const FEAT_PIN={id:'knessetcombat',until:Date.parse('2026-11-25T05:00:00Z')};
+const FEAT_PIN={ids:['squawk','bidgeon','haunt'],until:Date.parse('2026-12-08T05:00:00Z')};
+/* the pinned games still in date and playable, in pin order */
+function featPins(list){return FEAT_PIN&&Date.now()<FEAT_PIN.until?FEAT_PIN.ids.map(id=>list.find(y=>y.id===id)).filter(x=>x&&!gameLocked(x)):[];}
 function gmFeatured(list){
-  if(FEAT_PIN&&Date.now()<FEAT_PIN.until){const x=list.find(y=>y.id===FEAT_PIN.id);if(x&&!gameLocked(x))return x;}
+  const pins=featPins(list);if(pins.length)return pins[0];
   const key=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});let n=0;for(const c of key)n=(n*31+c.charCodeAt(0))>>>0;
   let pool=list.filter(x=>!gameLocked(x)&&GAME_THUMB[x.id]);if(!pool.length)pool=list.filter(x=>!gameLocked(x));
   return pool.length?pool[n%pool.length]:null;
@@ -16346,6 +16352,9 @@ function gmRotating(list,pin){
 function gmFeatTiles(list,tile){
   const f=gmFeatured(list),out=[];
   const big=(x,label)=>tile(x).replace(/^<button[^>]*>/,m=>m+gmStar(x)).replace('class="gm-tile','class="gm-tile gm-feat').replace(/<\/button>$/,`<span class="gm-flag">${label}</span></button>`);
+  /* while several games are pinned, the box shows all of them as Featured (three at most, the size the box is made for) */
+  const pins=featPins(list);
+  if(pins.length>1)return `<div class="gm-hot gm-hot${Math.min(3,pins.length)}"><div class="gm-hotg">${pins.slice(0,3).map(x=>big(x,'Featured')).join('')}</div></div>`;
   if(f)out.push(big(f,'Featured'));
   const top=(GSTAT||[]).map(r=>list.find(x=>x.id===r.id)).find(x=>x&&(!f||x.id!==f.id));
   if(top)out.push(big(top,'Most played'));
@@ -16613,7 +16622,9 @@ function gmLearn(f){const st=f&&f._gr;if(!st||!st.t0)return;const id=f.title,el=
 const NV_INTRO={torahrunner:{name:'Torah Runner',font:'suez-one@5.1.0/400',face:'400 40px "Suez One"'},pakistanrunner:{name:'Pakistan Runner',cls:'pr'},
   departed:{name:'Departed',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},jamborine:{name:'Jamborine',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},
   stonks:{name:'Stonks',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},scrapyard:{name:'Scrapyard',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},
-  cards:{name:'Scrapyard Trading',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'}};
+  cards:{name:'Scrapyard Trading',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},
+  squawk:{name:'Squawk',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},bidgeon:{name:'Bidgeon',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},
+  haunt:{name:'Ghoul',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'}};
 const trIntroHtml=id=>`<div class="gm-load tr-intro${NV_INTRO[id].cls?' '+NV_INTRO[id].cls:''}"><p class="tr-by">${NV_INTRO[id].by||'NicholiVirus presents...'}</p><p class="tr-name">${NV_INTRO[id].name}</p></div>`;
 const trFonts={};
 function trIntro(g,id){
