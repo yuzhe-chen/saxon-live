@@ -2222,7 +2222,7 @@ nav.tabs .mmenu .mcolors button.kbtn:hover{background:var(--panel);color:var(--f
 #splash .sp-down svg{width:24px;height:24px;stroke-width:3}
 #splash .sp-menu button:focus-visible,#splash .sp-down:focus-visible,#splash .sp-burger:focus-visible{outline:none}
 #splash .sp-more{background:var(--bg);border-top:2px solid var(--line)}
-/* under the hero: what the planner does, in rows (Ambicant's home page, in the planner's look); flat colors, no motion */
+/* under the hero: what the planner does, in rows (in the planner's look); flat colors, no motion */
 #splash .lp{max-width:1140px;margin:0 auto;padding:72px var(--gut) 80px;color:var(--fg);font-family:var(--font-ui)}
 #splash .lp-head{text-align:center;max-width:660px;margin:0 auto 44px}
 #splash .lp-kick{font:800 14px/1.2 var(--font-ui);letter-spacing:1px;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
@@ -4583,11 +4583,11 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
 <p><b>Set up your classes.</b> A new account gets a short tutorial first, then lands on Your Classes. Until you add classes, the other tabs only remind you to add them first.</p>
 <p>Everything you change saves to your account right away. The planner also reloads your data every 5 minutes, and whenever you come back to its tab after a minute away, so it stays the same across computers. A change made while the connection drops, or just before you close the tab, waits on this computer and is sent the next time the planner opens (for up to 3 days).</p>
 <ul>
-<li><b>Top bar</b>: Courses, Calendar, To-Do, Assignments, Resources, Tools<span class="g-chat"> and Chat</span>, then the three lines at the top right. Their menu holds every page that doesn't fit in the bar, then Settings, Suggestions,<span class="g-ref"> Rewards,</span> this Guide, Dark mode and Other, a folder with ProfeGPT, Interpres, Ambicant and Planner. Your username and Log out are at the bottom. On a phone every page is in that menu<span class="g-chat">, and a dot on the three lines means a new chat message</span>.</li>
+<li><b>Top bar</b>: Courses, Calendar, To-Do, Assignments, Resources, Tools<span class="g-chat"> and Chat</span>, then the three lines at the top right. Their menu holds every page that doesn't fit in the bar, then Settings, Suggestions,<span class="g-ref"> Rewards,</span> this Guide, Dark mode and Other, a folder with Profe, Interpres and Planner. Your username and Log out are at the bottom. On a phone every page is in that menu<span class="g-chat">, and a dot on the three lines means a new chat message</span>.</li>
 <li><b>Home</b>: logging in opens it, and clicking Saxon Planner in the top bar returns to it. It shows the date, a card for every page (or the view you chose), See assignments, Suggestions, Tutorial, FAQ, Meme and <b>Edit home</b>, Other websites, your quick games, today and the next school day with a Go to calendar button, and Jump back in tiles for To-Do, Tools, Resources<span class="g-chat">, Chat</span>. <b>Edit home</b> opens the Home settings in a pop-up: which view Home shows (Pages, Resources<span class="g-chat">, Chat</span>, Assignments or Notepad) and what it lists. The Resources view holds up to 12 resources you pick, and the Notepad is kept only in this browser. Once a day a meme drops onto Home; Meme replays it and a click closes it. Only Log out returns to the login page.</li>
 <li><b>Footer</b>: Home ends with the copyright line, Terms, Privacy and <b>No Internet</b>. Every other page<span class="g-chat"> except Chat</span>, Your Classes and Jumpscare ends with links to Suggestions, Tutorial, FAQ and this Guide (without the one you're on). Settings, Appearance, Footer turns those links off.</li>
 <li><b>Menu bar</b>: it steps aside while a game or tool fills the screen, and for Desmos and the Clock. The arrow on the left edge (or <kbd>Esc</kbd>) brings you back.</li>
-<li><b>Login page</b>: the three lines at the top right open Desmos, a dark mode switch that only applies to the login page, and links to ProfeGPT, Interpres, Ambicant and Planner. A Copy link button sits next to the address. Scroll down, or press the arrow, for a short overview of what the planner does.</li>
+<li><b>Login page</b>: the three lines at the top right open Desmos, a dark mode switch that only applies to the login page, and links to Profe, Interpres and Planner. A Copy link button sits next to the address. Scroll down, or press the arrow, for a short overview of what the planner does.</li>
 </ul>
 
 <h3>Finding your Schoology link</h3>
@@ -5004,11 +5004,9 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
         <div class="sp-msep"></div>
         <button role="menuitemcheckbox" class="sp-mtheme" id="spthemesw" aria-checked="false"><i class="mi" data-art="moon"></i><span>Dark mode</span><i class="sp-sw" aria-hidden="true"></i></button>
         <div class="sp-msep"></div>
-        <a role="menuitem" data-site="profegpt" target="_blank" rel="noopener"><i class="mi" data-art="bubble"></i><span>ProfeGPT</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a role="menuitem" data-site="profegpt" target="_blank" rel="noopener"><i class="mi" data-art="bubble"></i><span>Profe</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a role="menuitem" data-site="interpres" target="_blank" rel="noopener"><i class="mi" data-art="scroll"></i><span>Interpres</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a role="menuitem" data-site="ambicant" target="_blank" rel="noopener"><i class="mi" data-art="bulb"></i><span>Ambicant</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a role="menuitem" data-site="departed" target="_blank" rel="noopener"><i class="mi" data-art="train"></i><span>Departed</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a role="menuitem" data-site="jamborine" target="_blank" rel="noopener"><i class="mi" data-art="controller"></i><span>Jamborine</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a role="menuitem" data-site="planner" target="_blank" rel="noopener"><i class="mi" data-art="logo"></i><span>Planner</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
       </div>
     </div></div>
@@ -5223,11 +5221,9 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
       <button class="mm-row" data-act-dash hidden><i class="mi" data-art="graph"></i><span data-dash-name></span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
       <button class="mm-row" id="mother" aria-expanded="false" aria-controls="mother-l"><i class="mi" data-art="folder"></i><span>Other</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="mm-other" id="mother-l" hidden>
-        <a class="mm-row mm-sub" data-site="profegpt" target="_blank" rel="noopener"><i class="mi" data-art="bubble"></i><span>ProfeGPT</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="mm-row mm-sub" data-site="profegpt" target="_blank" rel="noopener"><i class="mi" data-art="bubble"></i><span>Profe</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a class="mm-row mm-sub" data-site="interpres" target="_blank" rel="noopener"><i class="mi" data-art="scroll"></i><span>Interpres</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a class="mm-row mm-sub" data-site="ambicant" target="_blank" rel="noopener"><i class="mi" data-art="bulb"></i><span>Ambicant</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a class="mm-row mm-sub" data-site="departed" target="_blank" rel="noopener"><i class="mi" data-art="train"></i><span>Departed</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a class="mm-row mm-sub" data-site="jamborine" target="_blank" rel="noopener"><i class="mi" data-art="controller"></i><span>Jamborine</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a class="mm-row mm-sub" data-site="planner" target="_blank" rel="noopener"><i class="mi" data-art="logo"></i><span>Planner</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
       </div>
       <div class="mm-sep mm-acsep"></div>
@@ -7962,8 +7958,8 @@ const SITE_URLS={
   planner:{Firebase:'atoll.web.app/',Tinyurl:'tinyurl.com/saxon-planner','Google Script':'script.google.com/macros/s/AKfycbxDk0GrC7XrtoekZdrW4qPsffwxxuG0ujTopOYe5m3rzRPX1GOtbv9-aUtvaXAZlFLW/exec'},
   profegpt:{Firebase:'profegpt.web.app/',Tinyurl:'tinyurl.com/profe-gpt','Google Script':'script.google.com/macros/s/AKfycbzQJSe8rHdR9ZDTmpEfFtOtUaHbirB9jQd0rP8GuOYqA-5MNLCDGZYBfOPirBDVybsObQ/exec'},
   interpres:{Firebase:'interpres.web.app/',Tinyurl:'tinyurl.com/interpres-latin','Google Script':'script.google.com/macros/s/AKfycbyfS0EeA5rlHcOyaDjO88BjaxAes0Zwvsh92wXzPKYgDciVoRuDa2eQXZ_eiJNECofn/exec'},
-  ambicant:{Firebase:'ambicant.web.app/'},departed:{Firebase:'departed.web.app/'},jamborine:{Firebase:'jamborine.web.app/'},stonks:{Firebase:'brrr.web.app/'},scrapyard:{Firebase:'scrapyard-expo.web.app/'}};
-const SITE_NAMES={planner:'Saxon Planner',profegpt:'ProfeGPT',interpres:'Interpres',ambicant:'Ambicant',departed:'Departed',jamborine:'Jamborine',stonks:'Stonks',scrapyard:'Scrapyard'};
+  departed:{Firebase:'departed.web.app/'}};
+const SITE_NAMES={planner:'Saxon Planner',profegpt:'Profe',interpres:'Interpres',departed:'Departed'};
 const ON_GAS=/googleusercontent\.com$/.test(location.hostname);
 /* the game-free build (lectern.web.app): no games anywhere */
 const SAFE=!!window.SX_SAFE;if(SAFE)document.documentElement.classList.add('no-games','sx-safe');
@@ -7972,7 +7968,7 @@ const SITES={};Object.keys(SITE_URLS).forEach(k=>SITES[k]='https:'+SLASH2+SITE_U
 const sisU=u=>SX.sisterUrl(u,{profegpt:SITES.profegpt.replace(/\/$/,''),interpres:SITES.interpres.replace(/\/$/,'')});
 function siteLinks(r){(r||document).querySelectorAll('a[data-site]').forEach(a=>{if(SITES[a.dataset.site])a.href=SITES[a.dataset.site];});}
 /* Departed is a game: the game-free build leaves it out of the site menus */
-if(SAFE)document.querySelectorAll('a[data-site="departed"],a[data-site="jamborine"]').forEach(a=>a.remove());
+if(SAFE)document.querySelectorAll('a[data-site="departed"]').forEach(a=>a.remove());
 artFill(document);siteLinks(document);{const sa=document.querySelector('#splash .sp-art');if(sa)sa.innerHTML=heroArt();}
 const LOCAL_ORIGIN='http:'+SLASH2+'localhost:8741';
 /* Schoology screenshots for the iCal link steps (Your Classes and the Guide), redrawn as vector art so they stay sharp at any width */
@@ -10748,7 +10744,7 @@ menuBtn.addEventListener('click',e=>{e.stopPropagation();
   menuBtn.classList.toggle('dd-open',open);menuBtn.setAttribute('aria-expanded',String(open));
   if(open){mMenu.scrollTop=0;renderMAcct();}
 });
-/* Other: the sister sites (ProfeGPT, Interpres, Ambicant, Planner) fold under one row */
+/* Other: the sister sites (Profe, Interpres, Planner) fold under one row */
 document.getElementById('mother').addEventListener('click',e=>{e.stopPropagation();const l=document.getElementById('mother-l'),b=e.currentTarget;l.hidden=!l.hidden;b.setAttribute('aria-expanded',String(!l.hidden));b.classList.toggle('dd-open',!l.hidden);});
 /* Settings: its categories fold under the row, the way Other folds the sister sites */
 function gearClose(){const l=document.getElementById('mgear-l');if(l)l.hidden=true;mGear.setAttribute('aria-expanded','false');mGear.classList.remove('dd-open');}
@@ -12247,7 +12243,7 @@ function closeDesmos(){const d=document.getElementById('desmos');if(d.hidden)ret
 document.addEventListener('click',e=>{if(e.target.closest('[data-dz-close]'))closeDesmos();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('desmos').hidden){e.stopPropagation();closeDesmos();}},true);
 /* Home: Other websites, quick games and everything below the cards */
-const HM_SITES=[['profegpt','bubble','ProfeGPT'],['interpres','scroll','Interpres'],['ambicant','bulb','Ambicant'],['departed','train','Departed'],['jamborine','controller','Jamborine'],['stonks','graph','Stonks'],['scrapyard','gear','Scrapyard'],['planner','logo','Planner']].filter(x=>!(SAFE&&(x[0]==='departed'||x[0]==='jamborine')));
+const HM_SITES=[['profegpt','bubble','Profe'],['interpres','scroll','Interpres'],['departed','train','Departed'],['planner','logo','Planner']].filter(x=>!(SAFE&&x[0]==='departed'));
 const HM_JUMP=[['advisory','sticky'],['tools','calc'],['resources','books'],['chat','chat'],['games','controller']];
 const HM_ARROW='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const hmQgOk=x=>!!(x&&!x.hide&&!gameLocked(x)&&!sensHidden(x.id));
@@ -12898,7 +12894,7 @@ function footSync(v){
   const f=document.getElementById('sxfoot');if(!f)return;
   v=v||(state.setup&&state.user?'setup':state.view);
   const want=!state.user||v==='setup'||v==='chat'||v==='scare'?'':v==='home'?'c':state.settings.footerOff?'':'l';
-  if(f.dataset.k!==want){f.dataset.k=want;f.innerHTML=want==='c'?'<span class="sx-copy">© 2026 Saxon Planner</span><div class="sx-legal"><button class="sx-fl" data-legal="terms">Terms</button><button class="sx-fl" data-legal="privacy">Privacy</button><button class="sx-fl sx-nonet" data-nonet>No Internet</button></div>':want==='l'?footHTML(''):'';}
+  if(f.dataset.k!==want){f.dataset.k=want;f.innerHTML=want==='c'?'<div class="sx-legal"><button class="sx-fl" data-legal="terms">Terms</button><button class="sx-fl" data-legal="privacy">Privacy</button><button class="sx-fl sx-nonet" data-nonet>No Internet</button></div>':want==='l'?footHTML(''):'';}
   if(f.hidden!==!want)f.hidden=!want;
   footOv();
 }
@@ -15514,6 +15510,7 @@ document.addEventListener('input',e=>{if(e.target.id==='res-q'){state.resQ=e.tar
   if(e.target.id==='tl-q'){state.tlQ=e.target.value;render();}
   if(e.target.id==='doc-q'){state.docQ=e.target.value;docFilter();}});
 const GAMES=[];
+
 if(SAFE)GAMES.length=0;
 /* the picker is one list (no sections); the labels stay on each tile */
 const GAME_SECTIONS=[['Singleplayer','Singleplayer'],['Social','Social'],['Multiplayer','Multiplayer'],['Online','Online']];
@@ -15684,7 +15681,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- Dashboard (the owner only): how many accounts there are and how many signed in lately ---------- */
 let DB=null,dbTimer=0,dbFresh=false,DBO=null;const DBP={g:false,s:false,sort:'last',n:30,sec:'overview'};
 /* the Other section: visit counts the owner's other websites send to Departed's database (counts only, read straight from the page) */
-const OTHER_SITES=[['ambicant','Ambicant'],['jamborine','Jamborine'],['scrapyard','Scrapyard'],['profegpt','ProfeGPT'],['departed','Departed'],['interpres','Interpres']];
+const OTHER_SITES=[['profegpt','Profe'],['departed','Departed'],['interpres','Interpres']];
 const OTHER_URL='https:'+SLASH2+'departed-rooms-6e8e1e-default-rtdb.firebaseio.com/visits.json';
 async function dashOtherLoad(){
   try{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
@@ -16620,9 +16617,7 @@ function gmLearn(f){const st=f&&f._gr;if(!st||!st.t0)return;const id=f.title,el=
    game fades in. They replace the loading screen, can't be skipped and last 5 seconds at most once the game is ready */
 /* Nicholi's games open on the same titles; Pakistan Runner's name is set in the game's own bold sans */
 const NV_INTRO={torahrunner:{name:'Torah Runner',font:'suez-one@5.1.0/400',face:'400 40px "Suez One"'},pakistanrunner:{name:'Pakistan Runner',cls:'pr'},
-  departed:{name:'Departed',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},jamborine:{name:'Jamborine',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},
-  stonks:{name:'Stonks',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},scrapyard:{name:'Scrapyard',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},
-  cards:{name:'Scrapyard Trading',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},
+  departed:{name:'Departed',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},
   squawk:{name:'Squawk',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},bidgeon:{name:'Bidgeon',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'},
   haunt:{name:'Ghoul',cls:'so',by:'A Saxon Planner Original',face:'800 40px "Sx Big Shoulders"'}};
 const trIntroHtml=id=>`<div class="gm-load tr-intro${NV_INTRO[id].cls?' '+NV_INTRO[id].cls:''}"><p class="tr-by">${NV_INTRO[id].by||'NicholiVirus presents...'}</p><p class="tr-name">${NV_INTRO[id].name}</p></div>`;
