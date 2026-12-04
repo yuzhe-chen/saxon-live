@@ -661,6 +661,11 @@ section.view{display:none}
 #gwarn .gw-row{display:flex;gap:10px;justify-content:flex-end}
 #gwarn .gw-row .kbtn,#gwarn .gw-row .btn{height:40px;padding:0 16px}
 #gwarn .res-x{position:absolute;top:10px;right:10px}
+#gwarn .gw-note{background:var(--gold-bg);color:var(--fg);border:2px solid var(--gold);border-radius:var(--r);padding:12px 14px;margin:0 0 14px}
+#gwarn .gw-auth{margin-top:4px}
+#gwarn .gw{max-height:calc(100dvh - 40px);overflow-y:auto}
+#gwarn .gw-row[hidden]{display:none}
+#gwarn .gw-auth .sp-gate{max-width:none;margin:0}
 .sx-redeem{display:flex;gap:8px;margin-top:6px}.sx-redeem input{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 .sx-redeem-msg{font-size:11.5px;color:var(--fg2);margin-top:6px;min-height:1em}
 #sugg{position:fixed;inset:0;z-index:1300;background:var(--bg);overflow-y:auto;overscroll-behavior:none;color:var(--fg)}
@@ -1358,7 +1363,7 @@ html.home-on body::before{opacity:1}
   .hm-cards{overflow:clip;padding-top:24px;margin-top:-24px}}
 @media (prefers-reduced-motion: reduce){.hm-card.fly{animation:hmfade .4s ease both;animation-delay:0s}}
 
-/* ---------- Home: Mixed (planner on the left half, games on the right), the websites row, the big Tutorial button ---------- */
+/* ---------- Home: Mixed (planner on the left half, games on the right), the websites row ---------- */
 #v-home .hm-main.hm-v-mixed{max-width:none;width:100%;justify-self:stretch}
 .mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (min-width:761px){html #v-home[data-hv=mixed].on{grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:24px}html #v-home[data-hv=mixed] .hm-side{max-width:none;align-items:flex-start;text-align:left}html #v-home[data-hv=mixed] .hm-btns{justify-content:flex-start}.mx-asg{max-height:calc(100dvh - 190px)}}
@@ -2123,6 +2128,14 @@ header.topbar .mmenu,#splash .sp-menu{position:absolute;top:calc(100% + 8px);rig
 header.topbar .mmenu.open,#splash .sp-menu.open{display:flex;pointer-events:auto}
 header.topbar .mmenu::-webkit-scrollbar{display:none}
 #splash .sp-menu{right:0;top:calc(100% + 10px)}
+/* both menus hang from their bar (the top bar, or the login page's): 12px below its 2px line, the right edge on the page
+   margin, whatever the size of the button that opens them (owner, 2026-12-04, as on Profe). The menu button's unread dot
+   is placed from the button's own box (.mb-box), so the button itself no longer has to be the menu's anchor */
+#menubtn{position:static}
+#menubtn .mb-box{position:relative;display:grid;place-items:center;width:100%;height:100%}
+header.topbar .mmenu{top:calc(100% + 2px + 12px);right:var(--gut)}
+#splash .sp-mwrap{position:static}
+#splash .sp-menu{top:calc(100% + 2px + 12px);right:var(--gut)}
 .mm-pages{display:flex;flex-direction:column;gap:2px}
 .mmenu .mtab.inbar,.mmenu .mtab[hidden]{display:none}
 /* rows only some accounts get (Dashboard, Roles) stay out of the menu while hidden: .mm-row's display:flex beat [hidden] */
@@ -2357,8 +2370,6 @@ nav.tabs .mmenu .mcolors button.kbtn:hover{background:var(--panel);color:var(--f
 @keyframes eggfall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 .egg-spin{animation:eggspin .9s cubic-bezier(.4,1.6,.5,1)}
 @keyframes eggspin{to{transform:rotate(720deg)}}
-/* December: snow falling over the login page (a canvas, see seasonal touches; none for reduced motion) */
-html.sx-snow #splash .sp-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 @media (max-width:600px){.ro-bar{flex-direction:column;gap:2px;text-align:center}}
 #spcover{position:fixed;inset:0;z-index:1700;background:#1cb0f6;pointer-events:none;transition:opacity .5s ease}
 #spcover.off{opacity:0}
@@ -2393,7 +2404,7 @@ html.sx-snow #splash .sp-snow{position:fixed;inset:0;width:100%;height:100%;poin
    bars are sent one by one from script, so while the login page isn't ready yet they keep coming (slower and further apart)
    instead of stopping; with a gradient page each bar is its slice of the gradient */
 #sxwipe{position:fixed;inset:0;z-index:1700;pointer-events:none;overflow:hidden}
-#sxwipe .wp-bg{position:absolute;inset:0;background:var(--lbg);opacity:0;transition:opacity .62s ease-in-out}
+#sxwipe .wp-bg{position:absolute;inset:0;background:var(--lbg);opacity:0;transition:opacity 1.24s ease-in-out}
 #sxwipe.go .wp-bg{opacity:1}
 #sxwipe i{position:absolute;top:0;bottom:0;left:0;width:var(--w);background:var(--c);transform:translateX(-100%);
   transition:transform var(--t) cubic-bezier(.5,0,.9,.45)}
@@ -2409,7 +2420,7 @@ html.sx-fb[data-ck="night"] body::after{background-image:url('data:image/svg+xml
 html.sx-fb[data-ck="mint"] body::after{background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="53" r="46" fill="%233fae82"/%3E%3Ccircle cx="50" cy="50" r="46" fill="%236fd6a8"/%3E%3Ccircle cx="50" cy="50" r="39" fill="%23f2fff8"/%3E%3Crect x="48" y="12.5" width="4" height="9" rx="2" fill="%232f5d46" transform="rotate(0 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23b4d9c4" transform="rotate(30 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23b4d9c4" transform="rotate(60 50 50)"/%3E%3Crect x="48" y="12.5" width="4" height="9" rx="2" fill="%232f5d46" transform="rotate(90 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23b4d9c4" transform="rotate(120 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23b4d9c4" transform="rotate(150 50 50)"/%3E%3Crect x="48" y="12.5" width="4" height="9" rx="2" fill="%232f5d46" transform="rotate(180 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23b4d9c4" transform="rotate(210 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23b4d9c4" transform="rotate(240 50 50)"/%3E%3Crect x="48" y="12.5" width="4" height="9" rx="2" fill="%232f5d46" transform="rotate(270 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23b4d9c4" transform="rotate(300 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23b4d9c4" transform="rotate(330 50 50)"/%3E%3Cpath d="M50 50V30" stroke="%232f5d46" stroke-width="6" stroke-linecap="round" transform="rotate(165 50 50)"/%3E%3Cpath d="M50 50V20" stroke="%232f5d46" stroke-width="4" stroke-linecap="round" transform="rotate(180 50 50)"/%3E%3Ccircle cx="50" cy="50" r="5.5" fill="%2318b58a"/%3E%3C/svg%3E')}
 html.sx-fb[data-ck="rose"] body::after{background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="53" r="46" fill="%23e0678f"/%3E%3Ccircle cx="50" cy="50" r="46" fill="%23ff94b6"/%3E%3Ccircle cx="50" cy="50" r="39" fill="%23fff5f8"/%3E%3Crect x="48" y="12.5" width="4" height="9" rx="2" fill="%236a3a4c" transform="rotate(0 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23eac2cf" transform="rotate(30 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23eac2cf" transform="rotate(60 50 50)"/%3E%3Crect x="48" y="12.5" width="4" height="9" rx="2" fill="%236a3a4c" transform="rotate(90 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23eac2cf" transform="rotate(120 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23eac2cf" transform="rotate(150 50 50)"/%3E%3Crect x="48" y="12.5" width="4" height="9" rx="2" fill="%236a3a4c" transform="rotate(180 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23eac2cf" transform="rotate(210 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23eac2cf" transform="rotate(240 50 50)"/%3E%3Crect x="48" y="12.5" width="4" height="9" rx="2" fill="%236a3a4c" transform="rotate(270 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23eac2cf" transform="rotate(300 50 50)"/%3E%3Crect x="49" y="13" width="2" height="5" rx="1" fill="%23eac2cf" transform="rotate(330 50 50)"/%3E%3Cpath d="M50 50V30" stroke="%236a3a4c" stroke-width="6" stroke-linecap="round" transform="rotate(165 50 50)"/%3E%3Cpath d="M50 50V20" stroke="%236a3a4c" stroke-width="4" stroke-linecap="round" transform="rotate(180 50 50)"/%3E%3Ccircle cx="50" cy="50" r="5.5" fill="%23ff5a92"/%3E%3C/svg%3E')}
 #splash.sp-pre :is(.sp-top,.sp-art,.sp-down,.sp-mid>*){opacity:0;transform:translateY(18px);transition:none}
-#splash.sp-settle :is(.sp-top,.sp-art,.sp-down,.sp-mid>*){transition:opacity .4s ease calc(var(--d,0) * 60ms),transform .5s cubic-bezier(.2,.8,.3,1) calc(var(--d,0) * 60ms)}
+#splash.sp-settle :is(.sp-top,.sp-art,.sp-down,.sp-mid>*){transition:opacity .8s ease calc(var(--d,0) * 120ms),transform 1s cubic-bezier(.2,.8,.3,1) calc(var(--d,0) * 120ms)}
 #splash .sp-art,#splash .sp-mid>.sp-kicker{--d:1}
 #splash .sp-mid>.sp-title{--d:2}
 #splash .sp-mid>.sp-url,#splash .sp-mid>.sp-rule{--d:3}
@@ -4574,7 +4585,6 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
 <div id="roles" hidden role="dialog" aria-label="Administration"></div>
 <div id="rewards" hidden role="dialog" aria-label="Rewards"></div>
 <div id="dash" hidden role="dialog"></div>
-<div id="gwarn" hidden role="dialog" aria-modal="true" aria-label="Playing as a guest"></div>
 
 <template id="docs-tpl">
 <h3>Getting started</h3>
@@ -4583,11 +4593,11 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
 <p><b>Set up your classes.</b> A new account gets a short tutorial first, then lands on Your Classes. Until you add classes, the other tabs only remind you to add them first.</p>
 <p>Everything you change saves to your account right away. The planner also reloads your data every 5 minutes, and whenever you come back to its tab after a minute away, so it stays the same across computers. A change made while the connection drops, or just before you close the tab, waits on this computer and is sent the next time the planner opens (for up to 3 days).</p>
 <ul>
-<li><b>Top bar</b>: Courses, Calendar, To-Do, Assignments, Resources, Tools<span class="g-chat"> and Chat</span>, then the three lines at the top right. Their menu holds every page that doesn't fit in the bar, then Settings, Suggestions,<span class="g-ref"> Rewards,</span> this Guide, Dark mode and Other, a folder with Profe, Interpres, Ambicant, Departed, Jamborine, Stonks, Scrapyard and Planner. Your username and Log out are at the bottom. On a phone every page is in that menu<span class="g-chat">, and a dot on the three lines means a new chat message</span>.</li>
+<li><b>Top bar</b>: Courses, Calendar, To-Do, Assignments, Resources, Tools<span class="g-chat"> and Chat</span>, then the three lines at the top right. Their menu holds every page that doesn't fit in the bar, then Settings, Suggestions,<span class="g-ref"> Rewards,</span> this Guide, Dark mode and Other, a folder with Profe, Interpres, Ambicant, Departed, Jamborine, Stonks, Scrapyard, Squawk, Ghoul, Bidgeon, Crossing, Trajan&rsquo;s Column, Mazurka and Planner. Your username and Log out are at the bottom. On a phone every page is in that menu<span class="g-chat">, and a dot on the three lines means a new chat message</span>.</li>
 <li><b>Home</b>: logging in opens it, and clicking Saxon Planner in the top bar returns to it. It shows the date, a card for every page (or the view you chose), See assignments, Suggestions, Tutorial, FAQ, Meme and <b>Edit home</b>, Other websites, your quick games, today and the next school day with a Go to calendar button, and Jump back in tiles for To-Do, Tools, Resources<span class="g-chat">, Chat</span>. <b>Edit home</b> opens the Home settings in a pop-up: which view Home shows (Pages, Resources<span class="g-chat">, Chat</span>, Assignments or Notepad) and what it lists. The Resources view holds up to 12 resources you pick, and the Notepad is kept only in this browser. Once a day a meme drops onto Home; Meme replays it and a click closes it. Only Log out returns to the login page.</li>
 <li><b>Footer</b>: Home ends with the copyright line, Terms, Privacy and <b>No Internet</b>. Every other page<span class="g-chat"> except Chat</span>, Your Classes and Jumpscare ends with links to Suggestions, Tutorial, FAQ and this Guide (without the one you're on). Settings, Appearance, Footer turns those links off.</li>
 <li><b>Menu bar</b>: it steps aside while a game or tool fills the screen, and for Desmos and the Clock. The arrow on the left edge (or <kbd>Esc</kbd>) brings you back.</li>
-<li><b>Login page</b>: the three lines at the top right open Desmos, a dark mode switch that only applies to the login page, and links to Profe, Interpres, Ambicant, Departed, Jamborine, Stonks, Scrapyard and Planner. A Copy link button sits next to the address. Scroll down, or press the arrow, for a short overview of what the planner does.</li>
+<li><b>Login page</b>: the three lines at the top right open Desmos, a dark mode switch that only applies to the login page, and links to Profe, Interpres, Ambicant, Departed, Jamborine, Stonks, Scrapyard, Squawk, Ghoul, Bidgeon, Crossing, Trajan&rsquo;s Column, Mazurka and Planner. A Copy link button sits next to the address. Scroll down, or press the arrow, for a short overview of what the planner does.</li>
 </ul>
 
 <h3>Finding your Schoology link</h3>
@@ -4992,26 +5002,16 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
 </template>
 
 <div id="splash">
+<!-- the games window lives inside the login page (it only opens there), so the login form it borrows keeps every #splash style -->
+<div id="gwarn" hidden role="dialog" aria-modal="true" aria-label="Sign in to play"></div>
  <div class="sp-hero" id="sphero">
   <div class="sp-top">
     <div class="sp-brand" aria-hidden="true"><i class="brand-logo" data-art="logo"></i><span class="brand-w">Saxon Planner</span></div>
     <div class="sp-mwrap">
       <button class="sp-burger" id="spmenubtn" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="spmenu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
       <div class="sp-menu" id="spmenu" role="menu" aria-label="Menu">
+        <!-- signed out, the menu holds only Games (owner, 2026-12-04) -->
         <button role="menuitem" data-spm="games"><i class="mi" data-art="controller"></i><span>games</span></button>
-        <button role="menuitem" data-spm="desmos"><i class="mi" data-art="graph"></i><span>Desmos</span></button>
-        <button role="menuitem" data-spm="soundboard"><i class="mi" data-art="speaker"></i><span>soundboard</span></button>
-        <div class="sp-msep"></div>
-        <button role="menuitemcheckbox" class="sp-mtheme" id="spthemesw" aria-checked="false"><i class="mi" data-art="moon"></i><span>Dark mode</span><i class="sp-sw" aria-hidden="true"></i></button>
-        <div class="sp-msep"></div>
-        <a role="menuitem" data-site="profegpt" target="_blank" rel="noopener"><i class="mi" data-art="bubble"></i><span>Profe</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a role="menuitem" data-site="interpres" target="_blank" rel="noopener"><i class="mi" data-art="scroll"></i><span>Interpres</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a role="menuitem" data-site="ambicant" target="_blank" rel="noopener"><i class="mi" data-art="bulb"></i><span>Ambicant</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a role="menuitem" data-site="departed" target="_blank" rel="noopener"><i class="mi" data-art="train"></i><span>Departed</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a role="menuitem" data-site="jamborine" target="_blank" rel="noopener"><i class="mi" data-art="controller"></i><span>Jamborine</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a role="menuitem" data-site="stonks" target="_blank" rel="noopener"><i class="mi" data-art="graph"></i><span>Stonks</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a role="menuitem" data-site="scrapyard" target="_blank" rel="noopener"><i class="mi" data-art="gear"></i><span>Scrapyard</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        <a role="menuitem" data-site="planner" target="_blank" rel="noopener"><i class="mi" data-art="logo"></i><span>Planner</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
       </div>
     </div></div>
   <div class="sp-stage">
@@ -5193,7 +5193,7 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
       <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
     </button>
-    <button id="menubtn" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><i class="mb-dot" hidden></i></button>
+    <button id="menubtn" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu"><span class="mb-box"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><i class="mb-dot" hidden></i></span></button>
     <div class="mmenu" id="mmenu" aria-hidden="true">
       <div class="mm-pages">
         <button class="mtab" data-v="home" data-act-home><i class="mi" data-art="logo"></i><span>Home</span></button>
@@ -5232,6 +5232,12 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
         <a class="mm-row mm-sub" data-site="jamborine" target="_blank" rel="noopener"><i class="mi" data-art="controller"></i><span>Jamborine</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a class="mm-row mm-sub" data-site="stonks" target="_blank" rel="noopener"><i class="mi" data-art="graph"></i><span>Stonks</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a class="mm-row mm-sub" data-site="scrapyard" target="_blank" rel="noopener"><i class="mi" data-art="gear"></i><span>Scrapyard</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="mm-row mm-sub" data-site="squawk" target="_blank" rel="noopener"><i class="mi" data-art="plane"></i><span>Squawk</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="mm-row mm-sub" data-site="ghoul" target="_blank" rel="noopener"><i class="mi" data-art="moon"></i><span>Ghoul</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="mm-row mm-sub" data-site="bidgeon" target="_blank" rel="noopener"><i class="mi" data-art="trophy"></i><span>Bidgeon</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="mm-row mm-sub" data-site="crossing" target="_blank" rel="noopener"><i class="mi" data-art="search"></i><span>Crossing</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="mm-row mm-sub" data-site="trajan" target="_blank" rel="noopener"><i class="mi" data-art="books"></i><span>Trajan&rsquo;s Column</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="mm-row mm-sub" data-site="mazurka" target="_blank" rel="noopener"><i class="mi" data-art="speaker"></i><span>Mazurka</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         <a class="mm-row mm-sub" data-site="planner" target="_blank" rel="noopener"><i class="mi" data-art="logo"></i><span>Planner</span><svg class="mm-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
       </div>
       <div class="mm-sep mm-acsep"></div>
@@ -7966,8 +7972,9 @@ const SITE_URLS={
   planner:{Firebase:'atoll.web.app/',Tinyurl:'tinyurl.com/saxon-planner','Google Script':'script.google.com/macros/s/AKfycbxDk0GrC7XrtoekZdrW4qPsffwxxuG0ujTopOYe5m3rzRPX1GOtbv9-aUtvaXAZlFLW/exec'},
   profegpt:{Firebase:'profegpt.web.app/',Tinyurl:'tinyurl.com/profe-gpt','Google Script':'script.google.com/macros/s/AKfycbzQJSe8rHdR9ZDTmpEfFtOtUaHbirB9jQd0rP8GuOYqA-5MNLCDGZYBfOPirBDVybsObQ/exec'},
   interpres:{Firebase:'interpres.web.app/',Tinyurl:'tinyurl.com/interpres-latin','Google Script':'script.google.com/macros/s/AKfycbyfS0EeA5rlHcOyaDjO88BjaxAes0Zwvsh92wXzPKYgDciVoRuDa2eQXZ_eiJNECofn/exec'},
-  ambicant:{Firebase:'ambicant.web.app/'},departed:{Firebase:'departed.web.app/'},jamborine:{Firebase:'jamborine.web.app/'},stonks:{Firebase:'brrr.web.app/'},scrapyard:{Firebase:'scrapyard-expo.web.app/'}};
-const SITE_NAMES={planner:'Saxon Planner',profegpt:'Profe',interpres:'Interpres',ambicant:'Ambicant',departed:'Departed',jamborine:'Jamborine',stonks:'Stonks',scrapyard:'Scrapyard'};
+  ambicant:{Firebase:'ambicant.web.app/'},departed:{Firebase:'departed.web.app/'},jamborine:{Firebase:'jamborine.web.app/'},stonks:{Firebase:'brrr.web.app/'},scrapyard:{Firebase:'scrapyard-expo.web.app/'},
+  squawk:{Firebase:'playjay.web.app/'},ghoul:{Firebase:'hauntgame.web.app/'},bidgeon:{Firebase:'bidgeon.web.app/'},crossing:{Firebase:'crossinggame.web.app/'},trajan:{Firebase:'trajans-column.web.app/'},mazurka:{Firebase:'mazurka.web.app/'}};
+const SITE_NAMES={planner:'Saxon Planner',profegpt:'Profe',interpres:'Interpres',ambicant:'Ambicant',departed:'Departed',jamborine:'Jamborine',stonks:'Stonks',scrapyard:'Scrapyard',squawk:'Squawk',ghoul:'Ghoul',bidgeon:'Bidgeon',crossing:'Crossing',trajan:'Trajan\u2019s Column',mazurka:'Mazurka'};
 const ON_GAS=/googleusercontent\.com$/.test(location.hostname);
 /* the game-free build (lectern.web.app): no games anywhere */
 const SAFE=!!window.SX_SAFE;if(SAFE)document.documentElement.classList.add('no-games','sx-safe');
@@ -7976,7 +7983,7 @@ const SITES={};Object.keys(SITE_URLS).forEach(k=>SITES[k]='https:'+SLASH2+SITE_U
 const sisU=u=>SX.sisterUrl(u,{profegpt:SITES.profegpt.replace(/\/$/,''),interpres:SITES.interpres.replace(/\/$/,'')});
 function siteLinks(r){(r||document).querySelectorAll('a[data-site]').forEach(a=>{if(SITES[a.dataset.site])a.href=SITES[a.dataset.site];});}
 /* Departed is a game: the game-free build leaves it out of the site menus */
-if(SAFE)document.querySelectorAll('a[data-site="departed"],a[data-site="jamborine"]').forEach(a=>a.remove());
+if(SAFE)document.querySelectorAll('a[data-site="departed"],a[data-site="jamborine"],a[data-site="squawk"],a[data-site="ghoul"],a[data-site="bidgeon"],a[data-site="crossing"]').forEach(a=>a.remove());
 artFill(document);siteLinks(document);{const sa=document.querySelector('#splash .sp-art');if(sa)sa.innerHTML=heroArt();}
 const LOCAL_ORIGIN='http:'+SLASH2+'localhost:8741';
 /* Schoology screenshots for the iCal link steps (Your Classes and the Guide), redrawn as vector art so they stay sharp at any width */
@@ -8390,6 +8397,10 @@ function setToken(t){
   /* signing out: this account's data copy leaves the device too (shared school computers) */
   if(!t&&passKey){try{dcDrop();}catch(_){}try{localStorage.removeItem('sx-boxk:'+passKey.split(':')[0]);}catch(_){}}
   passKey=t||'';
+  /* signed in or up from the guest window: that guest's progress moves into the account (guestMove) */
+  if(t&&typeof guestMove==='function')setTimeout(guestMove,1500);
+  /* and the guest window closes, its borrowed form going back to the login page (every sign in and sign up path gets here) */
+  if(t){const gw=document.getElementById('gwarn');if(gw&&!gw.hidden&&typeof closeGuestWarn==='function')closeGuestWarn();}
   try{if(t)localStorage.setItem('sx-token',t);else{localStorage.removeItem('sx-token');localStorage.removeItem('sx-boot');}}catch(_){}
   try{document.cookie='sx-token='+(t?encodeURIComponent(t):'')+';max-age='+(t?315360000:0)+';path=/;SameSite=None;Secure';}catch(_){}
 }
@@ -8442,8 +8453,7 @@ async function api(path,opts){
   }
 }
 /* read-only (the last resort above): a bar while it lasts, and a short note when a change is refused */
-/* ---------- seasonal touches: a line under Home's date from the school calendar (EVENTS), and snow on the login page in
-   December ---------- */
+/* ---------- seasonal touches: a line under Home's date from the school calendar (EVENTS) ---------- */
 function seasonLine(ds){
   const ev=(re,from)=>{const e=EVENTS.find(x=>x[0]>=from&&re.test(x[1]));return e?e[0]:null;};
   const schoolDays=(a,b)=>{let n=0;for(let d=a;d<b;d=addDays(d,1))if(isSchoolDay(d))n++;return n;};
@@ -8458,25 +8468,7 @@ function seasonLine(ds){
   if(YEAR_END>=ds&&YEAR_END<=addDays(ds,35)){const n=schoolDays(ds,addDays(YEAR_END,1));if(n>0)return ''+n+' school day'+(n===1?'':'s')+' until summer';}
   return '';
 }
-(function(){const m=new Date().getMonth();if(m!==11||matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.documentElement.classList.add('sx-snow');
-  /* real flakes: each its own size, speed, sway and opacity; nearer (bigger) ones fall faster; drawn only while the login page shows */
-  const start=()=>{const sp=document.getElementById('splash');if(!sp||sp.querySelector('.sp-snow'))return;
-    const cv=document.createElement('canvas');cv.className='sp-snow';cv.setAttribute('aria-hidden','true');sp.appendChild(cv);
-    const g=cv.getContext('2d');let W=0,H=0,dpr=1,fl=[],last=0,col='#fff',seen=0;
-    /* white flakes on a dark page, soft icy blue on a light one (checked about once a second) */
-    const tone=()=>{const t=document.documentElement.getAttribute('data-theme'),dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;col=dark?'#fff':'#8fc2e3';};
-    const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
-      const n=Math.round(Math.min(140,W*H/9000));while(fl.length<n)fl.push(flake(true));fl.length=n;};
-    const flake=any=>{const z=Math.random();return {x:Math.random()*W,y:any?Math.random()*H:-10,r:.8+z*z*2.8,v:18+z*46,a:.35+z*.55,ph:Math.random()*6.28,sw:6+Math.random()*16,f:.4+Math.random()*.9};};
-    addEventListener('resize',size);size();
-    const tick=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;
-      if(t-seen>1000){seen=t;tone();}
-      if(!document.hidden&&getComputedStyle(sp).display!=='none'&&!sp.classList.contains('gone')){g.clearRect(0,0,W,H);
-        for(const p of fl){p.y+=p.v*dt;p.ph+=p.f*dt;const x=p.x+Math.sin(p.ph)*p.sw;if(p.y>H+6){Object.assign(p,flake(false));}
-          g.globalAlpha=p.a;g.beginPath();g.arc(x,p.y,p.r,0,6.283);g.fillStyle=col;g.fill();}}
-      requestAnimationFrame(tick);};
-    requestAnimationFrame(tick);};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);})();
+/* (the December snow on the login page was removed: owner, 2026-12-04) */
 /* ---------- easter eggs ---------- */
 function eggToast(t){const o=document.getElementById('undo-toast');if(o)o.remove();const d=document.createElement('div');d.id='undo-toast';d.className='undo-toast';
   d.setAttribute('role','status');d.innerHTML='<span></span>';d.firstChild.textContent=t;document.body.appendChild(d);setTimeout(()=>{if(d.isConnected)d.remove();},3500);}
@@ -8864,7 +8856,7 @@ function applyData(d,cached){
     /* remembered for the next reload, so Home can show at once before the data arrives */
     try{if(state.user)localStorage.setItem('sx-boot',JSON.stringify({u:state.user,hc:!!state.settings.hideChat,hg:!!state.settings.hideGames}));}catch(_){}
     /* a new account starts on the class setup screen */
-    /* (a new account whose tutorial is still to come lands on Home, never on Your Classes or the Schoology page: the Tutorial button, blinking, invites it) */
+    /* (a new account whose tutorial is still to come lands on the normal Home, never on Your Classes or the Schoology page) */
     if(!COURSES.length&&!HOME_PICK&&!state.settings.tutorialNew){if(!state.setup)state.setupAuto=true;state.setup=true;}
     /* the device copy had no classes (so Your Classes showed) but the server's data has them: back to the page, not stuck there */
     else if(COURSES.length&&state.setupAuto){state.setup=false;state.suPhase=null;}
@@ -12251,7 +12243,7 @@ function closeDesmos(){const d=document.getElementById('desmos');if(d.hidden)ret
 document.addEventListener('click',e=>{if(e.target.closest('[data-dz-close]'))closeDesmos();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('desmos').hidden){e.stopPropagation();closeDesmos();}},true);
 /* Home: Other websites, quick games and everything below the cards */
-const HM_SITES=[['profegpt','bubble','Profe'],['interpres','scroll','Interpres'],['ambicant','bulb','Ambicant'],['departed','train','Departed'],['jamborine','controller','Jamborine'],['stonks','graph','Stonks'],['scrapyard','gear','Scrapyard'],['planner','logo','Planner']].filter(x=>!(SAFE&&(x[0]==='departed'||x[0]==='jamborine')));
+const HM_SITES=[['profegpt','bubble','Profe'],['interpres','scroll','Interpres'],['ambicant','bulb','Ambicant'],['departed','train','Departed'],['jamborine','controller','Jamborine'],['stonks','graph','Stonks'],['scrapyard','gear','Scrapyard'],['squawk','plane','Squawk'],['ghoul','moon','Ghoul'],['bidgeon','trophy','Bidgeon'],['crossing','search','Crossing'],['trajan','books','Trajan\u2019s Column'],['mazurka','speaker','Mazurka'],['planner','logo','Planner']].filter(x=>!(SAFE&&['departed','jamborine','squawk','ghoul','bidgeon','crossing'].includes(x[0])));
 const HM_JUMP=[['advisory','sticky'],['tools','calc'],['resources','books'],['chat','chat'],['games','controller']];
 const HM_ARROW='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const hmQgOk=x=>!!(x&&!x.hide&&!gameLocked(x)&&!sensHidden(x.id));
@@ -12385,14 +12377,13 @@ function mxTile(x,cls,flag,sub){const th=GAME_THUMB[x.id];
 function mxGames(){
   let list;try{list=GAMES.filter(x=>!x.hide&&!sensHidden(x.id)&&!gameLocked(x));}catch(_){setTimeout(()=>{if(state.view==='home')renderHome();},800);return '<div class="mx-games"></div>';}
   gmStatsLoad();
-  /* two featured at a time: the pinned one (selected for its week) and the rotating daily pick */
-  const pins=featPins(list),pin=pins[0]||null,rot=pins.length>1?null:gmRotating(list,pin);
-  const fe=(pins.length>1?pins:[pin,rot]).filter(Boolean),used=new Set(fe.map(x=>x.id));
+  /* two featured at a time: today's pinned game (Squawk or Ghoul) and the rotating daily pick */
+  const pins=featPins(list),pin=pins[0]||null,rot=gmRotating(list,pin);
+  const fe=[pin,rot].filter(Boolean),used=new Set(fe.map(x=>x.id));
   const pop=(GSTAT||[]).map(r=>list.find(x=>x.id===r.id)).filter(x=>x&&!used.has(x.id));
   for(const x of list){if(pop.length>=4)break;if(!used.has(x.id)&&!pop.includes(x)&&GAME_THUMB[x.id])pop.push(x);}
-  const left=pin?Math.max(1,Math.ceil((FEAT_PIN.until-Date.now())/864e5)):0;
   return `<div class="mx-games"><div class="mx-gh"><h2 class="hm-ph">Games</h2><button type="button" class="btn mx-all" data-home-go="games">All games</button></div>
-    <div class="mx-fe${fe.length>2?' mx-fe3':''}">${fe.map(x=>mxTile(x,'mx-big','Featured',pins.includes(x)&&left?left+' day'+(left===1?'':'s')+' left':'')).join('')}</div>
+    <div class="mx-fe${fe.length>2?' mx-fe3':''}">${fe.map(x=>mxTile(x,'mx-big','Featured','')).join('')}</div>
     <div class="mx-lab">Most played</div><div class="mx-pop">${pop.slice(0,4).map(x=>mxTile(x,'mx-sq','','')).join('')}</div>
 </div>`;
 }
@@ -12469,7 +12460,7 @@ function renderHome(fly){
       <div class="hm-sites" id="hm-row"></div></div>
       <div class="hm-more" id="hm-more"></div>`;
     siteLinks(el);
-    if(tn){const b=el.querySelector('.hm-btns');if(b){b.classList.add('hm-tutonly');b.innerHTML='<button type="button" class="hbtn hb-box faq-btn blink" id="hm-tut" data-act-tut>Start the tutorial</button>';}}
+    /* (a new account used to see only a big Start the tutorial button here; everyone gets the normal Home: owner, 2026-12-04) */
     fly=true;
   }
   el.dataset.hv=hv;
@@ -13437,7 +13428,7 @@ function scrollOb(e){for(let el=e.target;el&&el.nodeType===1;el=el.parentElement
   const on=el.scrollHeight>el.clientHeight+2&&!el.classList.contains('su-how')&&!(el.classList.contains('opp-side')&&!oppPhone());if(on!==el.hasAttribute('data-ob'))el.toggleAttribute('data-ob',on);}}
 ['pointerover','wheel','touchstart'].forEach(t=>addEventListener(t,scrollOb,{capture:true,passive:true}));
 /* ---------- opening splash: log in or sign up; a saved session goes straight in ---------- */
-let splashShow=null,splashLeave=null;
+let splashShow=null,splashLeave=null,splashMode=null;
 /* the cover while the account's data is still coming (after 250 ms): the name, centred, and waves of white bars like log out's */
 function coverWait(cov){
   let on=true,raf=0,word=null,waves=0,dvd=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,rnd=(a,b)=>a+Math.random()*(b-a);
@@ -13516,6 +13507,8 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
     themePref('sx-theme-login');spThemeSync();spMenu(false);sp.scrollTop=0;
     gate.hidden=false;user.value='';code.value='';conf.value='';msg.textContent='';focusFirst();};
   splashShow=(m)=>{setMode(false);show();if(m)msg.textContent=m;};
+  /* the guest window's Sign in / Sign up: the same form, in a popup, in the mode asked for */
+  splashMode=su=>{setMode(!!su);msg.textContent='';focusFirst();};
   /* the title's four pieces and where they sit on Home */
   const mv=()=>[[sp.querySelector('.sp-kicker'),'.hm-kicker'],[sp.querySelector('.sp-url'),'.hm-url'],[sp.querySelector('.sp-title .l1'),'.hm-title .l1'],
     [sp.querySelector('.sp-title .l2'),'.hm-title .l2'],[sp.querySelector('.sp-rule'),'.hm-rule']];
@@ -13527,6 +13520,8 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
      spinner until the end. */
   const enter=()=>{
     spMenu(false);
+    /* signed in from the guest window: it closes and the form goes back to the login page */
+    {const gw=document.getElementById('gwarn');if(gw&&!gw.hidden)closeGuestWarn();}
     const html=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     themePref('sx-theme');
     const toHome=state.view==='home'&&!(state.setup&&state.user);
@@ -13574,8 +13569,10 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
     document.body.appendChild(w);html.classList.add('sx-leave');void w.offsetWidth;w.classList.add('go');
     /* the bars: the first 14 come quickly, each a little thinner and a little later than the last; while the login page isn't
        ready the next ones keep coming, thin, slower and further apart; each removes itself once across */
+    /* every timing below runs at half speed (owner, 2026-12-04: the log out animation twice as slow) */
+    const LO=2;
     const rnd=(a,b)=>a+Math.random()*(b-a),t0=performance.now();let n=0,live=0,next=0,gap=14,on=true;
-    const bar=()=>{const i=n++,f=Math.min(1,i/13),wd=i<14?(16-14.6*f)*rnd(.8,1.2):rnd(1.1,2.2),t=i<14?rnd(420,500):Math.min(820,500+(i-13)*45);
+    const bar=()=>{const i=n++,f=Math.min(1,i/13),wd=i<14?(16-14.6*f)*rnd(.8,1.2):rnd(1.1,2.2),t=LO*(i<14?rnd(420,500):Math.min(820,500+(i-13)*45));
       const b=document.createElement('i');b.style.setProperty('--w',wd.toFixed(2)+'vw');b.style.setProperty('--t',Math.round(t)+'ms');
       if(g1){b.style.background=`linear-gradient(90deg,${i%2?g2:g1})`;b.style.backgroundSize='100vw 100%';
         b.style.backgroundPosition=`${(-f*(100-wd)).toFixed(2)}vw 0`;}
@@ -13583,20 +13580,21 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
       w.appendChild(b);live++;b.getBoundingClientRect();b.classList.add('go');
       const end=()=>{if(!b.isConnected)return;b.remove();live--;};b.addEventListener('transitionend',end,{once:true});setTimeout(end,t+150);};
     const tick=()=>{if(!on)return;const now=performance.now()-t0;
-      if(now>=next){bar();gap=n<14?14+5.5*n:Math.min(230,gap*1.12);next=now+gap;}requestAnimationFrame(tick);};
+      if(now>=next){bar();gap=n<14?14+5.5*n:Math.min(230,gap*1.12);next=now+LO*gap;}requestAnimationFrame(tick);};
     requestAnimationFrame(tick);
     /* once the background has turned and the server has signed out (at most 2.5 s in all), the login page goes in behind it
        (same color) and the last bars run out over it */
     let rd=false;ready.then(()=>{rd=true;},()=>{rd=true;});
-    await wait(640);
-    while(!rd&&performance.now()-t0<2500)await wait(40);
+    await wait(LO*640);
+    while(!rd&&performance.now()-t0<LO*2500)await wait(40);
     on=false;
     reset();setMode(false);show();sp.classList.remove('fadein','unmorph','back','snap','clk','clk-out','sp-settle','out');
     sp.classList.add('sp-pre');html.classList.remove('sx-leave');w.querySelector('.wp-bg').remove();void sp.offsetWidth;
     await wait(40);sp.classList.add('sp-settle');sp.classList.remove('sp-pre');
-    for(let k=0;live>0&&k<25;k++)await wait(40);
+    for(let k=0;live>0&&k<LO*25;k++)await wait(40);
     w.remove();
-    await wait(400);sp.classList.remove('sp-settle');
+    /* the settle runs 1 s plus its stagger: it isn't cut short */
+    await wait(LO*700);sp.classList.remove('sp-settle');
   };
   /* logging in from the form: the picture gives way to a clock, its hands spin from 5:30 PM to 8:10 AM, the words leave and
      the clock's middle cap grows to fill the screen; behind its color the planner is drawn, then it fades away. dataP is the
@@ -13812,15 +13810,15 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
   document.getElementById('brand').addEventListener('click',()=>{if(state.user)goHome();});
   /* Home in the menu always goes to Home, even before any classes are added (then a reload doesn't bounce back to setup) */
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-act-home]')&&state.user){HOME_PICK=true;state.setup=false;goHome();}});
-  /* the three lines: Games, Desmos, Soundboard and the login page's own dark mode */
+  /* the three lines: Games only (Desmos, Soundboard, the login page's dark mode and the site links were removed, 2026-12-04) */
   const mbtn=document.getElementById('spmenubtn'),menu=document.getElementById('spmenu'),tsw=document.getElementById('spthemesw');
   function spMenu(open){menu.classList.toggle('open',open);mbtn.setAttribute('aria-expanded',String(open));}
   function spThemeSync(){const t=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-    tsw.setAttribute('aria-checked',String(t==='dark'));}
-  mbtn.addEventListener('click',e=>{e.stopPropagation();const o=!menu.classList.contains('open');spMenu(o);
-    if(o)setTimeout(()=>{const f=menu.querySelector('button');if(f)f.focus({preventScroll:true});},30);});
+    if(tsw)tsw.setAttribute('aria-checked',String(t==='dark'));}
+  /* (no item is focused on opening: a preselected button shows highlighted and Enter skips the choice) */
+  mbtn.addEventListener('click',e=>{e.stopPropagation();const o=!menu.classList.contains('open');spMenu(o);});
   menu.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
-    if(b===tsw){const next=tsw.getAttribute('aria-checked')==='true'?'light':'dark';
+    if(tsw&&b===tsw){const next=tsw.getAttribute('aria-checked')==='true'?'light':'dark';
       document.documentElement.setAttribute('data-theme',next);try{localStorage.setItem('sx-theme-login',next);}catch(_){}spThemeSync();return;}
     spMenu(false);
     if(b.dataset.spm==='games')openGuestWarn();
@@ -15603,28 +15601,97 @@ function newGuestId(){let id='';try{id=crypto.randomUUID();}catch(_){}
   if(!GUEST_RE.test(id)){const a=crypto.getRandomValues(new Uint8Array(16));a[6]=a[6]&15|64;a[8]=a[8]&63|128;const h=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');id=h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
   try{localStorage.setItem('sx-guest',id);}catch(_){}return id;}
 function guestId(){let id=null;try{id=localStorage.getItem('sx-guest');}catch(_){}return GUEST_RE.test(id||'')?id:newGuestId();}
+/* signed out, Games asks the player to sign in (owner, 2026-12-04): a notice why, the guest code (kept in case), and Sign in
+   or Sign up. Either opens the login form itself in this window (it still switches between the two); signing in or up
+   from here moves this device's guest progress into the account on its own (guestMove) */
 function openGuestWarn(){
   const d=document.getElementById('gwarn'),g=guestId();
+  /* whatever this device has not sent yet goes up now, under the guest code, before any sign in */
+  try{gameSaveFlush();}catch(_){}guestPush(g).catch(()=>{});
   d.innerHTML=`<div class="gw"><button class="hbtn navbtn res-x" data-gw-close title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h2>Playing as a guest</h2>
-    <p>Sign in to save your progress to your account. As a guest, progress is kept on this device under the guest code below.</p>
-    <p>After you sign in, paste the code into Settings under Guest code to move this progress to your account.</p>
-    <p class="sub">Each code works once. After it's used it stops working and its progress can't be moved again, so keep it to yourself.</p>
+    <h2>Sign in to play</h2>
+    <p class="gw-note">School computers often clear their browser storage and cookies, which erases game progress kept only on the device. Sign in or create an account so that your progress is saved to your account.</p>
+    <p>Progress from this device moves into your account automatically when you sign in or sign up here. Your guest code is below in case you need it; it can also be entered in Settings under Guest code.</p>
     <div class="gw-code"><input type="text" id="gw-code" readonly value="${esc(g)}" aria-label="Guest code"><button class="kbtn" data-gw-copy>Copy</button></div>
-    <div class="gw-row"><button class="kbtn" data-gw-play>Play as guest</button><button class="btn" data-gw-close>Sign in</button></div></div>`;
-  d.hidden=false;const b=d.querySelector('.gw-row [data-gw-close]');if(b)b.focus({preventScroll:true});
+    <div class="gw-row"><button class="kbtn" data-gw-auth="in">Sign in</button><button class="btn" data-gw-auth="up">Sign up</button></div>
+    <div class="gw-auth" hidden></div></div>`;
+  d.hidden=false;
 }
-function closeGuestWarn(){const d=document.getElementById('gwarn');d.hidden=true;d.innerHTML='';}
+/* the login form borrowed for the window, and where it goes back to */
+let gwHome=null;
+function gwAuth(su){
+  const d=document.getElementById('gwarn'),box=d&&d.querySelector('.gw-auth'),gate=document.getElementById('spgate'),legal=document.getElementById('splegal');
+  if(!box||!gate)return;
+  try{localStorage.setItem('sx-guest-move',guestId());}catch(_){}
+  if(!gwHome){gwHome=document.createComment('spgate');gate.before(gwHome);}
+  box.append(gate);if(legal)box.append(legal);box.hidden=false;
+  d.querySelector('.gw-row').hidden=true;
+  if(splashMode)splashMode(su);
+}
+function closeGuestWarn(){
+  const d=document.getElementById('gwarn');
+  /* the form goes back to the login page */
+  if(gwHome){const gate=document.getElementById('spgate'),legal=document.getElementById('splegal');if(gate)gwHome.after(gate);if(legal&&gate)gate.after(legal);gwHome.remove();gwHome=null;if(splashMode)splashMode(false);}
+  /* closed without signing in: a later sign in from the login page doesn't move anything on its own */
+  if(!realKey()){try{localStorage.removeItem('sx-guest-move');}catch(_){}}
+  d.hidden=true;d.innerHTML='';}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-act-guestgames]')){e.stopPropagation();openGuestWarn();return;}
   if(!e.target.closest('#gwarn'))return;
+  if(e.target.closest('#spgate, #splegal'))return;
   e.stopPropagation();
-  if(e.target===document.getElementById('gwarn')||e.target.closest('[data-gw-close]')){closeGuestWarn();const u=document.getElementById('spuser');if(u)u.focus();return;}
+  if(e.target===document.getElementById('gwarn')||e.target.closest('[data-gw-close]')){closeGuestWarn();return;}
   if(e.target.closest('[data-gw-copy]')){const i=document.getElementById('gw-code'),b=e.target.closest('[data-gw-copy]');
     (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>{i.select();document.execCommand('copy');}).finally(()=>{b.textContent='Copied';setTimeout(()=>{if(b.isConnected)b.textContent='Copy';},1500);});return;}
-  if(e.target.closest('[data-gw-play]')){closeGuestWarn();openGames();}
+  const a=e.target.closest('[data-gw-auth]');if(a){gwAuth(a.dataset.gwAuth==='up');}
 },true);
 document.addEventListener('keydown',e=>{const d=document.getElementById('gwarn');if(!d||d.hidden)return;if(e.key==='Escape'){e.stopPropagation();closeGuestWarn();}},true);
+/* ---------- moving guest progress into an account (signed in or up from the guest window) ----------
+   Nothing may be lost (owner, 2026-12-04). In order:
+   1. every guest save on this device is copied to sx-guest-bak:<code> (plain storage, not the evictable cache), and kept;
+   2. any device copy the server hasn't got is sent under the guest code (guestPush);
+   3. the server moves the guest's saves into the account (rpcRedeemGuest keeps the bigger save where both exist and
+      backs up the other, and backs up every guest save);
+   4. this device's copies follow under the account, the code is retired and a fresh one made.
+   Until the server answers, the request (sx-guest-move) stays on the device: a closed tab, a failed connection or a reload
+   tries again (every 20 s, and on the next page load) */
+const realKey=()=>!!passKey&&!/:0{64}$/.test(passKey);
+async function guestPush(g){
+  const pre='sx-gs:g'+g+':';const keys=[];
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(pre))keys.push(k);}}catch(_){}
+  for(const k of keys){const o=cJSON(k);if(!o||typeof o.d!=='string'||o.d===o.s)continue;const id=k.slice(pre.length);
+    const r=GS?await gsCall('rpcSaveGuestGame',g,id,o.d):await (await fetch('/api/guest/'+id+'?g='+g,{method:'POST',headers:{'Content-Type':'application/json'},body:o.d})).json();
+    if(r&&r.busy)throw new Error('busy');
+    if(r&&r.used)return;
+    try{localStorage.setItem(k,JSON.stringify({d:o.d,s:o.d}));}catch(_){}}
+}
+let gmvBusy=false,gmvT=0;
+async function guestMove(){
+  let g='';try{g=localStorage.getItem('sx-guest-move')||'';}catch(_){}
+  if(!GUEST_RE.test(g)||!realKey()||gmvBusy)return;
+  gmvBusy=true;clearTimeout(gmvT);
+  const again=()=>{gmvT=setTimeout(guestMove,20000);};
+  try{
+    const pre='sx-gs:g'+g+':',bak={};
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(pre)){const o=cJSON(k);if(o&&typeof o.d==='string')bak[k.slice(pre.length)]=o.d;}}}catch(_){}
+    if(Object.keys(bak).length){try{const old=JSON.parse(localStorage.getItem('sx-guest-bak:'+g)||'{}');localStorage.setItem('sx-guest-bak:'+g,JSON.stringify(Object.assign(old,bak)));}catch(_){}}
+    await guestPush(g);
+    const r=await redeemGuest(g);
+    if(r&&r.ok){
+      const name=passKey.split(':')[0];
+      (r.took||r.games||[]).forEach(id=>{if(typeof bak[id]==='string')gsDevPutFor(name,id,bak[id]);});
+      try{localStorage.removeItem('sx-guest-move');if(localStorage.getItem('sx-guest')===g)newGuestId();}catch(_){}
+      const n=(r.games||[]).length;if(n)gmvToast('Your guest progress for '+n+(n===1?' game is':' games is')+' now in your account');
+    }else if(r&&/^(none|used|bad)$/.test(r.error||'')){try{localStorage.removeItem('sx-guest-move');}catch(_){}}
+    else again();
+  }catch(_){again();}
+  finally{gmvBusy=false;}
+}
+function gsDevPutFor(name,id,d){try{cPut('sx-gs:'+name+':'+id,JSON.stringify({d,s:d}));}catch(_){}}
+function gmvToast(text){let t=document.getElementById('undo-toast');if(t)t.remove();
+  t=document.createElement('div');t.id='undo-toast';t.className='undo-toast';t.setAttribute('role','status');t.textContent=text;
+  document.body.appendChild(t);setTimeout(()=>{if(t.isConnected)t.remove();},8000);}
+setTimeout(guestMove,3000);
 /* ---------- administration page: administrators (red) and moderators (green), recent sign-ups, game testing mode (game admins),
    and suggestions and bug reports (administrators; the server checks) ---------- */
 let RL=null,RLS=null,rlSK='all';
@@ -16334,39 +16401,41 @@ function gmStatsLoad(){
   gsCall('rpcGameStats',passKey||'').then(o=>{GSTAT=(o&&o.top)||[];try{sessionStorage.setItem('sx-gstat',JSON.stringify({t:Date.now(),top:GSTAT}));}catch(_){}
     const g=document.getElementById('games');if(g&&!g.hidden&&g.querySelector('.gm-pick'))gmRenderPick();if(state.view==='home')renderHome();}).catch(()=>{});
 }
-/* a pinned Featured game: shown for its week, then the daily pick takes over again */
-const FEAT_PIN={ids:['squawk','bidgeon','haunt'],until:Date.parse('2026-12-08T05:00:00Z')};
-/* the pinned games still in date and playable, in pin order */
-function featPins(list){return FEAT_PIN&&Date.now()<FEAT_PIN.until?FEAT_PIN.ids.map(id=>list.find(y=>y.id===id)).filter(x=>x&&!gameLocked(x)):[];}
+/* the pinned Featured slot: Squawk and Ghoul take turns, one a day (the day turning over at midnight Eastern); the other
+   Featured slot is the rotating daily pick, which never picks either of them (owner, 2026-12-04) */
+const FEAT_PIN={ids:['squawk','haunt']};
+const featDay=()=>Math.floor(Date.parse(new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}))/864e5);
+/* today's pinned game (or the other one when today's can't be played), as a list of one */
+function featPins(list){const ok=FEAT_PIN.ids.map(id=>list.find(y=>y.id===id)).filter(x=>x&&!gameLocked(x));if(!ok.length)return [];
+  const want=FEAT_PIN.ids[featDay()%FEAT_PIN.ids.length];return [ok.find(x=>x.id===want)||ok[0]];}
 function gmFeatured(list){
   const pins=featPins(list);if(pins.length)return pins[0];
   const key=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});let n=0;for(const c of key)n=(n*31+c.charCodeAt(0))>>>0;
   let pool=list.filter(x=>!gameLocked(x)&&GAME_THUMB[x.id]);if(!pool.length)pool=list.filter(x=>!gameLocked(x));
   return pool.length?pool[n%pool.length]:null;
 }
-/* the rotating Featured: one pick a day (Lander today), never the pinned game */
+/* the rotating Featured: one pick a day, never Squawk or Ghoul (they have the pinned slot) */
 const FEAT_ROT_TODAY={'2026-11-18':'lander'};
 function gmRotating(list,pin){
   const key=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
   const forced=FEAT_ROT_TODAY[key]&&list.find(x=>x.id===FEAT_ROT_TODAY[key]);if(forced&&!(pin&&pin.id===forced.id))return forced;
   let n=0;for(const c of key)n=(n*31+c.charCodeAt(0))>>>0;
-  let pool=list.filter(x=>!gameLocked(x)&&GAME_THUMB[x.id]&&!(pin&&pin.id===x.id));if(!pool.length)pool=list.filter(x=>!(pin&&pin.id===x.id));
+  const out=x=>(pin&&pin.id===x.id)||FEAT_PIN.ids.includes(x.id);
+  let pool=list.filter(x=>!gameLocked(x)&&GAME_THUMB[x.id]&&!out(x));if(!pool.length)pool=list.filter(x=>!out(x));
   return pool.length?pool[n%pool.length]:null;
 }
 function gmFeatTiles(list,tile){
-  const f=gmFeatured(list),out=[];
+  /* the same two Featured games as Home (today's Squawk or Ghoul, and the rotating pick), then Most played; Last played
+     joins when the box (made for three) has room */
+  const f=gmFeatured(list),rot=gmRotating(list,f),out=[];
   const big=(x,label)=>tile(x).replace(/^<button[^>]*>/,m=>m+gmStar(x)).replace('class="gm-tile','class="gm-tile gm-feat').replace(/<\/button>$/,`<span class="gm-flag">${label}</span></button>`);
-  /* while several games are pinned, the box shows all of them as Featured (three at most, the size the box is made for) */
-  const pins=featPins(list);
-  if(pins.length>1)return `<div class="gm-hot gm-hot${Math.min(3,pins.length)}"><div class="gm-hotg">${pins.slice(0,3).map(x=>big(x,'Featured')).join('')}</div></div>`;
   if(f)out.push(big(f,'Featured'));
-  const top=(GSTAT||[]).map(r=>list.find(x=>x.id===r.id)).find(x=>x&&(!f||x.id!==f.id));
-  if(top)out.push(big(top,'Most played'));
-  /* the game this account played last gets a box like the other two */
-  const lg=state.settings&&state.settings.lastGame,lx=lg&&list.find(x=>x.id===lg),taken=new Set([f&&f.id,top&&top.id]);
-  const last=lx&&!taken.has(lx.id)?[big(lx,'Last played')]:[];
-  /* one box with Featured, Most played and (when it is another game) Last played, side by side and the same size */
-  const all=out.concat(last);
+  if(rot)out.push(big(rot,'Featured'));
+  const taken=new Set([f&&f.id,rot&&rot.id]);
+  const top=(GSTAT||[]).map(r=>list.find(x=>x.id===r.id)).find(x=>x&&!taken.has(x.id));
+  if(top){out.push(big(top,'Most played'));taken.add(top.id);}
+  const lg=state.settings&&state.settings.lastGame,lx=lg&&list.find(x=>x.id===lg);
+  const all=out.concat(lx&&!taken.has(lx.id)&&out.length<3?[big(lx,'Last played')]:[]);
   return all.length?`<div class="gm-hot gm-hot${all.length}"><div class="gm-hotg">${all.join('')}</div></div>`:'';
 }
 function gmRenderPick(){
