@@ -7984,6 +7984,8 @@ const sisU=u=>SX.sisterUrl(u,{profegpt:SITES.profegpt.replace(/\/$/,''),interpre
 function siteLinks(r){(r||document).querySelectorAll('a[data-site]').forEach(a=>{if(SITES[a.dataset.site])a.href=SITES[a.dataset.site];});}
 /* Departed is a game: the game-free build leaves it out of the site menus */
 if(SAFE)document.querySelectorAll('a[data-site="departed"],a[data-site="jamborine"],a[data-site="squawk"],a[data-site="ghoul"],a[data-site="bidgeon"],a[data-site="crossing"]').forEach(a=>a.remove());
+/* the game-free copy: the login page's menu holds only Games there, so it doesn't show at all */
+if(SAFE){const mw=document.querySelector('#splash .sp-mwrap');if(mw)mw.style.display='none';}
 artFill(document);siteLinks(document);{const sa=document.querySelector('#splash .sp-art');if(sa)sa.innerHTML=heroArt();}
 const LOCAL_ORIGIN='http:'+SLASH2+'localhost:8741';
 /* Schoology screenshots for the iCal link steps (Your Classes and the Guide), redrawn as vector art so they stay sharp at any width */
