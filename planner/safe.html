@@ -14219,12 +14219,14 @@ function openLegal(kind){
   const d=document.getElementById('docs'),priv=kind==='privacy',tpl=document.getElementById(priv?'privacy-tpl':'terms-tpl');if(!d||!tpl)return;
   if(!d.hidden)closeDocs();
   d.innerHTML=`<div class="docs-in"><button class="hbtn navbtn res-x" data-docs-close title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="res-head"><div class="rh-text"><span class="rh-art">${art('guide')}</span><span class="rc">Saxon Planner</span><span class="rt">${priv?'Privacy Policy':'Terms and Conditions'}</span></div></div><div class="docs-body"><nav class="docs-toc" aria-label="Contents"></nav><div class="rdoc udoc">${tpl.innerHTML}</div></div></div>`;
-  docsToc(d);d.dataset.legal='1';openDocs();
+  /* the page remembers it holds Terms or Privacy as data-legal-page: not data-legal, which marks the buttons that open
+     them (a click anywhere inside the page used to count as one of those buttons and rebuilt it from the top) */
+  docsToc(d);d.dataset.legalPage='1';openDocs();
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(!b)return;e.preventDefault();e.stopPropagation();openLegal(b.dataset.legal);},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(!b||!/^(terms|privacy)$/.test(b.dataset.legal))return;e.preventDefault();e.stopPropagation();openLegal(b.dataset.legal);},true);
 function closeDocs(){
   const d=document.getElementById('docs');if(d.hidden)return;d.hidden=true;
-  if(d.dataset.legal){delete d.dataset.legal;d.innerHTML='';}
+  if(d.dataset.legalPage){delete d.dataset.legalPage;d.innerHTML='';}
   document.documentElement.classList.remove('docs-open');if(typeof pgTabs==='function')pgTabs();
   const w=document.querySelector('.wrap');if(w)w.inert=false;
   if(docsFocus&&docsFocus.isConnected&&docsFocus.focus)docsFocus.focus({preventScroll:true});docsFocus=null;
