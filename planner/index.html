@@ -86,7 +86,19 @@ var relay=function(k){var order=RELAYS.slice(rPref).concat(RELAYS.slice(0,rPref)
 var direct=function(url){return post(url).then(function(o){rtc('direct');return o;});};
 var send=function(url,k){if(!RELAYS.length)return direct(url);if(viaRelay){rtb();return relay(k).catch(function(){return direct(url);});}
   return direct(url).catch(function(e){if(e&&e.name==='AbortError')throw e;rtb();return relay(k);});};
-var first=AUTH&&AUTH_FNS[name]?send(AUTH,'a').catch(function(e){if(MAIN_TOO[name])return send(API,'m');throw e;}):send(API,'m');
+/* the calendar feed (rpcIcalFeed) is answered by the relays themselves (relay/ical.js), so it tries them before Apps
+   Script: each relay's own address (6 s each), then through translate.goog, then the usual roads to the backend, which
+   can fetch it too. It starts at the road that answered last time (sx-ical-road), so a school network skips the blocked ones */
+var feed=function(){var urls=RELAYS.filter(function(u){return u.charAt(0)!=='@';}),tg=RELAYS.filter(function(u){return u.slice(0,4)==='@tg:';});
+  var roads=urls.map(function(u){return function(){var c=new AbortController(),t=setTimeout(function(){c.abort();},6000);
+      return fetch(u+'/m',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,signal:c.signal}).then(function(r){clearTimeout(t);return r.json();},function(e){clearTimeout(t);throw e;});};})
+    .concat(tg.map(function(u){return function(){return tgSend('m',u.slice(4));};}));
+  var start=0;try{start=Math.min(+localStorage.getItem('sx-ical-road')||0,roads.length);}catch(_){}
+  var order=roads.slice(start).concat(roads.slice(0,start)),i=0;
+  var next=function(){if(i>=order.length)return send(API,'m');var at=i++;
+    return order[at]().then(function(o){if(!o||!o.ok)throw new Error('road');try{localStorage.setItem('sx-ical-road',String((start+at)%roads.length));}catch(_){}rtc('feed');return o;}).catch(next);};
+  return next();};
+var first=name==='rpcIcalFeed'?feed():AUTH&&AUTH_FNS[name]?send(AUTH,'a').catch(function(e){if(MAIN_TOO[name])return send(API,'m');throw e;}):send(API,'m');
 first.then(function(o){if(o&&o.ok){if(ok)ok(o.result);}else if(fail)fail(new Error(o&&o.error||'failed'));})
 .catch(function(e){if(fail)fail(e);});};
 /* instant sign-in: a call made before the server's answer carries the placeholder token (SX_TP); it waits for the real one */
@@ -8615,6 +8627,8 @@ const GS=typeof google!=='undefined'&&google.script&&google.script.run;
 /* the session token (per computer, until Log out) authenticates every data call */
 const TOKEN_RE=/^[a-z0-9_.-]{3,24}:[0-9a-f]{64}$/;
 let passKey=getToken();
+/* the calendar resync's copy of the account and whether one is running (icalRun, icalAuto in 11-suggestions-and-account.js) */
+let ICAL_BASE=null,icalBusy=false;
 const gsRun=(fn,arg,key)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](key===undefined?passKey:key,arg));
 /* reads (never writes): a request Google never answers is dropped after 8 s and asked once more, so a page can't wait forever on one stuck call */
 const gsRead=(fn,arg,key)=>{const once=()=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),8000);gsRun(fn,arg,key).then(v=>{clearTimeout(t);res(v);},e=>{clearTimeout(t);rej(e);});});
@@ -8768,6 +8782,8 @@ async function apiRaw(path,opts){
     if(path==='/api/sync-request')return gsRun('rpcRequestSync');
     if(path==='/api/calcmap')return gsRun('rpcSaveCalcmap',body);
     if(path==='/api/ical-import')return gsRun('rpcImportIcal',body);
+    if(path==='/api/ical-feed')return gsRun('rpcIcalFeed',body);
+    if(path==='/api/ical-apply')return gsRun('rpcApplyIcal',body);
     if(path==='/api/logout')return gsRun('rpcLogout');
     if(path==='/api/social')return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).rpcSocial(passKey,body.op,body.args));
     if(path==='/api/review')return gsRun('rpcReview',body);
@@ -9028,7 +9044,7 @@ async function loadData(pre){
     /* nothing changed since the last load: the server only says so */
     if(d&&d.same){if(d.rt&&!RT_INFO)try{rtStart(d.rt);}catch(_){}   /* the realtime ticket came with the reply: no separate ticket call */
       if(state.user&&'mpLock' in d){const was=mpLocked();state.user.mpLock=!!d.mpLock;state.user.mpUnlocked=d.mpUnlocked!==false;
-      if(was!==mpLocked()){const g=document.getElementById('games');if(g&&!g.hidden&&g.querySelector('.gm-pick'))gmRenderPick();}}return true;}
+      if(was!==mpLocked()){const g=document.getElementById('games');if(g&&!g.hidden&&g.querySelector('.gm-pick'))gmRenderPick();}}setTimeout(icalAuto,0);return true;}
     /* someone is typing in a box or has a menu open: load again once they're done, so nothing is redrawn under them */
     if(!pre&&uiBusy()){await uiIdle();return loadData();}
     /* a change was sent while this was loading: this copy may be from before it, so wait and load again */
@@ -9037,6 +9053,8 @@ async function loadData(pre){
     if(d.__v){if(pageV===null)pageV=d.__v;else if(pageV!==d.__v){location.reload();return;}}
     applyData(d);
     dcSave();
+    /* landed on a schoolwork page (or came back to one): the 30-minute calendar resync */
+    setTimeout(icalAuto,0);
   }catch(e){
     if(/auth/.test(String(e&&e.message||e))){authLost();return false;}
     render();return false;
@@ -9062,6 +9080,8 @@ function applyData(d,cached){
     setTimeout(weekSweep,0);
     state.events=Object.values(d.events||{});
     const st=d.settings||{};
+    /* what the calendar resync tries an import on before asking the server (icalRun): the account as the server keeps it */
+    ICAL_BASE={tasks:d.tasks||{},events:d.events||{},removed:d.removed||{},courses:st.courses||[],icalAt:+d.icalAt||0};
     COURSES=(st.courses||[]).map(c=>({id:c.id,name:c.name,abbr:c.abbr||makeAbbr(c.name),raw:c.raw||'',keys:c.keys||[],fresh:!!c.fresh}));
     settingsLoaded=true;
     /* classes the calendar import just created get their proper names here */
@@ -9099,7 +9119,7 @@ function applyData(d,cached){
     /* onboarding left half way on this device, or a new account's first visit */
     obResume();
     /* spinning resync button until the watcher finishes a requested sync */
-    state.syncPending=GS?!!state.hostedSync:!!(d.syncRequested&&(!d.syncedAt||d.syncedAt<d.syncRequested));
+    state.syncPending=GS?!!(state.hostedSync||icalBusy):!!(d.syncRequested&&(!d.syncedAt||d.syncedAt<d.syncRequested));
     clearTimeout(syncPollT);
     if(state.syncPending)syncPollT=setTimeout(loadData,jit(15000));
   }
@@ -10904,6 +10924,7 @@ document.getElementById('tabs').addEventListener('click',e=>{
   if(state.view==='calendar')state.calView='month';
   try{localStorage.setItem('sx-tab',state.view);}catch(_){}
   render();
+  icalAuto();
 });
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-theme-toggle]')){
@@ -15735,21 +15756,66 @@ async function logOut(){
   /* the overlays close once the bars and the login page's background cover the screen, so nothing jumps before that */
   await splashLeave(out,()=>{logOutClose();setToken('');state.user=null;resetAccountState();render();});
 }
+/* ---------- calendar resync, with as little Apps Script time as possible ----------
+   The feed is fetched by a relay (relay/ical.js: the hosted page's ladder tries the relays first and the backend last), which
+   sends back only the events in the import window. The page tries the import on its own copy of the account (shared.js
+   SX.importIcal, the same code the server runs): nothing new, and the backend is never called. Only when something is new do
+   those events go to rpcApplyIcal, one save that answers with the account's data (no second call to load it). The local
+   server (no google.script.run) and a feed no road could fetch use the old one-call import (rpcImportIcal).
+   Automatic: entering Courses, Calendar, Assignments or To-Do resyncs when the last resync was 30 minutes or more ago
+   (on this device, or icalAt on the server); the resync buttons spin while it runs, as for a pressed one. */
+const ICAL_VIEWS={courses:1,calendar:1,assignments:1,tasks:1},ICAL_EVERY=30*60000;
+const icalKey=()=>'sx-ical-at|'+((state.user&&state.user.name)||'');
+const icalLast=()=>{let t=0;try{t=+localStorage.getItem(icalKey())||0;}catch(_){}return Math.max(t,(ICAL_BASE&&ICAL_BASE.icalAt)||0);};
+const icalStamp=()=>{try{localStorage.setItem(icalKey(),String(Date.now()));}catch(_){}};
+/* the import window in New York days, as the server's icalWindow_: Monday of this week to Sunday of next, tests 28 days out */
+function icalWin(){
+  const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+  const now=Date.now(),wd=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short'}).format(now);
+  const back=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(wd);
+  const at=n=>day(new Date(now+n*864e5));
+  return {from:at(-back),until:at(13-back),today:at(0),exam:at(SX.EXAM_DAYS)};
+}
+/* one resync of the calendar feed: {added, events, created} or {same:true}; throws when Schoology couldn't be reached */
+async function icalRun(){
+  if(!GS||!ICAL_BASE)return api('/api/ical-import',{method:'POST',body:'{}'});
+  const w=icalWin();
+  let ev=null;
+  try{const r=await api('/api/ical-feed',{method:'POST',body:JSON.stringify({u:state.settings.ical,f:w.from,t:w.exam})});ev=r&&Array.isArray(r.ev)?r.ev:null;}catch(_){ev=null;}
+  if(!ev)return api('/api/ical-import',{method:'POST',body:'{}'});
+  /* the import tried on a copy: only the parts it reads and writes */
+  const copy=JSON.parse(JSON.stringify({tasks:ICAL_BASE.tasks,events:ICAL_BASE.events,removed:ICAL_BASE.removed,settings:{courses:ICAL_BASE.courses}}));
+  const n=SX.importIcal(copy,ev,{from:w.from,until:w.until,today:w.today,newId:()=>'try'+Math.random().toString(36).slice(2)});
+  icalStamp();
+  if(!n.added&&!n.events&&!n.created)return {same:true,added:0,events:0};
+  const r=await api('/api/ical-apply',{method:'POST',body:JSON.stringify({ev})});
+  if(r&&r.data){applyData(r.data);dcSave();render();}
+  return r;
+}
+/* entering a schoolwork page: resync if it has been 30 minutes */
+function icalAuto(){
+  if(!ICAL_VIEWS[state.view]||!state.settings.ical||!passKey||icalBusy||state.syncPending||state.hostedSync)return;
+  if(Date.now()-icalLast()<ICAL_EVERY)return;
+  icalStamp();icalBusy=true;state.syncPending=true;render();
+  icalRun().then(r=>{icalBusy=false;state.syncPending=false;render();
+    const k=(Number(r&&r.added)||0)+(Number(r&&r.events)||0);if(k)noteToast('Synced '+k+' new item'+(k===1?'':'s')+' from Schoology');},
+    ()=>{icalBusy=false;state.syncPending=false;render();});
+}
 /* resync: the account's Schoology calendar feed, plus the Claude deep sync for the owner */
 async function resync(){
-  if(state.syncPending||state.hostedSync)return;
+  if(state.syncPending||state.hostedSync||icalBusy)return;
   state.syncPending=true;render();
   /* runs in the background: only the button spins, and a note says how it went */
   let res=null,bad=false;
-  if(state.settings.ical){try{res=await api('/api/ical-import',{method:'POST',body:'{}'});}catch(e){bad=true;console.warn('calendar import failed',e);}}
+  if(state.settings.ical){icalBusy=true;try{res=await icalRun();}catch(e){bad=true;console.warn('calendar import failed',e);}icalBusy=false;}
   if(state.user&&state.user.owner){
     if(GS){hostedDeepSync();return;}
     try{await api('/api/sync-request',{method:'POST',body:'{}'});}catch(_){}
     clearTimeout(syncPollT);syncPollT=setTimeout(loadData,jit(15000));return;
   }
   state.syncPending=false;
-  if(res&&!(Number(res.added)||Number(res.events)||(res.created&&(res.created.length||Number(res.created))))){render();noteToast('Schoology is up to date');return;}
-  await loadData();
+  if(res&&(res.same||!(Number(res.added)||Number(res.events)||(res.created&&(res.created.length||Number(res.created)))))){render();noteToast('Schoology is up to date');return;}
+  if(!(res&&res.data))await loadData();else render();
   if(state.settings.ical)noteToast(bad?'Couldn\'t reach Schoology, try again':(n=>n?'Synced '+n+' new item'+(n===1?'':'s')+' from Schoology':'Schoology is up to date')((Number(res&&res.added)||0)+(Number(res&&res.events)||0)));
 }
 document.addEventListener('input',e=>{if(e.target.id==='res-q'){state.resQ=e.target.value;render();}
