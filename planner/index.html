@@ -1644,7 +1644,9 @@ html.home-on body::before{opacity:1}
 @keyframes gmbar{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
 
 /* ---------- resources ---------- */
-.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;align-items:stretch}
+/* Cards sit at the top of their row at their own height: a class with no resources is a plain empty card (its name, then
+   Add resource), not stretched with a blank band to match the tallest card; the row's spare height falls below it. */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;align-items:start}
 .res-card{background:var(--panel);display:flex;flex-direction:column}
 .res-card .chd{padding:11px 10px 11px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
 .res-card .chd .nm{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;min-width:0;line-height:1.3}
