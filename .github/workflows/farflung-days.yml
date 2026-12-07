@@ -1,0 +1,25 @@
+# Copies Farflung's daily puzzles (farflung.game/days/1) into farflung/days/1 every 3 hours so the planner's copy never
+# runs out; jsDelivr's @main copy is purged after a change (games/farflung.html reads days from @main).
+name: farflung-days
+on:
+  schedule: [{ cron: '17 */3 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          d=farflung/days/1; mkdir -p $d
+          curl -sf https://farflung.game/days/1/index.json -o /tmp/i.json && python3 -c "import json;json.load(open('/tmp/i.json'))" && cp /tmp/i.json $d/index.json
+          curl -sf https://farflung.game/days/1/practice.json -o /tmp/p.json && python3 -c "import json;json.load(open('/tmp/p.json'))" && cp /tmp/p.json $d/practice.json || true
+          for day in $(python3 -c "import json;print(' '.join(json.load(open('$d/index.json'))['days']))"); do
+            [ -f $d/$day.json ] && continue
+            curl -sf https://farflung.game/days/1/$day.json -o /tmp/d.json && python3 -c "import json;json.load(open('/tmp/d.json'))" && cp /tmp/d.json $d/$day.json || true
+          done
+          git config user.name farflung-days-bot; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add farflung/days
+          if git commit -q -m "Farflung: daily puzzles $(date -u +%F)"; then git pull -q --rebase && git push -q
+            for f in index.json $(date -u +%F).json; do curl -s https://purge.jsdelivr.net/gh/yuzhe-chen/saxon-live@main/farflung/days/1/$f >/dev/null; done; fi
