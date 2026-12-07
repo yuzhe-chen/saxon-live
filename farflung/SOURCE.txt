@@ -1,0 +1,2 @@
+Daily puzzle files for the planner's Farflung copy (games/farflung.html sends its days/ requests here), copied from farflung.game on 2026-12-07.
+The game itself is in saxon-arcade (farflung/). Refresh by copying farflung.game/days/1/index.json and the day files it lists.
