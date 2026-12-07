@@ -36,8 +36,12 @@
 		}
 		// if a language different than english requested, load all translations
 		if(lang && lang != 'en'){
-			document.write('<script src="lang/'+lang+'/strings.js"><\/script>');
-			document.write('<link rel="stylesheet" type="text/css" href="lang/'+lang+'/main.css" \/>');
+			var langScript = document.createElement('script');
+			langScript.src = 'lang/'+lang+'/strings.js';
+			document.head.appendChild(langScript);
+			var langCss = document.createElement('link');
+			langCss.rel = 'stylesheet'; langCss.type = 'text/css'; langCss.href = 'lang/'+lang+'/main.css';
+			document.head.appendChild(langCss);
 		}
 	</script>
 	
@@ -88,7 +92,7 @@
 </head>
 <body>
 	<div id="wrapper">
-		<div id="saveNotify"><script>document.write(_("saved."));</script></div>
+		<div id="saveNotify">saved.</div><script>document.getElementById("saveNotify").textContent = _("saved.");</script>
 		<div id="content">
 			<div id="outerSlider">
 				<div id="main">
