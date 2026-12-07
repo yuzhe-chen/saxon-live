@@ -4271,16 +4271,16 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
 }
 /* no eyebrow styling on the date above the title (vibe-code checklist) */
 .hm-kicker,#splash .sp-kicker{text-transform:none!important;letter-spacing:0!important;margin-right:0!important}
-/* ---------- the 500 members recap (2026-12-06): eight screens in one large popup, opened once on Home with confetti and
-   again from the round party popper button in Home's corner (page/js/18-recap.js). Planner tokens only; spacing on the
+/* ---------- the 500 members recap (2026-12-06): eight screens in one large popup, opened from the
+   round party popper button in Home's corner, which pops in once with confetti (page/js/18-recap.js). Planner tokens only; spacing on the
    4px scale; radii --r (16) for boxes and pictures, 8 for bars, round for the rank badge and the button.
    Type: hero 144px (80px on phones), display 32px, text 17px, small 15px, buttons the planner's own ---------- */
-/* the corner button: Home only, signed in; it pops in once when it first appears */
+/* the corner button: Home only, signed in; it pops in once when it first appears. It holds the party popper emoji */
 .rc-fab{position:fixed;right:var(--gut);bottom:24px;z-index:20;width:56px;height:56px;padding:0;border-radius:50%;cursor:pointer;
   background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;display:flex;align-items:center;justify-content:center}
 .rc-fab.pop{animation:rc-pop .4s cubic-bezier(.3,1.6,.6,1) backwards}
 .rc-fab[hidden]{display:none}
-.rc-fab svg{width:40px;height:40px;display:block}
+.rc-fab span{display:block;font-size:32px;line-height:1}
 .rc-fab:hover{background:var(--panel2)}
 .rc-fab:active{transform:translateY(2px);border-bottom-width:2px;margin-bottom:-2px}
 @media (prefers-reduced-motion:reduce){.rc-fab.pop{animation:none}}
@@ -4396,7 +4396,9 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
 .rc-ty1{margin:24px 0 0;font:600 32px/1.2 var(--display);color:var(--fg)}
 .rc-ty2{margin:16px 0 0;font:700 17px/1.5 var(--font-ui);color:var(--fg2)}
 .rc-ty2+.rc-ty2{margin-top:4px}
-.rc-confetti{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:80;pointer-events:none}
+/* confetti bits: each is moved by its own transform animation from the top left corner; hidden until it starts */
+.rc-confetti{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;contain:strict}
+.rc-confetti i{position:absolute;left:0;top:0;opacity:0}
 
 /* changing screens: the new one slides in once from the side it came from */
 .rc-body.rc-in{animation:rc-in .22s ease-out}
@@ -8116,8 +8118,6 @@ graph:'<rect x="10" y="14" width="76" height="70" rx="12" fill="#e5e5e5"/><rect 
   '<path d="M22 24v46h54" fill="none" stroke="#afafaf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+
   '<path d="M26 62c10-30 18-34 26-14s14 18 22-22" fill="none" stroke="#4b9af3" stroke-width="6" stroke-linecap="round"/>'+
   '<circle cx="74" cy="26" r="6" fill="#1cb0f6"/><circle cx="40" cy="38" r="5" fill="#ff4b4b"/>',
-/* the party popper (the 500 members recap button on Home) */
-popper:'<path d="M44 46C44 34 52 26 52 14" fill="none" stroke="#58a700" stroke-width="6" stroke-linecap="round" transform="translate(0 2)"/><path d="M44 46C44 34 52 26 52 14" fill="none" stroke="#58cc02" stroke-width="6" stroke-linecap="round"/><path d="M52 50C58 38 70 42 72 30S82 18 88 20" fill="none" stroke="#1899d6" stroke-width="6" stroke-linecap="round" transform="translate(0 2)"/><path d="M52 50C58 38 70 42 72 30S82 18 88 20" fill="none" stroke="#1cb0f6" stroke-width="6" stroke-linecap="round"/><path d="M56 58C66 56 74 64 86 60" fill="none" stroke="#a568cc" stroke-width="6" stroke-linecap="round" transform="translate(0 2)"/><path d="M56 58C66 56 74 64 86 60" fill="none" stroke="#ce82ff" stroke-width="6" stroke-linecap="round"/><rect x="62" y="8" width="8" height="8" rx="2" fill="#ff4b4b" transform="rotate(20 66 12)"/><circle cx="82" cy="38" r="4.5" fill="#ffc800"/><rect x="76" y="72" width="8" height="8" rx="2" fill="#ffc800" transform="rotate(-25 80 76)"/><circle cx="34" cy="22" r="4" fill="#1cb0f6"/><circle cx="64" cy="26" r="3.5" fill="#ff9600"/><g transform="translate(36 62) rotate(45)"><path d="M-16 -12L16 -12L0 34Z" fill="#e5a400" transform="translate(0 3)"/><path d="M-16 -12L16 -12L0 34Z" fill="#ffc800"/><path d="M0 -12L16 -12L0 34Z" fill="#e5a400"/><path d="M-12.7 -2.5L12.7 -2.5L10.3 4.5L-10.3 4.5Z" fill="#ff4b4b"/><path d="M0 -2.5L12.7 -2.5L10.3 4.5L0 4.5Z" fill="#ea2b2b"/><path d="M-7.7 12L7.7 12L5.9 17L-5.9 17Z" fill="#ff4b4b"/><path d="M0 12L7.7 12L5.9 17L0 17Z" fill="#ea2b2b"/><ellipse cx="0" cy="-12" rx="16" ry="5" fill="#ff9600"/><ellipse cx="0" cy="-12" rx="12" ry="3" fill="#a568cc"/></g>',
 speaker:'<rect x="18" y="12" width="60" height="80" rx="14" fill="#e08600"/><rect x="18" y="8" width="60" height="80" rx="14" fill="#ff9600"/><circle cx="48" cy="30" r="10" fill="#4b4b4b"/><circle cx="48" cy="30" r="4" fill="#777"/><circle cx="48" cy="62" r="18" fill="#4b4b4b"/><circle cx="48" cy="62" r="8" fill="#777"/><circle cx="44" cy="58" r="3" fill="#afafaf"/>',
 logo:'<g transform="rotate(-10 48 50)"><rect x="26" y="18" width="54" height="70" rx="8" fill="#AFAFAF"/><rect x="24" y="15" width="54" height="69" rx="8" fill="#FFFFFF"/><rect x="71" y="26" width="6" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="71" y="39" width="6" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="71" y="52" width="6" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="71" y="65" width="6" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="30" y="81.5" width="38" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="20" y="12" width="54" height="66" rx="8" fill="#1CB0F6"/><rect x="20" y="12" width="12" height="66" rx="6" fill="#1899D6"/><rect x="28" y="12" width="4" height="66" fill="#1899D6"/><rect x="39" y="26" width="28" height="18" rx="5" fill="#FFFFFF"/><rect x="44" y="31" width="18" height="3.4" rx="1.7" fill="#1CB0F6"/><rect x="44" y="37" width="12" height="3.4" rx="1.7" fill="#1CB0F6"/><path d="M56 76L64 76L64 91Q64 92 63.3 91.3L60.7 88.7Q60 88 59.3 88.7L56.7 91.3Q56 92 56 91Z" fill="#FF4B4B"/></g>'
 };
@@ -17832,9 +17832,10 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Home'||e.key==='End'){e.preventDefault();items[e.key==='Home'?0:items.length-1].focus();}
 },true);
 MENUS.push({open:()=>!!document.querySelector('.xdd.on'),keep:['.xdd'],close:()=>{xddCloseAll();}});
-/* ---------- 500 members recap, the script (2026-12-06): eight screens in one large popup. It opens once per account, with
-   confetti, the first time Home shows after this update (signing in or any other way), never for a brand new account, and
-   again from the round party popper button in Home's corner. The numbers are fixed, as of the day the planner passed 500
+/* ---------- 500 members recap, the script (2026-12-06): eight screens in one large popup, opened from the round party
+   popper button in Home's corner. Once per account, the first time Home shows after this update (signing in or any other
+   way) and only once the sign-in clock, the cards dropping in and any popup are done, the button pops in and confetti
+   bursts out of it; the recap itself never opens by itself. Never for a brand new account. The numbers are fixed, as of the day the planner passed 500
    members (pulled read-only from the Dashboard's totals; no names). The two top-10 screens count down from 10 to 1: each
    entry pops up in a card, fills its bar, then shrinks into its row. Next (or Right) during a countdown shows the whole
    list; the next press moves on. The game screens are left out of the game-free build and for players who hid Games.
@@ -17883,13 +17884,14 @@ function rcFxHTML(s){
   if(s.fx==='bounce')return s.arts.map(k=>`<span class="rc-tile">${art(k)}</span>`).join('');
   return '';
 }
-const rcFillHTML=(v,max)=>`<span class="rc-bar"><span class="rc-fill" style="--w:${(v/max*100).toFixed(1)}%"></span></span>`;
+/* from0: the card's bar starts empty (its fill animation runs after the card has popped up) */
+const rcFillHTML=(v,max,from0)=>`<span class="rc-bar"><span class="rc-fill" style="--w:${(v/max*100).toFixed(1)}%${from0?';transform:scaleX(0)':''}"></span></span>`;
 const rcListHTML=s=>{const max=s.rows[0].v;
   return `<h2 class="rc-t">${esc(s.title)}</h2><div class="rc-stage"><ol class="rc-list${s.thumbs?' th':''}">${s.rows.map(r=>
     `<li${r.rank===1?' class="top"':''}><span class="rc-rk">${r.rank}</span>${s.thumbs?`<img class="rc-th" alt="" src="${r.x}">`:''}<span class="rc-nm">${esc(r.k)}</span><span class="rc-ct">${rcNf(r.v)}</span>${rcFillHTML(r.v,max)}</li>`).join('')}</ol>
     <div class="rc-spot"><div class="rc-card" hidden></div></div></div>`;};
 const rcCardHTML=(s,r,max)=>`${s.thumbs&&r.x?`<img class="rc-cth" alt="" src="${r.x}">`:''}<span class="rc-badge">${r.rank}</span><span class="rc-cnm">${esc(r.k)}</span>
-  <div class="rc-cbar">${rcFillHTML(r.v,max)}<span class="rc-cct">0</span></div>`;
+  <div class="rc-cbar">${rcFillHTML(r.v,max,true)}<span class="rc-cct">0</span></div>`;
 const rcThanksHTML=()=>`<div class="rc-ty"><div class="rc-big">thank you</div><p class="rc-ty1">for getting Saxon Planner to 500 members.</p>
   <p class="rc-ty2">Every suggestion, bug report and invite made it better.</p><p class="rc-ty2">Here's to the next 500.</p></div>`;
 /* a number counts up once (the hero numbers, and each card's count while its bar fills) */
@@ -17927,7 +17929,7 @@ async function rcReveal(body,s,idx,my){
     await run(card,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:`scale(${first?1.08:1.04})`,offset:.7},{opacity:1,transform:'none'}],{duration:T.pop,easing:'ease-out'});
     if(!alive())return;
     rcCountTo(card.querySelector('.rc-cct'),r.v,T.bar,my);
-    await run(card.querySelector('.rc-fill'),[{transform:'scaleX(0)'},{transform:'none'}],{duration:T.bar,easing:'cubic-bezier(.2,.8,.2,1)'});
+    await run(card.querySelector('.rc-fill'),[{transform:'scaleX(0)'},{transform:'none'}],{duration:T.bar,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
     if(!alive())return;
     await rcSleep(T.hold);
     if(!alive())return;
@@ -17973,38 +17975,46 @@ function rcBounce(box,my){
   };
   requestAnimationFrame(step);
 }
-/* one burst of confetti from two bottom corners (of the popup, or of the screen), then a smaller second one; flat palette
-   colours, no loop. Answers a function that stops it */
-function rcConfetti(b){
+/* confetti: bursts of flat paper bits in the palette colours. Each bit's flight (thrown up, slowed by the air, pulled down,
+   then fluttering down slowly with a little sway) is worked out once and played as a transform animation, so the browser
+   moves the bits by itself and a busy page can't make them stutter. from: [{x,y,dir,n,lo,hi,v,dv,delay}]: dir -1 throws
+   left, 1 right; lo and hi are the spread in degrees from straight up; v and v+dv the speeds (pixels a frame on a
+   1280 by 800 screen; smaller screens throw shorter). Answers a function that stops it */
+function rcConfetti(from){
   if(rcCalm())return ()=>{};
-  const cv=document.createElement('canvas');cv.className='rc-confetti';document.body.appendChild(cv);
-  const dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
-  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
-  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
-  const css=getComputedStyle(document.documentElement);
-  const cols=['--blue','--green','--gold-hi','--red','--purple','--orange'].map(v=>css.getPropertyValue(v).trim()).filter(Boolean);
-  const P=[];
-  const burst=(x,y,dir,n)=>{for(let i=0;i<n;i++){const a=(-90+dir*(12+Math.random()*42))*Math.PI/180,v=13+Math.random()*11;
-    P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:7+Math.random()*6,h:11+Math.random()*8,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,f:Math.random()*6.3,vf:.08+Math.random()*.18,c:cols[(Math.random()*cols.length)|0]});}};
-  burst(b.left+24,b.bottom-24,1,110);burst(b.right-24,b.bottom-24,-1,110);
-  const t2=setTimeout(()=>{burst(b.left+24,b.bottom-24,1,50);burst(b.right-24,b.bottom-24,-1,50);},450);
-  let last=performance.now(),id=0;const t0=last;
-  const frame=t=>{
-    const dt=Math.min(2.5,(t-last)/16.7);last=t;ctx.clearRect(0,0,W,H);let live=0;
-    P.forEach(p=>{const drag=Math.pow(.985,dt);p.vx*=drag;p.vy=p.vy*drag+.34*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.f+=p.vf*dt;
-      if(p.y>H+40)return;live++;
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(1,Math.cos(p.f));ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
-    if((live||t-t0<600)&&t-t0<7000)id=requestAnimationFrame(frame);else cv.remove();
-  };
-  id=requestAnimationFrame(frame);
-  return ()=>{clearTimeout(t2);cancelAnimationFrame(id);cv.remove();};
+  const W=innerWidth,H=innerHeight,sx=Math.min(1.2,Math.max(.35,W/1280)),sy=Math.min(1.2,Math.max(.8,H/800));
+  const cols=['--blue','--green','--gold-hi','--red','--purple','--orange'],fl=[];
+  let html='',end=0;
+  from.forEach(o=>{for(let i=0;i<o.n;i++){
+    const a=(-90+o.dir*(o.lo+Math.random()*(o.hi-o.lo)))*Math.PI/180,v=o.v+Math.random()*o.dv;
+    let x=o.x,y=o.y,vx=Math.cos(a)*v*sx,vy=Math.sin(a)*v*sy,r=Math.random()*360,f=Math.random()*360,t=0;
+    const vr=(Math.random()-.5)*16,vf=5+Math.random()*10,fall=3+Math.random()*2.5,sw=.04+Math.random()*.05,ph=Math.random()*6.3,kf=[];
+    for(;;t++){
+      if(t%4===0){kf.push({opacity:1,transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg) rotateX(${f.toFixed(1)}deg)`});
+        if(y>H+40||t>=240)break;}
+      if(vy<fall){vx*=.985;vy=Math.min(fall,vy*.985+.34*sy);}else{vx*=.95;vy=fall;x+=Math.sin(t*sw+ph)*1.2;}
+      x+=vx;y+=vy;r+=vr;f+=vf;
+    }
+    if(y<=H+40)kf[kf.length-1].opacity=0;
+    const w=7+Math.random()*6,h=11+Math.random()*8,dur=t*1000/60,delay=o.delay||0;
+    fl.push([kf,{duration:dur,delay,easing:'linear',fill:'forwards'}]);end=Math.max(end,delay+dur);
+    html+=`<i style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;margin:${(-h/2).toFixed(1)}px 0 0 ${(-w/2).toFixed(1)}px;background:var(${cols[(Math.random()*cols.length)|0]})"></i>`;
+  }});
+  const box=document.createElement('div');box.className='rc-confetti';box.setAttribute('aria-hidden','true');box.innerHTML=html;
+  document.body.appendChild(box);
+  [...box.children].forEach((el,i)=>el.animate(fl[i][0],fl[i][1]));
+  const tm=setTimeout(()=>box.remove(),end+100);
+  return ()=>{clearTimeout(tm);box.remove();};
 }
 function rcThanks(body,my){
   const big=body.querySelector('.rc-big'),lines=body.querySelectorAll('.rc-ty1,.rc-ty2');
   if(rcCalm())return;
   big.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1.04)',offset:.7},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
   lines.forEach((p,i)=>p.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,delay:350+i*300,easing:'ease-out',fill:'backwards'}));
-  setTimeout(()=>{if(my===RC.epoch&&RC.ov)RC.confettiOff=rcConfetti(RC.ov.querySelector('.rc-box').getBoundingClientRect());},150);
+  /* from the popup's two bottom corners, thrown inwards */
+  setTimeout(()=>{if(my!==RC.epoch||!RC.ov)return;const b=RC.ov.querySelector('.rc-box').getBoundingClientRect(),y=b.bottom-24,s={lo:12,hi:54,v:13,dv:11};
+    RC.confettiOff=rcConfetti([{...s,x:b.left+24,y,dir:1,n:40},{...s,x:b.right-24,y,dir:-1,n:40},
+      {...s,x:b.left+24,y,dir:1,n:16,delay:450},{...s,x:b.right-24,y,dir:-1,n:16,delay:450}]);},150);
 }
 function rcPaint(dir){
   RC.epoch++;RC.revealing=false;cancelAnimationFrame(RC.raf);
@@ -18021,7 +18031,7 @@ function rcPaint(dir){
     if(RC.seen.has(RC.at)||rcCalm())body.querySelectorAll('.rc-list li').forEach(li=>li.classList.add('in'));
     else{RC.revealing=true;rcReveal(body,s,RC.at,my);}
   }else if(s.thanks)rcThanks(body,my);
-  else{rcCountTo(body.querySelector('.rc-big'),s.big,1100,my);if(s.fx==='bounce')requestAnimationFrame(()=>rcBounce(body.querySelector('.rc-fx'),my));}
+  else{rcCountTo(body.querySelector('.rc-big'),s.big,1100,my);if(s.fx==='bounce')requestAnimationFrame(()=>{const fx=my===RC.epoch&&body.querySelector('.rc-fx');if(fx)rcBounce(fx,my);});}
 }
 function rcGo(d){
   if(d>0&&RC.revealing)return rcFinishReveal();
@@ -18060,33 +18070,50 @@ function rcOpen(){
   document.addEventListener('keydown',rcKey,true);addEventListener('resize',rcOnResize);
   rcPaint(0);
 }
-/* the corner button: made once, shown on Home while signed in */
+/* the corner button: made once, shown on Home while signed in; the party popper emoji, as the owner chose */
 function rcFab(){
   if(RC.fab)return RC.fab;
   const b=document.createElement('button');b.type='button';b.className='rc-fab';b.hidden=true;
-  b.title='500 members recap';b.setAttribute('aria-label','500 members recap');b.innerHTML=art('popper');
+  b.title='500 members recap';b.setAttribute('aria-label','500 members recap');b.innerHTML='<span aria-hidden="true">\u{1F389}</span>';
   b.addEventListener('click',rcOpen);document.body.appendChild(b);
   return RC.fab=b;
 }
+const rcPop=fab=>{fab.dataset.popped='1';fab.classList.remove('pop');void fab.offsetWidth;fab.classList.add('pop');
+  fab.addEventListener('animationend',()=>fab.classList.remove('pop'),{once:true});};
+/* the account has had its confetti (or never gets it: a brand new account was marked seen at sign up, and its tutorial
+   comes first) */
+const rcDone=()=>settingsLoaded&&((state.settings.seenTips||[]).includes('recap')||!!window.SX_NEWACCT||!!state.settings.tutorialNew);
+/* Home is still: no sign-in clock or its colour, no splash, tour, meme, popup or Games, the tab in view, and nothing on the
+   page still moving (endless animations aside) */
+const rcStill=()=>!(PT||homeHold||document.hidden||document.documentElement.classList.contains('splash-on')||memeT||
+  document.querySelector('#spclock,#spcover,#splash:not(.gone),#meme,.qov,.gm-intro')||!document.getElementById('games').hidden||
+  (document.getAnimations?document.getAnimations():[]).some(a=>a.playState==='running'&&a.effect&&isFinite(a.effect.getComputedTiming().endTime)));
 /* called by render() for the page it shows (it can run before this part of the script has, hence the catch there and the
-   call at the end). On Home, once per account: confetti across the screen, then the recap. Not for a brand new account
-   (it was marked seen at sign up and its tutorial comes first), and not over the splash, a tour, the daily meme, Games or
-   another popup: then it waits for the next time Home shows */
+   call at the end). The button shows on Home; for an account that hasn't had the confetti it waits for that moment */
 function recapTick(v){
-  const fab=rcFab(),on=!!state.user&&v==='home'&&!state.setup;
+  const fab=rcFab(),on=!!state.user&&v==='home'&&!state.setup,show=on&&rcDone();
   /* it pops in the first time it shows, then just appears */
-  if(on&&fab.hidden&&!fab.dataset.popped){fab.dataset.popped='1';fab.classList.add('pop');fab.addEventListener('animationend',()=>fab.classList.remove('pop'),{once:true});}
-  fab.hidden=!on;
-  if(!on||RC.auto)return;
+  if(show&&fab.hidden&&!fab.dataset.popped)rcPop(fab);
+  fab.hidden=!show;
+  if(on&&!show&&!RC.auto){RC.auto=true;rcWait(0,0);}
+}
+/* checks Home 2.5 times a second (for up to two minutes): once it has been still for a moment and the browser is idle, the
+   button pops in with its confetti, and the account is marked as having had it. Leaving Home stops the wait; the next time
+   Home shows starts it again */
+function rcWait(n,calm){
   setTimeout(()=>{
-    if(RC.auto||RC.ov||!state.user||state.view!=='home'||state.setup||!settingsLoaded)return;
-    const tips=state.settings.seenTips||[];
-    if(tips.includes('recap')||window.SX_NEWACCT||state.settings.tutorialNew)return;
-    if(PT||document.documentElement.classList.contains('splash-on')||document.getElementById('meme')||document.querySelector('.qov')||!document.getElementById('games').hidden)return;
-    RC.auto=true;state.settings.seenTips=tips.concat('recap').slice(-20);saveSettings();
-    rcConfetti({left:0,right:innerWidth,bottom:innerHeight});
-    setTimeout(()=>{if(state.view==='home'&&!RC.ov)rcOpen();},700);
-  },600);
+    if(!state.user||state.view!=='home'||state.setup||n>300){RC.auto=false;return;}
+    if(rcDone())return recapTick(state.view);
+    if(!settingsLoaded||!rcStill())return rcWait(n+1,0);
+    if(calm<2)return rcWait(n+1,calm+1);
+    (window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>{
+      if(!state.user||state.view!=='home'||state.setup||!rcStill())return rcWait(n+1,0);
+      state.settings.seenTips=(state.settings.seenTips||[]).concat('recap').slice(-20);saveSettings();
+      const fab=rcFab();fab.hidden=false;rcPop(fab);
+      const r=fab.getBoundingClientRect(),o={x:r.left+r.width/2,y:r.top+r.height/2,dir:-1,lo:8,hi:60,v:18,dv:12};
+      rcConfetti([{...o,n:80},{...o,n:30,delay:350}]);
+    },{timeout:1000});
+  },400);
 }
 try{recapTick(state.view);}catch(_){}
 </script>
