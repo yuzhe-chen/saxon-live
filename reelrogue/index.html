@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Reel Rogue</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div id="floor">Floor 1</div>
+    <div id="hpwrap"><div id="hpbar"><div id="hpfill"></div><span id="hptext">30 / 30</span></div><div id="block">0</div></div>
+    <button id="menuBtn" class="ghost" aria-label="Menu">Menu</button>
+  </header>
+  <div id="charms"></div>
+  <canvas id="stage"></canvas>
+  <footer id="controls">
+    <p id="log">Spin the reels to attack.</p>
+    <button id="main" class="primary">Spin</button>
+  </footer>
+  <div id="overlay" hidden><div id="panel"></div></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Crowd Guess</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <h1>Crowd Guess</h1>
+    <nav id="modes"><button id="mDaily" class="tab on">Daily</button><button id="mPractice" class="tab">Practice</button></nav>
+  </header>
+  <div id="meta"><span id="prog"></span><span id="score"></span></div>
+  <main id="play">
+    <h2 id="q"></h2>
+    <ol id="board"></ol>
+    <div id="msg"></div>
+    <form id="form" autocomplete="off">
+      <input id="guess" type="text" maxlength="40" placeholder="Type an answer" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <button id="go" type="submit" class="primary">Guess</button>
+    </form>
+    <div id="after" hidden><button id="next" class="primary"></button></div>
+  </main>
+  <section id="done" hidden></section>
+  <footer id="foot">Questions from ProtoQA (CC BY 4.0)</footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
