@@ -13910,15 +13910,21 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
     clearTimeout(freeT);if(!signup)return;
     const n=user.value.trim().toLowerCase();
     if(msg.dataset.free){msg.textContent='';delete msg.dataset.free;}
-    if(!/^[a-z0-9_.-]{3,24}$/.test(n))return;
+    /* a name that can't be used is shown as the one it will become (spaces to underscores, other characters dropped) */
+    if(!/^[a-z0-9_.-]{3,24}$/.test(n)){const f=fixName(n);if(n&&f.length>=3){msg.textContent='Your username will be '+f;msg.dataset.free='1';}return;}
     freeT=setTimeout(async()=>{freeFor=n;const a=await authRun('rpcNameFree',n);
       if(!a||freeFor!==n||!signup||user.value.trim().toLowerCase()!==n||busy)return;
       if(a.free===false){msg.textContent=a.why==='badname'?ERR.badname:ERR.taken;msg.dataset.free='1';}},250);});
+  /* usernames are 3 to 24 of a-z 0-9 . - _ : a typed name becomes one (37 sign ups a week failed on this before) */
+  const fixName=n=>String(n||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().replace(/[\s]+/g,'_').replace(/[^a-z0-9_.-]/g,'').replace(/_{2,}/g,'_').replace(/^[_.-]+|[_.-]+$/g,'').slice(0,24);
   const ERR={empty:'Enter a username and password',wrong:'Wrong password',nouser:'Account not found',banned:'This account has been banned',badname:'Pick a different username',taken:'That username is taken',
     short:'Password must be at least 6 characters',long:'Password is too long',mismatch:'Passwords don’t match',
-    name:'Usernames are 3 to 24 letters, numbers, periods, dashes or underscores',locked:'Too many tries, wait a minute',
+    name:'Usernames need at least 3 letters or numbers',locked:'Too many tries, wait a minute',
     full:'No room for new accounts',busy:'This device made 5 accounts in the last hour. Try again later',conn:'Can’t connect, try again'};
-  const fail=k=>{trackAuth('fail-'+(ERR[k]?k:'other'));go.classList.remove('busy');msg.textContent=ERR[k]||ERR.conn;gate.classList.remove('bad');void gate.offsetWidth;gate.classList.add('bad');
+  /* "Account not found" on Log in offers to sign up with the name typed (14 a week stopped there) */
+  msg.addEventListener('click',()=>{if(!msg.dataset.su||signup)return;delete msg.dataset.su;msg.textContent='';setMode(true);code.value='';code.focus();});
+  const fail=k=>{trackAuth('fail-'+(ERR[k]?k:'other'));go.classList.remove('busy');msg.textContent=(k==='nouser'&&!signup)?'No account with that name. Sign up with it instead':ERR[k]||ERR.conn;
+    if(k==='nouser'&&!signup){msg.dataset.su='1';msg.style.cursor='pointer';msg.style.textDecoration='underline';}else{delete msg.dataset.su;msg.style.cursor='';msg.style.textDecoration='';}gate.classList.remove('bad');void gate.offsetWidth;gate.classList.add('bad');
     if(k==='wrong'||k==='mismatch'||k==='short'){code.value='';conf.value='';code.focus();}
     /* the referral can't be used here: the code is cleared, so signing up again goes through without it */
     if(k==='refdevice'){refIn.value='';try{localStorage.removeItem('sx-ref');}catch(_){}}};
@@ -13929,7 +13935,8 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
   gate.addEventListener('submit',async e=>{
     e.preventDefault();
     if(busy)return;
-    const name=user.value.trim().toLowerCase(),pw=code.value;
+    let name=user.value.trim().toLowerCase();const pw=code.value;
+    if(signup&&name&&!/^[a-z0-9_.-]{3,24}$/.test(name)){const f=fixName(name);if(f.length>=3){name=f;user.value=f;}}
     /* this computer is already signed in as this name: just go back in */
     if(!signup&&!pw&&passKey&&state.user&&name===state.user.name){enter();return;}
     trackAuth(signup?'up-try':'in-try');
@@ -15810,7 +15817,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f3eba96360","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"fc65d2b7f6","adarkroom":"00257d2100","funkin":"e52068fe07","noillirk":"6dd44b5ba6"};
+const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"fc65d2b7f6","adarkroom":"00257d2100","funkin":"e52068fe07","noillirk":"6dd44b5ba6","hextris":"f9c4451c58","blockdrop":"fcb2e609ad"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
