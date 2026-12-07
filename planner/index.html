@@ -4271,6 +4271,158 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
 }
 /* no eyebrow styling on the date above the title (vibe-code checklist) */
 .hm-kicker,#splash .sp-kicker{text-transform:none!important;letter-spacing:0!important;margin-right:0!important}
+/* ---------- the 500 members recap (2026-12-06): eight screens in one large popup, opened once on Home with confetti and
+   again from the round party popper button in Home's corner (page/js/18-recap.js). Planner tokens only; spacing on the
+   4px scale; radii --r (16) for boxes and pictures, 8 for bars, round for the rank badge and the button.
+   Type: hero 144px (80px on phones), display 32px, text 17px, small 15px, buttons the planner's own ---------- */
+/* the corner button: Home only, signed in; it pops in once when it first appears */
+.rc-fab{position:fixed;right:var(--gut);bottom:24px;z-index:20;width:56px;height:56px;padding:0;border-radius:50%;cursor:pointer;
+  background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;display:flex;align-items:center;justify-content:center}
+.rc-fab.pop{animation:rc-pop .4s cubic-bezier(.3,1.6,.6,1) backwards}
+.rc-fab[hidden]{display:none}
+.rc-fab svg{width:40px;height:40px;display:block}
+.rc-fab:hover{background:var(--panel2)}
+.rc-fab:active{transform:translateY(2px);border-bottom-width:2px;margin-bottom:-2px}
+@media (prefers-reduced-motion:reduce){.rc-fab.pop{animation:none}}
+/* the popup: one fixed size on every screen, so Back and Next never move */
+.qbox.rc-box{width:min(720px,calc(100vw - 40px));max-width:none;height:min(760px,calc(100dvh - 40px));
+  display:flex;flex-direction:column;gap:16px;padding:32px;overflow:hidden}
+.rc-top{display:flex;align-items:center;gap:16px;flex:none}
+.rc-prog{flex:1;display:flex;gap:4px}
+.rc-prog span{flex:1;height:8px;border-radius:8px;background:var(--line);transition:background-color .2s}
+.rc-prog span.on{background:var(--blue)}
+.rc-top .res-x{align-self:center;margin:0}
+.rc-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.rc-foot{display:flex;justify-content:space-between;gap:8px;flex:none}
+.rc-foot .gone{visibility:hidden}
+
+/* hero screens: one number and what it counts, then a moving picture of it filling the rest */
+.rc-mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:48px}
+.rc-big{font:600 144px/1 var(--display);color:var(--blue);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rc-lab{margin:16px 0 0;font:700 17px/1.5 var(--font-ui);color:var(--fg2)}
+.rc-hero{flex:none}
+.rc-sub{margin:24px 0 0;font:600 32px/1.2 var(--display);color:var(--fg)}
+.rc-sub b{font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums}
+.rc-fx{flex:1;min-height:0;position:relative;margin-top:32px;overflow:hidden}
+/* the bands that slide sideways or up and down run to the popup's edges */
+.rc-fx.bleed{margin-left:-32px;margin-right:-32px}
+
+/* 198 people: one square each, popping in */
+.rc-waffle{display:grid;grid-template-columns:repeat(22,1fr);gap:6px;align-content:start}
+.rc-waffle i{aspect-ratio:1;border-radius:8px;background:var(--blue);box-shadow:inset 0 -3px 0 var(--pri-dark);
+  animation:rc-pop .3s calc(var(--i) * 5ms) backwards cubic-bezier(.3,1.6,.6,1)}
+@keyframes rc-pop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+
+/* classes: four rows of class names drifting in turn left and right */
+.rc-row{overflow:hidden;padding:4px 0}
+.rc-row+.rc-row{margin-top:8px}
+.rc-track{display:flex;width:max-content;animation:rc-slide var(--t,80s) linear infinite}
+.rc-row.rev .rc-track{animation-direction:reverse}
+@keyframes rc-slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rc-chip{flex:none;margin-right:12px;padding:8px 16px;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;
+  background:var(--bg);font:700 15px/1.4 var(--font-ui);color:var(--fg);white-space:nowrap}
+
+/* games: columns of game pictures, going up and down in turn */
+.rc-cols{position:absolute;inset:0;display:flex;justify-content:center;gap:16px}
+.rc-col{width:120px;flex:none}
+.rc-ctrack{animation:rc-rise var(--t,44s) linear infinite}
+.rc-col.down .rc-ctrack{animation-direction:reverse}
+@keyframes rc-rise{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.rc-ctrack img{display:block;width:120px;height:120px;margin-bottom:16px;border:2px solid var(--line);border-bottom-width:4px;border-radius:var(--r);object-fit:cover;background:var(--panel2)}
+
+/* requests: one bar for each of the last seven days */
+.rc-bars{position:absolute;inset:0;display:flex;align-items:stretch;gap:16px}
+.rc-day{flex:1;display:flex;flex-direction:column;gap:8px}
+.rc-dbar{flex:1;display:flex;align-items:flex-end}
+.rc-dbar span{display:block;width:100%;height:var(--h);border-radius:8px 8px 0 0;background:var(--blue);box-shadow:inset 0 -4px 0 var(--pri-dark);
+  transform-origin:bottom;animation:rc-grow .6s calc(200ms + var(--i) * 80ms) backwards cubic-bezier(.2,.8,.2,1)}
+@keyframes rc-grow{from{transform:scaleY(0)}to{transform:none}}
+.rc-dl{flex:none;font:800 15px/1.4 var(--font-ui);color:var(--faint);text-align:center}
+
+/* assignments: school things in tiles, bouncing off the walls */
+.rc-tile{position:absolute;top:0;left:0;width:88px;height:88px;padding:12px;border:2px solid var(--line);border-bottom-width:4px;border-radius:var(--r);
+  background:var(--bg);will-change:transform}
+.rc-tile svg{display:block;width:100%;height:100%}
+
+/* countdown screens: the title, then the list filling from 10 up to 1 */
+.rc-t{margin:0 0 24px;font:600 32px/1.2 var(--display);color:var(--fg);flex:none}
+.rc-stage{position:relative;flex:1;min-height:0}
+.rc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;transition:opacity .2s}
+.rc-list.dim{opacity:.2}
+/* every part has its own column: rank, (thumbnail,) name, count; the bar sits under the name and count */
+.rc-list li{display:grid;grid-template-columns:32px 1fr auto;column-gap:12px;row-gap:4px;align-items:baseline;opacity:0}
+.rc-list li.in{opacity:1}
+.rc-rk{grid-column:1;grid-row:1;font:800 15px/1.4 var(--font-ui);color:var(--faint);font-variant-numeric:tabular-nums}
+.rc-nm{grid-column:2;grid-row:1;font:700 17px/1.3 var(--font-ui);color:var(--fg);min-width:0}
+.rc-ct{grid-column:3;grid-row:1;font:800 15px/1.4 var(--font-ui);color:var(--fg2);font-variant-numeric:tabular-nums}
+.rc-bar{grid-column:2/-1;grid-row:2;height:8px;border-radius:8px;background:var(--blue-wash);overflow:hidden}
+.rc-list.th li{grid-template-columns:32px 40px 1fr auto;row-gap:4px;align-items:end}
+.rc-list.th .rc-rk{grid-row:1/3;align-self:center}
+.rc-list.th .rc-th{grid-column:2;grid-row:1/3;align-self:center}
+.rc-list.th .rc-nm{grid-column:3}
+.rc-list.th .rc-ct{grid-column:4}
+.rc-list.th .rc-bar{grid-column:3/-1;align-self:start}
+.rc-fill{display:block;height:100%;width:var(--w);border-radius:8px;background:var(--blue);transform-origin:left center}
+.rc-th{width:40px;height:40px;border:2px solid var(--line);border-radius:8px;object-fit:cover;display:block;background:var(--panel2)}
+.rc-list li.top .rc-rk{color:var(--blue)}
+
+/* short windows: when the list doesn't fit the popup's height, the layout gives way in steps, never the text size:
+   tighter rows, then two columns (1 to 5, then 6 to 10), and only then a scroll. The card drops to a smaller picture */
+.rc-stage.tight .rc-list{gap:4px}
+.rc-stage.tight .rc-list.th li{grid-template-columns:32px 32px 1fr auto}
+.rc-stage.tight .rc-th{width:32px;height:32px}
+.rc-stage.two .rc-list{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:32px;row-gap:8px;align-content:start}
+.rc-stage.scroll{overflow-y:auto;scrollbar-width:none}
+.rc-stage.short .rc-card{padding:16px;row-gap:12px}
+.rc-stage.short .rc-cth{width:96px;height:96px}
+.rc-stage.tiny .rc-cth{display:none}
+
+/* the spotlight: each entry pops up here, fills its bar, then shrinks into its row */
+.rc-spot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.rc-card{width:min(440px,100%);background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:var(--r);
+  padding:24px;display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:16px;align-items:center}
+.rc-card[hidden]{display:none}
+.rc-cth{grid-column:1/-1;width:160px;height:160px;border:2px solid var(--line);border-radius:var(--r);object-fit:cover;display:block;background:var(--panel2)}
+.rc-badge{width:56px;height:56px;border-radius:50%;background:var(--blue);box-shadow:inset 0 -4px 0 var(--pri-dark);padding-bottom:4px;
+  display:flex;align-items:center;justify-content:center;font:600 32px/1 var(--display);color:var(--accent-fg);font-variant-numeric:tabular-nums}
+.rc-cnm{font:600 32px/1.15 var(--display);color:var(--fg);min-width:0;overflow-wrap:anywhere}
+.rc-cbar{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+.rc-cbar .rc-bar{flex:1;height:12px}
+.rc-cct{font:600 32px/1 var(--display);color:var(--blue);font-variant-numeric:tabular-nums}
+
+/* the last screen */
+.rc-ty{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:48px}
+.rc-ty .rc-big{line-height:.95}
+.rc-ty1{margin:24px 0 0;font:600 32px/1.2 var(--display);color:var(--fg)}
+.rc-ty2{margin:16px 0 0;font:700 17px/1.5 var(--font-ui);color:var(--fg2)}
+.rc-ty2+.rc-ty2{margin-top:4px}
+.rc-confetti{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:80;pointer-events:none}
+
+/* changing screens: the new one slides in once from the side it came from */
+.rc-body.rc-in{animation:rc-in .22s ease-out}
+.rc-body.rc-in.back{--rc-dx:-12px}
+@keyframes rc-in{from{opacity:0;transform:translateX(var(--rc-dx,12px))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rc-body.rc-in{animation:none}.rc-list{transition:none}
+  .rc-waffle i,.rc-track,.rc-ctrack,.rc-dbar span{animation:none}}
+
+/* phones: the hero number steps down so seven characters fit; the card and titles keep their sizes; the moving pictures
+   get smaller pieces and fewer columns */
+@media (max-width:560px){
+  .qbox.rc-box{padding:24px 16px}
+  .rc-big{font-size:80px}
+  .rc-t{margin-bottom:16px}
+  .rc-card{padding:16px;row-gap:12px}
+  .rc-sub{margin-top:16px}
+  .rc-fx{margin-top:24px}
+  .rc-fx.bleed{margin-left:-16px;margin-right:-16px}
+  .rc-waffle{grid-template-columns:repeat(18,1fr);gap:4px}
+  .rc-waffle i{border-radius:50%;box-shadow:none}
+  .rc-col{width:96px}
+  .rc-col:nth-child(n+4){display:none}
+  .rc-ctrack img{width:96px;height:96px}
+  .rc-bars{gap:8px}
+  .rc-tile{width:72px;height:72px;padding:8px}
+}
 </style>
 <script>
 /* realtime.js: Saxon Planner's push layer, no dependencies, no external scripts.
@@ -4608,7 +4760,7 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
 <p>Everything you change saves to your account right away. The planner also reloads your data every 5 minutes, and whenever you come back to its tab after a minute away, so it stays the same across computers. A change made while the connection drops, or just before you close the tab, waits on this computer and is sent the next time the planner opens (for up to 3 days).</p>
 <ul>
 <li><b>Top bar</b>: Courses, Calendar, To-Do, Assignments, Resources, Tools<span class="g-chat"> and Chat</span>, then the three lines at the top right. Their menu holds every page that doesn't fit in the bar, then <span class="g-games">Games, </span>Settings, Suggestions,<span class="g-ref"> Rewards,</span> this Guide, Dark mode and Other, a folder with Profe, Canere, Ambicant, Departed, Jamborine, Stonks, Scrapyard, Squawk, Ghoul, Bidgeon, Crossing, Mazurka and Planner. Your username and Log out are at the bottom. On a phone every page is in that menu<span class="g-chat">, and a dot on the three lines means a new chat message</span>.</li>
-<li><b>Home</b>: logging in opens it, and clicking Saxon Planner in the top bar returns to it. It shows the date, a card for every page (or the view you chose), See assignments, Suggestions, Tutorial, FAQ, Meme and <b>Edit home</b>, Other websites, your quick games, today and the next school day with a Go to calendar button, and Jump back in tiles for To-Do, Tools, Resources<span class="g-chat">, Chat</span><span class="g-games"> and Games</span>. <b>Edit home</b> opens the Home settings in a pop-up: which view Home shows (Pages, Resources<span class="g-chat">, Chat</span>, Assignments or Notepad) and what it lists. The Resources view holds up to 12 resources you pick, and the Notepad is kept only in this browser. Once a day a meme drops onto Home; Meme replays it and a click closes it. Only Log out returns to the login page.</li>
+<li><b>Home</b>: logging in opens it, and clicking Saxon Planner in the top bar returns to it. It shows the date, a card for every page (or the view you chose), See assignments, Suggestions, Tutorial, FAQ, Meme and <b>Edit home</b>, Other websites, your quick games, today and the next school day with a Go to calendar button, and Jump back in tiles for To-Do, Tools, Resources<span class="g-chat">, Chat</span><span class="g-games"> and Games</span>. <b>Edit home</b> opens the Home settings in a pop-up: which view Home shows (Pages, Resources<span class="g-chat">, Chat</span>, Assignments or Notepad) and what it lists. The Resources view holds up to 12 resources you pick, and the Notepad is kept only in this browser. Once a day a meme drops onto Home; Meme replays it and a click closes it. The round party popper in the corner of Home plays the 500 members recap. Only Log out returns to the login page.</li>
 <li><b>Footer</b>: Home ends with the copyright line, Terms, Privacy and <b>No Internet</b>. Every other page<span class="g-chat"> except Chat</span>, Your Classes and Jumpscare ends with links to Suggestions, Tutorial, FAQ and this Guide (without the one you're on). Settings, Appearance, Footer turns those links off.</li>
 <li><b>Menu bar</b>: it steps aside while a game or tool fills the screen, and for Desmos and the Clock. The arrow on the left edge (or <kbd>Esc</kbd>) brings you back.</li>
 <li><b>Login page</b>: <span class="g-games">the three lines at the top right open Games, where you can sign in or sign up (progress from that device moves into your account). </span>A Copy link button sits next to the address. Scroll down, or press the arrow, for a short overview of what the planner does.</li>
@@ -6928,6 +7080,26 @@ function normalizeCourse(input){
     });
     return changed;
   };
+  /* ---------- class names in the shared lists ----------
+     The public resources view and the owner's Dashboard (most common classes) list the class names people typed. A name is
+     left out of those lists, never out of the account that typed it, when it holds no real word (no known course, and no
+     word of three letters or more that is in the dictionary or a school abbreviation: "hruheiue", "fs", "a"), or when it
+     carries the published-word filter's words or words that do not belong at school ("AP Pornography Studies").
+     hasWord(word) is the caller's dictionary (Code.gs hasWord_, server.js the dict.txt words); without one, only known
+     courses and school abbreviations pass. */
+  var SCHOOL_WORDS = ['calc', 'chem', 'econ', 'gov', 'govt', 'apush', 'precalc', 'phys', 'bio', 'hist', 'eng', 'engl', 'span', 'geo',
+    'geom', 'trig', 'sci', 'lit', 'lang', 'psych', 'stat', 'stats', 'math', 'alg', 'apes', 'csa', 'csp', 'apwh', 'apeuro', 'euro',
+    'macro', 'micro', 'hum', 'comp', 'tok', 'lab', 'gym', 'orch', 'mech', 'elec', 'chin', 'fren', 'germ', 'jpn', 'kor', 'arab', 'tech',
+    'engr', 'apcsa', 'apcsp', 'apgov', 'apbio', 'apchem', 'apcalc', 'aplang', 'aplit', 'apstats', 'apphys', 'apmacro', 'apmicro'];
+  var NOT_SCHOOL = function (w) { return /porn|hentai|onlyfans/.test(w) || /^(nsfw|x{3,}|nudes?|nudity|naked|sexy|erotica?)$/.test(w); };
+  SX.courseShareable = function (name, hasWord) {
+    var n = String(name == null ? '' : name).trim();
+    if (!n || SX.checkText(n).length) return false;
+    var words = n.toLowerCase().match(/[a-z]+/g) || [];
+    if (words.some(NOT_SCHOOL)) return false;
+    try { if (normalizeCourse(n).known) return true; } catch (e) {}
+    return words.some(function (w) { return w.length >= 3 && (SCHOOL_WORDS.indexOf(w) >= 0 || (typeof hasWord === 'function' && !!hasWord(w))); });
+  };
 
   /* ---------- user documents: a strict whitelist of the formatting the resource pages use ---------- */
   var ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
@@ -8176,6 +8348,8 @@ graph:'<rect x="10" y="14" width="76" height="70" rx="12" fill="#e5e5e5"/><rect 
   '<path d="M22 24v46h54" fill="none" stroke="#afafaf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+
   '<path d="M26 62c10-30 18-34 26-14s14 18 22-22" fill="none" stroke="#4b9af3" stroke-width="6" stroke-linecap="round"/>'+
   '<circle cx="74" cy="26" r="6" fill="#1cb0f6"/><circle cx="40" cy="38" r="5" fill="#ff4b4b"/>',
+/* the party popper (the 500 members recap button on Home) */
+popper:'<path d="M44 46C44 34 52 26 52 14" fill="none" stroke="#58a700" stroke-width="6" stroke-linecap="round" transform="translate(0 2)"/><path d="M44 46C44 34 52 26 52 14" fill="none" stroke="#58cc02" stroke-width="6" stroke-linecap="round"/><path d="M52 50C58 38 70 42 72 30S82 18 88 20" fill="none" stroke="#1899d6" stroke-width="6" stroke-linecap="round" transform="translate(0 2)"/><path d="M52 50C58 38 70 42 72 30S82 18 88 20" fill="none" stroke="#1cb0f6" stroke-width="6" stroke-linecap="round"/><path d="M56 58C66 56 74 64 86 60" fill="none" stroke="#a568cc" stroke-width="6" stroke-linecap="round" transform="translate(0 2)"/><path d="M56 58C66 56 74 64 86 60" fill="none" stroke="#ce82ff" stroke-width="6" stroke-linecap="round"/><rect x="62" y="8" width="8" height="8" rx="2" fill="#ff4b4b" transform="rotate(20 66 12)"/><circle cx="82" cy="38" r="4.5" fill="#ffc800"/><rect x="76" y="72" width="8" height="8" rx="2" fill="#ffc800" transform="rotate(-25 80 76)"/><circle cx="34" cy="22" r="4" fill="#1cb0f6"/><circle cx="64" cy="26" r="3.5" fill="#ff9600"/><g transform="translate(36 62) rotate(45)"><path d="M-16 -12L16 -12L0 34Z" fill="#e5a400" transform="translate(0 3)"/><path d="M-16 -12L16 -12L0 34Z" fill="#ffc800"/><path d="M0 -12L16 -12L0 34Z" fill="#e5a400"/><path d="M-12.7 -2.5L12.7 -2.5L10.3 4.5L-10.3 4.5Z" fill="#ff4b4b"/><path d="M0 -2.5L12.7 -2.5L10.3 4.5L0 4.5Z" fill="#ea2b2b"/><path d="M-7.7 12L7.7 12L5.9 17L-5.9 17Z" fill="#ff4b4b"/><path d="M0 12L7.7 12L5.9 17L0 17Z" fill="#ea2b2b"/><ellipse cx="0" cy="-12" rx="16" ry="5" fill="#ff9600"/><ellipse cx="0" cy="-12" rx="12" ry="3" fill="#a568cc"/></g>',
 speaker:'<rect x="18" y="12" width="60" height="80" rx="14" fill="#e08600"/><rect x="18" y="8" width="60" height="80" rx="14" fill="#ff9600"/><circle cx="48" cy="30" r="10" fill="#4b4b4b"/><circle cx="48" cy="30" r="4" fill="#777"/><circle cx="48" cy="62" r="18" fill="#4b4b4b"/><circle cx="48" cy="62" r="8" fill="#777"/><circle cx="44" cy="58" r="3" fill="#afafaf"/>',
 logo:'<g transform="rotate(-10 48 50)"><rect x="26" y="18" width="54" height="70" rx="8" fill="#AFAFAF"/><rect x="24" y="15" width="54" height="69" rx="8" fill="#FFFFFF"/><rect x="71" y="26" width="6" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="71" y="39" width="6" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="71" y="52" width="6" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="71" y="65" width="6" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="30" y="81.5" width="38" height="2.2" rx="1.1" fill="#E5E5E5"/><rect x="20" y="12" width="54" height="66" rx="8" fill="#1CB0F6"/><rect x="20" y="12" width="12" height="66" rx="6" fill="#1899D6"/><rect x="28" y="12" width="4" height="66" fill="#1899D6"/><rect x="39" y="26" width="28" height="18" rx="5" fill="#FFFFFF"/><rect x="44" y="31" width="18" height="3.4" rx="1.7" fill="#1CB0F6"/><rect x="44" y="37" width="12" height="3.4" rx="1.7" fill="#1CB0F6"/><path d="M56 76L64 76L64 91Q64 92 63.3 91.3L60.7 88.7Q60 88 59.3 88.7L56.7 91.3Q56 92 56 91Z" fill="#FF4B4B"/></g>'
 };
@@ -13625,6 +13799,8 @@ function render(){
   const homeEl=document.getElementById('v-home'),wasHome=!!(homeEl&&homeEl.classList.contains('on'));
   pgTabs(v);
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(state.user)trackPage(v);
+  try{recapTick(v);}catch(_){}
   document.documentElement.classList.toggle('chat-on',v==='chat');
   document.documentElement.classList.toggle('ob-on',v==='setup'&&['tour','classes','link'].includes(state.suPhase));
   document.documentElement.classList.toggle('home-on',v==='home');
@@ -14053,10 +14229,10 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
       resetAccountState();
       state.view='home';try{localStorage.setItem('sx-tab','home');}catch(_){}
       /* a new account lands on Home (the tutorial starts there once the login page is gone) and its FAQ button blinks */
-      if(su)HOME_PICK=true;
+      if(su){HOME_PICK=true;window.SX_NEWACCT=1;}
       /* the data came with the reply (r.data); the sign-in service's profile is short, so the full one (avatar,
          referrals, multiplayer) follows from the main backend right after */
-      return loadData(v.data).then(ok=>{if(ok&&su){state.settings.faqNew=true;state.settings.tutorialNew=true;saveSettings();}
+      return loadData(v.data).then(ok=>{if(ok&&su){state.settings.faqNew=true;state.settings.tutorialNew=true;state.settings.seenTips=(state.settings.seenTips||[]).concat('recap').slice(-20);saveSettings();}
         if(ok&&v.data)setTimeout(()=>{loadData().catch(()=>{});},60);return ok;});
     });
     const refused=()=>{busy=false;go.classList.remove('busy');if(tfaAsk(r,name,go))return;fail(r&&r.error||'conn');};
@@ -16197,10 +16373,18 @@ function trackLabel(el){
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('button,a,[role="button"],[role="menuitem"],[role="tab"]');if(!el)return;
   const l=trackLabel(el);if(!l)return;TRK.c[l]=(TRK.c[l]||0)+1;TRK.n++;},true);
 function trackGame(id){if(!id)return;TRK.g[id]=(TRK.g[id]||0)+1;TRK.n++;}
+/* page views (owner, 2026-12-06): one count each time a page or a full-screen window opens, so the Dashboard can show which
+   parts get used. Totals only (no names), sent with the usage report. Redrawing the page already showing doesn't count
+   again. The counts live on window because the first page draws (render, in boot) before this part of the script has run */
+function trackPage(k){if(!k||k===window.SX_PGL)return;window.SX_PGL=k;const p=window.SX_PG||(window.SX_PG={});p[k]=(p[k]||0)+1;}
+const TRK_OV=['games','desmos','docs','sugg','rewards'];
+TRK_OV.forEach(id=>{const e=document.getElementById(id);if(e)new MutationObserver(ms=>{if(!e.hidden&&ms.some(m=>m.oldValue!==null)){const p=window.SX_PG||(window.SX_PG={});p[id]=(p[id]||0)+1;}})
+  .observe(e,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true});});
+const pgBack=pg=>{const b=window.SX_PG||(window.SX_PG={});Object.keys(pg).forEach(k=>{b[k]=(b[k]||0)+pg[k];});};
 function trackSend(){
-  const rt=window.SX_RT&&Object.keys(window.SX_RT).length?window.SX_RT:null;
-  if((!TRK.n&&!rt)||!GS)return;const body={c:TRK.c,g:TRK.g};if(rt){body.r=rt;window.SX_RT={};}TRK.c={};TRK.g={};TRK.n=0;TRK.last=Date.now();
-  gsCall('rpcTrack',passKey||'',body).catch(()=>{});
+  const rt=window.SX_RT&&Object.keys(window.SX_RT).length?window.SX_RT:null,pg=window.SX_PG&&Object.keys(window.SX_PG).length?window.SX_PG:null;
+  if((!TRK.n&&!rt&&!pg)||!GS)return;const body={c:TRK.c,g:TRK.g};if(rt){body.r=rt;window.SX_RT={};}if(pg){body.p=pg;window.SX_PG={};}TRK.c={};TRK.g={};TRK.n=0;TRK.last=Date.now();
+  gsCall('rpcTrack',passKey||'',body).then(r=>{if(pg&&r&&r.busy)pgBack(pg);},()=>{if(pg)pgBack(pg);});
 }
 /* sign-in counts for the Dashboard's Sign-in section (owner, 2026-12-04): login page views, sign-in and sign-up attempts and
    successes, and failures by reason, per Eastern day. Counts only. They live on window (the login page counts before this
@@ -16406,13 +16590,24 @@ function dashPaint(){
     const why={};days.forEach(d=>Object.keys(AD[d]).forEach(k=>{if(k.startsWith('fail-')){const r=k.slice(5);why[r]=(why[r]||0)+AD[d][k];}}));
     return card('Sign-in by day','Eastern days. Login page counts each time the login page shows to someone signed out; tries count each press of Log in or Sign up, including ones the form turns back.',table)
       +card('Why sign-ins failed, last 14 days','',Object.keys(why).length?list(why,top(why,12),k=>WHY[k]||k):none('No failures counted'));})();
-  const SEC=[['overview','Overview'],['signups','Sign-ups'],['signin','Sign-in'],['referrals','Referrals'],['visits','Activity'],['newcomers','Newcomers'],['players','Players'],['games','Games'],['sites','Sites'],['assignments','Assignments'],['classes','Classes'],['backend','Backend']];
+  /* pages (owner, 2026-12-06): how often each page and full-screen window was opened, since counting began and in the last
+     7 Eastern days, and the share of page opens that went to planner pages, to Games and to everything else */
+  const pages=(()=>{const P=U.p||{},PD=U.pd||{},days=Object.keys(PD).sort().slice(-7),wk={};days.forEach(d=>Object.keys(PD[d]).forEach(k=>{wk[k]=(wk[k]||0)+PD[d][k];}));
+    if(!Object.keys(P).length)return card('Pages','Counts start with the first visits after this update.',none('Nothing yet'));
+    const PN={home:'Home',settings:'Settings',setup:'Your Classes',chat:'Chat',news:'News',absence:'Absence',clock:'Clock',scare:'Jumpscare',tasks:'Tasks',games:'Games',desmos:'Desmos',docs:'Guide',sugg:'Suggestions',rewards:'Rewards'};
+    const pname=k=>PN[k]||(AP_PAGES.find(a=>a[0]===k)||[])[1]||k;
+    const PLAN=['calendar','courses','advisory','assignments','resources','tools','clock','absence','setup','desmos','tasks'];
+    const all=Object.values(P).reduce((a,b)=>a+b,0),pl=PLAN.reduce((n,k)=>n+(P[k]||0),0),gm=P.games||0;
+    return kpis([kpi(nf(all),'Page opens',{big:1}),kpi(pct(pl,all),'Planner pages',{s:nf(pl)}),kpi(pct(gm,all),'Games',{s:nf(gm)}),kpi(pct(all-pl-gm,all),'Everything else',{s:nf(all-pl-gm)})])
+      +card('Page opens since counting began','Each time a page or a full-screen window opened. Redrawing the page already showing doesn\u2019t count again. Planner pages are Calendar, Courses, To-Do, Assignments, Resources, Tools, Clock, Absence, Your Classes, Desmos and Tasks.',list(P,top(P,25),pname))
+      +(days.length?card('Last 7 days','Eastern days.',list(wk,top(wk,25),pname)):'');})();
+  const SEC=[['overview','Overview'],['signups','Sign-ups'],['signin','Sign-in'],['referrals','Referrals'],['visits','Activity'],['newcomers','Newcomers'],['players','Players'],['games','Games'],['pages','Pages'],['sites','Sites'],['assignments','Assignments'],['classes','Classes'],['backend','Backend']];
   const nav=`<nav class="db-nav" aria-label="Dashboard sections">${SEC.map(([k,n])=>`<button type="button" class="kbtn db-nl${DBP.sec===k?' on':''}" data-db-go="${k}"${DBP.sec===k?' aria-current="true"':''}>${n}</button>`).join('')}</nav>`;
   const sec=(k,h,body)=>`<section class="db-sec" id="db-${k}"><h2 class="db-h">${h}</h2>${body}</section>`;
   const gTot=Object.values(U.g||{}).reduce((a,b)=>a+b,0);
   const body=[sec('overview','Overview',overview),sec('signups','Sign-ups',signups),sec('signin','Sign-in',signin),sec('referrals','Referrals',referrals),sec('visits','Activity',activity),sec('newcomers','Newcomers',newcomers),
     sec('players','Players',dashPlayers().replace(/^\s*<h2 class="db-h">Players<\/h2>/,'')),
-    sec('games','Games',card('Most played',gTot?nf(gTot)+' game opens in all.':'',list(U.g,tg,gname))),
+    sec('games','Games',card('Most played',gTot?nf(gTot)+' game opens in all.':'',list(U.g,tg,gname))),sec('pages','Pages',pages),
     sec('sites','Sites',sites),sec('assignments','Assignments',assignments),sec('classes','Classes',classes),sec('backend','Backend',backend)].join('');
   d.innerHTML=`<div class="docs-in db-in">${head}
     <p class="db-note db-upd">${dbFresh?(upd?'Updated '+esc(upd)+'. Refreshes every minute.':''):'Updating...'}</p>
@@ -18013,6 +18208,263 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Home'||e.key==='End'){e.preventDefault();items[e.key==='Home'?0:items.length-1].focus();}
 },true);
 MENUS.push({open:()=>!!document.querySelector('.xdd.on'),keep:['.xdd'],close:()=>{xddCloseAll();}});
+/* ---------- 500 members recap, the script (2026-12-06): eight screens in one large popup. It opens once per account, with
+   confetti, the first time Home shows after this update (signing in or any other way), never for a brand new account, and
+   again from the round party popper button in Home's corner. The numbers are fixed, as of the day the planner passed 500
+   members (pulled read-only from the Dashboard's totals; no names). The two top-10 screens count down from 10 to 1: each
+   entry pops up in a card, fills its bar, then shrinks into its row. Next (or Right) during a countdown shows the whole
+   list; the next press moves on. The game screens are left out of the game-free build and for players who hid Games.
+   Keys while open: Right/Left change screens, Esc closes. No button is ever focused for you. ---------- */
+const RECAP={at:'2026-12-07',members:508,bestWeek:198,active7:259,classes:837,distinct:256,requests:111000,opens:12354,
+  topClasses:[['Health and Physical Education',31],['English',31],['Chemistry',26],['AP Human Geography',20],['Geometry',17],['AP English Language and Composition',16],['Biology',15],['AP United States History',14],['AP Environmental Science',14],['Chemistry HN',14]],
+  topGames:[['geohunter',3826],['krillion',1880],['retrobowl',1477],['lander',487],['drivemad',401],['capitalist',282],['knessetcombat',243],['chess',167],['gladihoppers',166],['gartic',158]],
+  week:[['Mon',28028],['Tue',15371],['Wed',19900],['Thu',18666],['Fri',25766],['Sat',1871],['Sun',1184]],
+  names:["Health and Physical Education", "English", "Chemistry", "AP Human Geography", "Geometry", "AP English Language and Composition", "Biology", "AP United States History", "AP Environmental Science", "Chemistry HN", "AP Precalculus AB", "Algebra 2", "US/VA History", "Physics", "Algebra 2 HN", "STEM Design", "Orchestra", "AP Physics 1", "AP Calculus BC", "Spanish 3", "English 9 HN", "AP Psychology", "English 11 HN", "AP Physics C: Mechanics", "AP English Literature and Composition", "AP Microeconomics and Macroeconomics", "Biology HN", "Sports Medicine", "Spanish 2", "AP Research", "Calculus", "US/VA History HN", "Precalculus", "Math", "AP Spanish Language and Culture", "AP Calculus AB", "World History 1", "Physics 1", "Spanish", "Band", "Spanish 1", "AP Statistics", "Economics", "English 10 HN", "Anatomy and Physiology", "US/VA History DE", "English 9", "World History", "Latin 3", "AP Biology", "AP United States Government and Politics", "AP Seminar", "Chinese 4 HN", "AP Japanese Language and Culture", "Biology 2: Genetics", "Business Law", "AP Business Principles and Personal Finance", "World History 2 HN", "Computer Science", "AP Precalculus", "AP Computer Science A", "Earth Science HN", "AP Chemistry", "English 11", "Political Science", "Biology 1 HN", "English HN", "AP World History: Modern", "English 11 DE", "Driver Education", "Applied Calculus", "CS Programming", "Earth Science", "Russian", "Sports, Entertainment, and Recreation Marketing", "Construction Technology", "Japanese", "Advanced Band HN", "AP Physics", "History", "World History 1 HN", "AP Precalculus BC", "Science", "Study Hall", "AP Physics C: Electricity and Magnetism"],
+  picGames:["geohunter", "krillion", "retrobowl", "lander", "drivemad", "capitalist", "knessetcombat", "chess", "gladihoppers", "gartic", "idlebreakout", "ngon", "torahrunner", "subwaysurfers", "cookieclicker", "pakistanrunner", "tunnelrush", "crossyroad", "tinyfishing", "snowrider", "pipworks", "poker", "powerlineio", "driftboss", "extraplot", "spacestationidle", "soundboard", "guessbuild", "retrobowlcollege", "imposter", "getaway", "paperio", "yohoho", "departed", "tanukisunset", "farflung", "stickmanhook", "ovo", "voteout", "doom"]};
+const RC={screens:[],at:0,ov:null,raf:0,epoch:0,revealing:false,confettiOff:null,seen:new Set(),fab:null,auto:false};
+const rcNf=n=>Number(n||0).toLocaleString('en-US');
+const rcCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rcSleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* standard competition ranking: equal counts share a rank (31, 31, 26 is 1, 1, 3) */
+const rcRanked=rows=>rows.map(([k,v,x])=>({k,v,x,rank:1+rows.filter(r=>r[1]>v).length}));
+const rcGameName=id=>{const g=GAMES.find(x=>x.id===id);return g?g.name:id;};
+function rcBuild(){
+  const R=RECAP,noGames=!!window.SX_SAFE||!!(state.settings&&state.settings.hideGames);
+  const games=rcRanked(R.topGames.map(([id,n])=>[rcGameName(id),n,thumbSrc(id)]));
+  const pics=R.picGames.map(thumbSrc).filter(Boolean).slice(0,30);
+  return [
+    {big:R.bestWeek,lab:'people joined in a single week',fx:'waffle'},
+    {big:R.classes,lab:'classes on Saxon Planner',sub:[R.distinct,'different classes'],fx:'marquee',names:R.names},
+    {title:'Most taken classes',rows:rcRanked(R.topClasses)},
+    noGames?null:{big:R.opens,lab:'games opened',fx:'cols',pics},
+    noGames?null:{title:'Most played games',rows:games,thumbs:true},
+    {big:R.requests,lab:'requests to our server last week, roughly',fx:'bars',week:R.week.map(([d,v])=>({d,v}))},
+    {big:R.active7,lab:'of you used Saxon Planner this week',fx:'bounce',arts:['clipboard','calendar','sticky','pencil','books','notepad','clock']},
+    {thanks:true},
+  ].filter(Boolean);
+}
+const rcHeroHTML=s=>`<div class="rc-hero"><div class="rc-big" data-n="${s.big}">${rcNf(s.big)}</div><p class="rc-lab">${esc(s.lab)}</p>${s.sub?`<p class="rc-sub"><b>${rcNf(s.sub[0])}</b> ${esc(s.sub[1])}</p>`:''}</div>
+  <div class="rc-fx${s.fx==='marquee'||s.fx==='cols'?' bleed':''}">${rcFxHTML(s)}</div>`;
+/* the moving pictures (each doubled track loops seamlessly: it slides by exactly one copy of itself) */
+function rcFxHTML(s){
+  if(s.fx==='waffle')return `<div class="rc-waffle">${Array.from({length:s.big},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>`;
+  if(s.fx==='marquee'){const rows=[[],[],[],[]];s.names.forEach((n,i)=>rows[i%4].push(n));
+    return rows.map((r,j)=>{const c=r.map(n=>`<span class="rc-chip">${esc(n)}</span>`).join('');
+      return `<div class="rc-row${j%2?' rev':''}" style="--t:${[130,170,150,190][j]}s"><div class="rc-track">${c}${c}</div></div>`;}).join('');}
+  if(s.fx==='cols'){const cols=Array.from({length:5},()=>[]);s.pics.forEach((u,i)=>cols[i%5].push(u));
+    return `<div class="rc-cols">${cols.map((c,j)=>{const im=c.map(u=>`<img alt="" src="${u}">`).join('');
+      return `<div class="rc-col${j%2?' down':''}" style="--t:${[40,48,44,52,42][j]}s"><div class="rc-ctrack">${im}${im}</div></div>`;}).join('')}</div>`;}
+  if(s.fx==='bars'){const max=Math.max(...s.week.map(d=>d.v));
+    return `<div class="rc-bars">${s.week.map((d,i)=>`<div class="rc-day"><div class="rc-dbar"><span style="--h:${(d.v/max*100).toFixed(1)}%;--i:${i}"></span></div><span class="rc-dl">${esc(d.d)}</span></div>`).join('')}</div>`;}
+  if(s.fx==='bounce')return s.arts.map(k=>`<span class="rc-tile">${art(k)}</span>`).join('');
+  return '';
+}
+const rcFillHTML=(v,max)=>`<span class="rc-bar"><span class="rc-fill" style="--w:${(v/max*100).toFixed(1)}%"></span></span>`;
+const rcListHTML=s=>{const max=s.rows[0].v;
+  return `<h2 class="rc-t">${esc(s.title)}</h2><div class="rc-stage"><ol class="rc-list${s.thumbs?' th':''}">${s.rows.map(r=>
+    `<li${r.rank===1?' class="top"':''}><span class="rc-rk">${r.rank}</span>${s.thumbs?`<img class="rc-th" alt="" src="${r.x}">`:''}<span class="rc-nm">${esc(r.k)}</span><span class="rc-ct">${rcNf(r.v)}</span>${rcFillHTML(r.v,max)}</li>`).join('')}</ol>
+    <div class="rc-spot"><div class="rc-card" hidden></div></div></div>`;};
+const rcCardHTML=(s,r,max)=>`${s.thumbs&&r.x?`<img class="rc-cth" alt="" src="${r.x}">`:''}<span class="rc-badge">${r.rank}</span><span class="rc-cnm">${esc(r.k)}</span>
+  <div class="rc-cbar">${rcFillHTML(r.v,max)}<span class="rc-cct">0</span></div>`;
+const rcThanksHTML=()=>`<div class="rc-ty"><div class="rc-big">thank you</div><p class="rc-ty1">for getting Saxon Planner to 500 members.</p>
+  <p class="rc-ty2">Every suggestion, bug report and invite made it better.</p><p class="rc-ty2">Here's to the next 500.</p></div>`;
+/* a number counts up once (the hero numbers, and each card's count while its bar fills) */
+function rcCountTo(el,n,ms,my){
+  if(!el)return;if(rcCalm()){el.textContent=rcNf(n);return;}
+  const t0=performance.now();
+  const step=t=>{if(my!==RC.epoch)return;const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=rcNf(Math.round(n*e));if(p<1)RC.raf=requestAnimationFrame(step);};
+  el.textContent='0';RC.raf=requestAnimationFrame(step);
+}
+/* short windows: the list takes tighter rows, then two columns (only where each still fits a class name), then a scroll;
+   the card a smaller picture, then none. The text size never changes */
+const rcFits=(el,st)=>el.scrollHeight<=st.clientHeight+1&&el.offsetHeight<=st.clientHeight+1;
+function rcFitList(body){
+  const st=body.querySelector('.rc-stage'),ls=body.querySelector('.rc-list');if(!st||!ls)return;
+  st.classList.remove('tight','two','scroll');
+  for(const c of ['tight','two','scroll']){if(rcFits(ls,st))break;if(c==='two'&&st.clientWidth<560)continue;st.classList.add(c);}
+}
+function rcFitCard(body){
+  const st=body.querySelector('.rc-stage'),card=body.querySelector('.rc-card');if(!st||!card||card.hidden)return;
+  st.classList.remove('short','tiny');
+  for(const c of ['short','tiny']){if(card.offsetHeight<=st.clientHeight-8)break;st.classList.add(c);}
+}
+function rcOnResize(){if(!RC.ov)return;const b=RC.ov.querySelector('.rc-body');rcFitList(b);rcFitCard(b);}
+async function rcReveal(body,s,idx,my){
+  const list=body.querySelector('.rc-list'),rows=[...list.children],card=body.querySelector('.rc-card'),max=s.rows[0].v;
+  const alive=()=>my===RC.epoch&&RC.ov&&RC.at===idx;
+  const run=(el,kf,o)=>el.animate(kf,o).finished.catch(()=>{});
+  await rcSleep(350);
+  for(let j=rows.length-1;j>=0;j--){
+    if(!alive())return;
+    const r=s.rows[j],row=rows[j],first=j===0,near=j<=2;
+    /* the lower entries go quickly; 3 and 2 slow down; 1 gets the longest moment */
+    const T=first?{pop:380,bar:900,hold:1100,fly:950}:near?{pop:300,bar:600,hold:600,fly:850}:{pop:220,bar:320,hold:200,fly:700};
+    card.innerHTML=rcCardHTML(s,r,max);card.hidden=false;list.classList.add('dim');rcFitCard(body);
+    await run(card,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:`scale(${first?1.08:1.04})`,offset:.7},{opacity:1,transform:'none'}],{duration:T.pop,easing:'ease-out'});
+    if(!alive())return;
+    rcCountTo(card.querySelector('.rc-cct'),r.v,T.bar,my);
+    await run(card.querySelector('.rc-fill'),[{transform:'scaleX(0)'},{transform:'none'}],{duration:T.bar,easing:'cubic-bezier(.2,.8,.2,1)'});
+    if(!alive())return;
+    await rcSleep(T.hold);
+    if(!alive())return;
+    /* shrink into the row: the card's top left corner goes to the row's, at the row's height (a scrolling list first
+       brings the row into view) */
+    if(row.parentElement.parentElement.classList.contains('scroll'))row.scrollIntoView({block:'nearest'});
+    const A=card.getBoundingClientRect(),B=row.getBoundingClientRect(),k=Math.max(.12,B.height/A.height);
+    const dx=B.left-A.left,dy=B.top-A.top+(B.height-A.height*k)/2;
+    card.style.transformOrigin='0 0';list.classList.remove('dim');row.classList.add('in');
+    row.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:T.fly,easing:'ease-out'});
+    await run(card,[{opacity:1,transform:'none'},{opacity:1,offset:.7},{opacity:0,transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:T.fly,easing:'cubic-bezier(.45,0,.2,1)'});
+    card.hidden=true;card.style.transformOrigin='';
+    if(first&&alive())row.animate([{transform:'none'},{transform:'scale(1.03)'},{transform:'none'}],{duration:360,easing:'ease-out'});
+  }
+  if(alive()){RC.seen.add(idx);RC.revealing=false;}
+}
+/* Next during a countdown: the whole list at once */
+function rcFinishReveal(){
+  RC.epoch++;RC.revealing=false;cancelAnimationFrame(RC.raf);
+  const body=RC.ov.querySelector('.rc-body');
+  body.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  const card=body.querySelector('.rc-card');if(card)card.hidden=true;
+  const list=body.querySelector('.rc-list');if(list){list.classList.remove('dim');[...list.children].forEach(li=>li.classList.add('in'));}
+  RC.seen.add(RC.at);
+}
+/* the tiles drift and bounce off the walls of their box until the screen changes; still when motion is reduced */
+function rcBounce(box,my){
+  const tiles=[...box.querySelectorAll('.rc-tile')];if(!tiles.length)return;
+  const W=box.clientWidth,H=box.clientHeight,sz=tiles[0].offsetWidth;
+  const T=tiles.map((el,i)=>{const a=(i*137.5+20)*Math.PI/180,sp=1.1+(i%3)*.35;
+    return {el,x:(i+.5)/tiles.length*(W-sz),y:(i%2?.65:.15)*(H-sz),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:(i%2?-1:1)*6,vr:(i%2?.05:-.05)};});
+  const place=t=>{t.el.style.transform=`translate(${t.x}px,${t.y}px) rotate(${t.r}deg)`;};
+  T.forEach(place);if(rcCalm())return;
+  let last=performance.now();
+  const step=now=>{
+    if(my!==RC.epoch||!box.isConnected)return;
+    const dt=Math.min(2.5,(now-last)/16.7);last=now;
+    T.forEach(t=>{t.x+=t.vx*dt;t.y+=t.vy*dt;t.r+=t.vr*dt;
+      if(t.x<0){t.x=0;t.vx=Math.abs(t.vx);}else if(t.x>W-sz){t.x=W-sz;t.vx=-Math.abs(t.vx);}
+      if(t.y<0){t.y=0;t.vy=Math.abs(t.vy);}else if(t.y>H-sz){t.y=H-sz;t.vy=-Math.abs(t.vy);}
+      if(Math.abs(t.r)>10)t.vr=-t.vr;place(t);});
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+/* one burst of confetti from two bottom corners (of the popup, or of the screen), then a smaller second one; flat palette
+   colours, no loop. Answers a function that stops it */
+function rcConfetti(b){
+  if(rcCalm())return ()=>{};
+  const cv=document.createElement('canvas');cv.className='rc-confetti';document.body.appendChild(cv);
+  const dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  const css=getComputedStyle(document.documentElement);
+  const cols=['--blue','--green','--gold-hi','--red','--purple','--orange'].map(v=>css.getPropertyValue(v).trim()).filter(Boolean);
+  const P=[];
+  const burst=(x,y,dir,n)=>{for(let i=0;i<n;i++){const a=(-90+dir*(12+Math.random()*42))*Math.PI/180,v=13+Math.random()*11;
+    P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:7+Math.random()*6,h:11+Math.random()*8,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,f:Math.random()*6.3,vf:.08+Math.random()*.18,c:cols[(Math.random()*cols.length)|0]});}};
+  burst(b.left+24,b.bottom-24,1,110);burst(b.right-24,b.bottom-24,-1,110);
+  const t2=setTimeout(()=>{burst(b.left+24,b.bottom-24,1,50);burst(b.right-24,b.bottom-24,-1,50);},450);
+  let last=performance.now(),id=0;const t0=last;
+  const frame=t=>{
+    const dt=Math.min(2.5,(t-last)/16.7);last=t;ctx.clearRect(0,0,W,H);let live=0;
+    P.forEach(p=>{const drag=Math.pow(.985,dt);p.vx*=drag;p.vy=p.vy*drag+.34*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.f+=p.vf*dt;
+      if(p.y>H+40)return;live++;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(1,Math.cos(p.f));ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+    if((live||t-t0<600)&&t-t0<7000)id=requestAnimationFrame(frame);else cv.remove();
+  };
+  id=requestAnimationFrame(frame);
+  return ()=>{clearTimeout(t2);cancelAnimationFrame(id);cv.remove();};
+}
+function rcThanks(body,my){
+  const big=body.querySelector('.rc-big'),lines=body.querySelectorAll('.rc-ty1,.rc-ty2');
+  if(rcCalm())return;
+  big.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1.04)',offset:.7},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
+  lines.forEach((p,i)=>p.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,delay:350+i*300,easing:'ease-out',fill:'backwards'}));
+  setTimeout(()=>{if(my===RC.epoch&&RC.ov)RC.confettiOff=rcConfetti(RC.ov.querySelector('.rc-box').getBoundingClientRect());},150);
+}
+function rcPaint(dir){
+  RC.epoch++;RC.revealing=false;cancelAnimationFrame(RC.raf);
+  if(RC.confettiOff){RC.confettiOff();RC.confettiOff=null;}
+  const my=RC.epoch,body=RC.ov.querySelector('.rc-body'),s=RC.screens[RC.at];
+  body.className='rc-body';
+  body.innerHTML=s.rows?rcListHTML(s):s.thanks?rcThanksHTML():rcHeroHTML(s);
+  if(dir){void body.offsetWidth;body.classList.add('rc-in');if(dir<0)body.classList.add('back');}
+  RC.ov.querySelectorAll('.rc-prog span').forEach((p,j)=>p.classList.toggle('on',j<=RC.at));
+  RC.ov.querySelector('.rc-back').classList.toggle('gone',RC.at===0);
+  RC.ov.querySelector('.rc-next').textContent=RC.at===RC.screens.length-1?'Done':'Next';
+  if(s.rows){
+    rcFitList(body);
+    if(RC.seen.has(RC.at)||rcCalm())body.querySelectorAll('.rc-list li').forEach(li=>li.classList.add('in'));
+    else{RC.revealing=true;rcReveal(body,s,RC.at,my);}
+  }else if(s.thanks)rcThanks(body,my);
+  else{rcCountTo(body.querySelector('.rc-big'),s.big,1100,my);if(s.fx==='bounce')requestAnimationFrame(()=>rcBounce(body.querySelector('.rc-fx'),my));}
+}
+function rcGo(d){
+  if(d>0&&RC.revealing)return rcFinishReveal();
+  const n=RC.at+d;if(n>=RC.screens.length)return rcClose();if(n<0)return;
+  RC.at=n;rcPaint(d);
+}
+function rcClose(){
+  RC.epoch++;RC.revealing=false;cancelAnimationFrame(RC.raf);
+  if(RC.confettiOff){RC.confettiOff();RC.confettiOff=null;}
+  if(RC.ov)RC.ov.remove();RC.ov=null;
+  document.removeEventListener('keydown',rcKey,true);removeEventListener('resize',rcOnResize);
+}
+/* its own keys first (capture), so the page's Esc and arrow keys don't also act under the popup */
+function rcKey(e){
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();rcClose();}
+  else if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();rcGo(1);}
+  else if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();rcGo(-1);}
+}
+function rcOpen(){
+  if(RC.ov)return;
+  RC.screens=rcBuild();RC.at=0;RC.seen.clear();
+  try{const p=window.SX_PG||(window.SX_PG={});p.Recap=(p.Recap||0)+1;}catch(_){}
+  RC.ov=document.createElement('div');RC.ov.className='qov rc-ov';
+  RC.ov.innerHTML=`<div class="qbox rc-box" role="dialog" aria-modal="true" aria-label="500 members recap">
+    <div class="rc-top"><div class="rc-prog" aria-hidden="true">${RC.screens.map(()=>'<span></span>').join('')}</div>
+      <button type="button" class="hbtn navbtn res-x" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="rc-body" aria-live="polite"></div>
+    <div class="rc-foot"><button type="button" class="hbtn rc-back">Back</button><button type="button" class="btn rc-next">Next</button></div>
+  </div>`;
+  RC.ov.addEventListener('click',e=>{
+    if(e.target===RC.ov||e.target.closest('.res-x'))rcClose();
+    else if(e.target.closest('.rc-next'))rcGo(1);
+    else if(e.target.closest('.rc-back'))rcGo(-1);
+  });
+  document.body.appendChild(RC.ov);
+  document.addEventListener('keydown',rcKey,true);addEventListener('resize',rcOnResize);
+  rcPaint(0);
+}
+/* the corner button: made once, shown on Home while signed in */
+function rcFab(){
+  if(RC.fab)return RC.fab;
+  const b=document.createElement('button');b.type='button';b.className='rc-fab';b.hidden=true;
+  b.title='500 members recap';b.setAttribute('aria-label','500 members recap');b.innerHTML=art('popper');
+  b.addEventListener('click',rcOpen);document.body.appendChild(b);
+  return RC.fab=b;
+}
+/* called by render() for the page it shows (it can run before this part of the script has, hence the catch there and the
+   call at the end). On Home, once per account: confetti across the screen, then the recap. Not for a brand new account
+   (it was marked seen at sign up and its tutorial comes first), and not over the splash, a tour, the daily meme, Games or
+   another popup: then it waits for the next time Home shows */
+function recapTick(v){
+  const fab=rcFab(),on=!!state.user&&v==='home'&&!state.setup;
+  /* it pops in the first time it shows, then just appears */
+  if(on&&fab.hidden&&!fab.dataset.popped){fab.dataset.popped='1';fab.classList.add('pop');fab.addEventListener('animationend',()=>fab.classList.remove('pop'),{once:true});}
+  fab.hidden=!on;
+  if(!on||RC.auto)return;
+  setTimeout(()=>{
+    if(RC.auto||RC.ov||!state.user||state.view!=='home'||state.setup||!settingsLoaded)return;
+    const tips=state.settings.seenTips||[];
+    if(tips.includes('recap')||window.SX_NEWACCT||state.settings.tutorialNew)return;
+    if(PT||document.documentElement.classList.contains('splash-on')||document.getElementById('meme')||document.querySelector('.qov')||!document.getElementById('games').hidden)return;
+    RC.auto=true;state.settings.seenTips=tips.concat('recap').slice(-20);saveSettings();
+    rcConfetti({left:0,right:innerWidth,bottom:innerHeight});
+    setTimeout(()=>{if(state.view==='home'&&!RC.ov)rcOpen();},700);
+  },600);
+}
+try{recapTick(state.view);}catch(_){}
 </script>
 </body>
 </html>
