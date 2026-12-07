@@ -31,10 +31,24 @@ function get(u,n){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok
   .catch(function(e){if(n>0)return new Promise(function(res){setTimeout(res,900);}).then(function(){return get(u,n-1);});throw e;});}
 function stage(v){return function(x){try{parent.postMessage({type:'game-stage',game:GAME,n:++stage.n},'*');}catch(_){}return x;};}
 stage.n=0;
+/* Farflung's map (MapLibre) starts its worker as a module, from a blob holding one import line. A sandboxed frame (opaque
+   origin) can start only classic workers, so the map ran without its worker, on the main thread (the lag students saw).
+   This starts that worker as a classic one that loads the same script (MapLibre's worker file is a classic script). */
+/* Its daily puzzles: the copy in saxon-arcade stops at 2026-11-19, and farflung.game lets no other site read its files,
+   so a fresher copy lives in saxon-live (live/farflung/days/) and the game's requests for days/ go there instead. */
+var DAYS='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-live@6fb140f0a20350f038574cae944b9be2ef83632e/farflung/';
+var FIX='(function(){var B=window.Blob,U=URL.createObjectURL,NW=window.Worker,src={};'+
+  'window.Blob=function(p,o){var b=new B(p,o);try{if(p&&p.length===1&&typeof p[0]==="string"&&p[0].length<600)b.__sx=p[0];}catch(e){}return b;};window.Blob.prototype=B.prototype;'+
+  'URL.createObjectURL=function(b){var u=U.call(URL,b);if(b&&b.__sx)src[u]=b.__sx;return u;};'+
+  'window.Worker=function(u,o){var s=src[u],m=o&&o.type==="module"&&s&&/^import\\s*("[^"]+")\\s*;?\\s*$/.exec(s);'+
+  'if(m)return new NW(U.call(URL,new B(["importScripts("+m[1]+");"],{type:"text/javascript"})));return new NW(u,o);};'+
+  'window.Worker.prototype=NW.prototype;'+
+  'var F=window.fetch;window.fetch=function(i,o){try{var u=typeof i==="string"?i:(i&&i.url),a=u&&new URL(u,document.baseURI).href,k=a?a.indexOf("/farflung/days/"):-1;'+
+  'if(k>=0)return F.call(window,window.__SXDAYS+a.slice(k+10),o);}catch(e){}return F.apply(window,arguments);};})();';
 function load(){err.style.display='none';stage.n=0;
   Promise.all([get(CDN+'/'+DIR+'/index.html',3).then(stage()),get(BOOT,3).then(stage())]).then(function(a){
     var html=a[0].replace(/<script src="\.\.\/bridge\.js"><\/script>/i,''),js=a[1].replace(/<\/script/gi,'<\\/script');
-    var head='<base href="'+CDN+'/'+DIR+'/"><script>window.__SX='+JSON.stringify({game:GAME,dir:DIR,cdn:CDN})+';</'+'script><script>'+js+'</'+'script>';
+    var head='<base href="'+CDN+'/'+DIR+'/"><script>window.__SX='+JSON.stringify({game:GAME,dir:DIR,cdn:CDN})+';</'+'script><script>'+js+'</'+'script><script>window.__SXDAYS='+JSON.stringify(DAYS)+';'+FIX+'</'+'script>';
     html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+head;}):head+html;
     g.srcdoc=html;
   }).catch(function(e){console.warn('game load failed',e);err.style.display='flex';});}

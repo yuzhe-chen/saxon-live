@@ -4167,6 +4167,9 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
 .cgrid.cf-adv{margin-top:18px}
 @media (max-width:820px){.cfocus{grid-template-columns:minmax(0,1fr)}}
 :root[data-theme="dark"] .cf-row.sel :is(.cf-s,.cf-c){color:var(--blue-light)}
+/* a card clips its contents to its rounded corners, so a menu opened inside it (the library's Import class picker, the
+   Advisory course picker on Home) was cut off at the card's edge: while a menu is open the card stops clipping */
+:is(.ccard,.res-card,.daycard,.lib-cls,.lib-lb):has(:is(.cdd-menu,.tk-cls).open,.lib-fmenu,.advpop,.modedd){overflow:visible}
 /* ---------- clock page ---------- */
 #v-clock .ck-card{display:flex;align-items:center;gap:40px;max-width:860px;margin:24px auto;padding:32px 40px;background:var(--panel);
   border:2px solid var(--line);border-bottom-width:4px;border-radius:var(--r)}
@@ -7052,16 +7055,11 @@ function normalizeCourse(input){
     r.mod = 'pending'; r.modBy = '';
     return { ok: true, pending: true, words: c.words };
   };
-  /* ---------- the library is open to everyone; until an account has published two resources of its own it may
-     download one resource per cooldown ---------- */
-  SX.LIB_COOLDOWN = 86400000;
+  /* ---------- the library is open to everyone, with no wait between downloads (the owner removed the one-a-day
+     cooldown on 2026-12-07; LIB_COOLDOWN and libWait stay so every caller keeps working and always gets 0) ---------- */
+  SX.LIB_COOLDOWN = 0;
   SX.ownPublished = function (all, me) { return all.filter(function (r) { return r.owner === me && SX.published(r); }).length; };
-  SX.libWait = function (all, me, now) {
-    if (SX.ownPublished(all, me) >= 2) return 0;
-    var last = 0;
-    all.forEach(function (r) { if (r.owner === me && r.from && (r.created || 0) > last) last = r.created || 0; });
-    return Math.max(0, last + SX.LIB_COOLDOWN - now);
-  };
+  SX.libWait = function () { return 0; };
   /* old ProfeGPT and Interpres addresses (their Apps Script copies, the jsDelivr open.svg pages, the tinyurl
      short links and the github.io sites) point at the current site; the path after the address is kept.
      to: {profegpt: 'https:...', interpres: 'https:...'} with no slash at the end */
@@ -9989,12 +9987,13 @@ const LOCK_ICON='<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="
 const PEN_ICON='<svg viewBox="0 0 24 24"><path d="M16.5 3.5l4 4L8 20H4v-4z"/></svg>';
 const me=()=>state.user?state.user.name:'';
 const ownWritten=()=>(MYRES||[]).filter(r=>!r.from&&r.owner===me()).length;
-/* published (public and not held back by the filter): two of your own lift the library's download cooldown */
+/* published (public and not held back by the filter) */
 const ownPublished=()=>(MYRES||[]).filter(r=>!r.from&&r.owner===me()&&r.public&&!(r.flagged&&r.flagged.length)).length;
 /* the class a resource shows under: yours, or for a guide you contribute to, your class with the matching name */
 const resClass=r=>r.owner===me()?courseById(r.course):SX.matchCourse(r.courseName||'',COURSES);
 const canEditRes=r=>!!r&&!r.from&&(r.owner===me()||(r.contributors||[]).includes(me()));
-const libUnlocked=()=>!!(state.user&&state.user.owner)||ownPublished()>=2;
+/* library imports have no wait any more (SX.libWait is 0); kept for the callers */
+const libUnlocked=()=>true;
 /* rated resources (reviewed long documents) carry a star */
 const STAR_ICON='<svg class="rstar" viewBox="0 0 24 24" aria-label="Rated"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 const starOf=r=>r&&r.rated?STAR_ICON:'';
@@ -15811,7 +15810,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"2dc945985c","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa"};
+const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f3eba96360","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"fc65d2b7f6","adarkroom":"00257d2100","funkin":"e52068fe07","noillirk":"6dd44b5ba6"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -17741,6 +17740,16 @@ document.addEventListener('click',e=>{if(!ON_GAS)return;const a=e.target.closest
   document.body.appendChild(m);const r=a.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);
   m.style.left=x+'px';m.style.top=y+'px';m.addEventListener('click',ev=>{if(ev.target.closest('a'))setTimeout(sitePickClose,0);});},true);
+/* a menu that opens below the bottom of the window (or above its top) is scrolled into view, so it never opens where it
+   can't be seen; a menu is only checked once per opening (each render draws it afresh, so it is marked by its place) */
+let menuSeen='';
+document.addEventListener('click',()=>{requestAnimationFrame(()=>{
+  const m=[...document.querySelectorAll('.cdd-menu.open,.tk-cls.open,.lib-fmenu,.advpop,.modedd')].find(x=>x.offsetParent);
+  if(!m){menuSeen='';return;}
+  const r=m.getBoundingClientRect(),key=(m.className+'|'+(m.parentElement&&m.parentElement.className)+'|'+Math.round(r.left)).slice(0,200);
+  if(key===menuSeen)return;menuSeen=key;
+  if(r.height&&(r.bottom>innerHeight-8||r.top<0))m.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});});
 const MENUS=[
   {open:()=>!!document.querySelector('.site-pick'),keep:['.site-pick','a[data-site]'],close:()=>sitePickClose()},
   {open:()=>moreDD.classList.contains('open'),keep:['.morewrap'],close:()=>{moreDD.classList.remove('open');moreBtn.classList.remove('dd-open');}},
