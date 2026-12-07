@@ -4428,6 +4428,93 @@ html.pfade:not(.splash-on) #games .gm-pick{background:transparent}
   .rc-bars{gap:8px}
   .rc-tile{width:72px;height:72px;padding:8px}
 }
+/* ---------- Music (a Tools tab for top members): player, library, playlists, listening rooms, top-bar control ---------- */
+.mu-root{max-width:1100px}
+.mu-grid{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+.mu-player{position:sticky;top:16px;gap:16px}
+.mu-np{display:flex;align-items:center;gap:16px;min-width:0}
+/* the focal object: a record that turns while a song plays */
+.mu-disc{flex:none;width:88px;height:88px;border-radius:50%;background:var(--fg);position:relative;border:4px solid var(--line);
+  box-shadow:inset 0 0 0 8px var(--fg),inset 0 0 0 10px var(--fg2),inset 0 0 0 16px var(--fg),inset 0 0 0 18px var(--fg2)}
+.mu-disc i{position:absolute;inset:30px;border-radius:50%;background:var(--pri);border:4px solid var(--pri-dark)}
+.mu-disc i::after{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--bg)}
+.mu-disc.on{animation:muspin 3.2s linear infinite}
+@keyframes muspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mu-disc.on{animation:none}}
+.mu-npt{min-width:0;flex:1}
+.mu-title{font:700 22px/1.2 var(--display);color:var(--fg);overflow-wrap:anywhere}
+.mu-sub{margin:4px 0 0;font:700 14px/1.35 var(--font-ui);color:var(--faint)}
+.mu-seek{display:flex;align-items:center;gap:12px}
+.mu-seek input,.mu-vol input{flex:1;min-width:0;accent-color:var(--pri)}
+.mu-t{font:700 14px/1 var(--font-ui);color:var(--fg2);font-variant-numeric:tabular-nums;min-width:40px}
+.mu-seek .mu-t:last-child{text-align:right}
+.mu-ctl{display:flex;align-items:center;justify-content:center;gap:8px}
+.hbtn.mu-ic{min-width:44px;padding:0;position:relative}
+.hbtn.mu-ic svg{width:18px;height:18px}
+.hbtn.mu-ic.on{background:var(--pri-wash);border-color:var(--pri);color:var(--pri)}
+.mu-rep b{position:absolute;right:4px;bottom:2px;font:800 12px/1 var(--font-ui)}
+button.btn.mu-go{width:64px;height:64px;min-height:64px;padding:0;border-radius:50%}
+.mu-go svg{width:24px;height:24px}
+.mu-vol{display:flex;align-items:center;gap:12px}
+.mu-room{border-top:2px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.mu-rhead{display:flex;align-items:center;gap:12px}
+.mu-code{font:700 22px/1 var(--display);color:var(--pri);letter-spacing:.12em}
+.mu-rjoin{display:flex;gap:8px;width:100%}
+.mu-rjoin input{width:0;flex:1;min-width:0;text-transform:uppercase;letter-spacing:.1em}
+.mu-lib{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.mu-lists{display:flex;flex-direction:column;gap:4px}
+.mu-li{appearance:none;border:2px solid transparent;border-radius:var(--rs);background:none;display:flex;justify-content:space-between;gap:8px;
+  padding:8px 12px;font:700 15px/1.3 var(--font-ui);color:var(--fg2);cursor:pointer;text-align:left}
+.mu-li span:first-child{min-width:0;overflow-wrap:anywhere}
+.mu-li:hover{background:var(--panel2)}
+.mu-li.on{background:var(--pri-wash);border-color:var(--pri);color:var(--pri)}
+.mu-n{color:var(--faint);font-variant-numeric:tabular-nums}
+.mu-newl{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mu-newl input{width:100%}
+.mu-songs{gap:12px;min-height:240px}
+.mu-songs.drop{border-color:var(--pri);background:var(--pri-wash)}
+.mu-bar{display:flex;gap:8px}
+.mu-bar input{flex:1;min-width:0}
+.mu-lhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mu-lname{font:700 22px/1.2 var(--display);color:var(--fg)}
+.mu-msg{font:700 14px/1.35 var(--font-ui);color:var(--fg2)}
+.mu-msg:empty{display:none}
+.mu-msg.err{color:var(--danger)}
+.mu-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.mu-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:2px solid var(--line)}
+.mu-row:last-child{border-bottom:none}
+.mu-row.cur .mu-st{color:var(--pri)}
+.mu-row.drag{opacity:.5}
+.mu-row.over{box-shadow:inset 0 -4px 0 var(--pri)}
+.mu-row[draggable]{cursor:grab}
+.mu-grip{flex:none;width:16px;color:var(--faint)}
+.mu-grip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;display:block}
+.mu-play{appearance:none;flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--fg2);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.mu-play:hover,.mu-row.cur .mu-play{background:var(--pri);border-color:var(--pri-dark);color:#fff}
+.mu-play svg{width:14px;height:14px;display:block}
+.mu-st{flex:1;min-width:0;font:700 15px/1.3 var(--font-ui);color:var(--fg);overflow-wrap:anywhere}
+.mu-row select.mu-to{flex:none;width:auto;max-width:140px;min-height:36px;padding:4px 8px;font-size:14px}
+.mu-row .hbtn.mu-ic{min-height:36px;min-width:36px;border-bottom-width:3px}
+.mu-row .hbtn.mu-ic svg{width:15px;height:15px}
+.mu-empty{padding:32px 0;font:700 15px/1.4 var(--font-ui);color:var(--faint)}
+.mu-lockcard{max-width:520px;margin-top:16px;align-items:flex-start}
+.mu-lockart{width:72px;height:72px}
+.mu-lockt{font:700 22px/1.2 var(--display);color:var(--fg)}
+#games .tl-pick .tl-lock{position:absolute;right:22px;top:22px}
+/* the top bar's small control: play or pause, the title (opens Music) and next */
+.mu-mini{display:flex;align-items:center;gap:4px;min-width:0;max-width:240px;margin-right:8px;border:2px solid var(--line);border-radius:var(--rs);padding:2px}
+.mu-mini[hidden]{display:none}
+.mu-mb{appearance:none;flex:none;width:32px;height:32px;border:none;border-radius:8px;background:none;color:var(--fg2);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.mu-mb:hover{background:var(--panel2)}
+.mu-mb[hidden]{display:none}
+.mu-mb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mu-mt{appearance:none;border:none;background:none;min-width:0;flex:1;padding:0 4px;font:700 14px/32px var(--font-ui);color:var(--fg);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.mu-mt:hover{color:var(--pri)}
+@media (max-width:900px){.mu-grid{grid-template-columns:1fr}.mu-player{position:static}}
+@media (max-width:700px){.mu-lib{grid-template-columns:1fr}.mu-lists{flex-direction:row;flex-wrap:wrap}.mu-newl{flex-direction:row;margin-top:0;width:100%}
+  .mu-mini{max-width:none}.mu-mt{display:none}.mu-row select.mu-to{max-width:96px}}
 </style>
 <script>
 /* realtime.js: Saxon Planner's push layer, no dependencies, no external scripts.
@@ -11826,7 +11913,7 @@ function openTools(){
   const g=document.getElementById('games');roomLeaveAll();
   g.innerHTML=`<div class="gm-pick tl-pick"><div class="gm-head"><h1 class="gm-h"><span>tools</span></h1>
     <button class="gm-x" data-act-gclose aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <section class="gm-sec"><div class="gm-grid">${TOOLS.filter(([id])=>!sensHidden(id)).map(([id,n,d])=>`<button class="gm-tile gm-plain tl-tile" data-tool="${id}">${art(TOOL_ART[id],'tl-art')}<span class="gm-big">${esc(n)}</span><span class="tl-desc">${esc(d)}</span><span class="hm-go" aria-hidden="true">${HM_ARROW}</span></button>`).join('')}</div></section>${sensOn()?`<div class="gm-endbar"><button class="kbtn" data-tl-sens>${state.settings.sensTools?'Hide sensitive tools':'Show sensitive tools'}</button></div>`:''}</div>`;
+    <section class="gm-sec"><div class="gm-grid">${TOOLS.filter(([id])=>!sensHidden(id)).map(([id,n,d])=>`<button class="gm-tile gm-plain tl-tile" data-tool="${id}">${art(TOOL_ART[id],'tl-art')}<span class="gm-big">${esc(n)}</span><span class="tl-desc">${esc(d)}</span>${id==='music'&&!muAllowed()?`<span class="rw-lock tl-lock">${art('lock')}<span>${MU_RANK} referrals</span></span>`:`<span class="hm-go" aria-hidden="true">${HM_ARROW}</span>`}</button>`).join('')}</div></section>${sensOn()?`<div class="gm-endbar"><button class="kbtn" data-tl-sens>${state.settings.sensTools?'Hide sensitive tools':'Show sensitive tools'}</button></div>`:''}</div>`;
   g.hidden=false;
   tipMaybe('tools');
 }
@@ -11835,6 +11922,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('#games [data-tool]');if(!t)return;
   const id=t.dataset.tool;
   if(id==='soundboard'||id==='meditation'||id==='crashout'||id==='departed'||id==='cards'){tlBack=true;playGame(id);return;}
+  if(id==='music'&&!muAllowed()){closeGames();openRewards();return;}
   closeGames();
   if(id==='desmos'){tlDz=true;openDesmos();return;}
   /* Clock and Jumpscare are pages of their own, opened from here */
@@ -11956,6 +12044,7 @@ function gpaTypYear(n){n=String(n||'');
 }
 function renderTools(){
   const el=document.getElementById('v-tools');if(!el)return;
+  if(state.toolTab==='music'&&typeof renderMusic==='function'){renderMusic(el);return;}
   const tab=state.toolTab==='gpa'?'gpa':'phys';
   if(el.dataset.tab===tab&&el.querySelector('.tl-root')){
     /* classes saved on another device show up here unless one is being typed */
@@ -13599,7 +13688,7 @@ function render(){
   try{state.extended=localStorage.getItem('sx-extended')!=='0';}catch(_){}
   try{const md=localStorage.getItem('sx-mode');if(md&&['all','hw','exam','notdue','notes'].includes(md))state.mode=md;}catch(_){}
   try{const t=localStorage.getItem('sx-tab');if(t&&['home','calendar','courses','advisory','assignments','resources','tools','chat','absence','news','tasks','clock'].includes(t))state.view=t;}catch(_){}
-  try{const tt=localStorage.getItem('sx-tooltab');state.toolTab=tt==='gpa'?tt:'phys';}catch(_){}
+  try{const tt=localStorage.getItem('sx-tooltab');state.toolTab=tt==='gpa'||tt==='music'?tt:'phys';}catch(_){}
   try{const o=localStorage.getItem('sx-oppsort');if(['deadline','prestige','difficulty','fit'].includes(o))state.oppSort=o;}catch(_){}
   {let v=null;try{v=localStorage.getItem('sx-oppside');}catch(_){}state.oppSide=v!=='0';state.oppSideM=false;}
   try{state.asgFilter=localStorage.getItem('sx-asgf')==='overdue'?'overdue':'all';}catch(_){}
@@ -15817,7 +15906,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"fc65d2b7f6","adarkroom":"00257d2100","funkin":"e52068fe07","noillirk":"6dd44b5ba6","hextris":"f9c4451c58","blockdrop":"fcb2e609ad"};
+const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"fc65d2b7f6","adarkroom":"00257d2100","funkin":"e52068fe07","noillirk":"6dd44b5ba6","hextris":"f9c4451c58","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -18132,6 +18221,406 @@ function rcWait(n,calm){
   },400);
 }
 try{recapTick(state.view);}catch(_){}
+/* ---------- Music (a Tools tab, for top members): songs the user adds from their own device, kept only on that device
+   in IndexedDB (sx-music: songs hold the file Blob, title from the file name, duration and added time; meta holds the
+   playlists and the player's settings). Nothing is uploaded and the site hosts no audio. One hidden <audio> owned by
+   this part keeps playing on every page; a small control in the top bar shows while a song is loaded.
+   Listening rooms: the host opens a room (a letters code from rpcRoom, which carries only the signaling) and each
+   listener gets a WebRTC connection straight from the host: the host's player goes through WebAudio into a
+   MediaStreamDestination whose audio track is added to the connection, and a data channel carries the title, position
+   and play/pause, so listeners hear and see exactly what the host plays. Without a peer connection (no TURN, so school
+   networks often block it) the room says it can't connect on this network. ---------- */
+const MU_RANK=8; /* Envoy */
+/* rpcRoom only opens rooms for games in ROOM_GAMES; until 'music' is added there (Code.gs and server.js) music rooms ride
+   on the Soundboard's id. Messages are tagged mu, so a Soundboard player who types a music code sees nothing */
+const MU_GAME='music';
+const MU={db:null,songs:[],lists:[],view:'all',q:'',cur:null,shuffle:false,repeat:'off',vol:.8,urls:new Map(),
+  hist:[],room:null,err:'',busy:'',ac:null,src:null,gain:null,dest:null,
+  sig:(op,args)=>roomCall(op,args)};
+const muEl=document.createElement('audio');muEl.id='mu-audio';muEl.preload='auto';muEl.hidden=true;
+document.body.appendChild(muEl);
+const muRemote=document.createElement('audio');muRemote.id='mu-remote';muRemote.autoplay=true;muRemote.hidden=true;
+document.body.appendChild(muRemote);
+function muAllowed(){return !!state.user&&(rwHas(MU_RANK)||isModerator());}
+ART.note='<path d="M40 22L80 12V70" stroke="#3c81db" stroke-width="10" fill="none" stroke-linejoin="round"/><path d="M40 24V80" stroke="#3c81db" stroke-width="10"/><path d="M40 22L80 12V30L40 40Z" fill="#4b9af3"/><ellipse cx="29" cy="82" rx="15" ry="11" fill="#4b9af3"/><ellipse cx="69" cy="72" rx="15" ry="11" fill="#4b9af3"/><ellipse cx="25" cy="79" rx="5" ry="3" fill="#a4ceff"/><ellipse cx="65" cy="69" rx="5" ry="3" fill="#a4ceff"/>';
+TOOLS.splice(Math.max(0,TOOLS.findIndex(t=>t[0]==='clock')),0,['music','Music','Play songs from your device and listen with friends']);
+TOOL_ART.music='note';
+
+/* ---------- storage ---------- */
+function muDb(){
+  if(MU.db)return MU.db;
+  MU.db=new Promise((ok,no)=>{const r=indexedDB.open('sx-music',1);
+    r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('songs'))d.createObjectStore('songs',{keyPath:'id'});
+      if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta');};
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  return MU.db;}
+async function muTx(store,mode,fn){const d=await muDb();return new Promise((ok,no)=>{const t=d.transaction(store,mode),s=t.objectStore(store);
+  const r=fn(s);t.oncomplete=()=>ok(r&&'result' in r?r.result:undefined);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
+function muSaveMeta(){muTx('meta','readwrite',s=>{s.put(MU.lists,'lists');s.put({shuffle:MU.shuffle,repeat:MU.repeat,vol:MU.vol,cur:MU.cur},'prefs');}).catch(()=>{});}
+let muLoaded=null;
+function muLoad(){
+  if(muLoaded)return muLoaded;
+  muLoaded=(async()=>{
+    try{const songs=await muTx('songs','readonly',s=>s.getAll());
+      MU.songs=(songs||[]).map(x=>({id:x.id,title:x.title,dur:x.dur,added:x.added,size:x.size})).sort((a,b)=>a.added-b.added);
+      const lists=await muTx('meta','readonly',s=>s.get('lists')),p=await muTx('meta','readonly',s=>s.get('prefs'))||{};
+      const have=new Set(MU.songs.map(x=>x.id));
+      MU.lists=Array.isArray(lists)?lists.filter(l=>l&&l.id&&Array.isArray(l.ids)).map(l=>({id:l.id,name:String(l.name||'Playlist'),ids:l.ids.filter(i=>have.has(i))})):[];
+      MU.shuffle=!!p.shuffle;MU.repeat=['off','all','one'].includes(p.repeat)?p.repeat:'off';MU.vol=p.vol>=0&&p.vol<=1?p.vol:.8;
+      if(p.cur&&have.has(p.cur)&&!MU.cur){MU.cur=p.cur;await muSrc(p.cur);}
+    }catch(_){MU.err='This browser can\'t keep songs on this device.';}
+    muVolApply();muPaintAll();
+  })();
+  return muLoaded;}
+const muSong=id=>MU.songs.find(s=>s.id===id);
+const muName=f=>(f.name||'Song').replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[_]+/g,' ').trim().slice(0,120)||'Song';
+function muDur(blob){return new Promise(ok=>{const a=document.createElement('audio'),u=URL.createObjectURL(blob);let done=false;
+  const fin=d=>{if(done)return;done=true;URL.revokeObjectURL(u);ok(isFinite(d)&&d>0?d:0);};
+  a.preload='metadata';a.onloadedmetadata=()=>fin(a.duration);a.onerror=()=>fin(0);setTimeout(()=>fin(0),8000);a.src=u;});}
+async function muAdd(files){
+  files=[...(files||[])].filter(f=>f&&(String(f.type).indexOf('audio/')===0||/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i.test(f.name||'')));
+  if(!files.length){MU.err='Those files are not songs. Add audio files such as MP3, M4A, WAV or OGG.';muPaintAll();return [];}
+  await muLoad();MU.err='';MU.busy='Adding '+files.length+(files.length>1?' songs':' song');muPaintAll();
+  const out=[];
+  for(const f of files){
+    const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),dur=await muDur(f);
+    const rec={id,title:muName(f),dur,added:Date.now(),size:f.size,blob:f};
+    try{await muTx('songs','readwrite',s=>s.put(rec));}catch(_){MU.err='This device is out of room for more songs.';break;}
+    const s={id,title:rec.title,dur,added:rec.added,size:f.size};MU.songs.push(s);out.push(s);
+    if(MU.view!=='all'){const l=MU.lists.find(x=>x.id===MU.view);if(l)l.ids.push(id);}
+    muPaintAll();}
+  MU.busy='';muSaveMeta();muPaintAll();return out;}
+async function muRemove(id){
+  const s=muSong(id);if(!s)return;
+  if(MU.cur===id){muEl.pause();muEl.removeAttribute('src');muEl.load();MU.cur=null;muMediaMeta();}
+  const u=MU.urls.get(id);if(u){URL.revokeObjectURL(u);MU.urls.delete(id);}
+  MU.songs=MU.songs.filter(x=>x!==s);MU.lists.forEach(l=>l.ids=l.ids.filter(i=>i!==id));
+  muSaveMeta();muPaintAll();muRoomSend();
+  try{await muTx('songs','readwrite',st=>st.delete(id));}catch(_){}}
+
+/* ---------- playback ---------- */
+async function muSrc(id){
+  let u=MU.urls.get(id);
+  if(!u){const r=await muTx('songs','readonly',s=>s.get(id));if(!r||!r.blob)return false;u=URL.createObjectURL(r.blob);MU.urls.set(id,u);}
+  /* only the current song keeps an object URL */
+  MU.urls.forEach((v,k)=>{if(k!==id){URL.revokeObjectURL(v);MU.urls.delete(k);}});
+  if(muEl.src!==u)muEl.src=u;return true;}
+function muQueue(){
+  const l=MU.view==='all'?null:MU.lists.find(x=>x.id===MU.view);
+  const ids=l&&l.ids.includes(MU.cur)?l.ids:MU.songs.map(s=>s.id);
+  return ids.filter(i=>muSong(i));}
+async function muPlay(id){
+  if(MU.room&&!MU.room.host)return;
+  if(!muSong(id))return;
+  if(MU.cur&&MU.cur!==id)MU.hist.push(MU.cur);
+  MU.cur=id;muPaintAll();
+  if(!await muSrc(id))return;
+  muEl.currentTime=0;await muStart();muSaveMeta();muMediaMeta();muRoomSend();}
+async function muStart(){if(MU.ac&&MU.ac.state==='suspended')try{await MU.ac.resume();}catch(_){}
+  try{await muEl.play();}catch(_){}muPaintAll();}
+function muToggle(){
+  if(MU.room&&!MU.room.host){if(muRemote.paused)muRemote.play().catch(()=>{});else muRemote.pause();muPaintAll();return;}
+  if(!MU.cur){const q=muQueue();if(q.length)muPlay(MU.shuffle?q[Math.floor(Math.random()*q.length)]:q[0]);return;}
+  if(muEl.paused)muStart();else{muEl.pause();muPaintAll();}
+  muRoomSend();}
+function muNext(auto){
+  if(MU.room&&!MU.room.host)return;
+  const q=muQueue();if(!q.length)return;
+  if(auto&&MU.repeat==='one'&&MU.cur){muEl.currentTime=0;muStart();muRoomSend();return;}
+  let i=q.indexOf(MU.cur),n;
+  if(MU.shuffle&&q.length>1){do n=q[Math.floor(Math.random()*q.length)];while(n===MU.cur);}
+  else if(i+1<q.length)n=q[i+1];
+  else if(!auto||MU.repeat==='all')n=q[0];
+  if(n)muPlay(n);else{muEl.pause();muEl.currentTime=0;muPaintAll();muRoomSend();}}
+function muPrev(){
+  if(MU.room&&!MU.room.host)return;
+  if(muEl.currentTime>3||!MU.cur){muEl.currentTime=0;muPaintAll();muRoomSend();return;}
+  const h=MU.hist.pop();if(h&&muSong(h)){const c=MU.cur;muPlay(h);MU.hist.pop();if(c)void c;return;}
+  const q=muQueue(),i=q.indexOf(MU.cur);muPlay(q[(i-1+q.length)%q.length]);MU.hist.pop();}
+function muSeek(t){if(MU.room&&!MU.room.host)return;if(!MU.cur||!isFinite(t))return;muEl.currentTime=Math.max(0,t);muPaintAll();muRoomSend();}
+function muVolApply(){if(MU.gain){MU.gain.gain.value=MU.vol;muEl.volume=1;}else muEl.volume=MU.vol;muRemote.volume=MU.vol;}
+function muVol(v){MU.vol=Math.max(0,Math.min(1,+v||0));muVolApply();muSaveMeta();}
+function muSetShuffle(){MU.shuffle=!MU.shuffle;muSaveMeta();muPaintAll();}
+function muSetRepeat(){MU.repeat=MU.repeat==='off'?'all':MU.repeat==='all'?'one':'off';muSaveMeta();muPaintAll();}
+muEl.addEventListener('ended',()=>muNext(true));
+['play','pause','loadedmetadata'].forEach(k=>muEl.addEventListener(k,()=>{muPaint();muMediaState();}));
+muEl.addEventListener('timeupdate',()=>muPaintTime());
+function muMediaMeta(){
+  if(!('mediaSession' in navigator))return;
+  const t=muNow();
+  try{navigator.mediaSession.metadata=t.title&&typeof MediaMetadata==='function'?new MediaMetadata({title:t.title,artist:MU.room&&!MU.room.host?'Listening room '+MU.room.code:'My Music',album:'Saxon Planner'}):null;}catch(_){}
+  muMediaState();}
+function muMediaState(){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.playbackState=muNow().title?(muNow().playing?'playing':'paused'):'none';}catch(_){}}
+if('mediaSession' in navigator){const M=navigator.mediaSession,on=(k,f)=>{try{M.setActionHandler(k,f);}catch(_){}};
+  on('play',()=>{if(muEl.paused||MU.room&&!MU.room.host)muToggle();});on('pause',()=>{if(!muEl.paused||MU.room&&!MU.room.host)muToggle();});
+  on('previoustrack',()=>muPrev());on('nexttrack',()=>muNext());on('seekto',d=>muSeek(d.seekTime));}
+
+/* ---------- playlists ---------- */
+function muListNew(name){name=String(name||'').trim().slice(0,40);if(!name)return null;
+  const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,ids:[]};MU.lists.push(l);MU.view=l.id;muSaveMeta();muPaintAll();return l;}
+function muListAdd(lid,id){const l=MU.lists.find(x=>x.id===lid);if(!l||!muSong(id)||l.ids.includes(id))return;l.ids.push(id);muSaveMeta();muPaintAll();}
+function muListOut(lid,id){const l=MU.lists.find(x=>x.id===lid);if(!l)return;l.ids=l.ids.filter(i=>i!==id);muSaveMeta();muPaintAll();}
+function muListMove(lid,from,to){const l=MU.lists.find(x=>x.id===lid);if(!l||from<0||from>=l.ids.length)return;
+  to=Math.max(0,Math.min(l.ids.length-1,to));if(to===from)return;const [x]=l.ids.splice(from,1);l.ids.splice(to,0,x);muSaveMeta();muPaintAll();}
+function muListDelete(lid){MU.lists=MU.lists.filter(x=>x.id!==lid);if(MU.view===lid)MU.view='all';muSaveMeta();muPaintAll();}
+
+/* ---------- what is playing (here, or the host's in a room) ---------- */
+function muNow(){
+  const r=MU.room;
+  if(r&&!r.host){const n=r.np||{};const pos=n.playing?n.pos+(Date.now()-n.at)/1000:n.pos||0;
+    return {title:n.title||'',dur:n.dur||0,pos:Math.min(pos,n.dur||pos),playing:!!n.playing&&!muRemote.paused};}
+  const s=MU.cur&&muSong(MU.cur);
+  return {title:s?s.title:'',dur:s?(isFinite(muEl.duration)&&muEl.duration>0?muEl.duration:s.dur):0,pos:muEl.currentTime||0,playing:!!s&&!muEl.paused};}
+const muFmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+
+/* ---------- listening rooms ---------- */
+const MU_RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const MU_NOCONN='This room can\'t connect on this network. Try again at home or on another network.';
+function muUser(){const u=state.user||{};return String(u.name||u.first||'Listener').slice(0,20);}
+/* the host's player goes through WebAudio once a room opens: speakers through a gain (the volume) and, at full level,
+   into a stream that every listener's connection carries. The element can only be wired once, so it stays wired */
+function muStream(){
+  if(!MU.dest){const C=window.AudioContext||window.webkitAudioContext;MU.ac=new C();MU.src=MU.ac.createMediaElementSource(muEl);
+    MU.gain=MU.ac.createGain();MU.dest=MU.ac.createMediaStreamDestination();
+    MU.src.connect(MU.gain);MU.gain.connect(MU.ac.destination);MU.src.connect(MU.dest);muVolApply();}
+  if(MU.ac.state==='suspended')MU.ac.resume().catch(()=>{});
+  return MU.dest.stream;}
+function muGather(pc,ms){return new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();
+  const t=setTimeout(ok,ms);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);ok();}});});}
+function muSig(to,d){const r=MU.room;if(!r)return;return MU.sig('send',{code:r.code,token:r.token,to,data:{mu:d}});}
+async function muRoomOpen(){
+  if(MU.room||!muAllowed())return;
+  MU.err='';MU.busy='Opening a room';muPaintAll();
+  let stream;try{if(typeof RTCPeerConnection!=='function')throw 0;stream=muStream();}catch(_){MU.busy='';MU.err=MU_NOCONN;muPaintAll();return;}
+  const r=await MU.sig('create',{game:MU_GAME,name:muUser(),max:16});
+  MU.busy='';
+  if(!r||!r.ok){MU.err='The room didn\'t open. Try again in a moment.';muPaintAll();return;}
+  MU.room={host:true,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],stream,t:0};
+  muPaintAll();muPoll(MU.room);
+  MU.room.t=setInterval(()=>muRoomSend(),2000);}
+async function muRoomJoin(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if(MU.room||!muAllowed())return;
+  if(code.length<4){MU.err='Type the room\'s letters.';muPaintAll();return;}
+  if(typeof RTCPeerConnection!=='function'){MU.err=MU_NOCONN;muPaintAll();return;}
+  MU.err='';MU.busy='Joining '+code;muPaintAll();
+  const r=await MU.sig('join',{game:MU_GAME,code,name:muUser()});
+  if(!r||!r.ok){MU.busy='';const e=r&&r.error;MU.err=e==='noroom'||e==='wronggame'?'No room has that code.':e==='full'?'That room is full.':'Couldn\'t join. Try again in a moment.';muPaintAll();return;}
+  muEl.pause();
+  const room=MU.room={host:false,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],np:null,pc:null,ok:false,t:0};
+  MU.busy='Connecting to '+room.code;muPaintAll();muPoll(room);
+  /* no connection in 25 s: this network blocks it */
+  room.t=setTimeout(()=>{if(MU.room===room&&!room.ok){muRoomLeave(true);MU.err=MU_NOCONN;muPaintAll();}},25000);}
+function muRoomLeave(quiet){
+  const r=MU.room;if(!r)return;MU.room=null;MU.busy='';
+  clearInterval(r.t);clearTimeout(r.t);
+  r.peers.forEach(p=>{try{p.pc.close();}catch(_){}});if(r.pc)try{r.pc.close();}catch(_){}
+  muRemote.pause();muRemote.srcObject=null;
+  MU.sig('leave',{code:r.code,token:r.token});
+  if(!quiet)MU.err='';muMediaMeta();muPaintAll();}
+async function muPoll(r){
+  while(MU.room===r){
+    const x=await MU.sig('poll',{code:r.code,token:r.token,since:r.since,wait:6000});
+    if(MU.room!==r)return;
+    if(!x||!x.ok){if(x&&(x.error==='noroom'||x.error==='badtoken')){muRoomLeave(true);MU.err='The room has closed.';muPaintAll();return;}
+      await new Promise(ok=>setTimeout(ok,1500));continue;}
+    const v=x.result;r.since=v.seq;r.players=v.players||[];
+    for(const e of v.events||[])if(e.from!==r.me&&e.data&&typeof e.data.mu==='object')await muSignal(r,e.from,e.data.mu);
+    if(r.host)muPeers(r);
+    else if(!r.players.some(p=>p.host&&p.id!==r.me)&&r.ok){muRoomLeave(true);MU.err='The host closed the room.';muPaintAll();return;}
+    muPaint();
+    if(!(v.events||[]).length)await new Promise(ok=>setTimeout(ok,400));}}
+/* host: one connection per listener; a listener who left is closed */
+function muPeers(r){
+  const ids=new Set(r.players.filter(p=>p.id!==r.me).map(p=>p.id));
+  r.peers.forEach((p,id)=>{if(!ids.has(id)){try{p.pc.close();}catch(_){}r.peers.delete(id);}});
+  ids.forEach(id=>{const p=r.peers.get(id);if(!p||(p.failed&&Date.now()>p.retry))muOffer(r,id);});}
+async function muOffer(r,id){
+  const old=r.peers.get(id);if(old)try{old.pc.close();}catch(_){}
+  const pc=new RTCPeerConnection(MU_RTC),p={pc,dc:null,open:false,failed:false,retry:0};r.peers.set(id,p);
+  r.stream.getAudioTracks().forEach(t=>pc.addTrack(t,r.stream));
+  const dc=p.dc=pc.createDataChannel('mu',{ordered:true});
+  dc.onopen=()=>{p.open=true;muRoomSend(id);muPaint();};
+  dc.onclose=()=>{p.open=false;muPaint();};
+  pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'){p.failed=true;p.open=false;p.retry=Date.now()+60000;muPaint();}});
+  try{await pc.setLocalDescription(await pc.createOffer());await muGather(pc,1500);
+    if(MU.room!==r||r.peers.get(id)!==p)return;muSig(id,{k:'offer',sdp:pc.localDescription.sdp});}
+  catch(_){p.failed=true;p.retry=Date.now()+60000;}}
+async function muSignal(r,from,d){
+  if(r.host){const p=r.peers.get(from);
+    if(d.k==='answer'&&p&&p.pc.signalingState==='have-local-offer'&&typeof d.sdp==='string')try{await p.pc.setRemoteDescription({type:'answer',sdp:d.sdp});}catch(_){}
+    else if(d.k==='no'&&p){p.failed=true;p.retry=Date.now()+60000;}
+    return;}
+  if(d.k!=='offer'||typeof d.sdp!=='string')return;
+  if(r.pc)try{r.pc.close();}catch(_){}
+  const pc=r.pc=new RTCPeerConnection(MU_RTC);
+  pc.ontrack=e=>{muRemote.srcObject=e.streams[0]||new MediaStream([e.track]);muRemote.play().catch(()=>{});};
+  pc.ondatachannel=e=>{const dc=e.channel;
+    dc.onopen=()=>{r.ok=true;clearTimeout(r.t);MU.busy='';muPaintAll();};
+    dc.onmessage=m=>{let v;try{v=JSON.parse(m.data);}catch(_){return;}
+      if(v&&v.t==='np'){const was=r.np&&r.np.title;r.np={title:String(v.title||'').slice(0,120),dur:+v.dur||0,pos:+v.pos||0,playing:!!v.playing,at:Date.now()};
+        if(was!==r.np.title)muMediaMeta();muPaint();}};};
+  pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'&&MU.room===r){muRoomLeave(true);MU.err=MU_NOCONN;muPaintAll();}});
+  try{await pc.setRemoteDescription({type:'offer',sdp:d.sdp});await pc.setLocalDescription(await pc.createAnswer());await muGather(pc,1500);
+    if(MU.room===r)muSig(from,{k:'answer',sdp:pc.localDescription.sdp});}
+  catch(_){muSig(from,{k:'no'});}}
+/* host: what is playing goes to every open listener (or one) on every change and every 2 s */
+function muRoomSend(only){
+  const r=MU.room;if(!r||!r.host)return;
+  const n=muNow(),txt=JSON.stringify({t:'np',title:n.title,dur:n.dur,pos:n.pos,playing:n.playing});
+  r.peers.forEach((p,id)=>{if(p.open&&(!only||only===id))try{p.dc.send(txt);}catch(_){}});}
+const muListeners=()=>{const r=MU.room;if(!r||!r.host)return 0;let n=0;r.peers.forEach(p=>{if(p.open)n++;});return n;};
+
+/* ---------- drawing ---------- */
+const MU_I={play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z" fill="currentColor"/></svg>',
+  next:'<svg viewBox="0 0 24 24"><path d="M5 5v14l10-7z" fill="currentColor"/><path d="M18 5v14"/></svg>',
+  prev:'<svg viewBox="0 0 24 24"><path d="M19 5v14L9 12z" fill="currentColor"/><path d="M6 5v14"/></svg>',
+  shuffle:'<svg viewBox="0 0 24 24"><path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.6 0 2.8-1.6 3.9-3.6M13.6 9.6C14.7 8.2 15.6 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
+  repeat:'<svg viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/></svg>',
+  up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',down:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  grip:'<svg viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>'};
+function muLockedHTML(){
+  return `<div class="tl-root mu-root"><div class="cal-head tl-top" style="justify-content:flex-start"><button class="hbtn" data-tlback>Tools</button><span class="tl-title">Music</span></div>
+    <div class="panel tl-card mu-lockcard">${art('note','mu-lockart')}<div class="mu-lockt">Music unlocks at Envoy</div>
+    <p class="mu-sub">Play songs from your device and open listening rooms for friends. Envoy is the rank for ${MU_RANK} referrals.</p>${rwLockHTML(MU_RANK)}</div></div>`;}
+function muPlayerHTML(){
+  const r=MU.room,lis=r&&!r.host;
+  return `<div class="panel tl-card mu-player">
+    <div class="mu-np"><div class="mu-disc${muNow().playing?' on':''}" aria-hidden="true"><i></i></div>
+      <div class="mu-npt"><div class="mu-title" id="mu-title"></div><div class="mu-sub" id="mu-npsub"></div></div></div>
+    <div class="mu-seek"><span class="mu-t" id="mu-pos">0:00</span><input type="range" id="mu-seek" min="0" max="1" step="0.1" value="0" aria-label="Position"${lis?' disabled':''}><span class="mu-t" id="mu-dur">0:00</span></div>
+    <div class="mu-ctl">
+      <button type="button" class="hbtn mu-ic${MU.shuffle?' on':''}" data-mu="shuffle" aria-pressed="${MU.shuffle}" aria-label="Shuffle" title="Shuffle"${lis?' disabled':''}>${MU_I.shuffle}</button>
+      <button type="button" class="hbtn mu-ic" data-mu="prev" aria-label="Previous" title="Previous"${lis?' disabled':''}>${MU_I.prev}</button>
+      <button type="button" class="btn mu-go" data-mu="toggle" id="mu-go" aria-label="Play" title="Play">${MU_I.play}</button>
+      <button type="button" class="hbtn mu-ic" data-mu="next" aria-label="Next" title="Next"${lis?' disabled':''}>${MU_I.next}</button>
+      <button type="button" class="hbtn mu-ic mu-rep${MU.repeat!=='off'?' on':''}" data-mu="repeat" aria-label="Repeat" title="${MU.repeat==='one'?'Repeat this song':MU.repeat==='all'?'Repeat all':'Repeat off'}"${lis?' disabled':''}>${MU_I.repeat}${MU.repeat==='one'?'<b>1</b>':''}</button>
+    </div>
+    <label class="mu-vol"><span class="fl">Volume</span><input type="range" id="mu-vol" min="0" max="1" step="0.01" value="${MU.vol}" aria-label="Volume"></label>
+    <div class="mu-room" id="mu-room">${muRoomHTML()}</div></div>`;}
+function muRoomHTML(){
+  const r=MU.room;
+  if(r&&r.host){const n=muListeners(),w=r.players.length-1;
+    return `<div class="mu-rhead"><span class="fl">Listening room</span><span class="mu-code">${esc(r.code)}</span></div>
+      <p class="mu-sub">${n?`${n} listening`:w>0?'Connecting to '+(w>1?w+' listeners':'a listener'):'Share the code. Friends hear what you play.'}</p>
+      <button type="button" class="hbtn hb-box" data-mu="leave">Close room</button>`;}
+  if(r)return `<div class="mu-rhead"><span class="fl">Listening room</span><span class="mu-code">${esc(r.code)}</span></div>
+      <p class="mu-sub">${r.ok?'Playing what the host plays':'Connecting'}</p><button type="button" class="hbtn hb-box" data-mu="leave">Leave room</button>`;
+  return `<div class="mu-rhead"><span class="fl">Listening room</span></div>
+    <button type="button" class="btn" data-mu="open">Open a room</button>
+    <div class="mu-rjoin"><input type="text" id="mu-code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Room code"><button type="button" class="hbtn hb-box" data-mu="join">Join</button></div>`;}
+function muLibHTML(){
+  const lists=MU.lists.map(l=>`<button type="button" class="mu-li${MU.view===l.id?' on':''}" data-mu-view="${l.id}"><span>${esc(l.name)}</span><span class="mu-n">${l.ids.length}</span></button>`).join('');
+  const l=MU.lists.find(x=>x.id===MU.view);
+  return `<div class="mu-lib"><nav class="mu-lists" aria-label="Playlists">
+      <button type="button" class="mu-li${MU.view==='all'?' on':''}" data-mu-view="all"><span>All songs</span><span class="mu-n">${MU.songs.length}</span></button>${lists}
+      <form class="mu-newl" data-mu-newl><input type="text" id="mu-newl" maxlength="40" placeholder="New playlist" aria-label="New playlist name" autocomplete="off"><button type="submit" class="hbtn hb-box">Create</button></form></nav>
+    <div class="panel tl-card mu-songs" id="mu-drop">
+      <div class="mu-bar"><input type="text" id="mu-q" placeholder="Search" aria-label="Search songs" value="${esc(MU.q)}" autocomplete="off">
+        <button type="button" class="btn mu-add" data-mu="add">Add songs</button><input type="file" id="mu-file" accept="audio/*" multiple hidden></div>
+      ${l?`<div class="mu-lhead"><span class="mu-lname">${esc(l.name)}</span><button type="button" class="kbtn" data-mu="dellist">Delete playlist</button></div>`:''}
+      <div class="mu-msg" id="mu-msg" role="status"></div>
+      <ol class="mu-rows" id="mu-rows"></ol></div></div>`;}
+function muRowsHTML(){
+  const l=MU.lists.find(x=>x.id===MU.view),q=MU.q.trim().toLowerCase();
+  let ids=l?l.ids:MU.songs.map(s=>s.id);
+  const rows=ids.map((id,i)=>({s:muSong(id),i})).filter(x=>x.s&&(!q||x.s.title.toLowerCase().includes(q)));
+  if(!rows.length)return `<li class="mu-empty">${MU.songs.length?q?'No songs match.':'This playlist is empty. Add songs to it from All songs.':'Add songs from this device, or drop audio files here. They stay on this device.'}</li>`;
+  const others=MU.lists.filter(x=>x!==l);
+  return rows.map(({s,i})=>`<li class="mu-row${s.id===MU.cur?' cur':''}" data-id="${s.id}" data-i="${i}"${l&&!q?' draggable="true"':''}>
+      ${l&&!q?`<span class="mu-grip" aria-hidden="true">${MU_I.grip}</span>`:''}
+      <button type="button" class="mu-play" data-mu-play="${s.id}" aria-label="Play ${esc(s.title)}">${s.id===MU.cur&&muNow().playing&&!(MU.room&&!MU.room.host)?MU_I.pause:MU_I.play}</button>
+      <span class="mu-st">${esc(s.title)}</span><span class="mu-t">${s.dur?muFmt(s.dur):''}</span>
+      ${others.length?`<select class="mu-to" data-mu-to="${s.id}" aria-label="Add to playlist"><option value="">Add to</option>${others.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:''}
+      ${l&&!q?`<button type="button" class="hbtn mu-ic" data-mu-mv="-1" aria-label="Move up" title="Move up"${i===0?' disabled':''}>${MU_I.up}</button><button type="button" class="hbtn mu-ic" data-mu-mv="1" aria-label="Move down" title="Move down"${i===l.ids.length-1?' disabled':''}>${MU_I.down}</button>`:''}
+      <button type="button" class="hbtn mu-ic" data-mu-rm="${s.id}" aria-label="${l?'Take out of playlist':'Remove song'}" title="${l?'Take out of playlist':'Remove from this device'}">${MU_I.x}</button></li>`).join('');}
+function renderMusic(el){
+  el.dataset.tab='music';
+  if(!muAllowed()){el.innerHTML=muLockedHTML();muMini();return;}
+  el.innerHTML=`<div class="tl-root mu-root"><div class="cal-head tl-top" style="justify-content:flex-start"><button class="hbtn" data-tlback>Tools</button><span class="tl-title">Music</span></div>
+    <div class="mu-grid">${muPlayerHTML()}${muLibHTML()}</div></div>`;
+  muLoad();muPaint();}
+/* the whole page when its structure changed; otherwise only the moving parts */
+function muPaintAll(){
+  const el=document.getElementById('v-tools');
+  if(el&&el.dataset.tab==='music'&&el.querySelector('.mu-grid')&&state.view==='tools'){
+    const keep=document.activeElement&&document.activeElement.id,ss=keep&&document.activeElement.selectionStart;
+    const g=el.querySelector('.mu-grid');g.innerHTML=muPlayerHTML()+muLibHTML();
+    if(keep==='mu-q'||keep==='mu-newl'||keep==='mu-code'){const i=document.getElementById(keep);if(i){i.focus();try{i.setSelectionRange(ss,ss);}catch(_){}}}}
+  muPaint();}
+function muPaint(){
+  const n=muNow(),go=document.getElementById('mu-go');
+  if(go){go.innerHTML=n.playing?MU_I.pause:MU_I.play;go.setAttribute('aria-label',n.playing?'Pause':'Play');go.title=n.playing?'Pause':'Play';
+    const t=document.getElementById('mu-title'),sub=document.getElementById('mu-npsub'),r=MU.room;
+    t.textContent=n.title||(r&&!r.host?'Waiting for the host':'Nothing playing');
+    sub.textContent=r&&!r.host?'From room '+r.code:MU.cur?(MU.view!=='all'&&(MU.lists.find(x=>x.id===MU.view)||{}).name)||'My Music':'Pick a song below';
+    const d=document.querySelector('.mu-disc');if(d)d.classList.toggle('on',n.playing);
+    const rm=document.getElementById('mu-room');if(rm&&!rm.contains(document.activeElement)){const h=muRoomHTML();if(rm._h!==h){rm._h=h;rm.innerHTML=h;}}
+    const msg=document.getElementById('mu-msg');if(msg){msg.textContent=MU.err||MU.busy;msg.className='mu-msg'+(MU.err?' err':'');}
+    const rows=document.getElementById('mu-rows');if(rows){const h=muRowsHTML();if(rows._h!==h){rows._h=h;rows.innerHTML=h;}}
+    muPaintTime();}
+  muMini();}
+function muPaintTime(){
+  const n=muNow(),s=document.getElementById('mu-seek');
+  if(s){if(!s._drag){s.max=String(n.dur||1);s.value=String(Math.min(n.pos,n.dur||1));}
+    document.getElementById('mu-pos').textContent=muFmt(s._drag?+s.value:n.pos);document.getElementById('mu-dur').textContent=muFmt(n.dur);}}
+/* the small control in the top bar: only while a song is loaded (or a room is playing) and only for members who have Music */
+function muMini(){
+  let m=document.getElementById('mu-mini');const n=muNow(),show=!!state.user&&muAllowed()&&!!n.title;
+  if(!m){if(!show)return;const g=document.getElementById('menubtn');if(!g)return;
+    m=document.createElement('div');m.id='mu-mini';m.className='mu-mini';
+    m.innerHTML=`<button type="button" class="mu-mb" data-mu="toggle"></button><button type="button" class="mu-mt" data-mu="openpage" title="Open Music"></button><button type="button" class="mu-mb mu-mnext" data-mu="next" aria-label="Next" title="Next">${MU_I.next}</button>`;
+    g.parentNode.insertBefore(m,g);}
+  m.hidden=!show;if(!show)return;
+  const b=m.firstChild;b.innerHTML=n.playing?MU_I.pause:MU_I.play;b.setAttribute('aria-label',n.playing?'Pause':'Play');b.title=n.playing?'Pause':'Play';
+  const t=m.querySelector('.mu-mt');if(t.textContent!==n.title)t.textContent=n.title;
+  m.querySelector('.mu-mnext').hidden=!!(MU.room&&!MU.room.host);}
+/* signing out or a rank change hides the control within a second */
+setInterval(()=>{if(MU.room&&!MU.room.host)muPaintTime();muMini();},500);
+function muOpenPage(){closeGames();state.toolTab='music';try{localStorage.setItem('sx-tooltab','music');localStorage.setItem('sx-tab','tools');}catch(_){}
+  state.view='tools';render();scrollTo(0,0);}
+
+/* ---------- input ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-mu],[data-mu-play],[data-mu-view],[data-mu-rm],[data-mu-mv]');if(!t)return;
+  if(t.dataset.muPlay){const id=t.dataset.muPlay;if(id===MU.cur)muToggle();else muPlay(id);return;}
+  if(t.dataset.muView){MU.view=t.dataset.muView;MU.q='';muPaintAll();return;}
+  if(t.dataset.muRm){if(MU.view==='all')muRemove(t.dataset.muRm);else muListOut(MU.view,t.dataset.muRm);return;}
+  if(t.dataset.muMv){const row=t.closest('.mu-row'),i=+row.dataset.i;muListMove(MU.view,i,i+(+t.dataset.muMv));return;}
+  const k=t.dataset.mu;
+  if(k==='toggle')muToggle();else if(k==='next')muNext();else if(k==='prev')muPrev();
+  else if(k==='shuffle')muSetShuffle();else if(k==='repeat')muSetRepeat();
+  else if(k==='open')muRoomOpen();else if(k==='leave')muRoomLeave();
+  else if(k==='join'){const i=document.getElementById('mu-code');muRoomJoin(i&&i.value);}
+  else if(k==='add'){const f=document.getElementById('mu-file');if(f)f.click();}
+  else if(k==='dellist')muListDelete(MU.view);
+  else if(k==='openpage'){closeNavMenus();muOpenPage();}
+});
+document.addEventListener('submit',e=>{if(!e.target.matches('[data-mu-newl]'))return;e.preventDefault();const i=document.getElementById('mu-newl');muListNew(i&&i.value);});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mu-code'){e.preventDefault();muRoomJoin(e.target.value);}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='mu-q'){MU.q=t.value;muPaint();}
+  else if(t.id==='mu-vol')muVol(t.value);
+  else if(t.id==='mu-seek'){t._drag=true;muPaintTime();}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='mu-seek'){t._drag=false;muSeek(+t.value);}
+  else if(t.id==='mu-file'){muAdd(t.files);t.value='';}
+  else if(t.dataset&&t.dataset.muTo){if(t.value)muListAdd(t.value,t.dataset.muTo);t.value='';}});
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#mu-drop');if(!d)return;
+  if([...(e.dataTransfer.types||[])].includes('Files')){e.preventDefault();d.classList.add('drop');}
+  else if(muDragI!=null){e.preventDefault();const r=e.target.closest('.mu-row');document.querySelectorAll('.mu-row.over').forEach(x=>x!==r&&x.classList.remove('over'));if(r)r.classList.add('over');}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#mu-drop');if(d&&!d.contains(e.relatedTarget))d.classList.remove('drop');});
+let muDragI=null;
+document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.mu-row[draggable]');if(!r)return;muDragI=+r.dataset.i;r.classList.add('drag');try{e.dataTransfer.setData('text/plain',r.dataset.id);e.dataTransfer.effectAllowed='move';}catch(_){}});
+document.addEventListener('dragend',()=>{muDragI=null;document.querySelectorAll('.mu-row.drag,.mu-row.over').forEach(x=>x.classList.remove('drag','over'));});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#mu-drop');if(!d)return;e.preventDefault();d.classList.remove('drop');
+  if(e.dataTransfer.files&&e.dataTransfer.files.length){muAdd(e.dataTransfer.files);return;}
+  const r=e.target.closest('.mu-row');if(muDragI!=null&&r)muListMove(MU.view,muDragI,+r.dataset.i);muDragI=null;});
+window.addEventListener('pagehide',()=>{if(MU.room)muRoomLeave(true);});
+/* the saved song and settings come back with the page, ready in the top bar */
+muLoad();
 </script>
 </body>
 </html>
