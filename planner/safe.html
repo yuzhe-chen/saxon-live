@@ -9411,8 +9411,8 @@ function headHTML(label,navEnabled){
       <button class="hbtn ${state.calView==='month'?'on':''}" data-cv="month">Month</button>
     </div>
     <div class="mname">${esc(label)}</div>
-    <button class="hbtn rarrow ${state.advOpen||state.advPick?'on':''}" data-act="advpop">Advisory</button>
-    ${state.advOpen?advPopHTML():''}
+    ${courseById(state.settings.advisoryCourse||'')?`<button class="hbtn rarrow ${state.advOpen||state.advPick?'on':''}" data-act="advpop">Advisory</button>
+    ${state.advOpen?advPopHTML():''}`:''}
     ${modeBtnHTML()}
     ${syncBtnHTML()}
     <button class="hbtn navbtn" data-act="nav" data-n="1" ${navEnabled?'':'disabled'} aria-label="Next" title="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -9449,7 +9449,7 @@ function qaHTML(){
         <button class="kbtn" data-act="qcaladd" data-kind="exam">Exam</button>
         <button class="kbtn" data-act="qcaladd" data-kind="inclass">In-Class</button>
         <button class="kbtn" data-act="qcaladd" data-kind="optional">Optional</button>
-        <button class="kbtn" data-act="qcaladd" data-kind="advisory">Advisory</button>
+        ${courseById(state.settings.advisoryCourse||'')?'<button class="kbtn" data-act="qcaladd" data-kind="advisory">Advisory</button>':''}
         
       </div>
     </div>
@@ -9701,26 +9701,27 @@ function courseFocusHTML(){
 function renderCourses(){
   const focus=!!state.settings.focusMode;
   let body;
-  if(focus)body=courseFocusHTML()+`<div class="cgrid cf-adv">${advisoryCard()}</div>`;
+  if(focus)body=courseFocusHTML()+(advisoryCard()?`<div class="cgrid cf-adv">${advisoryCard()}</div>`:'');
   else body=`<div class="cgrid">${courseOrderIds().map(x=>x==='adv'?advisoryCard():x[0]==='P'&&!courseById(x)?`<div class="ccard empty">${esc(x)}</div>`:courseCard(courseById(x))).join('')}</div>`;
   document.getElementById('v-courses').innerHTML=courseHeadHTML()+secWarnHTML()+body;
 }
-function advisoryCard(){
-  const sel=state.settings.advisoryCourse||'';
-  const cur=courseById(sel);
-  const drag=state.settings.focusMode?'':' draggable="true" data-cdrag="adv"';
-  return `<div class="ccard${state.settings.focusMode?' adv-wide':''}" data-cord="adv">
-    <div class="chd"${drag}><span class="nm">Advisory</span></div>
-    <div class="cbody">
-      <label class="fl">Course</label>
-      <div class="cdd cdd-full">
+/* the advisory class picker (Settings, Classes; and the Advisory card) */
+function advDDHTML(){
+  const sel=state.settings.advisoryCourse||'',cur=courseById(sel);
+  return `<div class="cdd cdd-full">
         <button class="cdd-btn" data-act="advdd"><span class="cnm" data-abbr="${esc(pickAbbr(cur))}">${esc(cur?sname(cur):'None')}</span><span class="car"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
         <div class="cdd-menu ${state.advDDOpen?'open':''}">
           <button class="cdd-item ${sel===''?'sel':''}" data-act="advset" data-id="">None</button>
           ${COURSES.map(o=>`<button class="cdd-item ${sel===o.id?'sel':''}" data-act="advset" data-id="${o.id}" ${pickItem(o)}</button>`).join('')}
         </div>
-      </div>
-    </div></div>`;
+      </div>`;}
+/* the Advisory card on Courses: only once an advisory class is chosen in Settings (none by default) */
+function advisoryCard(){
+  if(!courseById(state.settings.advisoryCourse||''))return '';
+  const drag=state.settings.focusMode?'':' draggable="true" data-cdrag="adv"';
+  return `<div class="ccard${state.settings.focusMode?' adv-wide':''}" data-cord="adv">
+    <div class="chd"${drag}><span class="nm">Advisory</span></div>
+    <div class="cbody"><label class="fl">Course</label>${advDDHTML()}</div></div>`;
 }
 
 /* ---------- advisory view ---------- */
@@ -10809,6 +10810,8 @@ function settingsHTML(m,page){
     /* class chats: with classes shared, a group chat for each class with a period (same school, class and period) */
     `<div class="row g-chat"><span>Class chats</span>
     <input type="checkbox" class="switch" id="${m}classchats" ${state.settings.classChats!==false?'checked':''}${state.settings.shareClasses?'':' disabled'} aria-label="join a group chat for each of my classes"></div>`+
+    `<div class="row"><span>School</span><span class="set-val">${esc(SCHOOL?SCHOOL.name:(schoolId()?'Loading...':'Langley High School'))}</span><button type="button" class="kbtn" data-act="schchange">Change</button></div>`+
+    `<div class="row"><span>Advisory class</span><span class="set-dd">${advDDHTML()}</span></div>`+
     `<div class="row"><span>Classes and colors</span><button class="kbtn" data-act="classes">Edit</button></div>
     <div class="sx-ical"><label class="fl" for="${m}ical">Schoology calendar</label>
       <input type="text" id="${m}ical" value="${esc(state.settings.ical||'')}" placeholder="iCal link" autocomplete="off" spellcheck="false">
@@ -11275,6 +11278,7 @@ document.addEventListener('click',async e=>{
   if(act==='logout'){pending('logout','[data-act="logout"]',logOut);return;}
   if(act==='gdocs'){gdocsExport(el.dataset.k);return;}
   if(act==='rotflip'){state.settings.rotFlip=!state.settings.rotFlip;dayTypesBuild();render();saveSettings();return;}
+  if(act==='schchange'){state.setOpen=false;closeNavMenus();if(typeof HOME_PICK!=='undefined')HOME_PICK=false;state.setup=true;state.setupAuto=false;state.suPhase=null;SU_PICK={q:''};if(!SCHOOLS_ALL)schoolsAll().then(()=>render(),()=>{SU_PICK=null;noteToast('Couldn\'t load the schools, try again');render();});render();const w=document.querySelector('.wrap');if(w)w.scrollTop=0;return;}
   if(act==='schpick'){SU_PICK=SU_PICK?null:{q:''};if(SU_PICK&&!SCHOOLS_ALL)schoolsAll().then(()=>render(),()=>{SU_PICK=null;noteToast('Couldn\'t load the schools, try again');render();});render();return;}
   if(act==='schset'){const id=el.dataset.id||'';SU_PICK=null;if(id===schoolId()){render();return;}
     /* a new school starts with no lunch choice (its letters mean something else) and no day swap */
@@ -11575,7 +11579,7 @@ let suFresh=true,suLastView='';
    choice when lunch goes by that, or a box for the student's own lunch time when the school published none */
 let SU_PICK=null;
 function suSchoolHTML(){
-  const L=state.settings.lunch||{};let h=`<div class="su-school">${SCHOOL||schoolId()?`<span class="su-sn">${esc(SCHOOL?SCHOOL.name:'Loading your school...')}</span>`:''}<button type="button" class="kbtn" data-act="schpick">${schoolId()?'Change school':'Not at Langley High School?'}</button></div>`;
+  const L=state.settings.lunch||{};let h=`<div class="su-school"><span class="su-sn">${esc(SCHOOL?SCHOOL.name:schoolId()?'Loading your school...':'Langley High School')}</span><button type="button" class="kbtn" data-act="schpick">${SU_PICK?'Cancel':'Change school'}</button></div>`;
   if(SCHOOL){const mode=shMode(SCHOOL);
     if(mode==='group'){const gr=SCHOOL.lunch.kind==='grade';
       h+=`<div class="su-school"><span class="fl">${gr?'Your grade':'Your lunch'}</span>${SCHOOL.lunch.choices.map(c=>`<button type="button" class="hbtn ${L.g===c?'on':''}" data-act="schgroup" data-v="${esc(c)}">${esc(gr?c+'th grade':c+' lunch')}</button>`).join('')}</div>`;}
@@ -12218,9 +12222,17 @@ function renderSetup(model){
         <li class="panel"><div class="ob-gh"><span class="su-n">3</span><span>Gray? <b>account settings</b></span></div><span class="shot shot-disabled" role="img" aria-label="The account settings link when the feed is off"></span></li>
         <li class="panel"><div class="ob-gh"><span class="su-n">4</span><span><b>Enable</b>, then step 1 again</span></div><span class="shot shot-enable" role="img" aria-label="The Enable button under Share Your Schoology Calendar"></span></li>
       </ol></div>`,obBar(true,ok?'':'Skip',ok?'Done':''));}
-  else el.innerHTML=`<div class="su-wrap"><div class="display su-hd">Your Classes</div><div class="su">${intro}${step1}
-    ${list}
-    ${step2}<div class="su-act"><button class="btn" data-act="susave">Done</button></div></div>${how}</div>`;
+  /* Edit classes: a plain editor (no steps, no explainer): your school, the classes, the Schoology link; how to find the
+     link folds away under its own heading */
+  else el.innerHTML=`<div class="su-wrap su-edit"><div class="display su-hd">Your Classes</div><div class="su">
+    <label class="fl">School</label>${suSchoolHTML()}
+    <label class="fl">Classes</label>${list}
+    <label class="fl" for="su-ical">Schoology link</label>
+    <div class="su-ir"><input type="text" id="su-ical" value="${esc(state.settings.ical||'')}" placeholder="iCal link" autocomplete="off" spellcheck="false">
+      <button class="hbtn ${state.suBusy?'busy pend':''}" data-act="suimport">${state.suBusy?'Importing':'Import'}</button></div>
+    ${state.suErr?`<div class="su-err">${esc(state.suErr)}</div>`:''}
+    <details class="su-howto"><summary>How to find your Schoology link</summary>${how.replace('<aside class="su-how"><div class="su-oh">Finding your Schoology link</div>','').replace('</aside>','').replace('Paste it into Step 2 on Your Classes and press <b>Import</b>.','Paste it in the box above and press <b>Import</b>.')}</details>
+    <div class="su-act"><button class="btn" data-act="susave">Done</button></div></div></div>`;
   suFlagAll();
 }
 /* import from the pasted link: the server saves it, adds this week's events and creates classes for the calendar's
