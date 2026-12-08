@@ -17126,13 +17126,18 @@ function trIntro(g,id){
 /* games with sensitive subjects ask first: a short notice with Go back and Proceed */
 const GAME_WARN={torahrunner:'This game retells stories from the Torah and uses religious content and imagery.',
   fnae:'This game is a dark parody that references a real criminal case and real people. Some of it may be upsetting.',
-  knessetcombat:'This game is a fighting game that uses real politicians and real political conflict.'};
+  knessetcombat:'This game is a fighting game that uses real politicians and real political conflict.',
+  funkin:'This game loads from itch.io, which school networks may block. If it stays blank, try it at home.',
+  lckmanager:'This game loads from itch.io, which school networks may block. If it stays blank, try it at home.',
+  noillirk:'This game loads from noillirk.com, which school networks may block. If it stays blank, try it at home.'};
+/* the notice's heading: blocked-site games say so, the rest are sensitive topics */
+const GAME_WARN_HEAD={funkin:'May be blocked',lckmanager:'May be blocked',noillirk:'May be blocked'};
 function warnOpen(id){const gm=GAMES.find(x=>x.id===id);if(!gm||document.getElementById('gm-warn'))return;
   const w=document.createElement('div');w.className='qov';w.id='gm-warn';
-  w.innerHTML=`<div class="qbox" role="dialog" aria-modal="true" aria-labelledby="gm-warn-h"><div class="qhd" id="gm-warn-h">Sensitive topics</div>
+  w.innerHTML=`<div class="qbox" role="dialog" aria-modal="true" aria-labelledby="gm-warn-h"><div class="qhd" id="gm-warn-h">${GAME_WARN_HEAD[id]||'Sensitive topics'}</div>
     <p class="gm-warn-p"><b>${esc(gm.name)}</b><br>${esc(GAME_WARN[id])}</p>
     <div class="gw-row"><button class="kbtn" data-gm-warn-x>Go back</button><button class="btn" data-gm-warn-go data-id="${esc(id)}">Proceed</button></div></div>`;
-  document.body.appendChild(w);const b=w.querySelector('[data-gm-warn-go]');if(b)b.focus();}
+  document.body.appendChild(w);}
 function warnClose(){const w=document.getElementById('gm-warn');if(w)w.remove();}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-gm-warn-x]')){warnClose();return;}
