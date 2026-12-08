@@ -4515,6 +4515,20 @@ button.btn.mu-go{width:64px;height:64px;min-height:64px;padding:0;border-radius:
 @media (max-width:900px){.mu-grid{grid-template-columns:1fr}.mu-player{position:static}}
 @media (max-width:700px){.mu-lib{grid-template-columns:1fr}.mu-lists{flex-direction:row;flex-wrap:wrap}.mu-newl{flex-direction:row;margin-top:0;width:100%}
   .mu-mini{max-width:none}.mu-mt{display:none}.mu-row select.mu-to{max-width:96px}}
+/* ---------- Watch: a feed of the user's own videos, one per screen, snapping as it scrolls ---------- */
+.wt-root{max-width:720px}
+.wt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 8px}
+.wt-room{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.wt-join{width:auto}.wt-join input{width:96px;flex:none}
+.wt-feed{height:calc(100vh - 220px);min-height:360px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:var(--r);background:#000;overscroll-behavior:contain}
+.wt-feed.wt-one{overflow:hidden}
+.wt-clip{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;align-items:center;justify-content:center}
+.wt-vid{width:100%;height:100%;object-fit:contain;display:block;background:#000;cursor:pointer}
+.wt-cap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:rgba(0,0,0,.55)}
+.wt-t{font:700 17px/1.3 var(--font-ui);color:#fff;min-width:0;overflow-wrap:anywhere}
+.wt-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:700 17px/1.3 var(--font-ui);color:#fff;background:var(--panel2)}
+.wt-empty span{color:var(--fg2)}
+@media (max-width:700px){.wt-room{margin-left:0;width:100%}.wt-feed{height:calc(100vh - 260px)}}
 </style>
 <script>
 /* realtime.js: Saxon Planner's push layer, no dependencies, no external scripts.
@@ -11913,7 +11927,7 @@ function openTools(){
   const g=document.getElementById('games');roomLeaveAll();
   g.innerHTML=`<div class="gm-pick tl-pick"><div class="gm-head"><h1 class="gm-h"><span>tools</span></h1>
     <button class="gm-x" data-act-gclose aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <section class="gm-sec"><div class="gm-grid">${TOOLS.filter(([id])=>!sensHidden(id)).map(([id,n,d])=>`<button class="gm-tile gm-plain tl-tile" data-tool="${id}">${art(TOOL_ART[id],'tl-art')}<span class="gm-big">${esc(n)}</span><span class="tl-desc">${esc(d)}</span>${id==='music'&&!muAllowed()?`<span class="rw-lock tl-lock">${art('lock')}<span>${MU_RANK} referrals</span></span>`:`<span class="hm-go" aria-hidden="true">${HM_ARROW}</span>`}</button>`).join('')}</div></section>${sensOn()?`<div class="gm-endbar"><button class="kbtn" data-tl-sens>${state.settings.sensTools?'Hide sensitive tools':'Show sensitive tools'}</button></div>`:''}</div>`;
+    <section class="gm-sec"><div class="gm-grid">${TOOLS.filter(([id])=>!sensHidden(id)).map(([id,n,d])=>`<button class="gm-tile gm-plain tl-tile" data-tool="${id}">${art(TOOL_ART[id],'tl-art')}<span class="gm-big">${esc(n)}</span><span class="tl-desc">${esc(d)}</span>${(id==='music'||id==='watch')&&!muAllowed()?`<span class="rw-lock tl-lock">${art('lock')}<span>${MU_RANK} referrals</span></span>`:`<span class="hm-go" aria-hidden="true">${HM_ARROW}</span>`}</button>`).join('')}</div></section>${sensOn()?`<div class="gm-endbar"><button class="kbtn" data-tl-sens>${state.settings.sensTools?'Hide sensitive tools':'Show sensitive tools'}</button></div>`:''}</div>`;
   g.hidden=false;
   tipMaybe('tools');
 }
@@ -11922,7 +11936,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('#games [data-tool]');if(!t)return;
   const id=t.dataset.tool;
   if(id==='soundboard'||id==='meditation'||id==='crashout'||id==='departed'||id==='cards'){tlBack=true;playGame(id);return;}
-  if(id==='music'&&!muAllowed()){closeGames();openRewards();return;}
+  if((id==='music'||id==='watch')&&!muAllowed()){closeGames();openRewards();return;}
   closeGames();
   if(id==='desmos'){tlDz=true;openDesmos();return;}
   /* Clock and Jumpscare are pages of their own, opened from here */
@@ -12045,6 +12059,7 @@ function gpaTypYear(n){n=String(n||'');
 function renderTools(){
   const el=document.getElementById('v-tools');if(!el)return;
   if(state.toolTab==='music'&&typeof renderMusic==='function'){renderMusic(el);return;}
+  if(state.toolTab==='watch'&&typeof renderWatch==='function'){renderWatch(el);return;}
   const tab=state.toolTab==='gpa'?'gpa':'phys';
   if(el.dataset.tab===tab&&el.querySelector('.tl-root')){
     /* classes saved on another device show up here unless one is being typed */
@@ -13688,7 +13703,7 @@ function render(){
   try{state.extended=localStorage.getItem('sx-extended')!=='0';}catch(_){}
   try{const md=localStorage.getItem('sx-mode');if(md&&['all','hw','exam','notdue','notes'].includes(md))state.mode=md;}catch(_){}
   try{const t=localStorage.getItem('sx-tab');if(t&&['home','calendar','courses','advisory','assignments','resources','tools','chat','absence','news','tasks','clock'].includes(t))state.view=t;}catch(_){}
-  try{const tt=localStorage.getItem('sx-tooltab');state.toolTab=tt==='gpa'||tt==='music'?tt:'phys';}catch(_){}
+  try{const tt=localStorage.getItem('sx-tooltab');state.toolTab=tt==='gpa'||tt==='music'||tt==='watch'?tt:'phys';}catch(_){}
   try{const o=localStorage.getItem('sx-oppsort');if(['deadline','prestige','difficulty','fit'].includes(o))state.oppSort=o;}catch(_){}
   {let v=null;try{v=localStorage.getItem('sx-oppside');}catch(_){}state.oppSide=v!=='0';state.oppSideM=false;}
   try{state.asgFilter=localStorage.getItem('sx-asgf')==='overdue'?'overdue':'all';}catch(_){}
@@ -15906,7 +15921,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"fc65d2b7f6","adarkroom":"00257d2100","funkin":"e52068fe07","noillirk":"6dd44b5ba6","hextris":"f9c4451c58","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"0ae7e5fec6"};
+const GAME_VER={"lander":"1684804b21","pipworks":"79e1238ce5","solitaire":"8c505f28ec","geohunter":"1fcd87b8d6","chess":"196ceee016","gartic":"6f22b9c960","guessbuild":"ec4193b106","imposter":"2c7f34720b","poker":"6c5dc0b563","soundboard":"e07aefc27d","capitalist":"73fea6408d","tinyfishing":"708c08b431","krillion":"f512748a77","geodash":"f1196aa413","appel":"80dd5f0087","metrica-wave":"c3df75a336","voteout":"7f793110c6","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"56847adf1b","crashout":"59eaa18662","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"759a40fee2","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"8c6176690d","ngon":"585a70d985","spacestationidle":"1333d2fc62","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"fc65d2b7f6","adarkroom":"00257d2100","funkin":"e52068fe07","noillirk":"6dd44b5ba6","hextris":"f9c4451c58","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"0ae7e5fec6","edelweiss":"c747163bfc","wordl":"c29744bc06"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -18621,6 +18636,216 @@ document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest(
 window.addEventListener('pagehide',()=>{if(MU.room)muRoomLeave(true);});
 /* the saved song and settings come back with the page, ready in the top bar */
 muLoad();
+/* ---------- Watch (a Tools tab, same rank as Music): a feed of videos the user adds from their own device, one clip per
+   screen, scrolled like a phone feed; the clip in view plays, the rest wait. Clips stay on this device in IndexedDB
+   (sx-watch: clips hold the file Blob, title, added time). Nothing is uploaded and the site hosts no video.
+   Watch rooms: the host opens a room (letters from rpcRoom, signaling only; rides on the music room id, messages tagged
+   wt) and each viewer gets a WebRTC connection straight from the host. The clip in view is captured (captureStream) and
+   its tracks are swapped into every connection when the host scrolls, so viewers see what the host sees. Browsers
+   without captureStream on video (Safari) can watch but not host. ---------- */
+const WT={db:null,clips:[],cur:null,room:null,err:'',busy:'',urls:new Map(),io:null};
+const wtRemote=document.createElement('video');wtRemote.id='wt-remote';wtRemote.autoplay=true;wtRemote.playsInline=true;wtRemote.className='wt-vid';
+ART.film='<rect x="14" y="18" width="72" height="64" rx="8" fill="#4b9af3" stroke="#3c81db" stroke-width="6"/><path d="M42 36v28l24-14z" fill="#fff"/><rect x="20" y="24" width="6" height="6" fill="#a4ceff"/><rect x="20" y="70" width="6" height="6" fill="#a4ceff"/><rect x="74" y="24" width="6" height="6" fill="#a4ceff"/><rect x="74" y="70" width="6" height="6" fill="#a4ceff"/>';
+TOOLS.splice(Math.max(0,TOOLS.findIndex(t=>t[0]==='clock')),0,['watch','Watch','Scroll your own videos and watch them with friends']);
+TOOL_ART.watch='film';
+
+/* ---------- storage ---------- */
+function wtDb(){
+  if(WT.db)return WT.db;
+  WT.db=new Promise((ok,no)=>{const r=indexedDB.open('sx-watch',1);
+    r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('clips'))d.createObjectStore('clips',{keyPath:'id'});};
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  return WT.db;}
+async function wtTx(mode,fn){const d=await wtDb();return new Promise((ok,no)=>{const t=d.transaction('clips',mode),s=t.objectStore('clips');
+  const r=fn(s);t.oncomplete=()=>ok(r&&'result' in r?r.result:undefined);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
+let wtLoaded=null;
+function wtLoad(){
+  if(wtLoaded)return wtLoaded;
+  wtLoaded=(async()=>{try{const c=await wtTx('readonly',s=>s.getAll());
+      WT.clips=(c||[]).map(x=>({id:x.id,title:x.title,added:x.added})).sort((a,b)=>b.added-a.added);}
+    catch(_){WT.err='This browser can\'t keep videos on this device.';}
+    wtPaintAll();})();
+  return wtLoaded;}
+async function wtAdd(files){
+  files=[...(files||[])].filter(f=>f&&(String(f.type).indexOf('video/')===0||/\.(mp4|m4v|mov|webm|ogv)$/i.test(f.name||'')));
+  if(!files.length){WT.err='Those files are not videos. Add MP4, MOV or WEBM files.';wtPaintAll();return;}
+  await wtLoad();WT.err='';WT.busy='Adding '+files.length+(files.length>1?' videos':' video');wtPaintAll();
+  for(const f of files){
+    const rec={id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:muName(f),added:Date.now(),blob:f};
+    try{await wtTx('readwrite',s=>s.put(rec));}catch(_){WT.err='This device is out of room for more videos.';break;}
+    WT.clips.unshift({id:rec.id,title:rec.title,added:rec.added});}
+  WT.busy='';wtPaintAll();
+  const feed=document.getElementById('wt-feed');if(feed)feed.scrollTop=0;}
+async function wtRemove(id){
+  WT.clips=WT.clips.filter(c=>c.id!==id);const u=WT.urls.get(id);if(u){URL.revokeObjectURL(u);WT.urls.delete(id);}
+  if(WT.cur===id)WT.cur=null;wtPaintAll();
+  try{await wtTx('readwrite',s=>s.delete(id));}catch(_){}}
+async function wtUrl(id){
+  let u=WT.urls.get(id);if(u)return u;
+  const r=await wtTx('readonly',s=>s.get(id));if(!r||!r.blob)return '';
+  u=URL.createObjectURL(r.blob);WT.urls.set(id,u);return u;}
+/* only the clip in view and its neighbours keep a source, so a long feed doesn't hold every file open */
+async function wtNear(){
+  const vids=[...document.querySelectorAll('#wt-feed .wt-clip')],i=vids.findIndex(v=>v.dataset.id===WT.cur),keep=new Set();
+  for(let k=Math.max(0,i-1);k<=Math.min(vids.length-1,i+1);k++)if(k>=0)keep.add(vids[k].dataset.id);
+  for(const el of vids){const v=el.querySelector('video'),id=el.dataset.id;
+    if(keep.has(id)){if(!v.src){const u=await wtUrl(id);if(u)v.src=u;}}
+    else if(v.src){v.pause();v.removeAttribute('src');v.load();const u=WT.urls.get(id);if(u){URL.revokeObjectURL(u);WT.urls.delete(id);}}}}
+function wtSetCur(id){
+  if(WT.cur===id)return;WT.cur=id;
+  document.querySelectorAll('#wt-feed .wt-clip').forEach(el=>{const v=el.querySelector('video');
+    if(el.dataset.id===id){v.play().catch(()=>{});}else v.pause();});
+  wtNear().then(()=>{const v=wtVid();if(v){v.play().catch(()=>{});wtTracks();}});
+  wtRoomSend();}
+const wtVid=()=>{const el=document.querySelector(`#wt-feed .wt-clip[data-id="${WT.cur}"]`);return el&&el.querySelector('video');};
+const wtTitle=()=>{const c=WT.clips.find(x=>x.id===WT.cur);return c?c.title:'';};
+
+/* ---------- watch rooms ---------- */
+const WT_NOCONN='This room can\'t connect on this network. Try again at home or on another network.';
+function wtSig(to,d){const r=WT.room;if(!r)return;return roomCall('send',{code:r.code,token:r.token,to,data:{wt:d}});}
+const wtCanHost=()=>typeof RTCPeerConnection==='function'&&!!(HTMLMediaElement.prototype.captureStream||HTMLMediaElement.prototype.mozCaptureStream);
+function wtCapture(v){try{return v.captureStream?v.captureStream():v.mozCaptureStream();}catch(_){return null;}}
+/* host: put the clip in view's tracks into every connection (a capture keeps its tracks once the clip has loaded) */
+function wtTracks(){
+  const r=WT.room;if(!r||!r.host)return;const v=wtVid();
+  const s=v&&(v._cap||(v._cap=wtCapture(v)));
+  const vt=s&&s.getVideoTracks()[0]||null,at=s&&s.getAudioTracks()[0]||null;
+  if(v&&s&&!vt&&!v._wtRetry){v._wtRetry=1;v.addEventListener('playing',()=>{v._wtRetry=0;wtTracks();},{once:true});}
+  r.peers.forEach(p=>{try{p.vs.replaceTrack(vt);p.as.replaceTrack(at);}catch(_){}});}
+async function wtRoomOpen(){
+  if(WT.room||!muAllowed())return;
+  if(!wtCanHost()){WT.err='This browser can\'t share video. Open the room from Chrome, Edge or Firefox.';wtPaintAll();return;}
+  WT.err='';WT.busy='Opening a room';wtPaintAll();
+  const r=await roomCall('create',{game:MU_GAME,name:muUser(),max:12});
+  WT.busy='';
+  if(!r||!r.ok){WT.err='The room didn\'t open. Try again in a moment.';wtPaintAll();return;}
+  WT.room={host:true,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],t:0};
+  wtPaintAll();wtPoll(WT.room);WT.room.t=setInterval(()=>wtRoomSend(),3000);}
+async function wtRoomJoin(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if(WT.room||!muAllowed())return;
+  if(code.length<4){WT.err='Type the room\'s letters.';wtPaintAll();return;}
+  if(typeof RTCPeerConnection!=='function'){WT.err=WT_NOCONN;wtPaintAll();return;}
+  WT.err='';WT.busy='Joining '+code;wtPaintAll();
+  const r=await roomCall('join',{game:MU_GAME,code,name:muUser()});
+  if(!r||!r.ok){WT.busy='';const e=r&&r.error;WT.err=e==='noroom'||e==='wronggame'?'No room has that code.':e==='full'?'That room is full.':'Couldn\'t join. Try again in a moment.';wtPaintAll();return;}
+  document.querySelectorAll('#wt-feed video').forEach(v=>v.pause());
+  const room=WT.room={host:false,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],pc:null,ok:false,title:'',t:0};
+  WT.busy='Connecting to '+room.code;wtPaintAll();wtPoll(room);
+  room.t=setTimeout(()=>{if(WT.room===room&&!room.ok){wtRoomLeave(true);WT.err=WT_NOCONN;wtPaintAll();}},25000);}
+function wtRoomLeave(quiet){
+  const r=WT.room;if(!r)return;WT.room=null;WT.busy='';
+  clearInterval(r.t);clearTimeout(r.t);
+  r.peers.forEach(p=>{try{p.pc.close();}catch(_){}});if(r.pc)try{r.pc.close();}catch(_){}
+  wtRemote.pause();wtRemote.srcObject=null;
+  roomCall('leave',{code:r.code,token:r.token});
+  if(!quiet)WT.err='';wtPaintAll();}
+async function wtPoll(r){
+  while(WT.room===r){
+    const x=await roomCall('poll',{code:r.code,token:r.token,since:r.since,wait:6000});
+    if(WT.room!==r)return;
+    if(!x||!x.ok){if(x&&(x.error==='noroom'||x.error==='badtoken')){wtRoomLeave(true);WT.err='The room has closed.';wtPaintAll();return;}
+      await new Promise(ok=>setTimeout(ok,1500));continue;}
+    const v=x.result;r.since=v.seq;r.players=v.players||[];
+    for(const e of v.events||[])if(e.from!==r.me&&e.data&&typeof e.data.wt==='object')await wtSignal(r,e.from,e.data.wt);
+    if(r.host)wtPeers(r);
+    else if(!r.players.some(p=>p.host&&p.id!==r.me)&&r.ok){wtRoomLeave(true);WT.err='The host closed the room.';wtPaintAll();return;}
+    wtPaint();
+    if(!(v.events||[]).length)await new Promise(ok=>setTimeout(ok,400));}}
+function wtPeers(r){
+  const ids=new Set(r.players.filter(p=>p.id!==r.me).map(p=>p.id));
+  r.peers.forEach((p,id)=>{if(!ids.has(id)){try{p.pc.close();}catch(_){}r.peers.delete(id);}});
+  ids.forEach(id=>{const p=r.peers.get(id);if(!p||(p.failed&&Date.now()>p.retry))wtOffer(r,id);});}
+async function wtOffer(r,id){
+  const old=r.peers.get(id);if(old)try{old.pc.close();}catch(_){}
+  const pc=new RTCPeerConnection(MU_RTC);
+  const p={pc,dc:null,open:false,failed:false,retry:0,
+    vs:pc.addTransceiver('video',{direction:'sendonly'}).sender,as:pc.addTransceiver('audio',{direction:'sendonly'}).sender};
+  r.peers.set(id,p);
+  const dc=p.dc=pc.createDataChannel('wt',{ordered:true});
+  dc.onopen=()=>{p.open=true;wtTracks();wtRoomSend(id);wtPaint();};
+  dc.onclose=()=>{p.open=false;wtPaint();};
+  pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'){p.failed=true;p.open=false;p.retry=Date.now()+60000;wtPaint();}});
+  try{await pc.setLocalDescription(await pc.createOffer());await muGather(pc,1500);
+    if(WT.room!==r||r.peers.get(id)!==p)return;wtSig(id,{k:'offer',sdp:pc.localDescription.sdp});}
+  catch(_){p.failed=true;p.retry=Date.now()+60000;}}
+async function wtSignal(r,from,d){
+  if(r.host){const p=r.peers.get(from);
+    if(d.k==='answer'&&p&&p.pc.signalingState==='have-local-offer'&&typeof d.sdp==='string')try{await p.pc.setRemoteDescription({type:'answer',sdp:d.sdp});}catch(_){}
+    else if(d.k==='no'&&p){p.failed=true;p.retry=Date.now()+60000;}
+    return;}
+  if(d.k!=='offer'||typeof d.sdp!=='string')return;
+  if(r.pc)try{r.pc.close();}catch(_){}
+  const pc=r.pc=new RTCPeerConnection(MU_RTC),ms=new MediaStream();
+  pc.ontrack=e=>{ms.addTrack(e.track);wtRemote.srcObject=ms;wtRemote.play().catch(()=>{});};
+  pc.ondatachannel=e=>{const dc=e.channel;
+    dc.onopen=()=>{r.ok=true;clearTimeout(r.t);WT.busy='';wtPaintAll();};
+    dc.onmessage=m=>{let v;try{v=JSON.parse(m.data);}catch(_){return;}
+      if(v&&v.t==='np'){r.title=String(v.title||'').slice(0,120);wtPaint();}};};
+  pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'&&WT.room===r){wtRoomLeave(true);WT.err=WT_NOCONN;wtPaintAll();}});
+  try{await pc.setRemoteDescription({type:'offer',sdp:d.sdp});await pc.setLocalDescription(await pc.createAnswer());await muGather(pc,1500);
+    if(WT.room===r)wtSig(from,{k:'answer',sdp:pc.localDescription.sdp});}
+  catch(_){wtSig(from,{k:'no'});}}
+function wtRoomSend(only){
+  const r=WT.room;if(!r||!r.host)return;const txt=JSON.stringify({t:'np',title:wtTitle()});
+  r.peers.forEach((p,id)=>{if(p.open&&(!only||only===id))try{p.dc.send(txt);}catch(_){}});}
+const wtViewers=()=>{const r=WT.room;if(!r||!r.host)return 0;let n=0;r.peers.forEach(p=>{if(p.open)n++;});return n;};
+
+/* ---------- drawing ---------- */
+function wtRoomHTML(){
+  const r=WT.room;
+  if(r&&r.host){const n=wtViewers();
+    return `<span class="fl">Watch room</span><span class="mu-code">${esc(r.code)}</span><span class="mu-sub">${n?n+(n>1?' watching':' watching'):'No one yet'}</span>
+      <button type="button" class="hbtn hb-box" data-wt="leave">Close room</button>`;}
+  if(r)return `<span class="fl">Watch room</span><span class="mu-code">${esc(r.code)}</span><button type="button" class="hbtn hb-box" data-wt="leave">Leave room</button>`;
+  return `<button type="button" class="hbtn hb-box" data-wt="open">Open a room</button>
+    <div class="mu-rjoin wt-join"><input type="text" id="wt-code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Room code"><button type="button" class="hbtn hb-box" data-wt="join">Join</button></div>`;}
+function wtFeedHTML(){
+  const r=WT.room;
+  if(r&&!r.host)return `<div class="wt-feed wt-one"><div class="wt-clip wt-live" id="wt-live"><div class="wt-cap"><span class="wt-t">${esc(r.title||(r.ok?'Waiting for the host':'Connecting'))}</span></div></div></div>`;
+  if(!WT.clips.length)return `<div class="wt-feed wt-one"><div class="wt-empty"><span>No videos yet</span><button type="button" class="btn" data-wt="add">Add videos</button></div></div>`;
+  return `<div class="wt-feed" id="wt-feed">${WT.clips.map(c=>`<div class="wt-clip" data-id="${c.id}"><video class="wt-vid" playsinline loop preload="metadata"></video>
+    <div class="wt-cap"><span class="wt-t">${esc(c.title)}</span><button type="button" class="hbtn hb-box" data-wt-rm="${c.id}">Remove</button></div></div>`).join('')}</div>`;}
+function renderWatch(el){
+  el.dataset.tab='watch';
+  if(!muAllowed()){el.innerHTML=`<div class="tl-root"><div class="cal-head tl-top" style="justify-content:flex-start"><button class="hbtn" data-tlback>Tools</button><span class="tl-title">Watch</span></div>
+    <div class="box mu-lockcard">${art('film','mu-lockart')}<div class="mu-lockt">Watch</div><p class="mu-sub">Envoy is the rank for ${MU_RANK} referrals.</p>${rwLockHTML(MU_RANK)}</div></div>`;return;}
+  el.innerHTML=`<div class="tl-root wt-root"><div class="cal-head tl-top" style="justify-content:flex-start"><button class="hbtn" data-tlback>Tools</button><span class="tl-title">Watch</span></div>
+    <div class="wt-bar"><button type="button" class="btn" data-wt="add">Add videos</button><input type="file" id="wt-file" accept="video/*" multiple hidden><div class="wt-room" id="wt-room"></div></div>
+    <div class="mu-msg" id="wt-msg"></div><div id="wt-body"></div></div>`;
+  wtLoad();wtPaintAll();}
+function wtPaintAll(){
+  const b=document.getElementById('wt-body');if(!b||state.view!=='tools')return;
+  const keep=document.activeElement&&document.activeElement.id==='wt-code';
+  b.innerHTML=wtFeedHTML();
+  const live=document.getElementById('wt-live');if(live)live.prepend(wtRemote);
+  const rm=document.getElementById('wt-room');if(rm&&!(keep&&!WT.room)){rm.innerHTML=wtRoomHTML();rm._h=rm.innerHTML;}
+  const feed=document.getElementById('wt-feed');
+  if(WT.io)WT.io.disconnect();
+  if(feed){WT.io=new IntersectionObserver(es=>{const best=es.filter(e=>e.isIntersecting&&e.intersectionRatio>.6)[0];if(best)wtSetCur(best.target.dataset.id);},{root:feed,threshold:[.6]});
+    feed.querySelectorAll('.wt-clip').forEach(c=>WT.io.observe(c));
+    const prev=WT.cur;WT.cur=null;const first=prev&&WT.clips.some(c=>c.id===prev)?prev:WT.clips[0]&&WT.clips[0].id;
+    if(first){const el=feed.querySelector(`.wt-clip[data-id="${first}"]`);if(el)feed.scrollTop=el.offsetTop-feed.offsetTop;wtSetCur(first);}}
+  wtPaint();}
+function wtPaint(){
+  const msg=document.getElementById('wt-msg');if(msg){msg.textContent=WT.err||WT.busy;msg.className='mu-msg'+(WT.err?' err':'');}
+  const rm=document.getElementById('wt-room');if(rm&&!rm.contains(document.activeElement)){const h=wtRoomHTML();if(rm._h!==h){rm.innerHTML=h;rm._h=rm.innerHTML;}}
+  const r=WT.room,t=document.querySelector('#wt-live .wt-t');if(t&&r&&!r.host)t.textContent=r.title||(r.ok?'Waiting for the host':'Connecting');}
+
+/* ---------- input ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-wt],[data-wt-rm]');
+  if(!t){const v=e.target.closest&&e.target.closest('#wt-feed video');if(v){if(v.paused)v.play().catch(()=>{});else v.pause();}return;}
+  if(t.dataset.wtRm){wtRemove(t.dataset.wtRm);return;}
+  const k=t.dataset.wt;
+  if(k==='add'){const f=document.getElementById('wt-file');if(f)f.click();}
+  else if(k==='open')wtRoomOpen();else if(k==='leave')wtRoomLeave();
+  else if(k==='join'){const i=document.getElementById('wt-code');wtRoomJoin(i&&i.value);}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wt-code'){e.preventDefault();wtRoomJoin(e.target.value);}});
+document.addEventListener('change',e=>{if(e.target.id==='wt-file'){wtAdd(e.target.files);e.target.value='';}});
+/* leaving the Watch page stops the feed (a room keeps going) */
+setInterval(()=>{const on=state.view==='tools'&&state.toolTab==='watch';if(!on)document.querySelectorAll('#wt-feed video').forEach(v=>{if(!v.paused&&!(WT.room&&WT.room.host))v.pause();});},1000);
+window.addEventListener('pagehide',()=>{if(WT.room)wtRoomLeave(true);});
 </script>
 </body>
 </html>
