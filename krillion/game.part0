@@ -1,6 +1,121 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><!--sx-kit--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><script>(function(){var R=document.documentElement;function s(){var t=null;try{t=parent.document.documentElement.getAttribute("data-theme")}catch(e){}var d=t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);R.setAttribute("data-theme",d?"dark":"light")}s();try{new MutationObserver(s).observe(parent.document.documentElement,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}})();</script><style id="sx-kit">
+:root{
+--accent:#4b9af3; --accent-hover:#3c81db; --accent-light:#a4ceff; --accent-soft:#e6f1ff; --accent-fg:#4b9af3; --accent-fg-hover:#3a6fb3;
+--on-accent:#ffffff;
+--bg:#ffffff; --soft:#f7f7f8; --line:#e4e5e6; --line-hi:#cfd0d1; --edge:#e4e5e6;
+--fg:#4a4b4c; --fg2:#707173; --faint:#aeafb0;
+--red:#ea2b2b; --green:#3d9a00; --gold:#cc7a00;
+--paper:#ffffff; --ink:#3b3a36;
+--scrim:color-mix(in srgb,var(--fg) 40%,transparent);
+--display:'Fredoka','Nunito',system-ui,sans-serif; --text:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+--t-small:15px; --t-body:17px; --t-box:clamp(24px,2.4vw,30px); --t-title:clamp(32px,5vw,48px); --t-display:clamp(56px,8vw,112px);
+--s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+--r-xs:8px; --r-sm:12px; --r:16px;
+--control:48px; --control-sm:36px;
+--gut:var(--s6); --top:var(--s6); --shell:1200px;
+color-scheme:light;
+}
+:root[data-theme="dark"]{
+--accent-fg:#8fc2fd; --accent-fg-hover:#bcdafe; --accent-light:#78b0fc; --accent-soft:#1c3150;
+--bg:#131e25; --soft:#1e2c34; --line:#33434c; --line-hi:#7a8e99; --edge:#5f737e;
+--fg:#eef4f8; --fg2:#93a4ad; --faint:#5c6e78;
+--red:#ff6b6b; --green:#84e83a; --gold:#ffd21f;
+color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:600 var(--t-body)/1.5 var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent-fg);text-decoration:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent-fg);outline-offset:2px;border-radius:var(--r-xs)}
+::selection{background:var(--accent-light);color:var(--fg)}
+.game{max-width:calc(var(--shell) + 2 * var(--gut));margin:0 auto;padding:var(--top) var(--gut) var(--s7)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-bottom:var(--s6)}
+.head>:is(.title,.heading,.stats){margin-right:auto;min-width:0}
+.stack{display:flex;flex-direction:column;gap:var(--s3)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.row>.field{flex:1;min-width:0}
+.row.end{justify-content:flex-end}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(var(--min,240px),100%),1fr));gap:var(--s5)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5);align-items:start}
+.section{margin-top:var(--s6)}
+@media (max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.title,.heading{font:700 var(--t-title)/1 var(--display);letter-spacing:-.03em;text-transform:lowercase;color:var(--accent-fg);overflow-wrap:break-word}
+.name{font:700 var(--t-body)/1.25 var(--display);letter-spacing:-.01em;color:var(--fg)}
+.big{font:700 var(--t-box)/1.15 var(--display);letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}
+.display{font:700 var(--t-display)/1 var(--display);letter-spacing:-.03em;color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.muted{font-size:var(--t-small);color:var(--fg2)}
+.label{display:block;margin:0 0 var(--s2);font:800 var(--t-small)/1.3 var(--text);color:var(--fg2)}
+.error{min-height:1.3em;font:700 var(--t-small)/1.3 var(--text);color:var(--red)}
+.good{color:var(--green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--control);padding:0 var(--s4);
+border:2px solid var(--edge);border-radius:var(--r-sm);background:var(--bg);color:var(--fg);font:600 var(--t-body)/1 var(--text);white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--accent-fg);color:var(--accent-fg)}
+.btn.primary,.btn.on{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover,.btn.on:hover{border-color:var(--accent-hover);background:var(--accent-hover);color:var(--on-accent)}
+.btn.small{min-height:var(--control-sm);padding:0 var(--s3);font-size:var(--t-small)}
+.btn.danger{border-color:var(--red);background:var(--red);color:var(--on-accent)}
+.btn.link{min-height:0;padding:0;border:0;background:none;color:var(--accent-fg);font-weight:700}
+.btn.link:hover{color:var(--accent-fg-hover)}
+.btn.wide{width:100%}
+.btn:disabled,.btn:disabled:hover{border-color:var(--line);background:var(--soft);color:var(--faint);cursor:default}
+.btn.on:disabled{border-color:var(--accent);background:var(--accent);color:var(--on-accent);opacity:.6}
+.field{width:100%;min-width:0;min-height:var(--control);padding:var(--s2) var(--s4);border:2px solid var(--edge);border-radius:var(--r-sm);
+background:var(--bg);color:var(--fg);font:600 var(--t-body)/1.4 var(--text);-webkit-user-select:text;user-select:text}
+.field:focus,.field:focus-visible{border-color:var(--accent-fg);outline:none}
+.field::placeholder{color:var(--faint)}
+.field.code{text-transform:uppercase}
+.field.code::placeholder{text-transform:none}
+textarea.field{resize:none;min-height:96px}
+.toggle{appearance:none;display:inline-block;flex:none;width:48px;height:28px;margin:0;border-radius:14px;background:var(--line);position:relative;cursor:pointer}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--on-accent);transition:transform .15s}
+.toggle:checked{background:var(--accent)}
+.toggle:checked::after{transform:translateX(20px)}
+button.cpk-sw{flex:none;width:var(--s6);height:var(--s6);min-height:0;padding:0;border:2px solid color-mix(in srgb,var(--fg) 12%,transparent);border-radius:50%;background:var(--c)}
+button.cpk-sw:hover{border-color:color-mix(in srgb,var(--fg) 35%,transparent)}
+button.cpk-sw.on{outline:2px solid var(--fg);outline-offset:2px}
+.cpk-add{position:relative;overflow:hidden}
+.cpk-add input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}
+.box{padding:var(--s5);border:2px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.band{padding:var(--s4) var(--s5);border-radius:var(--r);background:var(--soft)}
+.list{display:flex;flex-direction:column;gap:var(--s3)}
+.item{display:flex;align-items:center;gap:var(--s3);min-height:var(--control);padding:var(--s3) var(--s4);border-radius:var(--r-sm);background:var(--item-bg,var(--soft));min-width:0}
+.item.me{background:var(--accent-soft)}
+.item.off{opacity:.45}
+.item>.grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(button,label).item{width:100%;border:0;color:var(--fg);text-align:left;font:inherit}
+button.item:hover{background:var(--accent-soft)}
+.item>.muted{flex:none}
+.empty{padding:var(--s6) 0;color:var(--fg2)}
+.stats{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s5)}
+.stat{display:flex;flex-direction:column;min-width:44px}
+.stat>.label{margin:0}
+.stat>.big{white-space:nowrap}
+.stat>.big.warn{color:var(--red)}
+.result{display:flex;flex-direction:column;gap:var(--s5);max-width:640px}
+.ranks{display:flex;flex-direction:column;gap:var(--s3)}
+.ranks>.item>.place{flex:none;width:var(--s5);font:800 var(--t-small)/1 var(--text);color:var(--fg2)}
+.ranks>.item>.big{flex:none}
+.ranks>.item.top{background:var(--accent);color:var(--on-accent)}
+.ranks>.item.top>*{color:var(--on-accent)}
+.scrim{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:var(--s5);background:var(--scrim)}
+.popup{width:min(560px,100%);max-height:calc(100dvh - 2 * var(--s5));overflow:hidden auto;padding:var(--s6);border-radius:var(--r);background:var(--bg)}
+.popup>.heading{margin-bottom:var(--s5)}
+.toast{position:fixed;left:50%;bottom:var(--s5);transform:translateX(-50%);z-index:60;max-width:calc(100% - 2 * var(--gut));padding:var(--s3) var(--s4);
+border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-small)/1.3 var(--text);text-align:center}
+@media (max-width:480px){
+.box{padding:var(--s4)}
+.popup{padding:var(--s5)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><!--/sx-kit-->
 <meta charset="utf-8"><!--sx-ob--><style>html,body{overscroll-behavior:none}*{overscroll-behavior-x:none}[data-ob]{overscroll-behavior-y:none!important}</style><script>/* game-ready: the planner keeps its loading screen over this game until the saved data it asked for has arrived and been
    applied. Each save request holds it (SXR.hold); once nothing is held after the page has parsed, the game posts game-ready */
 (function () {
@@ -24,411 +139,348 @@
 </script><script>/* no bounce and no scroll chaining: a box that really overflows stops dead at its ends */(function(){function ob(e){for(var el=e.target;el&&el.nodeType===1;el=el.parentElement){var o=getComputedStyle(el).overflowY;if(o!=="auto"&&o!=="scroll")continue;var on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute("data-ob")){if(on)el.setAttribute("data-ob","");else el.removeAttribute("data-ob");}}}["pointerover","wheel","touchstart"].forEach(function(t){addEventListener(t,ob,{capture:true,passive:true});});})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>krillion</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<script>(function(){var R=document.documentElement;function s(){var t=null;try{t=parent.document.documentElement.getAttribute('data-theme')}catch(e){}
-var d=t?t==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);R.setAttribute('data-theme',d?'dark':'light')}
-s();try{new MutationObserver(s).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}})();</script>
 <style>
-  :root { --green: #58cc02; --green-dark: #58a700; --green-hi: #61e002; --green-wash: #d7ffb8;
-    --blue: #4b9af3; --blue-dark: #3c81db; --blue-hi: #63a8f6; --blue-wash: #e6f1ff; --blue-line: #a4ceff; --blue-text: #4b9af3;
-    --red: #ff4b4b; --red-dark: #ea2b2b; --red-wash: #ffdfe0; --gold: #ffc800; --gold-dark: #e5a400; --gold-wash: #fff5d3;
-    --orange: #ff9600; --orange-dark: #cd7900; --purple: #ce82ff; --purple-dark: #a568cc; --pink: #ff86d0; --pink-dark: #d65fae;
-    --bg: #fff; --panel: #fff; --panel-soft: #f7f7f7; --line: #e5e5e5; --line-hi: #d0d0d0; --text: #4b4b4b; --text-dim: #777; --text-faint: #afafaf;
-    --display: 'Fredoka', 'Nunito', system-ui, sans-serif; --sans: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif; color-scheme: light; }
-  :root[data-theme="dark"] { --bg: #131f24; --panel: #131f24; --panel-soft: #202f36; --line: #37464f; --line-hi: #52656d; --text: #f1f7fb; --text-dim: #8799a3; --text-faint: #6f8691;
-    --green-wash: #1c3a12; --blue-wash: #1c3150; --blue-line: #3c81db; --blue-text: #78b0fc; --red-wash: #3d1f22; --gold-wash: #3a3112; color-scheme: dark; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  body { background: var(--bg); color: var(--text); font: 700 16px/1.5 var(--sans); -webkit-user-select: none; user-select: none;
-    -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+  /* Krillion's own style, after the game kit (tokens, type, buttons, fields, boxes, lists, popups, toast). The tier
+     colours and the zone blues are the game's data colours, used as fills (named --k* so the kit's --red and --green
+     keep their meaning: an error, a right answer) */
+  :root { --kred: #ff4b4b; --kgreen: #58cc02; --kgold: #ffc800; --kgold-dark: #e5a400; --kgold-wash: #fff5d3;
+    --orange: #ff9600; --purple: #ce82ff; --pink: #ff86d0; --deep: #0b1a33;
+    /* each tier's colour as words, dark enough to read on the page (light) or light enough (dark) */
+    --tt0: var(--fg2); --tt1: #687378; --tt2: #c0368a; --tt3: #3a8500; --tt4: #9246d0; --tt5: #b85a00; --tt6: #9a6e00; }
+  :root[data-theme="dark"] { --kgold-wash: #3a3112;
+    --tt0: var(--fg2); --tt1: #b4bec3; --tt2: #ff86d0; --tt3: #84e83a; --tt4: #d49aff; --tt5: #ffa733; --tt6: #ffd21f; }
+  body { -webkit-user-select: none; user-select: none; }
   input { -webkit-user-select: text; user-select: text; }
-  button, input { font: inherit; color: inherit; }
   svg { display: block; }
-  [hidden] { display: none !important; }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--bg); border-bottom: 2px solid var(--line); position: sticky; top: 0; z-index: 5; }
-  .title { font: 700 28px/1.1 var(--display); letter-spacing: -0.02em; color: var(--blue-text); cursor: pointer; white-space: nowrap; outline: none; border-radius: 8px; }
-  .title:focus-visible { box-shadow: 0 0 0 3px var(--blue-line); }
-  .tright { display: flex; gap: 8px; align-items: center; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
-  .lbl { font: 800 13px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px;
-    border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px; background: var(--bg); color: var(--blue-text);
-    font: 800 15px/1.2 var(--sans); letter-spacing: .8px; text-transform: uppercase; cursor: pointer; touch-action: manipulation; outline: none; white-space: nowrap; }
-  .btn:focus-visible { box-shadow: 0 0 0 3px var(--blue-line); }
-  .btn:active:not([disabled]) { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; }
-  .btn.acc, .btn.blu { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
-  .btn.gold { background: var(--gold); border-color: var(--gold-dark); color: #6b4a00; }
-  .btn.ghost { color: var(--text-dim); }
-  .btn.sm { min-height: 36px; padding: 0 14px; font-size: 13px; border-radius: 10px; border-bottom-width: 3px; }
-  .btn.sm:active:not([disabled]) { transform: translateY(1px); border-bottom-width: 2px; margin-bottom: 1px; }
-  .btn.sq { flex: none; width: 40px; padding: 0; font-size: 17px; }
-  .btn.sq svg { width: 20px; height: 20px; }
-  .btn.wide { width: 100%; min-height: 54px; font-size: 16px; border-radius: 16px; }
-  .btn[disabled] { cursor: default; background: var(--line); border-color: var(--line); color: var(--text-faint); }
-  @media (hover: hover) { .btn:not([disabled]):hover { background: var(--panel-soft); } .btn.acc:not([disabled]):hover, .btn.blu:not([disabled]):hover { background: var(--blue-hi); }
-    .btn.gold:not([disabled]):hover { background: #ffd333; } }
-  .card { background: var(--panel); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 16px; }
-  button.card { display: block; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; outline: none; }
-  button.card:focus-visible { box-shadow: 0 0 0 3px var(--blue-line); }
-  @media (hover: hover) { button.card:hover { background: var(--panel-soft); } }
-  button.card:active { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; }
+  button { touch-action: manipulation; }
 
-  /* home */
-  .hero { border-radius: 16px; overflow: hidden; border: 2px solid var(--line); border-bottom-width: 4px; }
-  .hero svg { width: 100%; height: auto; }
-  .hhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 20px 0 12px; flex-wrap: wrap; }
-  .hhead h1 { margin: 0; font: 700 34px/1.1 var(--display); letter-spacing: -0.02em; color: var(--text); }
-  .daily { padding: 18px; display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 16px; align-items: center; }
-  .daily .ic { width: 72px; height: 72px; }
-  .daily h2, .mode h2 { margin: 0; font: 700 24px/1.15 var(--display); letter-spacing: -0.02em; color: var(--text); }
-  .daily .btn { min-width: 170px; }
-  .sub { font: 800 14px/1.35 var(--sans); color: var(--text-dim); overflow-wrap: anywhere; }
-  .res { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-  .res b { font: 700 26px/1.1 var(--display); letter-spacing: -0.02em; color: var(--blue-text); font-variant-numeric: tabular-nums; }
-  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-  .mode { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .mode .mh { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .mode .ic { flex: none; width: 56px; height: 56px; }
-  .mode .btn { margin-top: auto; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
-  .stat { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .stat .v { font: 700 26px/1.15 var(--display); letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .stat .v.g { color: var(--orange); }
-  .crew { margin-top: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .crew .row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-  .pal { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 14px;
-    background: var(--bg); cursor: pointer; min-width: 0; outline: none; font: 800 12px/1.2 var(--sans); color: var(--text-dim); text-align: center; }
-  .pal:focus-visible { box-shadow: 0 0 0 3px var(--blue-line); }
-  .pal .pic { width: 48px; height: 48px; }
-  .pal.on { border-color: var(--blue); background: var(--blue-wash); color: var(--blue-text); }
-  .pal.lock { cursor: default; color: var(--text-faint); }
+  /* home: the title screen. The owner's backdrop is the scene, your diver swims in it, and today's dive sits on it */
+  .mpj .msg:empty { display: none; }
+  /* on a phone the title has the first line to itself and the buttons share the next */
+  @media (max-width: 480px) { .game > .head > .title { flex-basis: 100%; } }
+  .mn { min-width: 0; }
+  /* a line under the head that says what the screen holds */
+  .lead { margin-bottom: var(--s5); }
+  .tscene { position: relative; }
+  .scene { position: relative; border-radius: var(--r); overflow: hidden; background: var(--deep); }
+  .scene > img { display: block; width: 100%; height: clamp(360px, 44vw, 540px); object-fit: cover; object-position: 50% 35%; }
+  .swim { position: absolute; left: 62%; top: 26%; width: 128px; animation: bob 3.2s ease-in-out infinite; }
+  .swim .pic { width: 128px; height: 128px; }
+  .swim i { position: absolute; left: 40%; top: 0; width: 14px; height: 14px; border: 3px solid #fff; border-radius: 50%; opacity: 0; animation: up 3.6s ease-in infinite; }
+  .swim i:nth-child(2) { left: 56%; width: 10px; height: 10px; animation-delay: 1.2s; }
+  .swim i:nth-child(3) { left: 46%; width: 8px; height: 8px; animation-delay: 2.4s; }
+  @keyframes up { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-150px); opacity: 0; } }
+  .dive { position: absolute; left: var(--s5); bottom: var(--s5); width: min(400px, calc(100% - 2 * var(--s5))); display: flex; flex-direction: column; gap: var(--s4); border-color: var(--bg); }
+  .dive h2, .tile b { margin: 0; font: 700 var(--t-box)/1.15 var(--display); letter-spacing: -0.02em; color: var(--fg); text-transform: lowercase; overflow-wrap: anywhere; }
+  .dive .stats { gap: var(--s6); }
+  .home2 { margin-top: var(--s5); }
+  .home2 .box { display: flex; flex-direction: column; gap: var(--s4); }
+  .home2 .label { margin: 0; }
+  .home2 .item .muted { white-space: nowrap; }
+  @media (max-width: 760px) {
+    .scene > img { height: auto; aspect-ratio: 4 / 3; }
+    .swim { left: auto; right: 12%; top: 18%; width: 88px; } .swim .pic { width: 88px; height: 88px; }
+    .dive { position: static; width: auto; margin-top: var(--s4); border-color: var(--line); }
+  }
+  .crow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+  .pal { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s3) var(--s1); border: 2px solid var(--soft); border-radius: var(--r-sm);
+    background: var(--soft); cursor: pointer; min-width: 0; font: 700 var(--t-small)/1.2 var(--text); color: var(--fg2); text-align: center; }
+  .pal .pic { width: 56px; height: 56px; }
+  .pal.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-fg); }
+  .pal.lock { cursor: default; color: var(--faint); }
   .pal.lock .pic { filter: grayscale(1) brightness(.75); opacity: .35; }
   .pal span { overflow-wrap: anywhere; }
 
   /* lists (archive, themes) */
-  .shead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-  .shead h1 { margin: 0; font: 700 32px/1.1 var(--display); letter-spacing: -0.02em; color: var(--text); }
-  .rows { display: flex; flex-direction: column; gap: 10px; }
-  .arow { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .rows { display: flex; flex-direction: column; gap: var(--s3); }
+  .arow { padding: var(--s3) var(--s4); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
   .arow .l { display: flex; flex-direction: column; min-width: 0; }
-  .arow .l b { font: 700 20px/1.2 var(--display); letter-spacing: -0.02em; color: var(--text); }
-  .arow .r { display: flex; align-items: center; gap: 10px; flex: none; }
-  .arow .m { font: 700 18px/1 var(--display); color: var(--blue-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .theme { padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .theme .tt { display: flex; align-items: center; gap: 12px; }
-  .theme .tt i { flex: none; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font: 700 22px/1 var(--display); color: #fff;
-    border-bottom: 3px solid rgba(0,0,0,.2); font-style: normal; }
-  .theme b { font: 700 22px/1.15 var(--display); letter-spacing: -0.02em; color: var(--text); overflow-wrap: anywhere; }
+  .arow .l b { font: 700 var(--t-body)/1.25 var(--display); color: var(--fg); }
+  .arow .r { display: flex; align-items: center; gap: var(--s3); flex: none; }
+  .arow .m { font: 700 var(--t-body)/1 var(--display); color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--s4); }
+  .tile { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s1); min-height: 140px; min-width: 0; padding: var(--s5); border: 0; border-radius: var(--r);
+    text-align: left; font: inherit; cursor: pointer; }
+  .tile b { color: inherit; }
+  .tile .muted { color: inherit; opacity: .85; }
+  @media (hover: hover) { .tile:hover { outline: 3px solid var(--kgold); outline-offset: -3px; } }
 
   /* play */
-  .play { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: start; }
-  .meter { position: sticky; top: 78px; height: min(560px, calc(100dvh - 110px)); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
-    border: 2px solid var(--line); border-bottom-width: 4px; }
-  .meter .band { flex: 1; position: relative; }
-  .meter .band span { position: absolute; left: 6px; top: 4px; font: 800 11px/1 var(--sans); letter-spacing: .04em; }
+  .play { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: var(--s5); align-items: start; }
+  .meter { position: sticky; top: var(--s4); height: min(560px, calc(100dvh - 120px)); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; }
+  .meter .mb { flex: 1; position: relative; }
+  .meter .mb span { position: absolute; left: var(--s2); top: var(--s1); font: 700 var(--t-small)/1 var(--text); }
   .meter .mk { position: absolute; left: 0; right: 0; height: 0; transition: top 1.2s cubic-bezier(.3,.7,.2,1); }
-  .meter .mk i { position: absolute; left: 0; right: 0; top: -2px; height: 4px; background: var(--gold); }
+  .meter .mk i { position: absolute; left: 0; right: 0; top: -2px; height: 4px; background: var(--kgold); }
   .meter .mk .pic { position: absolute; right: 6px; top: -17px; width: 34px; height: 34px; }
   .mcol { position: relative; min-width: 0; }
-  .phead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-  .depth { font: 700 30px/1.1 var(--display); letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .depth small { font: 800 13px/1 var(--sans); letter-spacing: .02em; color: var(--text-faint); margin-left: 6px; }
-  .dots { display: flex; gap: 6px; }
-  .dots i { width: 26px; height: 12px; border-radius: 999px; background: var(--line); }
-  .dots i.cur { background: var(--blue); }
-  .t0b { background: var(--red) !important; } .t1b { background: #9aa5ab !important; } .t2b { background: var(--pink) !important; } .t3b { background: var(--green) !important; }
-  .t4b { background: var(--purple) !important; } .t5b { background: var(--orange) !important; } .t6b { background: var(--gold) !important; }
-  .stage { border-radius: 16px; padding: 22px 20px 18px; min-height: 220px; display: flex; flex-direction: column; gap: 14px; transition: background-color .9s ease;
-    border-bottom: 4px solid rgba(0,0,0,.18); position: relative; overflow: hidden; }
-  /* hazy water: light falls from the surface and the far depths fade into mist, over the colour of the zone */
-  .stage::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% -15%, rgba(255,255,255,.26), rgba(255,255,255,0) 62%), linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 42%, rgba(8,20,40,.18)); }
-  .stage::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -30%; height: 70%; pointer-events: none; filter: blur(22px);
-    background: radial-gradient(50% 60% at 30% 60%, rgba(160,200,240,.22), rgba(160,200,240,0)), radial-gradient(45% 55% at 75% 50%, rgba(160,200,240,.18), rgba(160,200,240,0)); }
-  @media (prefers-reduced-motion: no-preference) { .stage::after { animation: haze 16s ease-in-out infinite alternate; } }
-  @keyframes haze { to { transform: translateX(6%); opacity: .8; } }
+  .phead { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); flex-wrap: wrap; }
+  .depth { font: 700 var(--t-box)/1.1 var(--display); color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .depth small { font: 700 var(--t-small)/1 var(--text); color: var(--fg2); margin-left: var(--s1); }
+  .dots { display: flex; gap: var(--s1); }
+  .dots i { width: 26px; height: 12px; border-radius: 4px; background: var(--line); }
+  .dots i.cur { background: var(--accent); }
+  .t0b { background: var(--faint) !important; } .t1b { background: #9aa5ab !important; } .t2b { background: var(--pink) !important; } .t3b { background: var(--kgreen) !important; }
+  .t4b { background: var(--purple) !important; } .t5b { background: var(--orange) !important; } .t6b { background: var(--kgold) !important; }
+  /* the prompt: a box in the colour of the zone you are in */
+  .stage { border-radius: var(--r); padding: var(--s5); min-height: 220px; display: flex; flex-direction: column; gap: var(--s4); transition: background-color .9s ease;
+    position: relative; overflow: hidden; }
   #rpre[hidden], #rround[hidden] { display: none; }
-  .stage .lbl { color: inherit; opacity: .8; position: relative; }
-  .stage .q { font: 700 clamp(26px, 5.4vw, 40px)/1.15 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; flex: 1; display: flex; align-items: center; position: relative; }
+  .stage .muted { color: inherit; opacity: .85; position: relative; }
+  .stage .q { font: 700 var(--t-title)/1.1 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; flex: 1; display: flex; align-items: center; position: relative; }
   .stage .bub { position: absolute; bottom: -20px; border-radius: 50%; background: rgba(255,255,255,.35); animation: rise 2.6s ease-in forwards; pointer-events: none; }
   @keyframes rise { to { transform: translateY(-320px); opacity: 0; } }
   .stage.pv .q { animation: fadein .6s ease both; }
   @keyframes fadein { from { opacity: 0; transform: translateY(14px); } }
-  .tbar { display: flex; align-items: center; gap: 10px; position: relative; min-height: 22px; }
-  .tbar .tr { flex: 1; height: 16px; border-radius: 999px; background: rgba(0,0,0,.22); overflow: hidden; }
-  .tbar .tr i { display: block; height: 100%; border-radius: 999px; background: #fff; width: 100%; }
-  .tbar .tr i.lo { background: var(--gold); } .tbar .tr i.cr { background: var(--red); }
-  .tbar b { font: 800 16px/1 var(--sans); min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
-  .tbar .pvt { font: 800 15px/1.2 var(--sans); }
-  .tbar .pvt b { font: 700 22px/1 var(--display); margin-left: 6px; }
-  .ans { display: flex; gap: 10px; margin-top: 14px; }
-  .field { flex: 1; min-width: 0; min-height: 54px; padding: 10px 16px; border: 2px solid var(--line); border-radius: 14px; background: var(--panel-soft); color: var(--text);
-    font: 800 19px/1.3 var(--sans); outline: none; }
-  .field:focus { border-color: var(--blue); background: var(--bg); }
-  .field::placeholder { color: var(--text-faint); }
-  .field.bad { border-color: var(--red); background: var(--red-wash); }
+  .tbar { display: flex; align-items: center; gap: var(--s3); position: relative; min-height: 22px; }
+  .tbar .tr { flex: 1; height: 16px; border-radius: var(--r-xs); background: rgba(0,0,0,.22); overflow: hidden; }
+  .tbar .tr i { display: block; height: 100%; border-radius: var(--r-xs); background: #fff; width: 100%; }
+  .tbar .tr i.lo { background: var(--kgold); } .tbar .tr i.cr { background: var(--kred); }
+  .tbar b { font: 800 var(--t-body)/1 var(--text); min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  .tbar .pvt { font: 700 var(--t-small)/1.2 var(--text); }
+  .tbar .pvt b { font: 700 var(--t-box)/1 var(--display); margin-left: var(--s2); }
+  .ans { display: flex; gap: var(--s3); margin-top: var(--s4); }
   .shake { animation: shake .3s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
-  .ans .btn { min-height: 54px; }
-  .msg { min-height: 22px; margin-top: 8px; font: 800 14px/1.4 var(--sans); color: var(--red); overflow-wrap: anywhere; }
-  .msg.ok { color: var(--text-dim); }
-  .hint { margin-top: 4px; font: 800 13px/1.4 var(--sans); color: var(--text-faint); }
-  .result { margin-top: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-  .result .top2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .result .an { font: 700 30px/1.15 var(--display); letter-spacing: -0.02em; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
-  .result .an.none { color: var(--text-faint); }
-  .result .pts { font: 700 30px/1 var(--display); letter-spacing: -0.02em; color: var(--blue-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .result .pts small { font: 800 14px/1 var(--sans); color: var(--text-dim); margin-left: 6px; letter-spacing: 0; }
-  .result .bl { font: 800 15px/1.4 var(--sans); color: var(--text-dim); margin-top: -6px; }
-  .result.gem { border-color: var(--gold-dark); background: var(--gold-wash); }
-  .pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; font: 800 12px/1.2 var(--sans); letter-spacing: .06em;
-    text-transform: uppercase; color: #fff; border-bottom: 3px solid rgba(0,0,0,.2); white-space: nowrap; }
-  .pill.t0 { background: var(--red); } .pill.t1 { background: #9aa5ab; } .pill.t2 { background: var(--pink); } .pill.t3 { background: var(--green); }
-  .pill.t4 { background: var(--purple); } .pill.t5 { background: var(--orange); } .pill.t6 { background: var(--gold); color: #6b4a00; }
-  .rare { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font: 800 15px/1.35 var(--sans); color: var(--text); }
-  .rare span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
-  .dot.t1 { background: #9aa5ab; } .dot.t2 { background: var(--pink); } .dot.t3 { background: var(--green); }
-  .dot.t4 { background: var(--purple); } .dot.t5 { background: var(--orange); } .dot.t6 { background: var(--gold); }
-  .acts { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .bad, .bad:focus { border-color: var(--red); background: color-mix(in srgb, var(--red) 10%, var(--bg)); }
+  .msg { min-height: 22px; margin-top: var(--s2); font: 700 var(--t-small)/1.4 var(--text); color: var(--red); overflow-wrap: anywhere; }
+  .msg.ok { color: var(--fg2); }
+  .hint { margin-top: var(--s1); font: 600 var(--t-small)/1.4 var(--text); color: var(--fg2); }
+  /* the verdict on one answer */
+  .fb { margin-top: var(--s5); display: flex; flex-direction: column; gap: var(--s4); }
+  .fb .top2 { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+  .fb .an { font: 700 var(--t-box)/1.15 var(--display); color: var(--fg); overflow-wrap: anywhere; min-width: 0; }
+  .fb .an.none { color: var(--faint); }
+  .fb .pts { font: 700 var(--t-box)/1 var(--display); color: var(--green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fb .pts small { font: 700 var(--t-small)/1 var(--text); color: var(--fg2); margin-left: var(--s2); }
+  .fb .bl { font: 600 var(--t-small)/1.4 var(--text); color: var(--fg2); margin-top: calc(-1 * var(--s2)); }
+  .fb.gem { border-color: var(--kgold-dark); background: var(--kgold-wash); }
+  /* a tier: its name in its colour, a plain word (no chip) */
+  .pill { display: inline; font: 800 var(--t-small)/1.3 var(--text); white-space: nowrap; }
+  .pill.t0 { color: var(--tt0); } .pill.t1 { color: var(--tt1); } .pill.t2 { color: var(--tt2); } .pill.t3 { color: var(--tt3); }
+  .pill.t4 { color: var(--tt4); } .pill.t5 { color: var(--tt5); } .pill.t6 { color: var(--tt6); }
+  .stage .pill { color: inherit; }
+  .rare { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: center; font: 700 var(--t-small)/1.35 var(--text); color: var(--fg); }
+  .rare span { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; overflow-wrap: anywhere; }
+  /* the colour of a tier is carried by the words: no colour dots */
+  .dot { display: none; }
+  :is(.rare, .keys) span:has(> .dot.t0) { color: var(--tt0); } :is(.rare, .keys) span:has(> .dot.t1) { color: var(--tt1); }
+  :is(.rare, .keys) span:has(> .dot.t2) { color: var(--tt2); } :is(.rare, .keys) span:has(> .dot.t3) { color: var(--tt3); }
+  :is(.rare, .keys) span:has(> .dot.t4) { color: var(--tt4); } :is(.rare, .keys) span:has(> .dot.t5) { color: var(--tt5); }
+  :is(.rare, .keys) span:has(> .dot.t6) { color: var(--tt6); }
+  /* a missed prompt is not an error: plain muted words */
+  .rare span:has(> .dot.t0) { color: var(--fg2); }
+  .acts { display: flex; gap: var(--s3); margin-top: var(--s4); flex-wrap: wrap; }
   .acts .btn { flex: 1 1 auto; }
-  .rbtns { display: flex; gap: 10px; flex-wrap: wrap; }
-  .rbtns .btn.acc { flex: 1 1 200px; }
+  .rbtns { display: flex; gap: var(--s3); flex-wrap: wrap; }
+  .rbtns .btn.primary { flex: 1 1 200px; }
 
   /* sonar: where each tier would have taken you */
-  .sonar { position: relative; height: 230px; border-radius: 14px; overflow: hidden; }
+  .sonar { position: relative; height: 260px; border-radius: var(--r-sm); overflow: hidden; }
+  .zb { position: absolute; left: 0; right: 0; }
   .sonar .sl { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed rgba(255,255,255,.35); }
-  .sonar .sl span { position: absolute; left: 10px; top: -11px; display: inline-flex; align-items: center; gap: 6px; font: 800 12px/1 var(--sans); letter-spacing: .04em;
-    text-transform: uppercase; color: #fff; background: rgba(0,0,0,.28); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
-  .sonar .sl em { position: absolute; right: 10px; top: -10px; font: 800 12px/1 var(--sans); font-style: normal; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
-  .sonar .sl.me { border-top: 3px solid var(--gold); }
-  .sonar .sl.me span { background: var(--gold); color: #6b4a00; }
-  .sonar .sm { position: absolute; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; top: -12%; transition: top 1.3s cubic-bezier(.3,.7,.2,1); }
+  .sonar .sl span { position: absolute; left: var(--s3); top: -10px; display: inline-flex; align-items: center; gap: var(--s2); font: 700 var(--t-small)/1 var(--text);
+    color: #fff; background: rgba(0,0,0,.28); padding: 2px var(--s2); border-radius: var(--r-xs); white-space: nowrap; }
+  .sonar .sl em { position: absolute; right: var(--s3); top: -11px; font: 700 var(--t-small)/1 var(--text); font-style: normal; color: rgba(255,255,255,.85); font-variant-numeric: tabular-nums; }
+  .sonar .sl.me { border-top: 3px solid var(--kgold); }
+  .sonar .sl.me span { background: var(--kgold); color: #6b4a00; }
+  .sonar .sm { position: absolute; left: 62%; width: 44px; height: 44px; margin: -22px 0 0 -22px; top: -12%; transition: top 1.3s cubic-bezier(.3,.7,.2,1); }
   .sonar .sm .pic { width: 44px; height: 44px; }
   .sonar.miss .sm { animation: bob 1.6s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(-6px); } }
 
-  /* end */
-  .sum { border-radius: 16px; padding: 22px 20px; display: flex; flex-direction: column; gap: 6px; border-bottom: 4px solid rgba(0,0,0,.18); }
-  .sum .huge { font: 700 clamp(48px, 13vw, 84px)/1.05 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .sum .zn { font: 700 24px/1.2 var(--display); letter-spacing: -0.02em; }
-  .sum .vd { font: 800 16px/1.4 var(--sans); opacity: .9; }
-  .sum .lbl { color: inherit; opacity: .8; }
-  .sum .row3 { display: flex; gap: 10px 22px; flex-wrap: wrap; margin-top: 6px; font: 800 15px/1.3 var(--sans); }
-  .log { margin-top: 16px; padding: 16px; }
-  .log .lh { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-  .chart { position: relative; height: 200px; margin: 0 0 22px 0; border-radius: 12px; overflow: hidden; }
+  /* end: the dive's result, its rounds, and the depth map as a column of the sea */
+  .endg { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s5); align-items: start; }
+  @media (max-width: 900px) { .endg { grid-template-columns: minmax(0, 1fr); } }
+  .endl { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; }
+  .sum { border-radius: var(--r); padding: var(--s5); display: flex; flex-direction: column; gap: var(--s2); }
+  .sumtop { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+  .sumtop > div { min-width: 0; }
+  .sumtop .pic { flex: none; width: 96px; height: 96px; }
+  @media (max-width: 480px) { .sumtop .pic { width: 64px; height: 64px; } }
+  .endl > .row .btn { flex: 1 1 auto; }
+  .rounds { display: flex; flex-direction: column; gap: var(--s4); }
+  .rounds .lh { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+  .rounds .label { margin: 0; }
+  .rd { align-items: flex-start; }
+  .rd .place { flex: none; width: var(--s5); font: 800 var(--t-small)/1.6 var(--text); color: var(--fg2); }
+  .rd .grow2 { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s1); }
+  .rd .name { overflow-wrap: anywhere; }
+  .rd .ra { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); font: 600 var(--t-body)/1.3 var(--text); color: var(--fg); overflow-wrap: anywhere; }
+  .rd .p { flex: none; font: 700 var(--t-body)/1.6 var(--display); color: var(--fg); font-variant-numeric: tabular-nums; }
+  .caught { display: flex; flex-direction: column; gap: var(--s3); }
+  .caught .label { margin: 0; }
+  .caught .chips { margin-top: 0; }
+  .sum .display { color: inherit; }
+  .sum .zn { font: 700 var(--t-box)/1.2 var(--display); }
+  .sum .vd { font: 600 var(--t-body)/1.4 var(--text); opacity: .9; }
+  .sum .muted { color: inherit; opacity: .85; }
+  .sum .row3 { display: flex; gap: var(--s2) var(--s5); flex-wrap: wrap; margin-top: var(--s2); font: 700 var(--t-small)/1.3 var(--text); }
+  .log { margin-top: var(--s5); }
+  .log .lh { display: flex; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+  .chart { position: relative; height: 200px; border-radius: var(--r-sm); overflow: hidden; }
   .chart .cols { position: absolute; top: 0; bottom: 0; left: 0; right: 64px; display: grid; }
   .chart .col { position: relative; }
   .chart .col .stem { position: absolute; left: 50%; width: 2px; margin-left: -1px; top: 0; background: rgba(255,255,255,.35); }
   .chart .col .bd { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid #fff; animation: sink .8s cubic-bezier(.3,.7,.2,1) backwards; }
   @keyframes sink { from { transform: translateY(-40px); } }
   .chart .gl { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(255,255,255,.25); }
-  .chart .gl span { position: absolute; right: 6px; top: 2px; font: 800 10px/1 var(--sans); color: rgba(255,255,255,.7); letter-spacing: .04em; text-transform: uppercase; }
-  .cnum { display: grid; font: 800 12px/1 var(--sans); color: var(--text-faint); text-align: center; margin-top: -14px; padding-right: 64px; }
-  .list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-  .it { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .it .q { font: 700 20px/1.2 var(--display); letter-spacing: -0.02em; color: var(--text); overflow-wrap: anywhere; }
-  .it .me { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 800 16px/1.3 var(--sans); color: var(--text); }
-  .it .p { flex: none; color: var(--blue-text); font: 700 20px/1.2 var(--display); white-space: nowrap; }
-  .it .qh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .it .qh .q { min-width: 0; }
-  .it .rare { font-size: 14px; color: var(--text-dim); }
-  .it .more { font: 800 13px/1.2 var(--sans); color: var(--blue-text); letter-spacing: .04em; text-transform: uppercase; }
+  .chart .gl span { position: absolute; right: 6px; top: 2px; font: 700 var(--t-small)/1 var(--text); color: rgba(255,255,255,.8); }
+  .cnum { display: grid; font: 700 var(--t-small)/1 var(--text); color: var(--fg2); text-align: center; margin-top: calc(-1 * var(--s2)); padding-right: 64px; }
 
-  /* free dive */
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--bg);
-    font: 800 14px/1.2 var(--sans); color: var(--text); max-width: 100%; overflow-wrap: anywhere; }
-  .chip small { color: var(--text-dim); font-weight: 800; }
+  /* free dive: each answer a small box */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+  .chip { display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-xs); background: var(--soft);
+    font: 700 var(--t-small)/1.2 var(--text); color: var(--fg); max-width: 100%; overflow-wrap: anywhere; }
+  .chip small { font-size: inherit; color: var(--fg2); font-weight: 700; }
 
-  /* modal */
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
-  .modal .box { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); }
-  .modal .box.big { width: min(620px, 100%); }
-  .modal h3 { margin: 0; font: 700 26px/1.15 var(--display); letter-spacing: -0.02em; color: var(--text); overflow-wrap: anywhere; }
-  .modal p { margin: 0; font: 700 16px/1.45 var(--sans); color: var(--text-dim); }
-  .tiers { display: flex; flex-direction: column; gap: 10px; }
-  .tiers > div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-  .tiers .bl { font: 800 13px/1.35 var(--sans); color: var(--text-dim); }
-  .tiers b { font: 700 18px/1 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tab { min-height: 32px; padding: 0 10px; border-radius: 999px; border: 2px solid var(--line); background: var(--bg); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    font: 800 12px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--text-dim); outline: none; }
-  .tab:focus-visible { box-shadow: 0 0 0 3px var(--blue-line); }
-  .tab.on { border-color: var(--blue); color: var(--blue-text); background: var(--blue-wash); }
-  .alist { display: flex; flex-direction: column; gap: 2px; max-height: min(52dvh, 460px); overflow-y: auto; border: 2px solid var(--line); border-radius: 12px; padding: 6px; }
-  .alist div { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font: 800 15px/1.3 var(--sans); color: var(--text); min-width: 0; overflow-wrap: anywhere; }
-  .alist div.mine { background: var(--blue-wash); }
-  .alist div.gm { background: var(--gold-wash); }
-  .alist .nt { color: var(--text-faint); font-size: 13px; padding: 10px 8px; }
-  .setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .tog { width: 56px; height: 32px; border-radius: 999px; border: 2px solid var(--line-hi); background: var(--line); position: relative; cursor: pointer; flex: none; outline: none; }
-  .tog:focus-visible { box-shadow: 0 0 0 3px var(--blue-line); }
-  .tog::after { content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; }
-  .tog.on { background: var(--blue); border-color: var(--blue-dark); }
-  .tog.on::after { left: 26px; }
-  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px;
-    font: 800 14px/1.3 var(--sans); z-index: 30; max-width: calc(100% - 32px); text-align: center; }
+  /* popups: the kit's .scrim and .popup */
+  .scrim .popup { display: flex; flex-direction: column; gap: var(--s4); }
+  .scrim .popup > .heading { margin-bottom: 0; }
+  .scrim .popup.wide { width: min(680px, 100%); }
+  .popup p { color: var(--fg2); }
+  .tiers { display: flex; flex-direction: column; gap: var(--s2); }
+  .tiers > div { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--soft); }
+  .tiers .bl { font: 600 var(--t-small)/1.35 var(--text); color: var(--fg2); }
+  .tiers b { font: 700 var(--t-body)/1 var(--display); color: var(--fg); font-variant-numeric: tabular-nums; }
+  .alist { display: flex; flex-direction: column; gap: var(--s1); max-height: min(52dvh, 460px); overflow-y: auto; }
+  .alist div { background: var(--soft); display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-xs); font: 600 var(--t-small)/1.3 var(--text); color: var(--fg); min-width: 0; overflow-wrap: anywhere; }
+  .alist div.mine { background: var(--accent-soft); }
+  .alist div.gm { background: var(--kgold-wash); }
+  .alist .nt { color: var(--fg2); padding: var(--s3); }
 
   /* new screens */
-  .lmk { margin: -4px 0 12px; font: 800 13px/1.3 var(--sans); color: var(--text-dim); letter-spacing: .02em; }
-  .msg.fix { color: var(--text); display: flex; flex-direction: column; gap: 2px; }
-  .msg.fix .cx i { font-style: normal; color: var(--text-faint); margin: 0 4px; }
-  .msg.fix .cx b { color: var(--blue-text); }
-  .passed { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font: 800 14px/1.35 var(--sans); color: var(--text-dim); }
-  .passed b { color: var(--blue-text); font-weight: 800; }
-  .sonar .sm.gold { filter: drop-shadow(0 0 8px #ffc800) drop-shadow(0 0 3px #fff); }
-  .bands, .dmap { margin-top: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-  .bd2 { display: grid; grid-template-columns: 150px 80px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 8px; border-radius: 12px; }
+  .lmk { margin: 0 0 var(--s4); font: 600 var(--t-small)/1.3 var(--text); color: var(--fg2); }
+  .msg.fix { color: var(--fg); display: flex; flex-direction: column; gap: 2px; }
+  .msg.fix .cx i { font-style: normal; color: var(--fg2); margin: 0 var(--s1); }
+  .msg.fix .cx b { color: var(--accent-fg); }
+  .passed { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: center; font: 600 var(--t-small)/1.35 var(--text); color: var(--fg2); }
+  .passed b { color: var(--accent-fg); font-weight: 800; }
+  .sonar .sm.gold { outline: 3px solid var(--kgold); outline-offset: 2px; border-radius: 50%; }
+  .bands { margin-top: var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+  .dmap { display: flex; flex-direction: column; gap: var(--s3); }
+  .bd2 { display: grid; grid-template-columns: 150px 80px minmax(0, 1fr); gap: var(--s3); align-items: center; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--soft); }
   .bd2 .pill { justify-self: start; }
-  .bd2 .rg { font: 800 14px/1 var(--sans); color: var(--text-dim); font-variant-numeric: tabular-nums; }
-  .bd2 .vt { font: 800 14px/1.3 var(--sans); color: var(--text-dim); }
-  .bd2.on { background: var(--blue-wash); } .bd2.on .vt, .bd2.on .rg { color: var(--text); }
+  .bd2 .rg { font: 700 var(--t-small)/1 var(--text); color: var(--fg2); font-variant-numeric: tabular-nums; }
+  .bd2 .vt { font: 600 var(--t-small)/1.3 var(--text); color: var(--fg2); }
+  .bd2.on { background: var(--accent-soft); } .bd2.on .vt, .bd2.on .rg { color: var(--fg); }
   .dmap .lh { display: flex; justify-content: space-between; }
-  .dl { display: flex; flex-direction: column; border-left: 4px solid var(--line); margin-left: 6px; }
-  .dr { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 0 5px 12px; position: relative; font: 800 14px/1.3 var(--sans); color: var(--text-faint); }
-  .dr::before { content: ''; position: absolute; left: -8px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--line); }
+  /* the depth map: a column of boxes, the passed ones marked in blue, yours in gold */
+  .dl { display: flex; flex-direction: column; gap: 2px; border-radius: var(--r-sm); overflow: hidden; }
+  .dr { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: var(--s3); align-items: center; min-height: 36px; padding: var(--s1) var(--s3); font: 600 var(--t-small)/1.3 var(--text); }
   .dr b { font-variant-numeric: tabular-nums; }
-  .dr.pass { color: var(--text-dim); } .dr.pass::before { background: var(--blue); }
-  .dr.z span { text-transform: uppercase; letter-spacing: .06em; }
-  .dr.me { color: var(--text); background: var(--gold-wash); border-radius: 0 12px 12px 0; }
-  .dr.me::before { background: var(--gold); width: 16px; height: 16px; margin-top: -8px; left: -10px; }
-  .dr .pic { width: 30px; height: 30px; }
-  .cal { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .cal .ch { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .cal .ch .btn { font-size: 24px; line-height: 1; }
-  .modal .box, .alist { overscroll-behavior: none; }
-  .cal .ch b { font: 700 22px/1.2 var(--display); color: var(--text); }
-  .cg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-  .cg .cw { text-align: center; font: 800 12px/1 var(--sans); color: var(--text-faint); padding: 4px 0; }
-  .cd { aspect-ratio: 1; min-height: 40px; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px; background: var(--bg); display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 1px; cursor: pointer; color: var(--text); padding: 0; outline: none; }
-  .cd b { font: 700 17px/1 var(--display); } .cd span { font: 800 10px/1 var(--sans); color: var(--text-faint); }
-  .cd.on { color: #fff; border-color: rgba(0,0,0,.18); } .cd.on span { color: rgba(255,255,255,.85); }
-  .cd.td { box-shadow: 0 0 0 3px var(--blue-line); }
-  .cd.off { cursor: default; border-color: transparent; color: var(--text-faint); background: none; }
-  .cd:focus-visible { box-shadow: 0 0 0 3px var(--blue-line); }
-  .cd:active:not(.off) { transform: translateY(2px); border-bottom-width: 2px; }
-  .keys { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 800 13px/1.3 var(--sans); color: var(--text-dim); }
-  .keys span { display: inline-flex; align-items: center; gap: 6px; }
-  .emo { font-size: 15px; letter-spacing: 1px; white-space: nowrap; }
-  .setl { display: flex; flex-direction: column; gap: 14px; }
-  .setrow b { font: 800 16px/1.3 var(--sans); color: var(--text); }
-  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-  .seg button { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--bg); color: var(--text-dim);
-    font: 800 14px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; outline: none; }
-  .seg button.on { border-color: var(--blue-dark); background: var(--blue); color: #fff; }
-  .seg button:disabled { cursor: default; }
-  .seg button:focus-visible { box-shadow: 0 0 0 3px var(--blue-line); }
-  .seg.sm button { min-height: 34px; padding: 0 12px; }
-  .mpj { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-  .field.code { text-transform: uppercase; letter-spacing: .3em; font-family: var(--display); max-width: 180px; }
-  .or { display: flex; align-items: center; gap: 10px; font: 800 13px/1 var(--sans); color: var(--text-faint); text-transform: uppercase; letter-spacing: .06em; }
-  .or::before, .or::after { content: ''; flex: 1; height: 2px; background: var(--line); }
-  .mpm { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-  .rh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-  .rh .rc { display: block; font: 700 34px/1 var(--display); letter-spacing: .12em; color: var(--text); }
-  .rha { display: flex; gap: 8px; }
-  .mpl, .mpw { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-  .plist { display: flex; flex-direction: column; gap: 8px; }
-  .pr { display: flex; align-items: center; gap: 10px; font: 800 16px/1.3 var(--sans); color: var(--text); min-width: 0; }
-  .pr b { overflow-wrap: anywhere; }
-  .av { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 17px/1 var(--display); border-bottom: 3px solid var(--blue-dark); }
-  .board { display: flex; flex-direction: column; gap: 6px; }
-  .br { display: grid; grid-template-columns: 26px minmax(0, 1fr) 22px auto 74px; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 12px; font: 800 15px/1.3 var(--sans); color: var(--text); }
-  .br b { overflow-wrap: anywhere; } .br .rk { color: var(--text-faint); } .br .ok { color: var(--green); }
-  .br .m { white-space: nowrap; text-align: right; color: var(--blue-text); font: 700 17px/1 var(--display); font-variant-numeric: tabular-nums; }
-  .br.me { background: var(--blue-wash); } .br.gone { opacity: .5; }
-  .dots.sm { gap: 3px; } .dots.sm i { width: 12px; height: 8px; }
+  .dr.far { opacity: .45; }
+  .dr.z { font-weight: 800; }
+  .dr.me { background: var(--kgold) !important; color: #4a3500 !important; font-weight: 800; min-height: 48px; }
+  .dr .pic { width: 36px; height: 36px; }
+  .cal { display: flex; flex-direction: column; gap: var(--s4); }
+  .cal .ch { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+  .cal .ch b { font: 700 var(--t-box)/1.2 var(--display); color: var(--fg); text-transform: lowercase; white-space: nowrap; }
+  .cg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s2); }
+  .cg .cw { text-align: center; font: 700 var(--t-small)/1 var(--text); color: var(--fg2); padding: var(--s1) 0; }
+  .cd { aspect-ratio: 1; min-height: 40px; max-height: 96px; width: 100%; border: 2px solid var(--soft); border-radius: var(--r-sm); background: var(--soft); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px; cursor: pointer; color: var(--fg); padding: 0; }
+  .cd b { font: 700 var(--t-body)/1 var(--display); } .cd span { font: 700 var(--t-small)/1 var(--text); color: var(--fg2); }
+  .cd.on { color: #fff; border-color: transparent; } .cd.on span { color: rgba(255,255,255,.85); }
+  .cd.td { border-color: var(--accent); }
+  .cd.off { cursor: default; border-color: transparent; color: var(--faint); background: none; }
+  @media (hover: hover) { .cd:not(.off):not(.on):hover { border-color: var(--line-hi); } }
+  .keys { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font: 700 var(--t-small)/1.3 var(--text); color: var(--fg2); }
+  .keys span { display: inline-flex; align-items: center; gap: var(--s2); }
+  .emo { font-size: var(--t-small); white-space: nowrap; }
+  .setl { display: flex; flex-direction: column; gap: var(--s3); }
+  .setl .item > div:first-child { flex: 1; min-width: 0; }
+
+  .mpj { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; }
+  .mpg { display: flex; flex-direction: column; gap: var(--s4); }
+  .mpg .pfbig { width: 112px; height: 112px; }
+  .mpg .pfbig .pic { width: 112px; height: 112px; animation: bob 2.4s ease-in-out infinite; }
+  .mpg .item { align-items: flex-start; }
+  .rh { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s5); flex-wrap: wrap; }
+  .rha { display: flex; gap: var(--s2); }
+  .mpl, .mpw { display: flex; flex-direction: column; gap: var(--s4); }
+  .board { display: flex; flex-direction: column; gap: var(--s1); }
+  .br { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto 74px; gap: var(--s2); align-items: center; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--soft); font: 700 var(--t-small)/1.3 var(--text); color: var(--fg); }
+  .br b { overflow-wrap: anywhere; } .br .rk { color: var(--fg2); } .br .ok { color: var(--tt3); }
+  .br .m { white-space: nowrap; text-align: right; color: var(--fg); font: 700 var(--t-body)/1 var(--display); font-variant-numeric: tabular-nums; }
+  .br.me { background: var(--accent-soft); } .br.gone { opacity: .5; }
+  .dots.sm { gap: 3px; } .dots.sm i { width: 12px; height: 8px; border-radius: 2px; }
   .br .dots.sm i:not([class]) { background: var(--line); }
-  .ring { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-  .seat { border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .seat b { font: 800 15px/1.2 var(--sans); color: var(--text); overflow-wrap: anywhere; }
-  .seat.hold { border-color: var(--gold-dark); background: var(--gold-wash); }
-  .seat.me b { color: var(--blue-text); }
+  .ring { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s3); }
+  .seat { border: 2px solid var(--soft); border-radius: var(--r-sm); background: var(--soft); padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+  .seat b { font: 700 var(--t-small)/1.2 var(--text); color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seat.hold { border-color: var(--kgold-dark); background: var(--kgold-wash); }
+  .seat.me { border-color: var(--accent-soft); background: var(--accent-soft); }
+  .seat.me.hold { border-color: var(--kgold-dark); }
   .seat.out { opacity: .45; } .seat.gone { opacity: .35; }
-  .hts { display: flex; gap: 4px; }
-  .ht { width: 16px; height: 14px; display: inline-block; background: var(--red); clip-path: path('M8 14L1.5 7.5A3.8 3.8 0 0 1 8 2.6a3.8 3.8 0 0 1 6.5 4.9z'); }
-  .ht.off { background: var(--line-hi); }
-  .mtr { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
-  .mtr i { display: block; height: 100%; background: var(--purple); border-radius: 999px; transition: width .4s; }
-  .pfw { display: flex; align-items: center; gap: 18px; flex: 1; position: relative; }
-  .pfish { flex: none; margin: 0 16px 0 18px; width: 92px; height: 92px; transform-origin: 50% 50%; transition: transform .2s linear; }
+  /* hearts as words ("2 hearts", "Out"), never heart symbols */
+  .hts { font-size: var(--t-small); color: var(--fg2); }
+  .mtr { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .mtr i { display: block; height: 100%; background: var(--purple); border-radius: 4px; transition: width .4s; }
+  .pfw { display: flex; align-items: center; gap: var(--s4); flex: 1; position: relative; }
+  .pfish { flex: none; margin: 0 var(--s4) 0 var(--s4); width: 92px; height: 92px; transform-origin: 50% 50%; transition: transform .2s linear; }
   .pfish .pic { width: 92px; height: 92px; }
   .pstage .q { flex: 1; }
   .popd .pfish { animation: shake .3s 3; }
-  .lastp { position: relative; font: 800 15px/1.4 var(--sans); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .mp .log { margin-top: 14px; }
+  .lastp { position: relative; font: 700 var(--t-small)/1.4 var(--text); display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+  .mp .log { margin-top: var(--s4); }
+  .flush { margin: 0; }
   /* colorblind mode: brighter text, Okabe-Ito tier colours */
-  body.cb { --text-dim: #3f4a50; --text-faint: #6b767c; }
-  :root[data-theme="dark"] body.cb { --text-dim: #c9d6dd; --text-faint: #9fb0b8; }
-  body.cb .t1b, body.cb .pill.t1, body.cb .dot.t1 { background: #6f6f6f !important; } body.cb .t2b, body.cb .pill.t2, body.cb .dot.t2 { background: #cc79a7 !important; }
-  body.cb .t3b, body.cb .pill.t3, body.cb .dot.t3 { background: #009e73 !important; } body.cb .t4b, body.cb .pill.t4, body.cb .dot.t4 { background: #0072b2 !important; }
-  body.cb .t5b, body.cb .pill.t5, body.cb .dot.t5 { background: #d55e00 !important; } body.cb .t6b, body.cb .pill.t6, body.cb .dot.t6 { background: #f0e442 !important; color: #222 !important; }
+  body.cb { --fg2: #3f4a50; --faint: #6b767c; --text-dim: var(--fg2); --text-faint: var(--faint);
+    --tt1: #6f6f6f; --tt2: #b0548a; --tt3: #007a59; --tt4: #0072b2; --tt5: #b34f00; --tt6: #7a7000; }
+  :root[data-theme="dark"] body.cb { --fg2: #c9d6dd; --faint: #9fb0b8; --tt1: #bdbdbd; --tt2: #e6a3c8; --tt3: #2fd3a5; --tt4: #56b4e9; --tt5: #ff8c3a; --tt6: #f0e442; }
+  body.cb .t1b, body.cb .dot.t1 { background: #6f6f6f !important; } body.cb .t2b, body.cb .dot.t2 { background: #cc79a7 !important; }
+  body.cb .t3b, body.cb .dot.t3 { background: #009e73 !important; } body.cb .t4b, body.cb .dot.t4 { background: #0072b2 !important; }
+  body.cb .t5b, body.cb .dot.t5 { background: #d55e00 !important; } body.cb .t6b, body.cb .dot.t6 { background: #f0e442 !important; color: #222 !important; }
   /* low power: no animations */
   body.low *, body.low *::before, body.low *::after { animation: none !important; transition: none !important; }
-  .dot.t0 { background: var(--red); }
 
-  @media (prefers-reduced-motion: reduce) { .meter .mk, .sonar .sm { transition: none; } .stage .bub, .chart .col .bd, .stage.pv .q { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .meter .mk, .sonar .sm { transition: none; } .stage .bub, .chart .col .bd, .stage.pv .q, .swim, .swim i, .mpg .pic { animation: none; } }
   @media (max-width: 640px) {
-    .modes { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: 1fr 1fr; }
-    .daily { grid-template-columns: 56px minmax(0, 1fr); }
-    .daily .ic { width: 56px; height: 56px; }
-    .daily .btn { grid-column: 1 / -1; width: 100%; }
-    .themes { grid-template-columns: 1fr; }
-    .crew .row { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .pal .pic { width: 40px; height: 40px; }
-    .pal { font-size: 11px; }
-    .play { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; }
-    .meter .band span { left: 3px; font-size: 10px; }
+    .crow { gap: var(--s2); }
+    .pal .pic { width: 44px; height: 44px; }
+    .play { grid-template-columns: 52px minmax(0, 1fr); gap: var(--s3); }
+    .meter .mb span { left: 3px; }
     .meter .mk .pic { right: 2px; width: 28px; height: 28px; top: -14px; }
-    .stage { padding: 18px 16px 14px; min-height: 200px; }
-    .dots { gap: 4px; } .dots i { width: 14px; height: 10px; }
-    .depth { font-size: 24px; }
-    .ans .btn { padding: 0 14px; }
-    .hhead h1, .shead h1 { font-size: 28px; }
-    .title { font-size: 24px; }
-    .result .an { font-size: 26px; }
+    .stage { padding: var(--s4); min-height: 200px; }
+    .dots { gap: var(--s1); } .dots i { width: 14px; height: 10px; }
+    .ans .btn { padding: 0 var(--s4); }
     .sonar .sl em { display: none; }
-    .mpm { grid-template-columns: 1fr; }
-    .kpv { height: 120px; }
+    .tiers > div { grid-template-columns: minmax(0, 1fr) auto; } .tiers .bl { grid-column: 1 / -1; grid-row: 2; }
     .bd2 { grid-template-columns: 1fr auto; } .bd2 .vt { grid-column: 1 / -1; }
-    .br { grid-template-columns: 22px minmax(0, 1fr) 18px 64px; } .br .dots { display: none; }
+    .br { grid-template-columns: 22px minmax(0, 1fr) auto 64px; } .br .dots { display: none; }
     .pfish, .pfish .pic { width: 64px; height: 64px; }
-    .cg { gap: 4px; } .cd b { font-size: 15px; } .cd span { display: none; }
+    .cg { gap: var(--s1); } .cd b { font-size: var(--t-small); } .cd span { display: none; }
+    .cal .ch { flex-wrap: wrap; } .cal .ch b { order: -1; flex-basis: 100%; }
   }
-</style>
-</head>
+</style></head>
 <body>
-<div class="top"><div class="title" id="title" title="Games" role="button" tabindex="0">krillion</div><div class="tright"><button class="btn sm ghost" id="bHome" type="button" hidden>Home</button><button class="btn sm ghost sq" id="bSound" type="button" aria-label="Sound"></button><button class="btn sm ghost sq" id="bSet" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm9 4.9v-2.8l-2.6-.6a7 7 0 0 0-.7-1.7l1.4-2.3-2-2-2.3 1.4a7 7 0 0 0-1.7-.7L12.4 2h-2.8L9 4.6a7 7 0 0 0-1.7.7L5 3.9l-2 2 1.4 2.3a7 7 0 0 0-.7 1.7L1 10.6v2.8l2.6.6c.2.6.4 1.2.7 1.7L2.9 18l2 2 2.3-1.4c.5.3 1.1.6 1.7.7l.6 2.7h2.8l.6-2.6c.6-.2 1.2-.4 1.7-.7l2.3 1.4 2-2-1.4-2.3c.3-.5.6-1.1.7-1.7z" fill="currentColor"/></svg></button><button class="btn sm ghost sq" id="bHelp" type="button" aria-label="How to play">?</button></div></div>
-<div id="app"></div>
-<div class="modal" id="help" hidden><div class="box card" role="dialog" aria-modal="true" aria-labelledby="helpT">
-  <h3 id="helpT">How to play</h3>
+<div class="game"><div class="head"><h1 class="title" id="kt">krillion</h1><button class="btn small" id="bHome" type="button" hidden>Home</button><button class="btn small" id="bSet" type="button">Settings</button><button class="btn small" id="bHelp" type="button">How to play</button></div>
+<div id="app"></div></div>
+<div class="scrim" id="help" hidden><div class="popup" role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <h2 class="heading" id="helpT">how to play</h2>
   <p>Each prompt has hundreds of right answers. Type one before the clock runs out. A wrong answer costs nothing, so keep trying.</p>
-  <p>Obvious answers float near the surface. Rare ones sink you deeper: every point takes you 10&nbsp;m down, and a perfect dive of 700 points reaches the trench at 7,000&nbsp;m.</p>
+  <p>Obvious answers float near the surface. Rare ones sink you deeper: every point takes you 10&nbsp;m down, and a perfect dive of 700 points reaches the trench floor at 7,000&nbsp;m.</p>
   <div class="tiers" id="tierList"></div>
-  <p>Every prompt hides one gem, the One in a Krillion. Watch out for Too Clever picks: they feel obscure, but everyone thinks of them.</p>
-  <p>The Daily Dive is the same 7 prompts for everyone, once a day. Endless Dive serves fresh dives back to back, Free Dive gives you 60 seconds to name as many answers as you can, and the Archive replays past days.</p>
-  <p>Play with friends in a room: Race gives everyone the same prompts and clock, and in Puffer Party you answer and pass the puffer before it pops. Rarer answers fill your meter towards an extra heart.</p>
+  <p>Every prompt hides one gem, the one in a krillion. Too clever picks feel obscure, but everyone thinks of them.</p>
+  <div><div class="label">Score bands</div><div class="tiers" id="bandList"></div></div>
+  <p>The daily dive is the same 7 prompts for everyone, once a day. Endless dive serves fresh dives back to back, free dive gives you 60 seconds for as many answers as you can, and the archive replays past days.</p>
+  <p>With friends: in a race everyone gets the same prompts and clock; in puffer party you answer and pass the puffer before it pops, and rarer answers fill your meter towards an extra heart.</p>
   <p>A close typo shows what it will count as. Submit again to confirm, or edit it. You can turn this off in Settings.</p>
-  <button class="btn acc wide" id="bHelpX" type="button">Got it</button>
+  <div class="row"><button class="btn primary" id="bHelpX" type="button">Close</button></div>
 </div></div>
-<div class="modal" id="settings" hidden><div class="box card" role="dialog" aria-modal="true" aria-labelledby="setT">
-  <h3 id="setT">Settings</h3>
+<div class="scrim" id="settings" hidden><div class="popup" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <h2 class="heading" id="setT">settings</h2>
   <div class="setl" id="setL"></div>
-  <button class="btn acc wide" id="bSetX" type="button">Done</button>
+  <div class="row"><button class="btn primary" id="bSetX" type="button">Close</button></div>
 </div></div>
-<div class="modal" id="answers" hidden><div class="box card big" role="dialog" aria-modal="true" aria-labelledby="ansT">
-  <h3 id="ansT"></h3>
-  <div class="sub" id="ansN"></div>
-  <div class="tabs" id="ansTabs"></div>
+<div class="scrim" id="answers" hidden><div class="popup wide" role="dialog" aria-modal="true" aria-labelledby="ansT">
+  <h2 class="heading" id="ansT"></h2>
+  <div class="muted" id="ansN"></div>
+  <div class="row" id="ansTabs"></div>
   <input class="field" id="ansQ" placeholder="Search answers" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="alist" id="ansL"></div>
-  <button class="btn acc wide" id="bAnsX" type="button">Close</button>
+  <div class="row"><button class="btn primary" id="bAnsX" type="button">Close</button></div>
 </div></div>
 <script>
 (function () {
@@ -1116,3 +1168,35 @@ Name a classical composer#5#Carl Zeller/Zeller,Anton Bruckner/Bruckner,Hugo Wolf
 Name a classical composer#5#Frederic Chopin/Chopin,Stanislaw Moniuszko/Moniuszko,Henryk Wieniawski/Wieniawski,Karol Szymanowski/Szymanowski,Witold Lutoslawski/Lutoslawski,Krzysztof Penderecki/Penderecki,Henryk Gorecki/Gorecki,Wojciech Kilar/Kilar,Ignacy Jan Paderewski/Paderewski,Mieczyslaw Weinberg/Weinberg,George Enescu/Enescu,Ciprian Porumbescu/Porumbescu,Pancho Vladigerov/Vladigerov,Toru Takemitsu/Takemitsu,Joe Hisaishi/Hisaishi,Tan Dun,Isang Yun,Hildegard von Bingen/Bingen,Francesca Caccini/Caccini,Barbara Strozzi/Strozzi,Elisabeth Jacquet de La Guerre/Guerre,Maria Theresia von Paradis/Paradis,Pauline Viardot/Viardot,Louise Farrenc/Farrenc,Alma Mahler/Mahler,Amy Marcy Beach/Beach,Teresa Carreno/Carreno,Agathe Backer Grondahl/Grondahl,Grazyna Bacewicz/Bacewicz,Thea Musgrave/Musgrave,Judith Weir/Weir,Missy Mazzoli/Mazzoli,Max Richter/Richter,Johann Johannsson/Johannsson,Olafur Arnalds/Arnalds,Howard Shore/Shore,Ennio Morricone/Morricone,Bernard Herrmann/Herrmann,Danny Elfman/Elfman,James Horner/Horner,Jerry Goldsmith/Goldsmith,Alexandre Desplat/Desplat,Erich Korngold/Korngold,Miklos Rozsa/Rozsa,Max Steiner/Steiner,Dmitri Tiomkin/Tiomkin,Franz Waxman/Waxman,Elmer Bernstein/Bernstein,Michael Praetorius/Praetorius,Johann Hermann Schein/Schein,Samuel Scheidt/Scheidt,Johann Kuhnau/Kuhnau,Johann Froberger/Froberger,Georg Bohm/Bohm,Johann Fischer/Fischer,Jan Pieterszoon Sweelinck/Sweelinck,Heinrich Biber/Biber,Johann Joseph Fux/Fux,Georg Muffat/Muffat,Antonio Caldara/Caldara,Alessandro Stradella/Stradella,Agostino Steffani/Steffani,Francesco Cavalli/Cavalli,Antonio Cesti/Cesti,Giulio Caccini/Caccini,Jacopo Peri/Peri,Emilio de' Cavalieri/Cavalieri,Gregorio Allegri/Allegri,Antonio Lotti/Lotti,Benedetto Marcello/Marcello,Alessandro Marcello/Marcello,Baldassare Galuppi/Galuppi,Niccolo Jommelli/Jommelli,Johann Adolph Hasse/Hasse,Carl Heinrich Graun/Graun,Leopold Mozart/Mozart,Johann Gottlieb Graun/Graun,Johann Friedrich Fasch/Fasch,Christoph Graupner/Graupner,Jean-Marie Leclair/Leclair,Marin Marais/Marais,Sainte-Colombe,Michel Richard Delalande/Delalande,Andre Campra/Campra,Joseph Bodin de Boismortier/Boismortier,Jacques-Martin Hotteterre/Hotteterre,Louis-Claude Daquin/Daquin,Hildegard,Franz Schubert/Schubert,Hector Berlioz/Berlioz,Charles-Valentin Alkan/Alkan,Sigismond Thalberg/Thalberg,Henri Vieuxtemps/Vieuxtemps,Eugene Ysaye/Ysaye,Fritz Kreisler/Kreisler,Pablo Casals/Casals,Sergei Lyapunov/Lyapunov,Moritz Moszkowski/Moszkowski,Xaver Scharwenka/Scharwenka,Anton Rubinstein/Rubinstein,Ernest Bloch/Bloch,Joseph Joachim/Joachim,Felix Draeseke/Draeseke,Joachim Raff/Raff,Peter Cornelius/Cornelius,Carl Loewe/Loewe,Heinrich Marschner/Marschner,Otto Nicolai/Nicolai,Albert Lortzing/Lortzing,Friedrich von Flotow/Flotow,Engelbert Humperdinck/Humperdinck,Leopold Godowsky/Godowsky,Percy Grainger/Grainger,Peter Sculthorpe/Sculthorpe,Douglas Lilburn/Lilburn
 Name an explorer#4#Hernando Cortes/Hernan Cortez/Cortes,Juan Ponce de Leon/Leon,Erik the Red/Eric the Red,Leif Erikson/Leif Eriksson/Leif Ericsson/Erikson,Bjarni Herjolfsson/Herjolfsson,Yuri Gagarin/Gagarin,Buzz Aldrin/Aldrin/Edwin Aldrin,John Glenn/Glenn,Valentina Tereshkova/Tereshkova,Sally Ride/Ride,Lewis and Clark/Clark,Davy Crockett/Crockett,Kit Carson/Carson,Jim Bridger/Bridger,Daniel Boone/Boone,Robert de La Salle/Rene-Robert Cavelier de La Salle/Sieur de La Salle/Salle,Jacques Cousteau/Cousteau,Thor Heyerdahl/Heyerdahl,Reinhold Messner/Messner,George Mallory/Mallory,Ranulph Fiennes/Sir Ranulph Fiennes/Fiennes,Bear Grylls/Grylls,Robert Ballard/Ballard,Hiram Bingham/Bingham,Howard Carter/Carter,Juan Rodriguez Cabrillo/Cabrillo,Esteban/Estevanico,Pedro Alvares Cabral/Cabral,Diogo Cao,Hernando Pizarro/Pizarro,Diego de Almagro/Almagro,Pedro de Valdivia/Valdivia,Gonzalo Pizarro/Pizarro,Panfilo de Narvaez/Narvaez,Alvar Nunez Cabeza de Vaca/Vaca,Juan de Onate/Onate,Francisco Vasquez de Coronado/Coronado,Hernando de Soto/Soto,Pedro Menendez de Aviles/Aviles,Juan Bautista de Anza/de Anza/Anza,Junipero Serra/Serra,Gaspar de Portola/Portola,Sebastian Cabot/Cabot,Martin Frobisher/Frobisher,John Davis/Davis,William Baffin/Baffin,John Franklin/Sir John Franklin/Franklin,Edward Parry/William Edward Parry/Parry,John Ross/Ross,James Clark Ross/Ross,Frederick Cook/Cook,Richard Byrd/Richard E Byrd/Admiral Byrd/Byrd,Umberto Nobile/Nobile,Lincoln Ellsworth/Ellsworth,Hubert Wilkins/Wilkins,Knud Rasmussen/Rasmussen,Fridtjof Nansen/Nansen,Salomon August Andree/Andree,Adolf Erik Nordenskiold/Nordenskiold,Willem Barentsz/Barentsz/Barents,Semyon Dezhnev/Dezhnev,Yermak/Yermak Timofeyevich,Afanasy Nikitin/Nikitin,Ivan Kruzenshtern/Krusenstern/Kruzenshtern,Fabian Gottlieb von Bellingshausen/Bellingshausen,Mikhail Lazarev/Lazarev,Otto von Kotzebue/Kotzebue,Jules Dumont d'Urville/Dumont d'Urville/d'Urville,Louis Antoine de Bougainville/Bougainville,Jean-Francois de La Perouse/La Perouse/Laperouse/Perouse,Antoine Bruni d'Entrecasteaux/d'Entrecasteaux,Nicolas Baudin/Baudin,Jacques Cartier/Cartier,Pierre-Esprit Radisson/Radisson,Medard des Groseilliers/Groseilliers,Etienne Brule/Brule,Jean Nicolet/Nicolet,Pierre Gaultier de La Verendrye/La Verendrye/Verendrye,Antoine de la Mothe Cadillac/Cadillac,Pierre Le Moyne d'Iberville/d'Iberville,Jean-Baptiste Le Moyne de Bienville/Bienville,Louis Hennepin/Hennepin,Daniel Greysolon Duluth/Duluth,Jacques Marquette/Marquette,Louis Joliet/Joliet,Robert Gray/Gray,John Ledyard/Ledyard,Zebulon Pike/Pike,Stephen Long/Long,John Wesley Powell/Powell,John Colter/Colter,Jedediah Smith/Smith,Manuel Lisa/Lisa,Jim Beckwourth/Beckwourth,Joseph Walker/Walker,John Charles Fremont/Fremont,Peter Skene Ogden/Ogden,David Thompson/Thompson,Samuel Hearne/Hearne,Henry Kelsey/Kelsey,Anthony Henday/Henday,Alexander Mackenzie/Sir Alexander Mackenzie/Mackenzie,Simon Fraser/Fraser,George Vancouver/Vancouver,Vitus Bering/Bering,Aleksei Chirikov/Chirikov,Abel Janszoon Tasman/Tasman,Willem Janszoon/Janszoon,Dirk Hartog/Hartog,William Dampier/Dampier,Matthew Flinders/Flinders,George Bass/Bass,John Oxley/Oxley,Charles Sturt/Sturt,Hamilton Hume/Hume,William Hovell/Hovell,Edward John Eyre/Eyre,John McDouall Stuart/Stuart,Burke and Wills/Wills,Robert O'Hara Burke/Burke,William John Wills/Wills,Ludwig Leichhardt/Leichhardt,Edmund Kennedy/Kennedy,Paul Strzelecki/Strzelecki,Thomas Mitchell/Mitchell,Ernest Giles/Giles,John Forrest/Forrest,Peter Warburton/Warburton,Augustus Gregory/Gregory,Allan Cunningham/Cunningham,Gregory Blaxland/Blaxland,William Lawson/Lawson,William Wentworth/Wentworth
 Name an explorer#5#Mungo Park/Park,Richard Lander/Lander,John Hanning Speke/Speke,Richard Francis Burton/Sir Richard Burton/Burton,James Augustus Grant/Grant,Samuel Baker/Samuel White Baker/Baker,Florence Baker/Baker,Heinrich Barth/Barth,Gustav Nachtigal/Nachtigal,Gerhard Rohlfs/Rohlfs,Rene Caillie/Caillie,Alexandrine Tinne/Tinne,Pierre Savorgnan de Brazza/de Brazza/Brazza,Joseph Thomson/Thomson,Verney Lovett Cameron/Cameron,Hugh Clapperton/Clapperton,Dixon Denham/Denham,Alexander Gordon Laing/Laing,James Bruce/Bruce,John Ross/Ross,Mary Kingsley/Kingsley,Isabelle Eberhardt/Eberhardt,Alexandra David-Neel/David-Neel,Annie Smith Peck/Peck,Fanny Bullock Workman/Workman,Isabella Bird/Bird,Ida Pfeiffer/Pfeiffer,Nellie Bly,Harriet Chalmers Adams/Adams,Delia Akeley/Akeley,Osa Johnson/Johnson,Martin Johnson/Johnson,Louise Arner Boyd/Boyd,Ann Bancroft/Bancroft,Liv Arnesen/Arnesen,Felicity Aston/Aston,Gertrude Bell/Bell,Freya Stark/Stark,Rosita Forbes/Forbes,Wilfred Thesiger/Thesiger,T E Lawrence/Lawrence of Arabia/Lawrence,Bertram Thomas/Thomas,Harry St John Philby/St John Philby/Philby,Charles Montagu Doughty/Charles Doughty/Doughty,Johann Ludwig Burckhardt/Burckhardt,Carsten Niebuhr/Niebuhr,Ulrich Jasper Seetzen/Seetzen,Sven Hedin/Hedin,Aurel Stein/Marc Aurel Stein/Stein,Nikolai Przhevalsky/Przhevalsky/Przewalski,Pyotr Semyonov-Tyan-Shansky/Semyonov-Tyan-Shansky,Pyotr Kozlov/Kozlov,Francis Younghusband/Younghusband,Heinrich Harrer/Harrer,Nain Singh/Singh,Kishen Singh/Singh,Ippolito Desideri/Desideri,Antonio de Andrade/Andrade,Johann Grueber/Grueber,Odoric of Pordenone,William of Rubruck/Rubruck,Giovanni da Pian del Carpine/John of Plano Carpini/Carpini/Carpine,Benedict of Poland,Rabban Bar Sauma/Bar Sauma/Sauma,Niccolo de Conti/Conti,Ruy Gonzalez de Clavijo/Clavijo,Ibn Jubayr/Jubayr,Ahmad ibn Fadlan/Ibn Fadlan/Fadlan,Al-Masudi,Al-Idrisi,Faxian/Fa Hsien,Yijing,Xu Fu,Gan Ying/Ying,Zhou Daguan/Daguan,Xu Xiake/Xiake,Wang Dayuan/Dayuan,Hanno,Himilco,Pytheas of Massalia,Scylax/Scylax of Caryanda,Nearchus,Megasthenes,Eudoxus of Cyzicus,Hippalus,Herodotus,Saint Brendan/Brendan the Navigator/Brendan,Naddodd,Gardar Svavarsson/Svavarsson,Floki Vilgerdarson/Vilgerdarson,Ingolf Arnarson/Arnarson,Thorfinn Karlsefni/Karlsefni,Freydis Eiriksdottir/Eiriksdottir,Gudrid Thorbjarnardottir/Thorbjarnardottir,Ohthere of Halogaland,Gil Eanes/Eanes,Nuno Tristao/Tristao,Alvise Cadamosto/Cadamosto,Diogo Gomes/Gomes,Pero da Covilha/Covilha,Afonso de Paiva/Paiva,Joao Fernandes Lavrador/Lavrador,Gaspar Corte-Real/Corte-Real,Miguel Corte-Real/Corte-Real,Pedro de Covilha/Covilha,Francisco de Almeida/Almeida,Afonso de Albuquerque/Albuquerque,Tristao da Cunha/da Cunha/Cunha,Jorge Alvares/Alvares,Fernao Mendes Pinto/Mendes Pinto/Pinto,Pedro Fernandes de Queiros/Queiros,Luis Vaez de Torres/Torres,Alvaro de Mendana/Mendana,Andres de Urdaneta/Urdaneta,Miguel Lopez de Legazpi/Legazpi,Ruy Lopez de Villalobos/Villalobos,Juan Fernandez/Fernandez,Alonso de Ojeda/Ojeda,Juan de la Cosa/Cosa,Vicente Yanez Pinzon/Pinzon,Martin Alonso Pinzon/Pinzon,Rodrigo de Bastidas/Bastidas,Diego de Nicuesa/Nicuesa,Juan Diaz de Solis/Solis,Pedro de Alvarado/Alvarado,Francisco de Montejo/Montejo,Juan de Grijalva/Grijalva,Francisco Hernandez de Cordoba/Cordoba,Lope de Aguirre/Aguirre,Gonzalo Jimenez de Quesada/Jimenez de Quesada/Quesada,Nikolaus Federmann/Federmann,Sebastian de Belalcazar/Belalcazar,Pedro de Mendoza/Mendoza,Domingo Martinez de Irala/Irala,Alonso de Mendoza/Mendoza,Garcia Jofre de Loaisa/Loaisa,Hernando de Alarcon/Alarcon,Garcia Lopez de Cardenas/Cardenas,Marcos de Niza/Niza,Sebastian Vizcaino/Vizcaino,Bruno de Heceta/Heceta,Juan Perez/Perez,Alessandro Malaspina/Malaspina,Dionisio Alcala Galiano/Galiano,Pedro de Cieza de Leon/Leon,Bernal Diaz del Castillo/Castillo,Giovanni Caboto/Caboto,Henry the Navigator,Charles Wilkes/Wilkes,Elisha Kent Kane/Kane
+Name an explorer#5#Charles Francis Hall/Hall,Adolphus Greely/Greely,George W De Long/De Long/Long,Frederick Schwatka/Schwatka,Robert McClure/McClure,Francis Leopold McClintock/McClintock,John Rae,Otto Sverdrup/Sverdrup,Roald Amundsen/Amundsen,Carsten Borchgrevink/Borchgrevink,Adrien de Gerlache/de Gerlache/Gerlache,Erich von Drygalski/Drygalski,Otto Nordenskjold/Nordenskjold,William Speirs Bruce/Bruce,Jean-Baptiste Charcot/Charcot,Nobu Shirase/Shirase,Wilhelm Filchner/Filchner,Douglas Mawson/Mawson,Frank Wild/Wild,Frank Worsley/Worsley,Tom Crean/Crean,Lawrence Oates/Captain Oates/Oates,Edward Wilson/Wilson,Henry Bowers/Bowers,Edgar Evans/Evans,Apsley Cherry-Garrard/Cherry-Garrard,Vivian Fuchs/Fuchs,Finn Ronne/Ronne,Paul Siple/Siple,Will Steger/Steger,Borge Ousland/Ousland,Mike Horn/Horn,Robert Swan/Swan,Peter Freuchen/Freuchen,Vilhjalmur Stefansson/Stefansson,Ejnar Mikkelsen/Mikkelsen,Ludvig Mylius-Erichsen/Mylius-Erichsen,Alfred Wegener/Wegener,Gino Watkins/Watkins,Augustine Courtauld/Courtauld,Frederick Jackson/Jackson,Julius von Payer/Payer,Karl Weyprecht/Weyprecht,Georgy Sedov/Sedov,Eduard Toll/Toll,Alexander Kolchak/Kolchak,Nikolai Urvantsev/Urvantsev,Ivan Papanin/Papanin,Otto Schmidt/Schmidt,Edmund Hillary/Hillary,Tenzing Norgay/Norgay,Junko Tabei/Tabei,Maurice Herzog/Herzog,Hermann Buhl/Buhl,Edward Whymper/Whymper,Horace-Benedict de Saussure/Saussure,Andrew Irvine/Sandy Irvine/Irvine,Chris Bonington/Bonington,Jerzy Kukuczka/Kukuczka,Wanda Rutkiewicz/Rutkiewicz,Alexander Kellas/Kellas,Fanny Workman/Workman,Annie Peck/Peck,Hudson Stuck/Stuck,Bradford Washburn/Washburn,Walter Raleigh/Raleigh,Thomas Cavendish/Cavendish,Richard Grenville/Grenville,Humphrey Gilbert/Sir Humphrey Gilbert/Gilbert,Bartholomew Gosnold/Gosnold,George Weymouth/Weymouth,Christopher Newport/Newport,John Smith/Captain John Smith/Smith,Samuel Argall/Argall,Henry Hudson/Hudson,Thomas Button/Button,Luke Foxe/Foxe,Thomas James/James,Jens Munk/Munk,James Knight/Knight,Christopher Middleton/Middleton,Constantine Phipps/Phipps,Samuel Wallis/Wallis,Philip Carteret/Carteret,John Byron/Byron,William Bligh/Captain Bligh/Bligh,James Cook/Captain James Cook/Cook,Charles Clerke/Clerke,Tupaia,Kupe,Hui Te Rangiora/Rangiora,Mau Piailug/Piailug,Nainoa Thompson/Thompson,Joseph Banks/Banks,Charles Darwin/Darwin,Robert FitzRoy/FitzRoy,Alexander von Humboldt/Humboldt,Henry Walter Bates/Bates,Alfred Russel Wallace/Alfred Wallace/Wallace,Richard Spruce/Spruce,Percy Fawcett/Percy Harrison Fawcett/Fawcett,Candido Rondon/Rondon,Theodore Roosevelt/Roosevelt,Hamilton Rice/Rice,Charles Marie de La Condamine/La Condamine/Condamine,Isabel Godin des Odonais/Odonais,Francisco de Orellana/Orellana,Pedro Teixeira/Teixeira,Hiram Bingham III/Bingham,Gene Savoy/Savoy,Orellana,Jacques-Yves Cousteau/Jacques Yves Cousteau/Cousteau,Auguste Piccard/Piccard,Jacques Piccard/Piccard,Don Walsh/Walsh,Victor Vescovo/Vescovo,James Cameron/Cameron,William Beebe/Beebe,Otis Barton/Barton,Robert Ballard/Ballard,Sylvia Earle/Earle,Eugenie Clark/Clark,Hans Hass/Hass,Alan Shepard/Shepard,Gus Grissom/Grissom,Michael Collins/Collins,Alexei Leonov/Leonov,Jim Lovell/Lovell,Frank Borman/Borman,Bill Anders/Anders,Pete Conrad/Conrad,Alan Bean/Bean,John Young/Young,Charlie Duke/Duke,Gene Cernan/Eugene Cernan/Cernan,Harrison Schmitt/Schmitt,Dave Scott/Scott,Jim Irwin/Irwin,Edgar Mitchell/Mitchell,Stuart Roosa/Roosa,Ed White/White,Scott Kelly/Kelly,Chris Hadfield/Hadfield,Peggy Whitson/Whitson,Mae Jemison/Jemison,Yang Liwei/Liwei,Rakesh Sharma/Sharma,Helen Sharman/Sharman,Tim Peake/Peake,Valeri Polyakov/Polyakov
+Name an explorer#5#Christina Koch/Koch,Amelia Earhart/Earhart,Charles Lindbergh/Lindbergh,Steve Fossett/Fossett,Bertrand Piccard/Piccard,Beryl Markham/Markham,Amy Johnson/Johnson,Wiley Post/Post,Jeana Yeager/Yeager,Dick Rutan/Rutan,Chuck Yeager/Yeager,Joshua Slocum/Slocum,Robin Knox-Johnston/Knox-Johnston,Francis Chichester/Chichester,Ellen MacArthur/MacArthur,Tim Severin/Severin,John Muir/Muir,Meriwether Lewis/Lewis,Sacagawea/Sakakawea,Toussaint Charbonneau/Charbonneau,Matthew Henson/Henson,Robert Peary/Peary,Ann Davison/Davison,Jeanne Baret/Baret,Ahmad ibn Majid/Ibn Majid/Majid,Piri Reis/Reis,Evliya Celebi/Evliya Celebi/Celebi,Mansa Abu Bakr II/Abubakari II/Bakr,Zheng He/Cheng Ho,Ibn Battutah/Battutah
+Name a US founding father#4#John Jay/Jay,Richard Henry Lee,Charles Carroll of Carrollton/Charles Carroll/Carroll,Elbridge Gerry/Gerry,John Dickinson/Dickinson,James Wilson/Wilson,Rufus King/King,Charles Pinckney/Pinckney,Charles Cotesworth Pinckney/Pinckney,William Paterson/Paterson,Oliver Ellsworth/Ellsworth,Edmund Randolph/Randolph,Peyton Randolph/Randolph,Caesar Rodney/Rodney,John Witherspoon/Witherspoon,Robert R Livingston/Robert Livingston/Livingston,Henry Knox/Knox,Nathanael Greene/Greene,Marquis de Lafayette/Lafayette,Abigail Adams/Adams,Thomas Paine/Tom Paine/Paine,Benjamin Rush/Rush,George Mason/Mason,John Marshall/Marshall,Gouverneur Morris/Morris,Robert Morris/Morris,Aaron Burr/Burr,Paul Revere/Revere,Patrick Henry/Henry,Samuel Adams/Sam Adams/Adams,John Hancock/Hancock,James Monroe/Monroe,Roger Sherman/Sherman
+Name a US founding father#5#Lyman Hall/Hall,George Walton/Walton,Button Gwinnett/Gwinnett,Thomas McKean/McKean,George Read/Read,Francis Hopkinson/Hopkinson,Josiah Bartlett/Bartlett,William Whipple/Whipple,Matthew Thornton/Thornton,Stephen Hopkins/Hopkins,William Ellery/Ellery,Samuel Huntington/Huntington,William Williams/Williams,Oliver Wolcott/Wolcott,Lewis Morris/Morris,Francis Lewis/Lewis,Philip Livingston/Livingston,William Floyd/Floyd,Richard Stockton/Stockton,John Hart/Hart,Abraham Clark/Clark,Benjamin Harrison V/Benjamin Harrison/Harrison,Carter Braxton/Braxton,Thomas Nelson Jr/Thomas Nelson/Nelson,Francis Lightfoot Lee,George Wythe/Wythe,Arthur Middleton/Middleton,Thomas Heyward Jr/Thomas Heyward/Heyward,Thomas Lynch Jr/Thomas Lynch/Lynch,Edward Rutledge/Rutledge,John Rutledge/Rutledge,Joseph Hewes/Hewes,William Hooper/Hooper,John Penn/Penn,Samuel Chase/Chase,William Paca/Paca,Thomas Stone/Stone,John Morton/Morton,George Clymer/Clymer,James Smith/Smith,George Taylor/Taylor,George Ross/Ross,James Wilson/Wilson,Robert Treat Paine/Paine,William Livingston/Livingston,Josiah Bartlett/Bartlett,Elbridge Gerry/Gerry
+Name a US founding father#6#Thomas Mifflin/Mifflin,Jared Ingersoll/Ingersoll,Thomas Fitzsimons/FitzSimons,Gunning Bedford Jr/Gunning Bedford/Bedford,Richard Bassett/Bassett,Jacob Broom/Broom,John Langdon/Langdon,Nicholas Gilman/Gilman,Nathaniel Gorham/Gorham,William Samuel Johnson/Johnson,David Brearley/Brearley,Jonathan Dayton/Dayton,William Few,Abraham Baldwin/Baldwin,Daniel of St Thomas Jenifer/Jenifer,Daniel Carroll/Carroll,James McHenry/McHenry,John Blair/Blair,William Blount/Blount,Richard Dobbs Spaight/Spaight,Hugh Williamson/Williamson,Pierce Butler/Butler,William Jackson/Jackson,Josiah Bartlett/Bartlett,Samuel Huntington/Huntington,Roger Sherman/Sherman,Henry Laurens/Laurens,John Laurens/Laurens,Daniel Roberdeau/Roberdeau,Jonathan Bayard Smith/Smith,William Clingan/Clingan,Joseph Reed/Reed,Nathaniel Scudder/Scudder,John Witherspoon/Witherspoon,Andrew Adams/Adams,Titus Hosmer/Hosmer,Oliver Wolcott/Wolcott,John Banister/Banister,Thomas Adams/Adams,John Harvie/Harvie,John Mathews/Mathews,William Henry Drayton/Drayton,Richard Hutson/Hutson,Edward Telfair/Telfair,John Walton/Walton,Edward Langworthy/Langworthy,John Wentworth Jr/Wentworth,Francis Dana/Dana,James Lovell/Lovell,Samuel Holten/Holten,William Duer/Duer,James Duane/Duane,Gouverneur Morris/Morris,Cornelius Harnett/Harnett,John Penn/Penn,Thomas Burke/Burke,John Collins/Collins,Henry Marchant/Marchant,James Duane/Duane,Thomas Johnson/Johnson,John Hanson/Hanson,George Plater/Plater,Thomas Burke/Burke,William Ellery/Ellery,Luther Martin/Martin,John Francis Mercer/Mercer,Robert Yates/Yates,John Lansing Jr/Lansing,George Wythe/Wythe,James McClurg/McClurg,William Richardson Davie/Davie,Alexander Martin/Martin,William Pierce/Pierce,William Houstoun/Houstoun,Caleb Strong/Strong,Oliver Ellsworth/Ellsworth,William Churchill Houston/Houston,Charles Thomson/Thomson,Haym Salomon/Salomon,Crispus Attucks/Attucks,Joseph Warren/Warren,James Otis Jr/James Otis/Otis,Mercy Otis Warren/Warren,John Hancock/Hancock,Silas Deane/Deane,Arthur Lee,Baron von Steuben/Friedrich Wilhelm von Steuben/von Steuben/Steuben,Casimir Pulaski/Pulaski,Tadeusz Kosciuszko/Kosciuszko,Horatio Gates/Gates,Daniel Morgan/Morgan,Anthony Wayne/Wayne,Ethan Allen/Allen,Israel Putnam/Putnam,John Paul Jones/Jones,Nathan Hale/Hale,Fisher Ames/Ames,Albert Gallatin/Gallatin,Noah Webster/Webster,John Hanson/Hanson,Thomas Nelson/Nelson,Thomas Willing/Willing,Philip Schuyler/Schuyler,Elias Boudinot/Boudinot,Richard Stockton/Stockton,John Jay,Martha Washington/Washington
+Name an invention#3#Light bulb/Lightbulb/Incandescent light bulb,Telephone/Phone,Wheel,Computer,Internet,Car/Automobile/Motor car,Airplane/Aeroplane/Plane/Aircraft,Printing press,Television/TV,Radio,Smartphone/Cell phone/Mobile phone/Cellphone,Steam engine,Camera,Telescope,Microscope,Penicillin/Antibiotics,Vaccine/Vaccination,Refrigerator/Fridge,Calculator,Bicycle/Bike,Train/Locomotive/Steam locomotive,Gunpowder,Paper,Compass,Clock,Glasses/Eyeglasses/Spectacles,Laptop,Tablet,Video game,Electric guitar,Piano,Toilet,Microwave oven/Microwave,Lawn mower,Vacuum cleaner/Hoover,Washing machine,Dishwasher,Air conditioner/Air conditioning/AC
+Name an invention#4#Plow/Plough,Lever,Pulley,Screw,Wedge,Inclined plane,Axle,Water wheel,Windmill,Sundial,Hourglass,Mechanical clock,Pendulum clock,Wristwatch/Watch,Alarm clock,Stopwatch,Writing,Alphabet,Numbers/Number system,Zero,Calendar,Money/Coins/Coinage,Paper money/Banknote,Credit card,ATM/Cash machine,Ink,Pencil,Ballpoint pen/Biro,Fountain pen,Crayon,Eraser/Rubber,Marker/Felt-tip pen,Highlighter,Stapler,Paper clip,Rubber band,Scissors,Sticky tape/Scotch tape/Sellotape/Tape,Duct tape,Glue,Super glue,Envelope,Postage stamp,Pencil sharpener,Typewriter,Photocopier,Printer,3D printer,Fax machine/Fax,Telegraph,Morse code,Television remote/Remote control/Remote,Radar,Sonar,Lidar,Laser,Maser,Transistor,Integrated circuit/Microchip/Chip,Microprocessor,Semiconductor,Diode,LED/Light-emitting diode,Vacuum tube,Capacitor,Resistor,Battery,Electric motor,Generator/Dynamo,Transformer,Alternating current/AC power,Solar panel/Solar cell,Wind turbine,Nuclear reactor,Atomic bomb/Nuclear bomb,Hydrogen bomb,Dynamite,TNT,Gun/Firearm,Rifle,Machine gun,Revolver,Musket,Cannon,Crossbow,Bow and arrow/Bow,Catapult,Trebuchet,Sword,Spear,Tank,Submarine,Torpedo,Missile,Rocket,Jet engine,Helicopter,Hot air balloon,Airship/Zeppelin/Blimp,Glider,Parachute,Drone,Satellite,Space shuttle,Space station,Spacecraft,Hovercraft,Motorcycle/Motorbike,Scooter,Skateboard,Roller skates,Skates,Snowboard,Skis,Wheelchair,Stroller/Pram,Elevator/Lift,Escalator,Moving walkway,Traffic light,Stop sign,Seatbelt/Seat belt,Airbag,Windshield wiper/Windscreen wiper,Cruise control,Satnav/GPS,Speedometer,Odometer,Internal combustion engine,Diesel engine,Electric car,Hybrid car,Tire/Tyre,Pneumatic tyre,Steering wheel,Brakes,Bus,Tram,Subway/Underground/Metro,Bullet train,Maglev,Steamship/Steamboat,Ship,Boat,Canoe,Sail,Rudder,Anchor,Lighthouse,Bridge
+Name an invention#4#Suspension bridge,Tunnel,Road,Concrete,Cement,Brick,Glass,Steel,Plastic,Rubber,Vulcanized rubber,Nylon,Polyester,Kevlar,Teflon,Velcro,Zipper/Zip,Button,Safety pin,Sewing machine,Needle,Thread,Loom,Spinning wheel,Spinning jenny,Cotton gin,Flying shuttle,Water frame,Spinning mule,Jeans/Blue jeans,Bra,Shoes,Umbrella,Sunglasses,Contact lenses,Hearing aid,False teeth/Dentures,Toothbrush,Toothpaste,Electric toothbrush,Dental floss,Razor/Safety razor,Electric razor,Hair dryer,Hairbrush,Comb,Soap,Shampoo,Deodorant,Sunscreen,Mirror,Lipstick,Nail polish,Tampon,Diaper/Nappy,Toilet paper,Flush toilet,Shower,Bathtub,Sink,Faucet/Tap,Plumbing,Sewer,Aqueduct,Dam,Irrigation,Water filter,Air purifier,Heater/Space heater,Central heating,Radiator,Thermostat,Fan/Electric fan,Fireplace,Chimney,Stove,Oven,Gas stove,Toaster,Kettle/Electric kettle,Coffee maker/Coffee machine,Espresso machine,Blender,Food processor,Mixer,Slow cooker/Crock-Pot,Pressure cooker,Instant Pot,Air fryer,Rice cooker,Waffle iron,Can/Tin can,Can opener/Tin opener,Bottle opener,Corkscrew,Fork,Knife,Spoon,Chopsticks,Plate,Bowl,Cup,Pot,Pan,Frying pan,Wok,Whisk,Spatula,Grater,Peeler,Ice cream maker,Freezer,Icebox,Ice maker,Thermos/Vacuum flask,Lunchbox,Plastic bag,Shopping cart/Trolley,Cash register,Barcode,Barcode scanner,QR code,Vending machine,Parking meter,Bubble wrap,Cardboard box,Paper bag,Aluminum foil/Tin foil,Plastic wrap/Cling film,Ziploc bag,Tupperware,Microwave popcorn,Frozen food,Pasteurization,Canning,Refrigeration,Sliced bread,Potato chips/Crisps,Chocolate chip cookie,Ice cream cone,Popsicle,Cotton candy/Candy floss,Chewing gum,Coca-Cola,Sandwich,Hamburger,Hot dog,Pizza,Instant noodles/Ramen,Cereal/Corn flakes
+Name an invention#4#Peanut butter,Ketchup,Beer,Wine,Cheese,Bread,Agriculture/Farming,Pottery,Kiln,Wheelbarrow,Shovel,Rake,Hoe,Axe,Hammer,Nail,Screwdriver,Wrench/Spanner,Pliers,Saw,Chainsaw,Drill,Power drill,Nut and bolt/Bolt,Ladder,Level/Spirit level,Tape measure,Ruler,Protractor,Abacus,Slide rule,Scale/Weighing scale,Thermometer,Barometer,Hygrometer,Anemometer,Seismograph,Geiger counter,Stethoscope,Syringe/Hypodermic needle,Thermometer,X-ray/X-ray machine,MRI/MRI scanner,CT scanner/CAT scan,Ultrasound,Pacemaker,Defibrillator,Artificial heart,Dialysis machine,Iron lung,Insulin,Anesthesia/Anaesthesia,Aspirin,Prosthetic limb/Prosthesis,Band-Aid/Plaster,Bandage,Crutches,Inhaler,EpiPen,Pill,Birth control pill/The pill,Condom,Insulin pump,Ventilator,Respirator,Gas mask,Hazmat suit,Spacesuit,Diving suit,Scuba gear/Aqualung/Scuba,Snorkel,Life jacket,Lifeboat,Fire extinguisher,Fire hydrant,Smoke detector/Smoke alarm,Burglar alarm,Lock,Key,Padlock,Safe,Doorbell,Door,Window,Lightning rod,Fireworks,Matches,Lighter,Candle,Oil lamp,Gas lamp,Flashlight/Torch,Neon light,Fluorescent lamp,Street light,Headphones,Earbuds,Loudspeaker/Speaker,Microphone,Phonograph/Gramophone/Record player,Vinyl record,Cassette tape/Cassette,Compact disc/CD,DVD,Blu-ray,VCR,MP3 player,iPod,Walkman,Jukebox,Synthesizer,Drum machine,Metronome,Movie camera,Film/Motion picture,Cinema,Projector,Photography,Polaroid camera/Instant camera,Digital camera,Webcam,Camcorder,Video camera,Radio telescope,Hubble Space Telescope,Mouse/Computer mouse,Keyboard,Touchscreen,Monitor,Hard drive/Hard disk,USB/USB drive/Flash drive,Floppy disk,Memory card,RAM,Modem,Router,Wi-Fi,Bluetooth,Ethernet,World Wide Web/WWW,Email,Web browser,Search engine,Social media,Text message/SMS,Emoji,Video call,Cloud computing,Artificial intelligence/AI,Chatbot
+Name an invention#4#Robot,Robot vacuum/Roomba,Smartwatch,Fitbit,Virtual reality/VR,Augmented reality,Video game console/Game console,Arcade machine,Pinball machine,Joystick,Television set,Smart TV,Streaming,Operating system,Software,Spreadsheet,Word processor,Programming language,Compiler,Algorithm,Cryptocurrency/Bitcoin,Blockchain,Newspaper,Book,Encyclopedia,Dictionary,Map,Globe,Atlas,Library,Postal service/Post,Braille,Sign language,Shorthand,Printing,Movable type,Woodblock printing,Lithography,Photograph
+Name an invention#5#Antikythera mechanism,Astrolabe,Sextant,Quadrant,Octant,Chronometer/Marine chronometer,Armillary sphere,Orrery,Planetarium,Theodolite,Gyroscope,Gyrocompass,Periscope,Kaleidoscope,Stereoscope,View-Master,Zoetrope,Magic lantern,Camera obscura,Daguerreotype,Kinetoscope,Cinematograph,Phonautograph,Player piano/Pianola,Music box,Harmonica,Saxophone,Accordion,Theremin,Electric organ/Hammond organ,Moog synthesizer,Autotune/Auto-Tune,Voder,Vocoder,Spinning top,Yo-yo,Frisbee,Hula hoop,Slinky,Rubik's Cube/Rubiks Cube,Lego/Lego bricks,Play-Doh,Silly Putty,Etch A Sketch,Teddy bear,Barbie,Monopoly,Crossword puzzle/Crossword,Jigsaw puzzle,Chess,Playing cards,Dice,Kite,Trampoline,Basketball,Volleyball,Roller coaster,Ferris wheel,Carousel,Merry-go-round,Water slide,Jet ski,Wakeboard,Surfboard,Pogo stick,Fidget spinner,Tamagotchi,Game Boy,PlayStation,Xbox,Pong,Post-it note/Sticky note,Bubble gum,Correction fluid/Liquid Paper/Tipp-Ex/White-out,Mechanical pencil,Rollerball pen,Hole punch,Thumbtack/Drawing pin,Binder clip,Filing cabinet,Clipboard,Rolodex,Paperclip,Lead pencil,Graphite pencil,Chalkboard/Blackboard,Whiteboard,Overhead projector,Laminator,Shredder/Paper shredder,Typewriter ribbon,Carbon paper,Mimeograph,Xerography,Cotton swab/Q-tip,Tissue/Kleenex,Paper towel,Disposable razor,Lint roller,Clothes hanger/Coat hanger,Clothespin/Clothes peg,Iron/Clothes iron,Steam iron,Tumble dryer/Clothes dryer,Mangle,Washboard,Carpet sweeper,Mop,Broom,Dustpan,Feather duster,Garbage disposal,Trash compactor,Garbage bag/Bin bag,Garden hose,Sprinkler,Lawn sprinkler,Leaf blower,Weed eater/String trimmer,Hedge trimmer,Greenhouse,Hydroponics,Combine harvester,Tractor,Seed drill,Mechanical reaper/Reaper,Threshing machine,Steel plow,Barbed wire,Silo,Grain elevator,Fertilizer/Synthetic fertilizer,Pesticide,DDT,Haber process,Bessemer process,Blast furnace,Crucible steel,Stainless steel,Aluminum smelting/Hall-Heroult process,Galvanization,Electroplating,Welding,Arc welder,Lathe,Milling machine,Steam hammer,Hydraulic press,Jackhammer/Pneumatic drill,Bulldozer
+Name an invention#5#Excavator,Crane,Forklift,Conveyor belt,Assembly line,Interchangeable parts,Mass production,Standard time/Time zones,Railroad/Railway,Rail track,Air brake,Sleeping car,Cable car,Funicular,Monorail,Ski lift,Gondola,Stagecoach,Chariot,Cart,Wagon,Sled/Sledge,Snowmobile,Segway,Hoverboard,Electric scooter,Penny-farthing,Tandem bicycle,Tricycle,Unicycle,Rickshaw,Taxi meter/Taximeter,Parking garage,Car wash,Gas pump/Petrol pump,Spark plug,Carburetor,Fuel injection,Turbocharger,Supercharger,Catalytic converter,Muffler,Shock absorber,Disc brake,Anti-lock brakes/ABS,Power steering,Automatic transmission,Headlights,Turn signal/Indicator,Rearview mirror,Car radio,Dashcam,Backup camera,Self-driving car/Autonomous car,Jetpack,Seaplane,Biplane,Jet airliner/Jetliner,Concorde,Supersonic jet,Black box/Flight recorder,Autopilot,Ejection seat,Air traffic control,Wind tunnel,Space probe,Rover/Mars rover,Lunar module,Space telescope,Reusable rocket,Ion engine,Solar sail,Particle accelerator,Cyclotron,Bubble chamber,Cloud chamber,Electron microscope,Scanning tunneling microscope,Spectroscope,Spectrometer,Mass spectrometer,Oscilloscope,Voltmeter,Ammeter,Galvanometer,Multimeter,Leyden jar,Voltaic pile,Electromagnet,Induction coil,Tesla coil,Van de Graaff generator,Wimshurst machine,Fuel cell,Lithium-ion battery,Rechargeable battery,Alkaline battery,Lead-acid battery,Power bank,Extension cord,Electric plug,Power outlet/Socket,Light switch,Dimmer switch,Circuit breaker,Fuse,Surge protector,Electric meter,Power grid,Hydroelectric dam,Geothermal power,Tidal power,Steam turbine,Gas turbine,Water turbine,Hydraulic ram,Archimedes screw,Shaduf,Noria,Water clock/Clepsydra,Candle clock,Incense clock,Atomic clock,Quartz clock/Quartz watch,Digital watch,Cuckoo clock,Grandfather clock,Metronome,Seismometer,Rain gauge,Weather vane,Weather balloon,Weather satellite,Doppler radar,Tide predictor,Echo sounder,Bathyscaphe,Diving bell,Aqualung,Rebreather,Wetsuit,Flippers/Swim fins,Swimming goggles,Snowshoes,Crampons,Ice axe,Carabiner,Sleeping bag,Tent,Backpack
+Name an invention#5#Swiss Army knife,Multitool,Pocket knife,Flashlight,Glow stick,Night vision goggles,Thermal camera/Infrared camera,Metal detector,Breathalyzer,Polygraph/Lie detector,Taser/Stun gun,Pepper spray,Handcuffs,Fingerprinting,DNA fingerprinting/DNA profiling,Bulletproof vest/Body armor,Kevlar vest,Bayonet,Grenade,Hand grenade,Landmine,Flamethrower,Gatling gun,Maxim gun,Tommy gun,AK-47,Colt revolver,Flintlock,Matchlock,Wheellock,Repeating rifle,Sniper rifle,Silencer/Suppressor,Ballista,Battering ram,Greek fire,Chain mail,Plate armour,Shield,Stirrup,Saddle,Horseshoe,Harness,Horse collar,Yoke,Wheel and axle,Chariot wheel,Spoked wheel,Ball bearing,Gear,Cog,Crank,Camshaft,Crankshaft,Piston,Spring,Coil spring,Flywheel,Pendulum,Escapement,Hinge,Doorknob,Deadbolt,Combination lock,Yale lock,Pin tumbler lock,Keycard,Fingerprint scanner,Face recognition,Revolving door,Automatic door,Garage door opener,Intercom,Baby monitor,Pager,Walkie-talkie,CB radio,Ham radio,Satellite phone,Rotary phone,Cordless phone,Answering machine,Voicemail,Caller ID,Telephone exchange/Switchboard,Fiber optics/Optical fiber,Undersea cable/Transatlantic cable,Coaxial cable,Antenna,Satellite dish,Cable television,DVR/TiVo,Laserdisc,Betamax,8-track tape,Reel-to-reel tape,Magnetic tape,Punch card,Difference engine,Analytical engine,Jacquard loom,Enigma machine,Colossus,ENIAC,Turing machine,Mainframe,Personal computer/PC,Apple II,Macintosh,Hypertext,Graphical user interface/GUI,Linux,Unix,Spreadsheet,Database,Barcode reader,RFID,NFC,Contactless payment,Chip and PIN,Online banking,E-reader/Kindle,Smart speaker,Wikipedia,Podcast,GIF,JPEG,PDF,Hashtag,CAPTCHA,Password,Encryption,Public-key cryptography,Firewall,Antivirus,Computer virus,Spam filter,Transistor radio,Pocket calculator,Graphing calculator,Digital clock,LCD/Liquid crystal display,OLED,Plasma screen,CRT,Touch tone,Laser printer,Inkjet printer,Scanner,Barometer
+Name an invention#5#Pressure cooker,Autoclave,Petri dish,Test tube,Bunsen burner,Centrifuge,Incubator,Baby incubator,Hospital bed,Stretcher,Ambulance,Iron lung,Heart-lung machine,Kidney dialysis,Cochlear implant,Retinal implant,Artificial pancreas,Insulin pen,Blood glucose meter,Blood pressure cuff/Sphygmomanometer,Pulse oximeter,Electrocardiograph/ECG/EKG,Electroencephalograph/EEG,PET scanner,Endoscope,Laparoscope,Laser eye surgery/LASIK,Scalpel,Forceps,Surgical stitches/Sutures,Antiseptic,Sterilization,Blood transfusion,Blood bank,Organ transplant,IVF/In vitro fertilization,Pregnancy test,Hearing aid,Glass eye,Wooden leg,Braces/Dental braces,Dental filling,Dental drill,Novocaine,Ether anesthesia,Chloroform,Morphine,Penicillin,Smallpox vaccine,Polio vaccine,mRNA vaccine,Oral rehydration therapy,Chemotherapy,Radiation therapy,Gene therapy,CRISPR,PCR/Polymerase chain reaction,Genetic engineering,Cloning,Insulin injection,Contraceptive pill,Paracetamol/Acetaminophen/Tylenol,Ibuprofen,Antihistamine,Statin,Viagra,Prozac,Valium,Hand sanitizer,Disinfectant,Bleach,Chlorination,Water treatment,Desalination,Reverse osmosis,Water pump,Windpump,Hand pump,Septic tank,Composting toilet,Urinal,Bidet,Toilet seat,Toilet brush,Plunger,Pipe wrench,Monkey wrench,Adjustable spanner,Allen key/Hex key,Socket wrench,Phillips screwdriver,Electric drill,Nail gun,Staple gun,Glue gun,Soldering iron,Blowtorch,Sandpaper,Paintbrush,Paint roller,Spray paint/Aerosol can,Spray bottle,Paint,Oil paint,Watercolor,Acrylic paint,Pastel,Colored pencil,Canvas,Easel,Tattoo machine,Photograph film/Film,Color photography,Instant film,Flashbulb,Tripod,Selfie stick,GoPro,Drone camera,Animation,Claymation,Special effects,CGI,Motion capture,Green screen,Hologram,3D glasses,IMAX,Surround sound,Noise-cancelling headphones,Bluetooth speaker,Karaoke machine,Electric bass,Electric violin,Amplifier,Effects pedal,Turntable,Sampler,Mellotron,MIDI,Digital audio workstation
+Name an invention#6#Aeolipile,Hero's engine,Baghdad battery,Seismoscope/Zhang Heng seismoscope,South-pointing chariot,Odometer cart,Water-powered trip hammer,Blast bellows,Wheelbarrow,Porcelain,Silk,Paper currency,Toilet paper,Kite,Abacus,Magnetic compass,Pound lock,Canal lock,Gimbal,Cast iron,Crossbow trigger,Rocket arrow,Fire lance,Bombard,Hand cannon,Movable type printing,Woodblock print,Mechanical calculator/Pascaline,Stepped reckoner,Arithmometer,Comptometer,Napier's bones,Logarithm tables,Planimeter,Pantograph,Tellurion,Hygroscope,Thermoscope,Aneroid barometer,Mercury thermometer,Leclanche cell,Daniell cell,Galvanic cell,Dry cell,Edison battery,Arc lamp,Carbon arc lamp,Nernst lamp,Halogen lamp,Sodium lamp,Mercury vapor lamp,Davy lamp/Safety lamp,Argand lamp,Kerosene lamp,Limelight,Carbide lamp,Bunsen cell,Electrophorus,Electroscope,Telautograph,Telharmonium,Photophone,Pantelegraph,Stock ticker,Ticker tape,Teleprinter/Teletype,Telex,Heliograph,Semaphore,Optical telegraph,Signal lamp,Foghorn,Lighthouse lens/Fresnel lens,Bathysphere,Caisson,Cofferdam,Tunnel boring machine,Tunnelling shield,Steam shovel,Steam roller,Road roller,Macadam/Tarmac,Asphalt,Reinforced concrete,Prestressed concrete,Plate glass,Float glass,Safety glass,Laminated glass,Bulletproof glass,Fiberglass,Pyrex,Celluloid,Bakelite,Polyethylene,Polystyrene/Styrofoam,PVC,Neoprene,Spandex/Lycra,Rayon,Gore-Tex,Vulcanization,Mercerization,Mauveine/Synthetic dye,Portland cement,Linoleum,Gaslight,Gas mantle,Flashlight battery,Dry cleaning,Paper bag machine,Cardboard,Corrugated cardboard,Ice skates,Roller skate,Bicycle chain,Derailleur,Pneumatic tire,Vulcanized tire,Radial tire,Tubeless tire,Velocipede,Draisine/Dandy horse,Steam carriage,Fardier,Motorwagen/Benz Patent-Motorwagen,Model T,Hansom cab,Omnibus,Elevated railway,Rack railway,Pullman car,Refrigerator car,Westinghouse air brake,Janney coupler,Railway signal,Level crossing,Steam hammer,Spinning frame,Power loom,Cotton picker,Reaper-binder,Grain drill,Cultivator,Disc harrow,Milking machine,Cream separator,Incubator,Pasteurizer,Homogenizer
+Name an invention#6#Tin canning,Mason jar,Bottle cap,Crown cork,Pull tab,Ring pull,Tetra Pak,Aerosol spray can,Pump dispenser,Drinking straw,Bendy straw,Paper cup,Dixie cup,Coffee filter,Tea bag,French press,Moka pot,Percolator,Toaster oven,Popcorn machine,Deep fryer,Sous vide,Induction cooktop,Microwave popcorn bag,TV dinner,Freeze-drying,Instant coffee,Powdered milk,Margarine,Saccharin,Aspartame,Baking powder,Condensed milk,Bouillon cube,Chewing tobacco machine,Safety match,Friction match,Zippo lighter,Cigarette rolling machine,Vapor-compression refrigeration,Ammonia refrigeration,Freon,Heat pump,Solar water heater,Swamp cooler/Evaporative cooler,Ceiling fan,Electric blanket,Hot water bottle,Electric heater,Thermostat valve,Bimetallic strip,Pressure gauge/Bourdon gauge,Venturi meter,Pitot tube,Gas meter,Water meter,Smoke detector,Carbon monoxide detector,Sprinkler system/Fire sprinkler,Fire escape,Fire engine,Fire hose,Jaws of Life,Safety elevator,Paternoster lift,Dumbwaiter,Skyscraper,Steel frame building,Geodesic dome,Prefabricated house,Mobile home,Shipping container,Pallet,Forklift truck,Cherry picker,Tower crane,Dredger,Pile driver,Diving helmet,Submarine telegraph cable,Torpedo boat,Ironclad,Aircraft carrier,Steam turbine ship,Screw propeller/Propeller,Paddle steamer,Hydrofoil,Catamaran,Outboard motor,Jet boat,Life raft,Breeches buoy,Lifebuoy,Plimsoll line,Depth charge,Naval mine,Sea mine,Hydrophone,Echo sounder,Loran,Decca Navigator,Radio direction finder,VOR,Instrument landing system,Transponder,Jet bridge,Air bridge,Flight simulator,Pressure suit,G-suit,Parachute pack,Rogallo wing/Hang glider,Paraglider,Wingsuit,Gyrocopter/Autogyro,Tiltrotor,Ornithopter,Rotor kite,Box kite,Weather kite,Aerostat,Montgolfier balloon,Hydrogen balloon,Dirigible,Rigid airship,Saturn V,V-2 rocket,Sputnik,Liquid-fuel rocket,Solid rocket booster,Heat shield,Space suit,Canadarm,Hubble telescope,James Webb Space Telescope,Voyager probe,Gravitational wave detector/LIGO,Bubble chamber,Spark chamber,Photomultiplier,Charge-coupled device/CCD,CMOS sensor,Image sensor,Solar cell,Photovoltaic cell,Thermocouple,Thermistor,Strain gauge,Accelerometer,Barcode laser scanner
+Name an invention#6#Hall effect sensor,Magnetometer,SQUID,Josephson junction,Superconducting magnet,Tokamak,Stellarator,Breeder reactor,Fusion reactor,Atom smasher,Linear accelerator,Synchrotron,Large Hadron Collider/LHC,Klystron,Magnetron,Cavity magnetron,Traveling-wave tube,Triode,Audion,Crystal radio,Cat's whisker detector,Superheterodyne receiver,FM radio,AM radio,Shortwave radio,Car phone,Motorola DynaTAC,BlackBerry,PalmPilot/PDA,Electronic calculator,Pocket watch,Self-winding watch,Chronograph,Sundial watch,Astronomical clock,Marine sextant,Dead reckoning tools,Log line,Lead line,Jacob's staff,Kamal,Cross-staff,Backstaff,Nocturnal,Mariner's astrolabe,Portolan chart,Mercator projection,Printing telegraph,Linotype,Monotype,Rotary printing press,Offset printing,Screen printing,Photogravure,Halftone,Inkjet,Dot matrix printer,Plotter,Light pen,Trackball,Touchpad,Stylus,Graphics tablet,Game controller,Light gun,Power Glove,Motion controller,Wii Remote,Kinect,VR headset,Oculus Rift,Digital assistant,Smart thermostat,Smart lock,Smart doorbell,Robot arm/Robotic arm,Industrial robot,Unimate,Exoskeleton,Bionic arm,Brain-computer interface,Neural network,Machine learning,Large language model,Transformer model,Search algorithm,Hyperlink,Cookie,URL,HTML,TCP/IP,ARPANET,Packet switching,Modem,DSL,Broadband,Fiber broadband,5G,Cellular network,GSM,Pager,Telepresence robot
+Name an English or British monarch#1#Elizabeth II/Elizabeth 2/Elizabeth the Second/Elizabeth Second/Elizabeth 2nd/Elizabeth the 2nd/Queen Elizabeth/Queen Elizabeth II/Elizabeth,Henry VIII/Henry 8/Henry the Eighth/Henry Eighth/Henry 8th/Henry the 8th/King Henry VIII,Charles III/Charles 3/Charles the Third/Charles Third/Charles 3rd/Charles the 3rd/King Charles/King Charles III,Queen Victoria/Victoria/Alexandrina Victoria
+Name an English or British monarch#2#Elizabeth I/Elizabeth 1/Elizabeth the First/Elizabeth First/Elizabeth 1st/Elizabeth the 1st/Queen Elizabeth I/Good Queen Bess/Virgin Queen/Gloriana,George III/George 3/George the Third/George Third/George 3rd/George the 3rd/Mad King George/King George III,William I/William 1/William the First/William First/William 1st/William the 1st/William the Conqueror/William the Bastard,Richard I/Richard 1/Richard the First/Richard First/Richard 1st/Richard the 1st/Richard the Lionheart/Richard Coeur de Lion/Richard the Lion Heart,George VI/George 6/George the Sixth/George Sixth/George 6th/George the 6th/King George VI/Bertie,Mary I/Mary 1/Mary the First/Mary First/Mary 1st/Mary the 1st/Bloody Mary/Mary Tudor/Queen Mary I
+Name an English or British monarch#3#Edward VIII/Edward 8/Edward the Eighth/Edward Eighth/Edward 8th/Edward the 8th/Duke of Windsor/King Edward VIII,Henry VII/Henry 7/Henry the Seventh/Henry Seventh/Henry 7th/Henry the 7th/Henry Tudor,Richard III/Richard 3/Richard the Third/Richard Third/Richard 3rd/Richard the 3rd/King Richard III,Henry V/Henry 5/Henry the Fifth/Henry Fifth/Henry 5th/Henry the 5th/King Henry V,George V/George 5/George the Fifth/George Fifth/George 5th/George the 5th,Edward VII/Edward 7/Edward the Seventh/Edward Seventh/Edward 7th/Edward the 7th,Charles I/Charles 1/Charles the First/Charles First/Charles 1st/Charles the 1st,Charles II/Charles 2/Charles the Second/Charles Second/Charles 2nd/Charles the 2nd/Merry Monarch,James I/James 1/James the First/James First/James 1st/James the 1st/James VI and I/James VI,Mary II/Mary 2/Mary the Second/Mary Second/Mary 2nd/Mary the 2nd,William III/William 3/William the Third/William Third/William 3rd/William the 3rd/William of Orange,Queen Anne/Anne/Anne Stuart,King John/John/John Lackland,Alfred the Great/Alfred/King Alfred
+Name an English or British monarch#4#Edward I/Edward 1/Edward the First/Edward First/Edward 1st/Edward the 1st/Longshanks/Hammer of the Scots,Edward II/Edward 2/Edward the Second/Edward Second/Edward 2nd/Edward the 2nd/Edward of Caernarfon,Edward III/Edward 3/Edward the Third/Edward Third/Edward 3rd/Edward the 3rd,Edward IV/Edward 4/Edward the Fourth/Edward Fourth/Edward 4th/Edward the 4th,Edward V/Edward 5/Edward the Fifth/Edward Fifth/Edward 5th/Edward the 5th,Edward VI/Edward 6/Edward the Sixth/Edward Sixth/Edward 6th/Edward the 6th,Henry I/Henry 1/Henry the First/Henry First/Henry 1st/Henry the 1st/Henry Beauclerc,Henry II/Henry 2/Henry the Second/Henry Second/Henry 2nd/Henry the 2nd/Henry Plantagenet/Henry Curtmantle,Henry III/Henry 3/Henry the Third/Henry Third/Henry 3rd/Henry the 3rd,Henry IV/Henry 4/Henry the Fourth/Henry Fourth/Henry 4th/Henry the 4th/Henry Bolingbroke/Bolingbroke,Henry VI/Henry 6/Henry the Sixth/Henry Sixth/Henry 6th/Henry the 6th,Richard II/Richard 2/Richard the Second/Richard Second/Richard 2nd/Richard the 2nd,George I/George 1/George the First/George First/George 1st/George the 1st,George II/George 2/George the Second/George Second/George 2nd/George the 2nd,George IV/George 4/George the Fourth/George Fourth/George 4th/George the 4th/Prince Regent,William IV/William 4/William the Fourth/William Fourth/William 4th/William the 4th/Sailor King,James II/James 2/James the Second/James Second/James 2nd/James the 2nd/James VII and II/James VII,Harold II/Harold 2/Harold the Second/Harold Second/Harold 2nd/Harold the 2nd/Harold Godwinson,Lady Jane Grey/Jane Grey/Queen Jane/Nine Days Queen/Jane,Cnut the Great/Cnut/Canute/Knut/King Canute,King Stephen/Stephen/Stephen of Blois,Empress Matilda/Matilda/Maud/Empress Maud,Edward the Confessor/Saint Edward the Confessor
+Name an English or British monarch#5#William II/William 2/William the Second/William Second/William 2nd/William the 2nd/William Rufus,Edmund I/Edmund 1/Edmund the First/Edmund First/Edmund 1st/Edmund the 1st/Edmund the Magnificent,Edmund II/Edmund 2/Edmund the Second/Edmund Second/Edmund 2nd/Edmund the 2nd/Edmund Ironside,Harold I/Harold 1/Harold the First/Harold First/Harold 1st/Harold the 1st/Harold Harefoot,Aethelred II/Aethelred 2/Aethelred the Second/Aethelred Second/Aethelred 2nd/Aethelred the 2nd/Aethelred the Unready/Ethelred the Unready/Ethelred/Aethelred/Ethelred II,Athelstan/Aethelstan,Edward the Elder,Eadred,Edgar the Peaceful/Edgar/Edgar I,Edward the Martyr,Harthacnut/Hardicanute,Sweyn Forkbeard/Sweyn/Svein Forkbeard,Edgar Atheling/Edgar the Atheling,Henry the Young King,Philip of Spain/Philip II of Spain
+Name an English or British monarch#6#Eadwig/Edwy/Eadwig All-Fair,Aelfweard/Elfweard,Egbert/Ecgberht/Egbert of Wessex,Aethelwulf/Ethelwulf,Aethelbald/Ethelbald,Aethelberht/Ethelbert,Aethelred I/Ethelred I
+Name a US president#1#Abraham Lincoln/Lincoln/Abe Lincoln/Honest Abe/Abe,George Washington/Washington,Barack Obama/Obama/Barack Hussein Obama,Donald Trump/Trump/Donald J Trump/Donald John Trump,Joe Biden/Biden/Joseph Biden/Joseph R Biden/Joe R Biden
+Name a US president#2#Thomas Jefferson/Jefferson,John F Kennedy/Kennedy/JFK/John Fitzgerald Kennedy/Jack Kennedy/John Kennedy,Franklin D Roosevelt/Franklin Delano Roosevelt/Franklin Roosevelt/FDR/Roosevelt,Ronald Reagan/Reagan/Ronald Wilson Reagan,Theodore Roosevelt/Teddy Roosevelt/Teddy/TR/Theodore Roosevelt Jr/Roosevelt,George W Bush/Bush/George Walker Bush/Dubya/Bush Jr/George Bush Jr/W Bush,Bill Clinton/Clinton/William Jefferson Clinton/William Clinton
+Name a US president#3#John Adams/Adams,Richard Nixon/Nixon/Richard M Nixon/Richard Milhous Nixon,Jimmy Carter/Carter/James Carter/James Earl Carter,George H W Bush/George HW Bush/Bush Sr/George Herbert Walker Bush/George Bush Sr/George Bush/HW Bush/Bush,Ulysses S Grant/Grant/Ulysses Grant/Ulysses Simpson Grant,Andrew Jackson/Jackson/Old Hickory,Harry Truman/Truman/Harry S Truman,Dwight D Eisenhower/Eisenhower/Ike/Dwight Eisenhower/Dwight David Eisenhower,Woodrow Wilson/Wilson/Thomas Woodrow Wilson,Gerald Ford/Ford/Gerald R Ford/Gerald Rudolph Ford,James Madison/Madison
+Name a US president#4#Lyndon B Johnson/LBJ/Lyndon Johnson/Lyndon Baines Johnson/Johnson,John Quincy Adams/JQA/John Q Adams/Adams,James Monroe/Monroe,Herbert Hoover/Hoover/Herbert C Hoover,Calvin Coolidge/Coolidge/Silent Cal/John Calvin Coolidge,William Howard Taft/Taft/William Taft,William McKinley/McKinley,James K Polk/Polk/James Knox Polk/James Polk,Andrew Johnson/Johnson,Grover Cleveland/Cleveland/Stephen Grover Cleveland
+Name a US president#5#Martin Van Buren/Van Buren/Buren,William Henry Harrison/William Harrison/Old Tippecanoe/Harrison,John Tyler/Tyler,Zachary Taylor/Taylor/Old Rough and Ready,Millard Fillmore/Fillmore,Franklin Pierce/Pierce,James Buchanan/Buchanan,Rutherford B Hayes/Hayes/Rutherford Hayes/Rutherford Birchard Hayes,James Garfield/Garfield/James A Garfield/James Abram Garfield,Benjamin Harrison/Harrison,Warren G Harding/Harding/Warren Harding/Warren Gamaliel Harding
+Name a US president#6#Chester A Arthur/Chester Arthur/Arthur/Chester Alan Arthur
+Name a painter#4#Michelangelo Buonarroti/Michelangelo/Buonarroti,Rembrandt van Rijn/Rembrandt/Rijn,Raphael/Raffaello Sanzio/Raffaello,Titian/Tiziano Vecellio,Caravaggio/Michelangelo Merisi da Caravaggio,Leonardo da Vinci/Leonardo/da Vinci/Vinci,Vincent van Gogh/Van Gogh/Gogh,Pablo Picasso/Picasso,Salvador Dali/Dali,Frida Kahlo/Kahlo,Georgia O'Keeffe/O'Keeffe,Johannes Vermeer/Jan Vermeer/Vermeer,Pierre-Auguste Renoir/Auguste Renoir/Renoir,Henri Matisse/Matisse,Paul Cezanne/Cezanne,Edgar Degas/Degas,Edouard Manet/Manet,Claude Monet/Monet,Gustav Klimt/Klimt,Rene Magritte/Magritte,Paul Gauguin/Gauguin,Georges Seurat/Seurat,Francisco Goya/Francisco de Goya/Goya,Wassily Kandinsky/Vasily Kandinsky/Kandinsky,Edward Hopper/Hopper,Peter Paul Rubens/Rubens,Domenikos Theotokopoulos/El Greco/Theotokopoulos,Jean-Michel Basquiat/Basquiat,Joseph Mallord William Turner/J M W Turner/JMW Turner/William Turner/Turner,Grant Wood/Wood,James Whistler/Whistler,Andrew Wyeth/Wyeth,Thomas Kinkade/Kinkade,Bob Ross/Robert Ross/Ross,Thomas Gainsborough/Gainsborough,Joshua Reynolds/Sir Joshua Reynolds/Reynolds,William Blake/Blake,Winslow Homer/Homer,Henri Rousseau/Le Douanier Rousseau/Rousseau,Marcel Duchamp/Duchamp,Francis Bacon/Bacon,Lucian Freud/Freud,Willem de Kooning/de Kooning/Kooning,Yayoi Kusama/Kusama
+Name a painter#5#Cimabue,Duccio/Duccio di Buoninsegna,Simone Martini/Martini,Pietro Lorenzetti/Lorenzetti,Ambrogio Lorenzetti/Lorenzetti,Fra Angelico/Angelico,Masaccio,Masolino,Paolo Uccello/Uccello,Filippo Lippi/Fra Filippo Lippi/Lippi,Filippino Lippi/Lippi,Piero della Francesca/Francesca,Andrea Mantegna/Mantegna,Giovanni Bellini/Bellini,Gentile Bellini/Bellini,Domenico Ghirlandaio/Ghirlandaio,Perugino/Pietro Perugino,Andrea del Verrocchio/Verrocchio,Antonello da Messina/Messina,Luca Signorelli/Signorelli,Pinturicchio,Piero di Cosimo/Cosimo,Fra Bartolomeo/Bartolomeo,Andrea del Sarto/Sarto,Giorgione,Lorenzo Lotto/Lotto,Correggio,Parmigianino,Pontormo/Jacopo Pontormo,Bronzino/Agnolo Bronzino,Rosso Fiorentino/Fiorentino,Tintoretto,Paolo Veronese/Veronese,Sofonisba Anguissola/Anguissola,Lavinia Fontana/Fontana,Giorgio Vasari/Vasari,Annibale Carracci/Carracci,Guido Reni/Reni,Guercino,Domenichino,Artemisia Gentileschi/Gentileschi,Orazio Gentileschi/Gentileschi,Pietro da Cortona/Cortona,Salvator Rosa/Rosa,Giovanni Battista Tiepolo/Tiepolo,Canaletto,Francesco Guardi/Guardi,Bernardo Bellotto/Bellotto,Rosalba Carriera/Carriera,Giovanni Paolo Panini/Panini,Pompeo Batoni/Batoni,Amedeo Modigliani/Modigliani,Giorgio de Chirico/de Chirico/Chirico,Giorgio Morandi/Morandi,Umberto Boccioni/Boccioni,Giacomo Balla/Balla,Gino Severini/Severini,Carlo Carra/Carra,Lucio Fontana/Fontana,Alberto Burri/Burri,Jan van Eyck/Eyck,Hubert van Eyck/Eyck,Robert Campin/Campin,Rogier van der Weyden/van der Weyden/Weyden,Hans Memling/Memling,Dirk Bouts/Bouts,Hugo van der Goes/Goes,Petrus Christus/Christus,Gerard David/David,Hieronymus Bosch/Bosch,Pieter Bruegel the Elder/Pieter Brueghel/Bruegel,Pieter Brueghel the Younger,Jan Brueghel the Elder,Quentin Matsys/Matsys,Joachim Patinir/Patinir,Jan Gossaert/Mabuse/Gossaert,Anthony van Dyck/Van Dyck/Dyck,Jacob Jordaens/Jordaens,Frans Snyders/Snyders,David Teniers/Teniers,Frans Hals/Hals,Jan Steen/Steen,Pieter de Hooch/de Hooch/Hooch,Gerard ter Borch/Borch,Gerrit Dou,Carel Fabritius/Fabritius,Jacob van Ruisdael/Ruisdael,Meindert Hobbema/Hobbema,Aelbert Cuyp/Cuyp,Judith Leyster/Leyster,Rachel Ruysch/Ruysch,Jan Davidsz de Heem/Heem,Willem Claesz Heda/Heda,Pieter Claesz/Claesz,Ambrosius Bosschaert/Bosschaert,Hendrick Avercamp/Avercamp,Paulus Potter/Potter,Ferdinand Bol,Govert Flinck/Flinck,Nicolaes Maes/Maes,Samuel van Hoogstraten/Hoogstraten,Adriaen van Ostade/Ostade,Pieter Saenredam/Saenredam,Albrecht Durer/Albrecht Duerer/Durer,Hans Holbein the Younger/Hans Holbein/Holbein,Hans Holbein the Elder,Lucas Cranach the Elder/Lucas Cranach/Cranach,Matthias Grunewald/Grunewald,Albrecht Altdorfer/Altdorfer,Hans Baldung/Hans Baldung Grien/Baldung,Martin Schongauer/Schongauer,Stefan Lochner/Lochner,Caspar David Friedrich/Friedrich,Philipp Otto Runge/Runge,Adolph Menzel/Menzel,Arnold Bocklin/Bocklin,Franz von Stuck/Stuck,Max Liebermann/Liebermann,Lovis Corinth/Corinth,Ernst Ludwig Kirchner/Kirchner,Emil Nolde/Nolde,Franz Marc/Marc,August Macke/Macke,Gabriele Munter/Munter,Alexej von Jawlensky/Jawlensky,Paula Modersohn-Becker/Modersohn-Becker,Otto Dix/Dix,George Grosz/Grosz,Max Beckmann/Beckmann,Max Ernst/Ernst,Kurt Schwitters/Schwitters,Hannah Hoch/Hoch,Lyonel Feininger/Feininger,Josef Albers/Albers,Oskar Schlemmer/Schlemmer,Gerhard Richter/Richter,Sigmar Polke/Polke,Anselm Kiefer/Kiefer,Georg Baselitz/Baselitz,Neo Rauch/Rauch,Egon Schiele/Schiele,Oskar Kokoschka/Kokoschka,Richard Gerstl/Gerstl,Koloman Moser/Moser,Friedensreich Hundertwasser/Hundertwasser,Maria Lassnig/Lassnig,Jean Fouquet/Fouquet,Nicolas Poussin/Poussin,Claude Lorrain/Lorrain,Georges de La Tour/de La Tour/Tour
+Name a painter#5#Louis Le Nain/Nain,Philippe de Champaigne/Champaigne,Simon Vouet/Vouet,Charles Le Brun/Le Brun/Brun,Hyacinthe Rigaud/Rigaud,Antoine Watteau/Watteau,Francois Boucher/Boucher,Jean-Honore Fragonard/Fragonard,Jean-Baptiste-Simeon Chardin/Chardin,Jean-Baptiste Greuze/Greuze,Elisabeth Vigee Le Brun/Vigee Le Brun/Brun,Adelaide Labille-Guiard/Labille-Guiard,Jacques-Louis David/David,Jean-Auguste-Dominique Ingres/Ingres,Antoine-Jean Gros/Gros,Anne-Louis Girodet/Girodet,Francois Gerard/Gerard,Theodore Gericault/Gericault,Eugene Delacroix/Delacroix,Paul Delaroche/Delaroche,Horace Vernet/Vernet,Ary Scheffer/Scheffer,Jean-Baptiste-Camille Corot/Corot,Jean-Francois Millet/Millet,Theodore Rousseau/Rousseau,Charles-Francois Daubigny/Daubigny,Honore Daumier/Daumier,Gustave Courbet/Courbet,Rosa Bonheur/Bonheur,William-Adolphe Bouguereau/Bouguereau,Alexandre Cabanel/Cabanel,Jean-Leon Gerome/Gerome,Ernest Meissonier/Meissonier,Thomas Couture/Couture,Gustave Moreau/Moreau,Pierre Puvis de Chavannes/Puvis de Chavannes/Chavannes,Odilon Redon/Redon,Henri Fantin-Latour/Fantin-Latour,Camille Pissarro/Pissarro,Alfred Sisley/Sisley,Berthe Morisot/Morisot,Gustave Caillebotte/Caillebotte,Frederic Bazille/Bazille,Eva Gonzales/Gonzales,Marie Bracquemond/Bracquemond,Armand Guillaumin/Guillaumin,Mary Cassatt/Cassatt,Paul Signac/Signac,Henri-Edmond Cross/Cross,Maximilien Luce/Luce,Henri de Toulouse-Lautrec/Toulouse-Lautrec/Lautrec,Emile Bernard/Bernard,Paul Serusier/Serusier,Maurice Denis/Denis,Pierre Bonnard/Bonnard,Edouard Vuillard/Vuillard,Felix Vallotton/Vallotton,Andre Derain/Derain,Maurice de Vlaminck/Vlaminck,Raoul Dufy/Dufy,Albert Marquet/Marquet,Kees van Dongen/van Dongen/Dongen,Georges Rouault/Rouault,Georges Braque/Braque,Juan Gris/Gris,Fernand Leger/Leger,Robert Delaunay/Delaunay,Sonia Delaunay/Delaunay,Francis Picabia/Picabia,Jean Metzinger/Metzinger,Albert Gleizes/Gleizes,Marie Laurencin/Laurencin,Suzanne Valadon/Valadon,Maurice Utrillo/Utrillo,Chaim Soutine/Soutine,Tamara de Lempicka/Lempicka,Balthus,Jean Dubuffet/Dubuffet,Yves Klein/Klein,Nicolas de Stael/Stael,Pierre Soulages/Soulages,Bernard Buffet/Buffet,Yves Tanguy/Tanguy,Andre Masson/Masson,Jean Arp/Hans Arp,Paul Delvaux/Delvaux,James Ensor/Ensor,Fernand Khnopff/Khnopff,Theo van Rysselberghe/Rysselberghe,Constant Permeke/Permeke,Piet Mondrian/Mondriaan/Mondrian,Theo van Doesburg/van Doesburg/Doesburg,Kazimir Malevich/Malevich,El Lissitzky/Lissitzky,Alexander Rodchenko/Rodchenko,Lyubov Popova/Popova,Natalia Goncharova/Goncharova,Mikhail Larionov/Larionov,Ivan Aivazovsky/Aivazovsky,Ilya Repin/Repin,Ivan Shishkin/Shishkin,Isaac Levitan/Levitan,Vasily Surikov/Surikov,Viktor Vasnetsov/Vasnetsov,Mikhail Vrubel/Vrubel,Valentin Serov/Serov,Karl Bryullov/Bryullov,Arkhip Kuindzhi/Kuindzhi,Nicholas Roerich/Roerich,Boris Kustodiev/Kustodiev,Zinaida Serebriakova/Serebriakova,Andrei Rublev/Rublev,Theophanes the Greek,Dionisius,Alexej Savrasov/Savrasov,Marc Chagall/Chagall,Wassily Kandinsky/Kandinsky,Diego Velazquez/Diego Rodriguez de Silva y Velazquez/Velazquez,Bartolome Esteban Murillo/Murillo,Francisco de Zurbaran/Zurbaran,Jusepe de Ribera/Ribera,Juan Sanchez Cotan/Cotan,Joaquin Sorolla/Sorolla,Ignacio Zuloaga/Zuloaga,Joan Miro/Miro,Juan Gris/Gris,Antoni Tapies/Tapies,Maria Blanchard/Blanchard,Remedios Varo/Varo,Leonora Carrington/Carrington,Diego Rivera/Rivera,Jose Clemente Orozco/Orozco,David Alfaro Siqueiros/Siqueiros,Rufino Tamayo/Tamayo,Maria Izquierdo/Izquierdo,Dr Atl,Fernando Botero/Botero,Oswaldo Guayasamin/Guayasamin,Roberto Matta/Matta,Wifredo Lam,Joaquin Torres-Garcia/Torres-Garcia,Tarsila do Amaral/Tarsila/Amaral,Candido Portinari/Portinari,Xul Solar/Solar,Antonio Berni/Berni,Benito Quinquela Martin/Martin,Armando Reveron/Reveron,Francisco Oller/Oller,Jose Maria Velasco/Velasco,Frida
