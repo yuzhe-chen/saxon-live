@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><!--sx-ob--><style>html,body{overscroll-behavior:none}*{overscroll-behavior-x:none}[data-ob]{overscroll-behavior-y:none!important}</style><script>/* no bounce and no scroll chaining: a box that really overflows stops dead at its ends */(function(){function ob(e){for(var el=e.target;el&&el.nodeType===1;el=el.parentElement){var o=getComputedStyle(el).overflowY;if(o!=="auto"&&o!=="scroll")continue;var on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute("data-ob")){if(on)el.setAttribute("data-ob","");else el.removeAttribute("data-ob");}}}["pointerover","wheel","touchstart"].forEach(function(t){addEventListener(t,ob,{capture:true,passive:true});});})();</script><title>AdVenture Capitalist</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* the game runs in its own frame, so H can't reach the planner: this button goes back to the games menu */
+#back{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:2;width:24px;height:46px;border:0;border-radius:0 6px 6px 0;padding:0;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.7}
+#back:hover{opacity:1}
+#back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6}
+#err{position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center}
+#err button{font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:11px 20px;cursor:pointer}
+#err button:hover{background:rgba(255,255,255,.2)}
+</style></head><body>
+<iframe id="g" sandbox="allow-scripts allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms allow-downloads allow-orientation-lock allow-presentation" allow="autoplay *; fullscreen *; gamepad *; clipboard-write *" title="AdVenture Capitalist"></iframe>
+<div id="err"><button id="retry">Retry</button></div>
+<button id="back" aria-label="Games" title="Games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<script>
+var GAME='capitalist',DIR='capitalist';
+/* REV: which commit of the arcade repo jsDelivr serves. '@main' follows the branch (cached by jsDelivr for up to 12 h); pin it to '@<commit>' after pushing */
+var REV='@b6c397bc6e0b8df0c0c4641195b1f31d8037e88a';
+var CDN='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-arcade'+REV;
+/* BOOT: the arcade commit boot.js is read from (pinned on its own, so a boot.js change never recools the game files) */
+var BOOT='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-arcade@b6c397bc6e0b8df0c0c4641195b1f31d8037e88a/boot.js';
+/* testing mode (the planner sets SX_TEST for admins): the game starts from the maxed save below and nothing is saved */
+var TEST=window.SX_TEST===true;
+/* AdVenture Capitalist (the real game, arcade/capitalist: Hyper Hippo's Unity WebGL build, engine 5.1.3) replaced our own
+   Tycoon Simulator (games/capitalist.v-own.html) under the same id. A player whose planner save is still Tycoon Simulator's
+   ({v:1,cash,life,run,angels,spent,own,mgr,cu,...}) gets it carried over once: the game keeps its state as the PlayerPrefs
+   string GameStateData_Earth ('.' + base64 of LZF-compressed JSON) in the file /idbfs/PlayerPrefs of IndexedDB '/idbfs',
+   so that file is written into the first snapshot. Carried: cash, businesses owned, managers, cash and angel upgrades (matched
+   by name: 445 of 475 cash and 187 of 191 angel upgrades exist in this build), angels and lifetime earnings, mute.
+   Not carried: progress bars and the few upgrades the 2015 build doesn't have. The first save the game sends replaces the old one. */
+function md5hex(bytes){
+  var K=[],S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21],i;
+  for(i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+  var n=bytes.length,len=((n+8)>>6<<6)+64,m=new Uint8Array(len);m.set(bytes);m[n]=128;
+  var bits=n*8;for(i=0;i<4;i++)m[len-8+i]=(bits>>>(8*i))&255;m[len-4]=Math.floor(n/536870912)&255;
+  var a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476,w=new Uint32Array(16);
+  for(var o=0;o<len;o+=64){
+    for(i=0;i<16;i++)w[i]=m[o+4*i]|(m[o+4*i+1]<<8)|(m[o+4*i+2]<<16)|(m[o+4*i+3]<<24);
+    var A=a0,B=b0,C=c0,D=d0;
+    for(i=0;i<64;i++){var F,g;
+      if(i<16){F=(B&C)|(~B&D);g=i;}else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)&15;}
+      else if(i<48){F=B^C^D;g=(3*i+5)&15;}else{F=C^(B|~D);g=(7*i)&15;}
+      F=(F+A+K[i]+w[g])>>>0;A=D;D=C;C=B;var r=S[(i>>4)*4+(i&3)];B=(B+((F<<r)|(F>>>(32-r))))>>>0;}
+    a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0;}
+  var out='';[a0,b0,c0,d0].forEach(function(x){for(var k=0;k<4;k++)out+=((x>>>(8*k))&255).toString(16).padStart(2,'0');});return out;}
+var CAP_V=['lemon','news','car','pizza','donut','shrimp','hockey','movie','bank','oil'];
+/* the real game's id for each of Tycoon Simulator's upgrades, matched by name ('-' = no match in the 2015 build):
+   CAP_CU = the 475 cash upgrades in Tycoon's order, CAP_AU = the 191 angel upgrades */
+var CAP_CU='lemon_1 news_1 car_1 pizza_1 donut_1 shrimp_1 hockey_1 movie_1 bank_1 oil_1 global_1 lemon_2 news_2 car_2 pizza_2 donut_2 shrimp_2 hockey_2 movie_2 bank_2 oil_2 global_2 angel_1 lemon_3 news_3 car_3 pizza_3 donut_3 shrimp_3 hockey_3 movie_3 bank_3 oil_3 global_3 angel_2 lemon_4 news_4 car_4 pizza_4 donut_4 shrimp_4 hockey_4 movie_4 bank_4 oil_4 global_4 angel_3 lemon_5 news_5 car_5 pizza_5 donut_5 shrimp_5 hockey_5 movie_5 bank_5 oil_5 global_5 news_6 car_6 pizza_6 donut_6 shrimp_6 hockey_6 movie_6 bank_6 oil_6 lemon_6 global_6 news_8 car_8 pizza_8 donut_8 shrimp_8 hockey_8 - bank_8 oil_8 lemon_8 global_7 global_9 global_10 news_18 car_18 global_11 pizza_18 donut_18 global_12 shrimp_18 hockey_18 global_13 movie_18 bank_18 global_14 oil_18 lemon_18 global_20 global_16 news_9 car_9 pizza_9 donut_9 shrimp_9 hockey_9 movie_9 bank_9 oil_9 lemon_9 global_26 news_14 car_14 pizza_14 donut_14 shrimp_14 hockey_14 - global_18 global_19 bank_14 oil_14 lemon_14 global_27 global_23 carwash_10 carwash_11 carwash_13 pizza_10 pizza_11 pizza_13 donut_10 donut_11 donut_13 global_30 shrimp_10 shrimp_11 shrimp_13 hockey_10 hockey_11 hockey_13 global_31 movie_10 movie_11 movie_13 bank_10 bank_11 bank_13 oil_10 oil_11 oil_13 global_32 lemon_10 lemon_11 lemon_13 news_10 news_11 news_13 global_24 global_33 news_15 car_15 pizza_15 donut_15 shrimp_15 hockey_15 movie_15 bank_15 oil_15 lemon_15 global_25 global_28 news_16 car_16 pizza_16 donut_16 shrimp_16 hockey_16 movie_16 - oil_16 lemon_16 global_29 car_30 bank_30 pizza_30 oil_30 lemon_30 hockey_30 news_30 movie_30 donut_30 shrimp_30 global_56 news_20 car_20 pizza_20 donut_20 shrimp_20 hockey_20 movie_20 bank_20 oil_20 lemon_20 global_34 news_21 car_21 pizza_21 global_44 donut_21 - hockey_21 movie_21 bank_21 oil_21 - global_35 news_22 car_22 pizza_22 donut_22 shrimp_22 hockey_22 movie_22 bank_22 oil_22 lemon_22 global_36 shrimp_23 news_23 car_23 bank_23 pizza_23 oil_23 donut_23 lemon_23 hockey_23 movie_23 global_37 shrimp_26 news_26 car_26 bank_26 pizza_26 oil_26 donut_26 lemon_26 hockey_26 movie_26 global_40 shrimp_27 news_27 car_27 bank_27 pizza_27 oil_27 donut_27 lemon_27 hockey_27 movie_27 global_41 movie_28 global_45 news_28 global_46 car_28 global_47 bank_28 global_48 shrimp_28 global_49 hockey_28 global_50 oil_28 global_51 lemon_28 global_52 pizza_28 - donut_28 - global_54 global_57 global_59 global_61 global_63 lemon_a news_a pizza_a donut_a hockey_a movie_a oil_a lemon_b news_b car_b pizza_b donut_b - shrimp_b movie_b bank_b global_a - lemon_c - car_c pizza_c donut_c shrimp_c hockey_c movie_c bank_c oil_c lemon_d news_d car_d pizza_d donut_d shrimp_d - hockey_d movie_d bank_d oil_d global_b lemon_e news_e car_e pizza_e - donut_e shrimp_e hockey_e movie_e bank_e oil_e lemon_f news_f car_f pizza_f donut_f shrimp_f hockey_f movie_f bank_f oil_f lemon_g news_g car_g pizza_g donut_g shrimp_g hockey_g movie_g bank_g oil_g global_c lemon_h news_h car_h - pizza_h donut_h shrimp_h hockey_h movie_h bank_h oil_h lemon_i news_i car_i pizza_i donut_i shrimp_i hockey_i - movie_i bank_i oil_i lemon_j news_j car_j - pizza_j donut_j shrimp_j hockey_j movie_j bank_j oil_j lemon_k - news_k car_k pizza_k donut_k shrimp_k hockey_k movie_k bank_k oil_k - - global_d - lemon_l news_l car_l pizza_l donut_l shrimp_l hockey_l movie_l bank_l oil_l lemon_m news_m car_m pizza_m donut_m - shrimp_m hockey_m movie_m oil_m - global_e lemon_n - news_n car_n pizza_n donut_n shrimp_n - hockey_n movie_n bank_n oil_n lemon_o news_o - car_o pizza_o donut_o shrimp_o hockey_o movie_o bank_o oil_o - global_f lemon_p news_p car_p pizza_p donut_p shrimp_p hockey_p movie_p - bank_p oil_p - - news_q car_q pizza_q donut_q shrimp_q hockey_q movie_q bank_q oil_q - -'.split(' ');
+var CAP_AU='angel_sac_1 angel_sac_2 swap_1 swap_2 swap_3 swap_4 angel_sac_3 swap_5 swap_6 swap_7 swap_8 angel_sac_4 swap_9 swap_10 swap_11 swap_12 angel_sac_5 angel_sac_6 news_7 car_7 pizza_7 donut_7 shrimp_7 hockey_7 movie_7 bank_7 oil_7 lemon_7 global_8 swap_13 swap_14 swap_15 swap_16 - swap_18 swap_19 swap_20 swap_21 swap_22 swap_23 swap_24 angel_sac_7 global_15 global_21 global_17 global_22 swap_25 carwash_12 pizza_12 donut_12 shrimp_12 hockey_12 movie_12 bank_12 oil_12 lemon_12 news_12 angel_sac_8 news_17 car_17 pizza_17 donut_17 shrimp_17 hockey_17 movie_17 bank_17 oil_17 lemon_17 swap_26 swap_28 swap_30 swap_32 swap_34 global_43 news_19 car_19 pizza_19 donut_19 shrimp_19 hockey_19 movie_19 bank_19 oil_19 lemon_19 global_38 news_24 car_24 pizza_24 donut_24 shrimp_24 hockey_24 movie_24 bank_24 oil_24 lemon_24 swap_36 global_39 swap_27 swap_29 swap_31 swap_33 swap_37 swap_35 swap_38 swap_39 swap_40 swap_41 news_25 car_25 pizza_25 donut_25 shrimp_25 hockey_25 movie_25 bank_25 oil_25 lemon_25 swap_42 swap_43 swap_44 swap_45 swap_46 swap_47 swap_48 swap_49 swap_50 swap_51 news_29 car_29 pizza_29 donut_29 shrimp_29 hockey_29 movie_29 bank_29 oil_29 lemon_29 global_55 global_58 global_60 global_62 global_64 - swap_car_a swap__pizza_a swap__donut_a swap_shrimp_a swap_hockey_a swap_movie_a swap_bank_a swap_oil_a swap_lemon_a angel_everything_a news_angel_a car_angel_a - donut_angel_a shrimp_angel_a hockey_angel_a movie_angel_a bank_angel_a oil_angel_a lemon_angel_a swap_news_b swap_car_b swap__pizza_b swap__donut_b swap_shrimp_b swap_hockey_b swap_movie_b swap_bank_b swap_oil_b swap_lemon_b news_angel_b car_angel_b pizza_angel_b donut_angel_b shrimp_angel_b hockey_angel_b movie_angel_b - swap_car_c swap_shrimp_c swap_hockey_c swap_bank_c swap__pizza_c swap_lemon_c swap_news_c swap__donut_c swap_movie_c swap_oil_c'.split(' ');
+function capBits(s,n){var a=[];for(var i=0;i<n;i++){var v=parseInt(String(s||'').charAt(i>>2),16)||0;a.push(!!(v&(1<<(i&3))));}return a;}
+function carry(o){
+  if(!o||o.v!==1||!Array.isArray(o.own))return '';
+  function n(x){x=+x;return isFinite(x)&&x>0?x:0;}
+  var st={ventures:[],upgrades:[],managers:[],planetName:'Earth',cashOnHand:n(o.cash),sessionCash:n(o.run),totalPreviousCash:Math.max(0,n(o.life)-n(o.run)),
+    isMuted:!!(o.music&&o.music.muted),timestamp:(n(o.t)||Date.now())/1000,angelInvestors:Math.floor(n(o.angels)),angelInvestorsSpent:Math.floor(n(o.spent)),
+    neverRate:0,managerRateOnce:0,videoMultiActive:false,videosAvailible:5,videosCurrentDay:-1,videoStartTime:0,videoOfflineTime:0,facebookMultiplierActive:false,
+    facebookBonusStartTime:0,facebookBonusOfflineTime:0,facebookBonusTimer:0,highestMultiplierPurchased:0,eventItems:{},eventItemMax:{},unopendGifts:{},
+    unclickedItems:{},eventGifts:{},eventGiftsItemAmounts:{},holidayVentureGifts:{},eventBadges:{}};
+  var mgr=capBits(o.mgr,10),cu=capBits(o.cu,CAP_CU.length),au=capBits(o.au,CAP_AU.length),seen={};
+  CAP_V.forEach(function(id,i){st.ventures.push({id:id,numOwned:Math.floor(n(o.own[i])),timeRun:0.0,isBoosted:false});
+    if(mgr[i])st.managers.push({id:id+'_manager',purchased:true});});
+  function up(on,ids){on.forEach(function(x,i){var id=ids[i];if(x&&id&&id!=='-'&&!seen[id]){seen[id]=1;st.upgrades.push({id:id,purchased:true});}});}
+  up(cu,CAP_CU);up(au,CAP_AU);var i;
+  /* JSON -> LZF (literal runs only, which every LZF reader accepts) -> '.' + base64 + '|' + MD5 of the JSON and the game's salt
+     'makeripples' (it drops a save whose hash does not match) -> one PlayerPrefs string entry */
+  /* the game reads every double field only when it has a decimal point, as it writes them */
+  var DBL=/^(timeRun|cashOnHand|sessionCash|totalPreviousCash|timestamp|angelInvestors|angelInvestorsSpent|video\w*Time|facebookBonus\w*)$/;
+  var txt=JSON.stringify(st,function(k,v){return DBL.test(k)&&typeof v==='number'?'#'+v:v;}).replace(/"#([^"]*)"/g,function(_,x){return /[.eE]/.test(x)?x:x+'.0';});
+  var js=new TextEncoder().encode(txt),lz=[];
+  for(i=0;i<js.length;i+=32){var run=js.subarray(i,i+32);lz.push(run.length-1);for(var q=0;q<run.length;q++)lz.push(run[q]);}
+  var bin='';for(i=0;i<lz.length;i++)bin+=String.fromCharCode(lz[i]);
+  var val=new TextEncoder().encode('.'+btoa(bin)+'|'+md5hex(new TextEncoder().encode(txt+'makeripples'))),key=new TextEncoder().encode('GameStateData_Earth');
+  var head=[85,110,105,116,121,80,114,102,0,0,1,0,0,0,16,0],out=new Uint8Array(head.length+1+key.length+5+val.length),p=0;
+  head.forEach(function(x){out[p++]=x;});out[p++]=key.length;out.set(key,p);p+=key.length;
+  out[p++]=128;out[p++]=val.length&255;out[p++]=(val.length>>8)&255;out[p++]=(val.length>>16)&255;out[p++]=(val.length>>>24)&255;out.set(val,p);
+  var b64='';for(i=0;i<out.length;i+=8192)b64+=String.fromCharCode.apply(null,out.subarray(i,i+8192));b64=btoa(b64);
+  var file={timestamp:{__t:'D',v:Date.now()},mode:33279,contents:{__t:'Uint8Array',v:b64}};
+  var db={schema:{version:21,stores:[{name:'FILE_DATA',keyPath:null,autoIncrement:false,indexes:[{name:'timestamp',keyPath:'timestamp',unique:false,multiEntry:false}]}]},
+    data:{FILE_DATA:[['/idbfs/PlayerPrefs',file]]}};
+  return 'j:'+JSON.stringify({v:1,ls:{},idb:{'/idbfs':db}});}
+/* testing mode starts from a maxed save written the same way */
+function preset(){return carry({v:1,cash:1e40,life:1e40,run:1e40,angels:1e12,spent:0,own:[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000],mgr:'ff3',cu:'fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'});}
+var g=document.getElementById('g'),err=document.getElementById('err');
+/* github.io is blocked at school, so the game page is read from jsDelivr as text and written into a sandboxed frame.
+   The frame has an opaque origin: the game can't touch the planner's storage, cookies or DOM, and boot.js keeps its saves in memory. */
+function get(u,n){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();})
+  .catch(function(e){if(n>0)return new Promise(function(res){setTimeout(res,900);}).then(function(){return get(u,n-1);});throw e;});}
+function stage(v){return function(x){try{parent.postMessage({type:'game-stage',game:GAME,n:++stage.n},'*');}catch(_){}return x;};}
+stage.n=0;
+function load(){err.style.display='none';stage.n=0;
+  Promise.all([get(CDN+'/'+DIR+'/index.html',3).then(stage()),get(BOOT,3).then(stage())]).then(function(a){
+    var html=a[0].replace(/<script src="\.\.\/bridge\.js"><\/script>/i,''),js=a[1].replace(/<\/script/gi,'<\\/script');
+    var head='<base href="'+CDN+'/'+DIR+'/"><script>window.__SX='+JSON.stringify({game:GAME,dir:DIR,cdn:CDN})+';</'+'script><script>'+js+'</'+'script>';
+    html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+head;}):head+html;
+    g.srcdoc=html;
+  }).catch(function(e){console.warn('game load failed',e);err.style.display='flex';});}
+document.getElementById('retry').onclick=load;
+load();
+function toGame(o){try{g.contentWindow.postMessage(o,'*');}catch(_){}}
+/* back: let the game send its latest save first, then go to the games menu */
+var pend={},flush={},n=0;
+document.getElementById('back').onclick=function(){var id='f'+(++n),done=false;
+  var go=function(){if(done)return;done=true;delete flush[id];try{parent.postMessage({type:'games-menu'},'*');}catch(e){}};
+  flush[id]=go;toGame({type:'arcade-flush',reqId:id});setTimeout(go,700);};
+g.addEventListener('load',function(){g.focus();});
+window.addEventListener('focus',function(){g.focus();});
+/* save relay: the game frame asks for its save (arcade-load) and sends snapshots (arcade-save);
+   the planner stores them with game-load / game-save */
+window.addEventListener('message',function(e){
+  var m=e.data;if(!m||typeof m!=='object')return;
+  if(e.source===g.contentWindow&&e.origin==='null'){
+    if(m.type==='arcade-load'){
+      if(TEST){toGame({type:'arcade-load-res',reqId:m.reqId,data:preset(),test:true});return;}
+      var id='w'+(++n);pend[id]=m.reqId;
+      try{parent.postMessage({type:'game-load',game:GAME,reqId:id},'*');}catch(_){}
+    }else if(m.type==='arcade-progress'){
+      /* real loading progress (bytes, and Unity's own figure) for the planner's loading bar */
+      try{parent.postMessage({type:'game-progress',game:GAME,loaded:m.loaded,unity:m.unity},'*');}catch(_){}
+    }else if(m.type==='arcade-hide'){
+      try{parent.postMessage({type:'games-close'},'*');}catch(_){}
+    }else if(m.type==='arcade-save'&&!TEST&&typeof m.data==='string'){
+      /* the planner stores JSON objects only: the bridge's (compressed) save goes inside one */
+      var w=JSON.stringify({arc:m.data});
+      if(w.length<=150000)try{parent.postMessage({type:'game-save',game:GAME,data:w},'*');}catch(_){}
+    }else if(m.type==='arcade-flushed'&&flush[m.reqId]){flush[m.reqId]();}
+  }else if(e.source===parent&&m.type==='game-load-res'&&pend[m.reqId]){
+    var r=pend[m.reqId];delete pend[m.reqId];
+    var d=typeof m.data==='string'?m.data:'';
+    try{var o=d?JSON.parse(d):null;if(o&&typeof o.arc==='string')d=o.arc;else if(o&&typeof o==='object')d=carry(o);}catch(_){d='';}
+    toGame({type:'arcade-load-res',reqId:r,data:d});
+  }
+});
+</script></body></html>
