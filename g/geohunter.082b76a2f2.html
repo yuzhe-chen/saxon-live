@@ -149,9 +149,6 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   #bgc, #gal { display: none; }
   .flag { display: block; flex: none; border-radius: 4px; outline: 2px solid var(--line); outline-offset: -1px; }
 
-  /* the modes: a row of choices, the chosen one .on, its plays left beside it */
-  .modes { margin: calc(var(--s6) * -1 + var(--s4)) 0 var(--s6); }
-
   /* ---------- play ---------- */
   #play { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: var(--s6); align-items: start; }
   #left { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; }
@@ -191,11 +188,20 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
 
   /* the stats: each one an item; its key (1 to 8) a plain number in front */
   #list { min-width: 0; }
-  /* Mute music: at the right end of the info column's top line (the HUD over the country box), so the stats list starts
-     level with the country box. The head is as wide as the column under it: the info column in a round, the end column
-     after one; on a phone everything stacks to full width and the button keeps the right of its line, even when it wraps */
+  /* Mute music: at the right end of the info column's top line (the HUD over the country box). The head is as wide as the
+     column under it: the info column in a round, the end column after one; on a phone everything stacks to full width and
+     the button keeps the right of its line, even when it wraps */
   #main > .head:not(.inplay) { max-width: 860px; }
-  @media (min-width: 961px) { #main > .head.inplay { max-width: 430px; } }
+  /* in a round the page is two columns: the head over the info column on the left, and the stats list on the right starting
+     level with the head, the top of the page, not with the country box (owner, batch 7: "move the list of items to align
+     with the top elements of the page, not the map part") */
+  @media (min-width: 961px) {
+    #main.inplay { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--s6); align-items: start; }
+    #main.inplay > .head { grid-column: 1; grid-row: 1; margin: 0; }
+    #main.inplay > #play { display: contents; }
+    #main.inplay #left { grid-column: 1; grid-row: 2; }
+    #main.inplay #list { grid-column: 2; grid-row: 1 / span 2; }
+  }
   #bMusic { margin-left: auto; }
   .cat { min-height: 64px; cursor: pointer; }
   .cat .place { flex: none; width: var(--s5); font: 800 var(--t-small)/1 var(--text); color: var(--fg2); font-variant-numeric: tabular-nums; }
@@ -210,11 +216,6 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .cat.used .n { color: var(--fg2); }
   button.cat.used:hover, button.cat.lock:not(.me):hover { background: var(--soft); }
   .cat.me .big { animation: pop 0.42s cubic-bezier(.2,1.5,.4,1) both; }
-
-  /* ---------- out of plays ---------- */
-  #locked { display: none; }
-  #locked.on { display: flex; animation: rise 0.3s ease both; }
-  #locked .stat { margin-top: var(--s3); }
 
   /* ---------- end of a round ---------- */
   #end { display: none; max-width: 860px; }
@@ -232,7 +233,6 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   td.c span { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   td .muted { display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   td.opt .big { color: var(--fg2); }
-  #endbtns:has(#elock:empty):has(#again[style*="none"]) { display: none; }
 
   @media (max-width: 960px) {
     #play { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
@@ -278,12 +278,6 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
     </div>
     <button type="button" id="bMusic" class="btn small"></button>
   </div>
-  <div class="row modes" id="modes">
-    <button type="button" class="btn small" data-m="classic">Classic</button>
-    <button type="button" class="btn small" data-m="daily">Daily</button>
-    <button type="button" class="btn small" data-m="weekly">Weekly</button>
-    <span class="muted" id="mleft"></span>
-  </div>
   <div id="play">
     <div id="left">
       <div id="country" class="box">
@@ -303,24 +297,19 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
       <div class="list" id="cats"></div>
     </div>
   </div>
-  <div id="locked" class="stack">
-    <span id="lkmode" hidden></span>
-    <p id="lkleft" hidden></p>
-    <div class="stat"><span class="label" id="lkbl">Best</span><span class="big" id="lkbest">0</span></div>
-  </div>
   <div id="end">
     <p class="muted" id="emode"></p>
     <div class="stats">
       <div class="stat"><span class="label">Your total</span><span class="big" id="eTot"></span></div>
       <div class="stat"><span class="label">Ideal</span><span class="big" id="eOpt"></span></div>
-      <div class="stat"><span class="label" id="eBestL">Best</span><span class="big" id="eBest"></span></div>
+      <div class="stat"><span class="label">Best</span><span class="big" id="eBest"></span></div>
     </div>
     <p id="verdict"></p>
-    <div class="row" id="endbtns"><button type="button" id="again" class="btn primary">Play again</button><span class="muted" id="elock"></span></div>
+    <div class="row" id="endbtns"><button type="button" id="again" class="btn primary">Play again</button></div>
     <div id="etable">
       <table><colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup><thead><tr><th>Country</th><th class="rr">Your pick</th><th class="rr">Ideal</th></tr></thead><tbody id="eRows"></tbody></table>
     </div>
-    <h2 class="heading">leaderboard</h2>
+    <div><h2 class="heading">leaderboard</h2><p class="muted">Lowest totals this week</p></div>
     <div class="ranks" id="lbrows">Loading...</div>
   </div>
 </div>
@@ -2003,30 +1992,33 @@ function drawBg() {
 // ---------- game ----------
 var S = null, $ = function (id) { return document.getElementById(id); };
 var catsEl = $('cats'), anim = 0;
-var MODE_NAME = { classic: 'Classic', daily: 'Daily', weekly: 'Weekly' };
 var UNITS = { pop: 'people', area: 'square kilometres', gdp: 'US$ per year', gdppc: 'US$ per person', dens: 'people per km2', life: 'years at birth',
   hdi: 'UN index, 0 to 1', cpi: 'score out of 100', forest: '% of land', coast: 'km of coast', elev: 'metres above sea level', co2: 'Mt per year',
   medals: 'all-time Olympic medals', unesco: 'World Heritage sites', co2pc: 't per person' };
 CATS.forEach(function (k) { k.unit = UNITS[k.id] || ''; });
-var LIMIT = { daily: { max: 3, gap: 4 * 3600e3 }, weekly: { max: 7, gap: 6 * 3600e3 } };
+/* one way to play (owner, batch 7: "merge the daily, weekly and classic modes in geobowl into one"): every round draws 8 stats
+   from all of the old Daily, Weekly and Classic pools, as many rounds as you like, and one leaderboard: this week's lowest totals */
+var POOL = STATS.filter(function (s) { return POOL_D.indexOf(s) >= 0 || POOL_W.indexOf(s) >= 0 || POOL_C.indexOf(s) >= 0; });
 
 // ---------- saved state: local mirror plus the planner's save bridge ----------
+/* the save keeps its old shape: best per old mode (classic, daily, weekly) plus 'play', the old play counts and mode, so a
+   save from before the merge loads and an older copy of the game still reads a newer save. Your best is the lowest of them */
 var SAVE_KEY = 'geohunt.save.v2';
-var D = { v: 2, ts: 0, best: {}, plays: {}, mode: 'classic' };
+var D = { v: 2, ts: 0, best: {}, plays: {}, mode: 'play' };
 function readLocal() {
   var d = null;
   try { d = JSON.parse(window.localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { d = null; }
-  if (!d || d.v !== 2) {
-    d = { v: 2, ts: 0, best: {}, plays: {}, mode: 'classic' };
+  if (!sane(d)) {
+    d = { v: 2, ts: 0, best: {}, plays: {}, mode: 'play' };
     ['classic', 'daily', 'weekly'].forEach(function (m) { var b = parseInt(load('globeRank.best.' + m), 10); if (!isNaN(b)) d.best[m] = b; });
-    var m0 = load('globeRank.mode'); if (m0 === 'daily' || m0 === 'weekly') d.mode = m0;
   }
   return d;
 }
-function sane(d) { return d && d.v === 2 && typeof d.ts === 'number' && d.best && d.plays; }
+function sane(d) { return d && d.v === 2 && typeof d.ts === 'number' && d.best && typeof d.best === 'object' && d.plays; }
+function bestAll() { var b = null; for (var k in D.best) if (typeof D.best[k] === 'number' && (b == null || D.best[k] < b)) b = D.best[k]; return b; }
 function persist() {
   if (window.SX_TEST) return; // testing mode: never overwrite real progress
-  D.ts = Date.now();
+  D.ts = Date.now(); D.mode = 'play';
   var s = JSON.stringify(D);
   if (s.length > 20000) { D.plays = {}; s = JSON.stringify(D); }
   try { window.localStorage.setItem(SAVE_KEY, s); } catch (e) {}
@@ -2048,48 +2040,10 @@ function loadRemote(done) {
 }
 function mergeBest(a, b) { var o = {}; [a, b].forEach(function (x) { for (var k in x) if (typeof x[k] === 'number') o[k] = o[k] == null ? x[k] : Math.min(o[k], x[k]); }); return o; }
 
-// ---------- play limits ----------
-function periodKey(mode) { return mode === 'daily' ? todayKey() : isoWeekKey(); }
-function periodEnd(mode) {
-  var d = new Date(); d.setHours(0, 0, 0, 0);
-  if (mode === 'daily') d.setDate(d.getDate() + 1);
-  else d.setDate(d.getDate() + (8 - (d.getDay() || 7)));
-  return d.getTime();
-}
-function starts(mode) { var p = D.plays[mode]; return p && p.key === periodKey(mode) ? p.starts : []; }
-function limitInfo(mode) {
-  if (mode === 'classic') return { ok: true };
-  if (window.SX_TEST) return { ok: true, until: 0, left: LIMIT[mode].max, max: LIMIT[mode].max, used: 0 }; // testing mode: unlimited plays
-  var L = LIMIT[mode], st = starts(mode), now = Date.now(), left = L.max - st.length, until = 0;
-  if (left <= 0) until = periodEnd(mode);
-  else if (st.length && now - st[st.length - 1] < L.gap) until = st[st.length - 1] + L.gap;
-  return { ok: !until, until: until, left: Math.max(0, left), max: L.max, used: st.length };
-}
-function recordStart(mode) {
-  var k = periodKey(mode), p = D.plays[mode];
-  if (!p || p.key !== k) p = D.plays[mode] = { key: k, starts: [] };
-  p.starts.push(Date.now());
-  persist();
-}
-function dur(ms) {
-  var m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60), d = Math.floor(h / 24);
-  if (d >= 1) return d + 'd ' + (h % 24) + 'h';
-  return h + 'h ' + (m % 60) + 'm';
-}
-function leftText(mode, li) { return li.left + ' of ' + li.max + ' left ' + (mode === 'daily' ? 'today' : 'this week'); }
-
 // ---------- rounds ----------
-var rounds = {}, curMode = 'classic';
-function seeded(mode, key) { return mulberry(hashStr((mode === 'daily' ? 'globe-rank-' : 'globe-rank-week-') + key)); }
-function buildRound(mode) {
-  var size = 8, rnd, key = '', playNo = 1;
-  if (mode === 'classic') rnd = mulberry((Math.random() * 4294967296) >>> 0);
-  else {
-    key = periodKey(mode); playNo = Math.min(starts(mode).length + 1, LIMIT[mode].max);
-    rnd = seeded(mode, key + (playNo > 1 ? '#' + playNo : ''));
-  }
-  var d = drawRound(mode === 'classic' ? POOL_C : mode === 'daily' ? POOL_D : POOL_W, size, rnd);
-  return { mode: mode, key: key, playNo: playNo, wild: false, size: size, countries: d.countries, cats: d.cats, counted: false,
+function buildRound() {
+  var size = 8, d = drawRound(POOL, size, mulberry((Math.random() * 4294967296) >>> 0));
+  return { mode: 'play', wild: false, size: size, countries: d.countries, cats: d.cats,
     picks: new Array(size).fill(-1), byCat: new Array(size).fill(-1), turn: 0, phase: 'pick', total: 0 };
 }
 // 8 stats and 8 countries (only countries with data for all 8 stats) whose best possible total is under 150
@@ -2123,62 +2077,25 @@ function drawCountries(pool, cats, rnd) {
   if (picked.length === cats.length) { picked = sample(picked, picked.length, rnd); return { countries: picked, total: optimal(costOf(picked, cats)).total }; }
   return { countries: best, total: bt };
 }
-// test hook: build a Daily or Weekly round for a given period key and play number
-function roundFor(mode, key, playNo) {
-  var d = drawRound(mode === 'daily' ? POOL_D : POOL_W, 8, seeded(mode, key + (playNo > 1 ? '#' + playNo : '')));
-  return { mode: mode, key: key, playNo: playNo || 1, wild: false, size: 8, countries: d.countries, cats: d.cats, counted: true,
-    picks: new Array(8).fill(-1), byCat: new Array(8).fill(-1), turn: 0, phase: 'pick', total: 0 };
-}
 
-function showMode(mode, fresh) {
-  curMode = mode; anim++;
-  D.mode = mode;
-  document.querySelectorAll('#modes button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === mode); });
-  var r = rounds[mode];
-  // a finished or stale round (new day or week) is replaced; an unstarted Daily or Weekly round is rebuilt so it matches the next play
-  if (fresh || !r || r.phase === 'end' && fresh !== false || (mode !== 'classic' && (r.key !== periodKey(mode) || (!r.counted && r.playNo !== Math.min(starts(mode).length + 1, LIMIT[mode].max))))) {
-    r = rounds[mode] = buildRound(mode);
-  }
-  S = r;
-  updateTabs();
-  view();
-}
+function newRound() { anim++; S = buildRound(); view(); }
 function view() {
-  var li = limitInfo(S.mode), locked = !li.ok && !S.counted;
-  $('locked').classList.toggle('on', locked);
-  $('play').style.display = locked || S.phase === 'end' ? 'none' : '';
-  $('end').classList.toggle('on', !locked && S.phase === 'end');
-  if (!locked) setHead(S.phase === 'end' ? endTitle() : null);
-  $('sBest').textContent = D.best[S.mode] == null ? '0' : D.best[S.mode];
-  if (locked) {
-    $('lkmode').textContent = MODE_NAME[S.mode];
-    setHead('Next play in ' + dur(li.until - Date.now()));
-    $('lkleft').textContent = li.left ? leftText(S.mode, li) : '0 of ' + li.max + ' left ' + (S.mode === 'daily' ? 'today' : 'this week');
-    $('lkbl').textContent = 'Best ' + S.mode;
-    $('lkbest').textContent = D.best[S.mode] == null ? '0' : D.best[S.mode];
-    $('sPick').textContent = '0/8'; $('sTot').textContent = '0';
-    return;
-  }
+  $('play').style.display = S.phase === 'end' ? 'none' : '';
+  $('end').classList.toggle('on', S.phase === 'end');
+  setHead(S.phase === 'end' ? endTitle() : null);
+  $('sBest').textContent = bestAll() == null ? '0' : bestAll();
   if (S.phase === 'end') { showEnd(); return; }
   render(true);
   if (S.phase === 'reveal') showReveal(false);
 }
-/* the chosen mode's plays left, a plain word beside the mode buttons */
-function updateTabs() {
-  var m = curMode || 'classic', li = limitInfo(m), r = rounds[m], inRound = r && r.counted && r.phase !== 'end';
-  $('mleft').textContent = m === 'classic' ? 'Unlimited plays' : (!li.ok && !inRound) ? li.left + ' of ' + li.max + ' left ' + (m === 'daily' ? 'today' : 'this week') : leftText(m, li);
-}
 
 function rankOf(c, cat) { return c['r_' + cat.id]; }
-function modeLabel() { return S.mode === 'daily' ? 'Daily ' + S.key : S.mode === 'weekly' ? 'Weekly ' + S.key : ''; }
-var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-function shortLabel() { if (S.mode === 'daily') { var p = S.key.split('-'); return MON[+p[1] - 1] + ' ' + (+p[2]); } return S.mode === 'weekly' ? 'Week ' + (+S.key.split('W')[1]) : 'Country'; }
 
 function render(fresh) {
   var c = S.countries[S.turn];
   $('sPick').textContent = Math.min(S.turn + 1, S.size) + '/' + S.size;
   $('sTot').textContent = S.total;
-  $('clbl').textContent = shortLabel() + (S.mode !== 'classic' ? ', ' : ' ') + (S.turn + 1) + ' of ' + S.size;
+  $('clbl').textContent = 'Country ' + (S.turn + 1) + ' of ' + S.size;
   $('wild').style.display = S.wild ? '' : 'none';
   if (fresh || $('cname').textContent !== c.name) {
     $('cflag').innerHTML = flagSVG(c.code);
@@ -2209,10 +2126,6 @@ function render(fresh) {
 
 function pick(j) {
   if (!S || S.phase !== 'pick' || j < 0 || j >= S.size || S.byCat[j] >= 0) return false;
-  if (S.mode !== 'classic' && !S.counted) {
-    if (!limitInfo(S.mode).ok) { view(); return false; }
-    S.counted = true; recordStart(S.mode); updateTabs();
-  }
   var c = S.countries[S.turn], cat = S.cats[j], rank = rankOf(c, cat);
   var bj = j, bv = rank, op = [];
   S.cats.forEach(function (k, i) { if (S.byCat[i] < 0) { var rk = rankOf(c, k); op.push([rk, i]); if (rk < bv) { bv = rk; bj = i; } } });
@@ -2263,59 +2176,56 @@ function next() {
     $('sTot').textContent = S.total;
     if (S.turn < S.size - 1) { S.turn++; S.phase = 'pick'; render(); }
     else finish();
-  } else if (S.phase === 'end') again();
+  } else if (S.phase === 'end') newRound();
 }
-function again() { if (limitInfo(S.mode).ok) showMode(S.mode, true); }
 
 
-// leaderboard: the lowest totals for this mode, asked from the planner (signed-in accounts only)
+// leaderboard: this week's lowest totals (Monday start, New York time), asked from the planner (signed-in accounts only)
 var geoReq = 0;
-function geoBoard(mode) {
+function geoBoard() {
   var box = $('lbrows'); if (!box) return; box.textContent = 'Loading...'; var id = ++geoReq;
   function on(e) { var m = e.data; if (!m || m.type !== 'geo-board-res' || m.reqId !== id) return; window.removeEventListener('message', on);
     if (!m.ok) { box.textContent = 'Sign in to see the leaderboard'; return; }
-    box.innerHTML = m.rows.length ? m.rows.map(function (r, i) { return '<div class="item' + (r.n === m.me ? ' me' : '') + '"><span class="place">' + (i + 1) + '</span><span class="grow">' + String(r.n).replace(/[<>&]/g, '') + '</span><span class="big">' + r.t + '</span></div>'; }).join('') : 'No scores yet'; }
+    box.innerHTML = m.rows.length ? m.rows.map(function (r, i) { return '<div class="item' + (r.n === m.me ? ' me' : '') + '"><span class="place">' + (i + 1) + '</span><span class="grow">' + String(r.n).replace(/[<>&]/g, '') + '</span><span class="big">' + r.t + '</span></div>'; }).join('') : 'No scores yet this week'; }
   window.addEventListener('message', on);
-  try { parent.postMessage({ type: 'geo-board', mode: mode, reqId: id }, '*'); } catch (e) { box.textContent = 'Sign in to see the leaderboard'; }
+  try { parent.postMessage({ type: 'geo-board', mode: 'play', reqId: id }, '*'); } catch (e) { box.textContent = 'Sign in to see the leaderboard'; }
   setTimeout(function () { if (box.textContent === 'Loading...') box.textContent = 'Leaderboard unavailable'; }, 8000);
 }
 function finish() {
   S.phase = 'end';
   var cost = S.countries.map(function (c) { return S.cats.map(function (cat) { return rankOf(c, cat); }); });
   S.opt = optimal(cost);
-  var prev = D.best[S.mode];
+  var prev = bestAll();
   S.newBest = prev == null || S.total < prev;
-  D.best[S.mode] = prev == null ? S.total : Math.min(prev, S.total);
+  D.best.play = D.best.play == null ? S.total : Math.min(D.best.play, S.total);
   persist();
-  try { parent.postMessage({ type: 'geo-score', mode: S.mode, score: S.total }, '*'); } catch (e) {}
-  updateTabs();
+  try { parent.postMessage({ type: 'geo-score', mode: 'play', score: S.total }, '*'); } catch (e) {}
   showEnd();
   window.scrollTo(0, 0);
 }
-/* the head holds the HUD during a round; the end and out-of-plays screens put their title there instead (as guessbuild does).
-   .inplay narrows the head to the info column so Mute music ends where the country box ends */
+/* the head holds the HUD during a round; the end screen puts its title there instead (as guessbuild does).
+   #main.inplay lays the round out as two columns: the head and the info column under it on the left, the stats on the right
+   from the top of the page (level with the head) */
 function setHead(t) {
   $('htitle').hidden = !t; $('htitle').textContent = t || ''; $('hud').hidden = !!t;
   $('htitle').parentNode.classList.toggle('inplay', !t);
+  $('main').classList.toggle('inplay', !t);
 }
 function endTitle() { return S.opt && S.total - S.opt.total === 0 ? 'Perfect round' : S.newBest ? 'New best' : 'Round complete'; }
 /* soft hyphens for the long capitalised words in stat names: Chrome's hyphens:auto skips capitalised words, and the
    phone's narrow pick columns would otherwise break them anywhere ("Undernouri shment") */
-var SHY = { Undernourishment: 'Under\u00adnourish\u00adment', Unemployment: 'Unem\u00adploy\u00adment', Manufacturing: 'Manu\u00adfac\u00adturing',
-  Tuberculosis: 'Tuber\u00adcu\u00adlosis', Government: 'Gov\u00adern\u00adment' };
+var SHY = { Undernourishment: 'Under­nourish­ment', Unemployment: 'Unem­ploy­ment', Manufacturing: 'Manu­fac­turing',
+  Tuberculosis: 'Tuber­cu­losis', Government: 'Gov­ern­ment' };
 function shy(t) { return t.replace(/[A-Z][a-z]{9,}/g, function (w) { return SHY[w] || w; }); }
 function showEnd() {
   var opt = S.opt, diff = S.total - opt.total;
-  $('play').style.display = 'none'; $('locked').classList.remove('on'); $('end').classList.add('on');
-  /* the classic mode is already the chosen mode above; a daily or weekly round names its day and play, and a wild round says so */
-  var em = (S.mode === 'classic' ? '' : modeLabel() + (S.playNo > 1 ? ', play ' + S.playNo : '')) + (S.wild ? (S.mode === 'classic' ? 'Wild round' : ', wild') : '');
-  $('emode').textContent = em; $('emode').hidden = !em;
+  $('play').style.display = 'none'; $('end').classList.add('on');
+  $('emode').textContent = S.wild ? 'Wild round' : ''; $('emode').hidden = !S.wild;
   setHead(endTitle());
   $('eTot').textContent = S.total;
   $('eOpt').textContent = opt.total;
-  $('eBestL').textContent = 'Best ' + S.mode;
-  $('eBest').textContent = D.best[S.mode];
-  $('sBest').textContent = D.best[S.mode];
+  $('eBest').textContent = bestAll();
+  $('sBest').textContent = bestAll();
   $('verdict').textContent = diff === 0 ? 'Every country in its ideal stat' : diff + ' above the best possible total';
   var rows = '';
   S.countries.forEach(function (c, i) {
@@ -2325,49 +2235,34 @@ function showEnd() {
       '<td class="r opt"><div class="big">' + rankOf(c, oc) + '</div><div class="muted">' + shy(oc.name) + '</div></td></tr>';
   });
   $('eRows').innerHTML = rows;
-  geoBoard(S.mode);
+  geoBoard();
   $('sPick').textContent = S.size + '/' + S.size;
   $('sTot').textContent = S.total;
-  endButtons();
-}
-function endButtons() {
-  var li = limitInfo(S.mode);
-  $('again').style.display = li.ok ? '' : 'none';
-  $('elock').textContent = li.ok ? (S.mode === 'classic' ? '' : leftText(S.mode, li)) : 'Next play in ' + dur(li.until - Date.now()) + (li.left ? ', ' + leftText(S.mode, li) : '');
 }
 
 catsEl.addEventListener('click', function (e) { var b = e.target.closest('.cat'); if (b) pick(+b.dataset.j); });
 $('next').addEventListener('click', next);
-/* the planner's back arrow calls this: back to the games list */
+/* the planner's back arrow calls this: back to the planner's list */
 window.toMenu = function () { try { parent.postMessage({ type: 'games-menu' }, '*'); } catch (e) {} };
-$('again').addEventListener('click', again);
-document.querySelectorAll('#modes button').forEach(function (b) { b.addEventListener('click', function () { showMode(b.dataset.m, false); persist(); b.blur(); }); });
+$('again').addEventListener('click', newRound);
 document.querySelectorAll('button').forEach(function (b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); }); });
 catsEl.addEventListener('mousedown', function (e) { e.preventDefault(); });
 document.addEventListener('keydown', function (e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   var k = e.key;
   if (k === 'h' || k === 'H') return; // reserved by host
-  if (/^[1-8]$/.test(k)) { if (S && S.phase === 'pick' && !$('locked').classList.contains('on')) { pick(+k - 1); e.preventDefault(); } return; }
+  if (/^[1-8]$/.test(k)) { if (S && S.phase === 'pick') { pick(+k - 1); e.preventDefault(); } return; }
   if (k === 'Enter' || k === ' ' || k === 'Spacebar') { e.preventDefault(); if (e.target && e.target.blur) e.target.blur(); next(); }
 });
-/* canvas sky background replaced by the moving gallery (#gal) */
-// refresh countdowns
-setInterval(function () {
-  updateTabs();
-  if ($('locked').classList.contains('on')) { if (limitInfo(S.mode).ok) showMode(S.mode, false); else view(); }
-  else if (S && S.phase === 'end') endButtons();
-}, 20000);
 
-window.__geo = { COUNTRIES: COUNTRIES, CATS: CATS, STATS: STATS, POOL_D: POOL_D, POOL_W: POOL_W, POOL_C: POOL_C, drawRound: drawRound, isoWeekKey: isoWeekKey, roundFor: roundFor,
-  FLAGS: FLAGS, flagSVG: flagSVG, optimal: optimal, pick: pick, next: next, limitInfo: limitInfo, data: function () { return D; },
-  newRound: function (mode) { showMode(mode, true); }, setRound: function (r) { rounds[r.mode] = S = r; curMode = r.mode; updateTabs(); view(); }, state: function () { return S; } };
-/* drawBg(); replaced by moving gallery */
-D = window.SX_TEST ? { v: 2, ts: 0, best: {}, plays: {}, mode: 'classic' } : readLocal();
+window.__geo = { COUNTRIES: COUNTRIES, CATS: CATS, STATS: STATS, POOL: POOL, POOL_D: POOL_D, POOL_W: POOL_W, POOL_C: POOL_C, drawRound: drawRound,
+  FLAGS: FLAGS, flagSVG: flagSVG, optimal: optimal, pick: pick, next: next, data: function () { return D; }, bestAll: bestAll,
+  newRound: newRound, setRound: function (r) { S = r; view(); }, state: function () { return S; } };
+D = window.SX_TEST ? { v: 2, ts: 0, best: {}, plays: {}, mode: 'play' } : readLocal();
 GameMusic.init('epic', { game: 'geohunter', button: 'bMusic', key: true, bridge: false, onChange: function (m) { D.music = { muted: m }; persist(); } });
 if (D.music && typeof D.music.muted === 'boolean') GameMusic.setMuted(D.music.muted, true);
 GameMusic.play();
-showMode(D.mode === 'daily' || D.mode === 'weekly' ? D.mode : 'classic', false);
+newRound();
 loadRemote(function (rd) {
   if (!rd || window.SX_TEST) return;
   var best = mergeBest(D.best, rd.best);
@@ -2377,9 +2272,8 @@ loadRemote(function (rd) {
   if (!D.music && lm) D.music = lm;
   if (D.music && typeof D.music.muted === 'boolean') GameMusic.setMuted(D.music.muted, true);
   try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(D)); } catch (e) {}
-  updateTabs();
-  var m = D.mode === 'daily' || D.mode === 'weekly' ? D.mode : 'classic';
-  if (!S.counted && S.phase === 'pick' && S.turn === 0) showMode(m, false); else view();
+  $('sBest').textContent = bestAll() == null ? '0' : bestAll();
+  if (S.phase === 'end') showEnd();
 });
 })();
 </script>
