@@ -15,11 +15,11 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 <button id="back" aria-label="Games" title="Games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <script>
 var GAME='edelweiss',DIR='edelweiss';
-/* Edelweiss by Felix Mariotto (CC0), copied in live/edelweiss */
+/* Edelweiss by Felix Mariotto (CC0), copied in saxon-games-a/edelweiss */
 /* REV: which commit of the arcade repo jsDelivr serves. '@main' follows the branch (cached by jsDelivr for up to 12 h); pin it to '@<commit>' after pushing */
-var REV='@76e8e922513bb853368682a0770619e445482efc';
-/* Edelweiss is served from saxon-live (small repo): saxon-arcade is over jsDelivr's 50 MB limit and new files there can 403 */
-var CDN='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-live'+REV;
+var REV='@4c2785cc689e776163dc85a83e1a4dae3e05bad5';
+/* Edelweiss is served from saxon-games-a (a small repo of its own: saxon-arcade, and saxon-live with all the games in it, went over jsDelivr's 50 MB limit and new commits there can 403) */
+var CDN='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-games-a'+REV;
 /* BOOT: the arcade commit boot.js is read from (pinned on its own, so a boot.js change never recools the game files) */
 var BOOT='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-arcade@41baca4e1c374657246623d86cc0a4ef9a053fcb/boot.js';
 /* testing mode (the planner sets SX_TEST for admins): the game starts from the maxed save below and nothing is saved */

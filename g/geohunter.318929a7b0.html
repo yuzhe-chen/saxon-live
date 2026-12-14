@@ -145,7 +145,20 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   /* Geobowl on the game kit: only the map, the country, the stat rows, the reveal and the results table are its own */
   :root { --ocean: #e6f1ff; --land: #a5ed6e; --grid: #c9e1fb; --dot: #ea2b2b; }
   :root[data-theme="dark"] { --ocean: #1c3150; --land: #3f7a1c; --grid: #24406a; --dot: #ff6b6b; }
+  /* how well you did, one meaning on every screen: win (near the top of all the countries), mid (the upper third), lose
+     (the rest), by tone(); the round's total by how far it is above the ideal (totalTone). The bright one fills (the rank
+     bar); the ink is the same hue deep enough for the big numbers (at least 3:1 on white, the grey rows and the blue picked
+     row: green 3.6, amber 3.2, red 3.8 at the worst), still saturated rather than brown; in dark the bright ones read as
+     they are (6:1 and up, red 4:1 on the blue row). Game-local on purpose: the kit's --green/--red/--gold mean other things */
+  :root { --win: #58cc02; --mid: #ffc800; --lose: #ff4b4b; --win-ink: #379000; --mid-ink: #c07400; --lose-ink: #ea2b2b; }
+  :root[data-theme="dark"] { --win-ink: #58cc02; --mid-ink: #ffc800; --lose-ink: #ff4b4b; }
+  .win { --tone: var(--win); --tone-ink: var(--win-ink); }
+  .mid { --tone: var(--mid); --tone-ink: var(--mid-ink); }
+  .lose { --tone: var(--lose); --tone-ink: var(--lose-ink); }
   body { -webkit-user-select: none; user-select: none; }
+  /* a scroll bar that takes room (Windows) is matched by an equal space on the left (100vw - 100% is its width, 0 where
+     scroll bars float over the page), so the margins stay equal on both sides */
+  html { margin-left: calc(100vw - 100%); }
   #bgc, #gal { display: none; }
   .flag { display: block; flex: none; border-radius: 4px; outline: 2px solid var(--line); outline-offset: -1px; }
 
@@ -177,7 +190,9 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   #reveal.show { animation: rise 0.28s cubic-bezier(.2,.8,.2,1) both; }
   #reveal .label { margin: 0; }
   #rrow { display: flex; align-items: flex-end; gap: var(--s3); margin-top: var(--s2); }
-  #rnum small, .cat .big small, .rk small { font-size: inherit; opacity: .55; margin-right: 1px; }
+  #rnum small, .cat .big small { font-size: inherit; margin-right: 1px; } /* the '#' in the rank's own ink, full strength */
+  #rnum { color: var(--tone-ink, var(--fg)); }
+  #rbar { position: absolute; left: 0; top: 0; height: var(--s2); width: 0; background: var(--tone, var(--line)); border-radius: 0 var(--r-xs) var(--r-xs) 0; transition: width 0.7s cubic-bezier(.2,.8,.2,1); }
   #rnum.pop { animation: pop 0.42s cubic-bezier(.2,1.5,.4,1) both; }
   @keyframes pop { 0% { transform: scale(0.75); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1); } }
   #rof { margin: 0 0 var(--s2); }
@@ -191,7 +206,7 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   /* Mute music: at the right end of the info column's top line (the HUD over the country box). The head is as wide as the
      column under it: the info column in a round, the end column after one; on a phone everything stacks to full width and
      the button keeps the right of its line, even when it wraps */
-  #main > .head:not(.inplay) { max-width: 860px; }
+  #main > .head:not(.inplay) { max-width: 860px; margin-left: auto; margin-right: auto; }
   /* in a round the page is two columns: the head over the info column on the left, and the stats list on the right starting
      level with the head, the top of the page, not with the country box (owner, batch 7: "move the list of items to align
      with the top elements of the page, not the map part") */
@@ -215,10 +230,12 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .cat.used, .cat.lock { cursor: default; }
   .cat.used .n { color: var(--fg2); }
   button.cat.used:hover, button.cat.lock:not(.me):hover { background: var(--soft); }
+  .cat .big { color: var(--tone-ink, var(--fg)); }
   .cat.me .big { animation: pop 0.42s cubic-bezier(.2,1.5,.4,1) both; }
 
   /* ---------- end of a round ---------- */
-  #end { display: none; max-width: 860px; }
+  /* the end column and its title centred in the page, so the outer margins are equal at every width */
+  #end { display: none; max-width: 860px; margin: 0 auto; }
   #end.on { display: flex; flex-direction: column; gap: var(--s5); animation: rise 0.35s cubic-bezier(.2,.8,.2,1) both; }
   #end > .heading { margin-top: var(--s5); }
   /* each country a row of its own, set apart by space instead of lines, the cells filled as items */
@@ -230,9 +247,11 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   th.rr, td.r { text-align: right; }
   td.c .cw { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
   td.c .flag { width: 33px; height: 22px; }
-  td.c span { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  td .muted { display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  td.c span { font-weight: 800; min-width: 0; overflow-wrap: break-word; hyphens: none; } /* long names wrap at a space, never cut off */
+  td .muted { display: -webkit-box; margin-top: 2px; hyphens: none; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   td.opt .big { color: var(--fg2); }
+  /* your pick in the same colours as in the round (tone of its rank); the total by how far it is above the ideal */
+  td.r.me .big, #eTot { color: var(--tone-ink, var(--fg)); }
 
   @media (max-width: 960px) {
     #play { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
@@ -252,7 +271,7 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
     td { padding: var(--s2); }
     td.c .cw { flex-direction: column; align-items: flex-start; gap: var(--s1); } /* the flag over the name, so names break only at spaces */
     td.c .flag { width: 27px; height: 18px; }
-    td.c span { white-space: normal; line-height: 1.25; overflow-wrap: anywhere; }
+    td.c span { line-height: 1.25; overflow-wrap: anywhere; hyphens: manual; } /* the soft hyphens from shy() only where columns are narrow */
     td .muted { display: block; overflow-wrap: anywhere; hyphens: auto; } /* the whole stat name on a phone, never cut off; long words hyphenate */
   }
   @media (max-width: 480px) { #mapw { margin: 0 calc(var(--s4) * -1); } }
@@ -286,6 +305,7 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
         <div id="mapw"><svg id="map" viewBox="0 14 360 138" preserveAspectRatio="xMidYMid meet"></svg></div>
       </div>
       <div id="reveal" class="box idle">
+        <div id="rbar"></div>
         <span class="label" id="rlbl"></span>
         <div id="rrow"><div id="rnum" class="display"></div><span class="label" id="rof"></span></div>
         <div id="rval"></div>
@@ -2090,6 +2110,12 @@ function view() {
 }
 
 function rankOf(c, cat) { return c['r_' + cat.id]; }
+/* how well a rank did among the stat's n countries: win in the top 8%, mid in the top 30%, lose otherwise */
+function tone(rank, n) { var q = (rank - 1) / Math.max(1, n - 1); return q <= 0.08 ? 'win' : q <= 0.3 ? 'mid' : 'lose'; }
+/* how well a round's total did against the ideal (the lowest total possible for those 8 countries and 8 stats): win within
+   25% of it, mid up to double, lose beyond. Bot runs (400 rounds each): always taking the best open stat lands in win
+   about a third of the time, mid half, lose a fifth; random picks land in lose 99 times in 100 */
+function totalTone(total, ideal) { var q = (total - ideal) / Math.max(1, ideal); return q <= 0.25 ? 'win' : q <= 1 ? 'mid' : 'lose'; }
 
 function render(fresh) {
   var c = S.countries[S.turn];
@@ -2110,10 +2136,10 @@ function render(fresh) {
     var u = '';
     if (used) {
       var pc = S.countries[S.byCat[j]];
-      u = '<span class="u">' + flagSVG(pc.code) + '<span class="muted">' + pc.name + '</span></span><span class="big"><small>#</small><span' + (just ? ' class="cnt"' : '') + '>' + rankOf(pc, cat) + '</span></span>';
+      u = '<span class="u">' + flagSVG(pc.code) + '<span class="muted">' + pc.name + '</span></span><span class="big ' + tone(rankOf(pc, cat), cat.n) + '"><small>#</small><span' + (just ? ' class="cnt"' : '') + '>' + rankOf(pc, cat) + '</span></span>';
     }
     h += '<button type="button" class="' + cls + '" data-j="' + j + '"><span class="place">' + (j + 1) + '</span>' +
-      '<span class="nm"><span class="n">' + cat.name + '</span><span class="muted">' + cat.unit + '</span></span>' + u + '</button>';
+      '<span class="nm"><span class="n">' + shy(cat.name) + '</span><span class="muted">' + cat.unit + '</span></span>' + u + '</button>';
   });
   catsEl.innerHTML = h;
   var rv = $('reveal');
@@ -2121,6 +2147,7 @@ function render(fresh) {
   if (S.phase !== 'reveal') {
     rv.classList.remove('show');
     $('rnum').classList.remove('pop');
+    var bar = $('rbar'); bar.style.transition = 'none'; bar.style.width = '0';
   }
 }
 
@@ -2147,8 +2174,10 @@ function showReveal(animate) {
     + (S.sj >= 0 ? '<br>Second best: <b>' + (S.sj === j ? 'your pick' : S.cats[S.sj].name + ' #' + S.sv) + '</b>' : '');
   $('next').querySelector('.lb').textContent = S.turn === S.size - 1 ? 'Results' : 'Next';
   var rv = $('reveal'); rv.classList.remove('idle');
-  var rn = $('rnum');
-  if (!animate) { rn.innerHTML = '<small>#</small>' + rank; return; }
+  var rn = $('rnum'), bar = $('rbar'), tn = tone(rank, cat.n), w = (100 * (1 - (rank - 1) / Math.max(1, cat.n - 1))).toFixed(1) + '%';
+  rv.classList.remove('win', 'mid', 'lose'); rv.classList.add(tn);
+  if (!animate) { rn.innerHTML = '<small>#</small>' + rank; bar.style.transition = 'none'; bar.style.width = w; return; }
+  bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = ''; bar.style.width = w;
   rv.classList.remove('show'); void rv.offsetWidth; rv.classList.add('show');
   rn.classList.remove('pop'); void rn.offsetWidth; rn.classList.add('pop');
   countUp(rank);
@@ -2212,26 +2241,40 @@ function setHead(t) {
   $('main').classList.toggle('inplay', !t);
 }
 function endTitle() { return S.opt && S.total - S.opt.total === 0 ? 'Perfect round' : S.newBest ? 'New best' : 'Round complete'; }
-/* soft hyphens for the long capitalised words in stat names: Chrome's hyphens:auto skips capitalised words, and the
-   phone's narrow pick columns would otherwise break them anywhere ("Undernouri shment") */
-var SHY = { Undernourishment: 'Under­nourish­ment', Unemployment: 'Unem­ploy­ment', Manufacturing: 'Manu­fac­turing',
-  Tuberculosis: 'Tuber­cu­losis', Government: 'Gov­ern­ment' };
-function shy(t) { return t.replace(/[A-Z][a-z]{9,}/g, function (w) { return SHY[w] || w; }); }
+/* soft hyphens in the long words of country and stat names, so the phone's narrow table and pick columns break a long
+   word with a hyphen at a syllable ("Herze-govina") instead of anywhere ("Herzegovi na"). Chrome's hyphens:auto skips
+   capitalised words and needs a dictionary the browser may not have, so the breaks are ours: a break before a consonant
+   that starts a syllable (V-CV, VC-CV, keeping ch/sh/th/ck/ng/qu together), two letters at least between breaks and three
+   at each end; SHY holds the words the rule gets wrong. A soft hyphen shows only where the line actually breaks */
+var SHY = { Undernourishment: 'Under|nourish|ment', Unemployment: 'Unem|ploy|ment', Manufacturing: 'Manu|fac|turing',
+  Tuberculosis: 'Tuber|cu|losis', Government: 'Gov|ern|ment', Philippines: 'Phil|ip|pines', Emirates: 'Emir|ates',
+  Australia: 'Aus|tra|lia', Kazakhstan: 'Ka|zakh|stan', Kyrgyzstan: 'Kyr|gyz|stan', Mozambique: 'Mo|zam|bique',
+  electricity: 'elec|tric|ity', Renewable: 'Re|new|able', Afghanistan: 'Af|ghan|istan' };
+function hyph(w) {
+  if (SHY[w]) return SHY[w].replace(/\|/g, '­');
+  var V = /[aeiouy]/i, out = '', last = 0;
+  for (var i = 3; i <= w.length - 3; i++) {
+    var a = w[i - 1], b = w[i], c = w[i + 1];
+    if (!V.test(b) && V.test(c) && (V.test(a) || !/^(ch|sh|th|ph|wh|ck|gh|ng|wn|rh)$/i.test(a + b)) && i - last >= 2) { out += w.slice(last, i) + '­'; last = i; }
+  }
+  return out + w.slice(last);
+}
+function shy(t) { return String(t).replace(/[A-Za-z]{7,}/g, hyph); }
 function showEnd() {
   var opt = S.opt, diff = S.total - opt.total;
   $('play').style.display = 'none'; $('end').classList.add('on');
   $('emode').textContent = S.wild ? 'Wild round' : ''; $('emode').hidden = !S.wild;
   setHead(endTitle());
-  $('eTot').textContent = S.total;
+  var et = $('eTot'); et.textContent = S.total; et.className = 'big ' + totalTone(S.total, opt.total);
   $('eOpt').textContent = opt.total;
   $('eBest').textContent = bestAll();
   $('sBest').textContent = bestAll();
   $('verdict').textContent = diff === 0 ? 'Every country in its ideal stat' : diff + ' above the best possible total';
   var rows = '';
   S.countries.forEach(function (c, i) {
-    var my = S.cats[S.picks[i]], oc = S.cats[opt.assign[i]], miss = S.picks[i] !== opt.assign[i];
-    rows += '<tr class="' + (miss ? 'miss' : 'hit') + '"><td class="c"><div class="cw">' + flagSVG(c.code) + '<span>' + c.name + '</span></div></td>' +
-      '<td class="r me"><div class="big">' + rankOf(c, my) + '</div><div class="muted">' + shy(my.name) + '</div></td>' +
+    var my = S.cats[S.picks[i]], oc = S.cats[opt.assign[i]];
+    rows += '<tr><td class="c"><div class="cw">' + flagSVG(c.code) + '<span>' + shy(c.name) + '</span></div></td>' +
+      '<td class="r me"><div class="big ' + tone(rankOf(c, my), my.n) + '">' + rankOf(c, my) + '</div><div class="muted">' + shy(my.name) + '</div></td>' +
       '<td class="r opt"><div class="big">' + rankOf(c, oc) + '</div><div class="muted">' + shy(oc.name) + '</div></td></tr>';
   });
   $('eRows').innerHTML = rows;
