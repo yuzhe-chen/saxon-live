@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><!--sx-ob--><style>html,body{overscroll-behavior:none}*{overscroll-behavior-x:none}[data-ob]{overscroll-behavior-y:none!important}</style><script>/* no bounce and no scroll chaining: a box that really overflows stops dead at its ends */(function(){function ob(e){for(var el=e.target;el&&el.nodeType===1;el=el.parentElement){var o=getComputedStyle(el).overflowY;if(o!=="auto"&&o!=="scroll")continue;var on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute("data-ob")){if(on)el.setAttribute("data-ob","");else el.removeAttribute("data-ob");}}}["pointerover","wheel","touchstart"].forEach(function(t){addEventListener(t,ob,{capture:true,passive:true});});})();</script><title>Monkey Mart</title>
+<!doctype html><html><head><meta charset="utf-8"><!--sx-ob--><style>html,body{overscroll-behavior:none}*{overscroll-behavior-x:none}[data-ob]{overscroll-behavior-y:none!important}</style><script>/* no bounce and no scroll chaining: a box that really overflows stops dead at its ends */(function(){function ob(e){for(var el=e.target;el&&el.nodeType===1;el=el.parentElement){var o=getComputedStyle(el).overflowY;if(o!=="auto"&&o!=="scroll")continue;var on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute("data-ob")){if(on)el.setAttribute("data-ob","");else el.removeAttribute("data-ob");}}}["pointerover","wheel","touchstart"].forEach(function(t){addEventListener(t,ob,{capture:true,passive:true});});})();</script><title>Big Tower Tiny Square 2</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -10,13 +10,14 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #err button{font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:11px 20px;cursor:pointer}
 #err button:hover{background:rgba(255,255,255,.2)}
 </style></head><body>
-<iframe id="g" sandbox="allow-scripts allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms allow-downloads allow-orientation-lock allow-presentation" allow="autoplay *; fullscreen *; gamepad *; clipboard-write *" title="Papa's Pancakeria"></iframe>
+<iframe id="g" sandbox="allow-scripts allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms allow-downloads allow-orientation-lock allow-presentation" allow="autoplay *; fullscreen *; gamepad *; clipboard-write *" title="Big Tower Tiny Square 2"></iframe>
 <div id="err"><button id="retry">Retry</button></div>
 <button id="back" aria-label="Games" title="Games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <script>
-var GAME='papaspancakeria',DIR='papaspancakeria';
+var GAME='bigtowertinysquare2',DIR='bigtowertinysquare2';
+/* Big Tower Tiny Square 2 by EvilObjective (EO Interactive), the free Construct 3 web build the maker gives to game portals */
 /* REV: which commit of the arcade repo jsDelivr serves. '@main' follows the branch (cached by jsDelivr for up to 12 h); pin it to '@<commit>' after pushing */
-var REV='@27caba6814ecf2997158931874aaa4993263da09';
+var REV='@6a0c58fcde42575c5c9c28bb3efec26ff41de080';
 var CDN='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-arcade'+REV;
 /* BOOT: the arcade commit boot.js is read from (pinned on its own, so a boot.js change never recools the game files) */
 var BOOT='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-arcade@41baca4e1c374657246623d86cc0a4ef9a053fcb/boot.js';
@@ -34,6 +35,13 @@ stage.n=0;
 function load(){err.style.display='none';stage.n=0;
   Promise.all([get(CDN+'/'+DIR+'/index.html',3).then(stage()),get(BOOT,3).then(stage())]).then(function(a){
     var html=a[0].replace(/<script src="\.\.\/bridge\.js"><\/script>/i,''),js=a[1].replace(/<\/script/gi,'<\\/script');
+    /* the game's own scripts wait for the saved data: boot.js runs <script type="bridge/defer"> only after the restore. Plain and module
+       scripts would run at once, read an empty save, and then save that empty state over the real one (progress never came back) */
+    html=html.replace(/<script\b([^>]*)>/gi,function(m,a){
+      var t=/\btype\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]*))/i.exec(a),ty=t?String(t[2]||t[3]||t[4]||'').toLowerCase():'';
+      if(ty&&ty!=='module'&&ty!=='text/javascript'&&ty!=='application/javascript')return m;
+      a=a.replace(/\btype\s*=\s*("[^"]*"|'[^']*'|[^\s>]*)/i,'');
+      return '<script type="bridge/defer"'+(ty==='module'?' data-type="module"':'')+a+'>';});
     var head='<base href="'+CDN+'/'+DIR+'/"><script>window.__SX='+JSON.stringify({game:GAME,dir:DIR,cdn:CDN})+';</'+'script><script>'+js+'</'+'script>';
     html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+head;}):head+html;
     g.srcdoc=html;

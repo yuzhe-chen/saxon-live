@@ -1,26 +1,31 @@
 <!doctype html>
 <html lang="en">
-<head><script>window.SX_SAFE=1</script><script>/* inside atoll.web.app's tab the planner is a third-party frame, where school Chrome blocks storage, so the
-login would be forgotten every time. atoll keeps it instead: it hands the saved login over in the address's #sxk= part
-(read and removed here before the page runs; it never goes over the network), and every change to the saved login is
-sent back to atoll. When storage is blocked, an in-memory stand-in keeps the page working, and atoll keeps a copy of it:
-the stand-in starts from the values atoll handed web-shell.py's starter page (window.__sxMirror), or asks atoll itself
-when there was no starter page, and every change (except the login) is sent to atoll, a moment later, in one message.
-Messages go only to atoll's origin and are only accepted from atoll's window above this frame. */
-(function(){if(window.top===window)return;var ATOLL='https://atoll.web.app';
+<head><script>window.SX_SAFE=1</script><script>/* inside the tab of atoll.web.app (or atoil.web.app, the same front door under its second name) the planner is
+a third-party frame, where school Chrome blocks storage, so the login would be forgotten every time. The front door keeps
+it instead: it hands the saved login over in the address's #sxk= part (read and removed here before the page runs; it
+never goes over the network), and every change to the saved login is sent back to it. When storage is blocked, an
+in-memory stand-in keeps the page working, and the front door keeps a copy of it: the stand-in starts from the values it
+handed web-shell.py's starter page (window.__sxMirror), or asks it when there was no starter page, and every change
+(except the login) is sent to it, a moment later, in one message. Each front door keeps its own copy (storage belongs
+to one site), so a login saved through atoll is not known on atoil. ATOLLS are the front doors' origins: messages go
+only to the one this frame sits in (location.ancestorOrigins; a browser without it gets each message addressed to both,
+and delivers it only to the one that really is the parent), and are only accepted from that window above this frame. */
+(function(){if(window.top===window)return;var ATOLLS=['https://atoll.web.app','https://atoil.web.app'];
+var ao=location.ancestorOrigins,TO=ao&&ao.length?(ATOLLS.indexOf(ao[0])>=0?[ao[0]]:[]):ATOLLS,
+send=function(d){for(var i=0;i<TO.length;i++){try{parent.postMessage(d,TO[i]);}catch(e){}}};
 var m=/[#&]sxk=([^&]+)/.exec(location.hash),tok='';if(m){try{tok=decodeURIComponent(m[1]);}catch(e){}
 try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
 var ok=true;try{localStorage.setItem('__sxt','1');localStorage.removeItem('__sxt');}catch(e){ok=false;}
-var tell=function(v){try{parent.postMessage({sx:'token',t:v||''},ATOLL);}catch(e){}};
+var tell=function(v){send({sx:'token',t:v||''});};
 if(!ok){var mem={},own=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);},
 mk=function(k){return k!=='sx-token'&&k!=='__sxt'&&k.length<=200;},dirty={},tm=0,
-flush=function(){var kv=dirty,n=0;tm=0;dirty={};for(var k in kv)n++;if(n){try{parent.postMessage({sx:'put',kv:kv},ATOLL);}catch(e){}}},
+flush=function(){var kv=dirty,n=0;tm=0;dirty={};for(var k in kv)n++;if(n)send({sx:'put',kv:kv});},
 note=function(k,v){if(!mk(k))return;dirty[k]=v;if(!tm)tm=setTimeout(flush,800);},
 fill=function(v,all){if(!v||typeof v!=='object')return;for(var k in v){if(own(v,k)&&mk(k)&&typeof v[k]==='string'&&(all||(!own(mem,k)&&!own(dirty,k))))mem[k]=v[k];}};
 fill(window.__sxMirror,true);
 if(window.__sxMirror){try{delete window.__sxMirror;}catch(e){}}
-else{var on=function(e){if(e.origin!==ATOLL||e.source!==parent)return;var d=e.data;if(!d||d.sx!=='store')return;removeEventListener('message',on);fill(d.v,false);};
-addEventListener('message',on);try{parent.postMessage({sx:'hello'},ATOLL);}catch(e){}}
+else{var on=function(e){if(TO.indexOf(e.origin)<0||e.source!==parent)return;var d=e.data;if(!d||d.sx!=='store')return;removeEventListener('message',on);fill(d.v,false);};
+addEventListener('message',on);send({sx:'hello'});}
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();});
 var st={getItem:function(k){k=String(k);return own(mem,k)?mem[k]:null;},
 setItem:function(k,v){k=String(k);v=String(v);mem[k]=v;note(k,v);if(k==='sx-token')tell(v);},
@@ -14037,7 +14042,18 @@ function chKeyed(box,items){
 }
 /* a conversation in the list: its name, the last message and when (unread is a bold name and the word New), then its
    close x at the row's right padding (shown under the pointer, on the open chat and always on touch screens) */
+/* the open chat's row never runs ahead of the chat itself (owner, many times: "SIDEBAR STILL UPDATES BEFORE MAIN CHAT").
+   The list and a conversation's messages come back on different answers (a sync's lists, a ping, a prefetch), so while
+   the open chat on screen has not got a message the list already knows about, its row keeps the newest message the
+   chat shows (its words and time, as the server writes a preview); the moment those messages arrive, the row and the
+   chat change in the same paint */
+function chRowView(c){
+  if(c.id!==CH.cur||CH.pane||state.view!=='chat')return c;
+  const cc=CH.conv[c.id],ms=cc&&cc.msgs&&cc.msgs.filter(x=>!x.fail);if(!ms||!ms.length)return c;
+  const m=ms.reduce((a,x)=>x.time>a.time?x:a,ms[0]);if(!(c.last>m.time))return c;
+  return Object.assign({},c,{last:m.time,preview:(c.group&&m.from&&m.from!=='system'?m.from+': ':'')+String(m.text||'').slice(0,80),unread:false});}
 function chRowHTML(c){
+  c=chRowView(c);
   const on=c.id===CH.cur&&!CH.pane,un=c.unread&&!(on&&state.view==='chat'),t=esc(c.title);
   return `<div class="ch-row item${un?' unread':''}${on?' on':''}"><button type="button" class="ch-ro" data-ch="open" data-id="${esc(c.id)}"${on?' aria-current="true"':''}>
     <span class="grow ch-cv"><span class="name nm">${t}</span><span class="muted pv">${esc(c.preview)}</span></span>
@@ -15412,7 +15428,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"99f3bc3c75","pipworks":"3dcd75fbc8","solitaire":"7c3c83ccbf","geohunter":"318929a7b0","chess":"1156ce7948","gartic":"3066327ce2","guessbuild":"312e4c2526","imposter":"1d0675c73e","poker":"5edc5cc7c3","soundboard":"c6e40817db","capitalist":"ed194cd8c9","tinyfishing":"9d71d207e7","krillion":"cccc44d37b","voteout":"6e2803b1e0","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"ded7417f7e","papasburgeria":"aedcee9463","papaswingeria":"b9b6139c9d","papastacomia":"5f69931ad8","papaspancakeria":"4baa264d88","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"e4df207b67","crashout":"a017bdb3c3","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"d5a203be39","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"17cd0e987c","ngon":"a0f20e09ad","spacestationidle":"e176839f6e","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"fc65d2b7f6","adarkroom":"e38003ea31","funkin":"e52068fe07","noillirk":"6dd44b5ba6","hextris":"66b0d1f107","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"cfb25bb7c0","edelweiss":"4ad7bf509d","wordl":"a3429b175a","rhythmism":"edaa6b33d8","g2048":"11be65e419","jsracer":"d34ee56c93","clumsy":"051f756eca","animalarena":"a7f174e64a","bitplanes":"c73d088b86","chessformer":"04805882f5","diredecks":"51272bb093","drifthunters":"c1bd8ac8cb","duckduckclicker":"f08bba3b13","gobble":"deedb6304a","golforbit":"9c4d50933b","gunspin":"c3d2b3591b","helpnobrake":"e66d77e0bf","leveldevil":"a529b7bca4","motox3m":"d54fe7e0d9","motox3m2":"afd1de7cd7","scritchyscratchy":"1abdd47a95","shadowtrick":"04d453c56b","soccerbros":"777ea84e17","vexx3m":"dae08f642c","webdashers":"1bb132c46b","webecomewhatwebehold":"5627f01554"};
+const GAME_VER={"lander":"99f3bc3c75","pipworks":"3dcd75fbc8","solitaire":"7c3c83ccbf","geohunter":"318929a7b0","chess":"1156ce7948","gartic":"3066327ce2","guessbuild":"312e4c2526","imposter":"1d0675c73e","poker":"5edc5cc7c3","soundboard":"c6e40817db","capitalist":"ed194cd8c9","tinyfishing":"9d71d207e7","krillion":"cccc44d37b","voteout":"6e2803b1e0","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"52ab34e952","papasburgeria":"5099379dc5","papaswingeria":"d6e2f8958e","papastacomia":"ad00c9f629","papaspancakeria":"4effa1a85a","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"e4df207b67","crashout":"a017bdb3c3","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"d5a203be39","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"17cd0e987c","ngon":"a0f20e09ad","spacestationidle":"e176839f6e","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"a2eeac3bc2","adarkroom":"e38003ea31","funkin":"e52068fe07","noillirk":"f5e70b58d6","hextris":"66b0d1f107","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"cfb25bb7c0","edelweiss":"4ad7bf509d","wordl":"a3429b175a","rhythmism":"edaa6b33d8","g2048":"11be65e419","jsracer":"d34ee56c93","clumsy":"051f756eca","animalarena":"a7f174e64a","bitplanes":"c73d088b86","chessformer":"04805882f5","diredecks":"51272bb093","drifthunters":"c1bd8ac8cb","duckduckclicker":"f08bba3b13","gobble":"deedb6304a","golforbit":"9c4d50933b","gunspin":"c3d2b3591b","helpnobrake":"e66d77e0bf","leveldevil":"a529b7bca4","motox3m":"d54fe7e0d9","motox3m2":"afd1de7cd7","scritchyscratchy":"1abdd47a95","shadowtrick":"04d453c56b","soccerbros":"777ea84e17","vexx3m":"dae08f642c","webdashers":"1bb132c46b","webecomewhatwebehold":"5627f01554","tycoon":"51e6652bfd","territorial":"41ef4fe1a2","bigtowertinysquare2":"474bbca34c","brickgame":"85e8b0b707"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -16527,20 +16543,38 @@ const lsJSON=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch
 const lsPut=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
 /* what is happening, in words then the lit dots every background wait uses (working(), DESIGN "Loading"), never typed dots */
 const GM_SAY={wrap:'Opening',frame:'Starting',file1:'Loading',file2:'Loading',asked:'Loading your progress',replied:'Almost ready'};
+/* the bytes this game downloads before it shows (last time's total on this device, or its known size), and whether
+   this frame is an embed that downloads them under the loading screen (gmBytes counts them, gmFilled waits for them) */
+const gmNeed=id=>Math.max(lsJSON('sx-gbytes')[id]||0,GAME_BYTES[id]||0);
+const gmDl=f=>!!(f&&f._gr&&f._gr.mode==='embed'&&gmNeed(f.title)>0);
+/* games measured as a big first download (MB on the network with an empty cache, before the game shows, 2026-12-14):
+   Drift Hunters 141, Tanuki Sunset 55, Friday Night Funkin' 50, FNAE 39, Smash Karts 29, Golf Orbit 26, Gladihoppers 25,
+   Gunspin 24, AdVenture Capitalist 23, Web Dashers 21, OvO 15, Subway Surfers 14, Help No Brake 14, Snow Rider 3D 13,
+   Tunnel Rush 13, House of Hazards 13, Papa's Wingeria 12, Papa's Pancakeria 11 (everything else is under 10). Their
+   loading screen says the first load takes a while (.gm-lnote), so a player waits instead of giving up on a bar that
+   looks stuck; the files are cached after that (jsDelivr sends them as immutable for a year) */
+const LONG_GAMES=new Set(['drifthunters','tanukisunset','funkin','fnae','smashkarts','golforbit','gladihoppers','gunspin',
+  'capitalist','webdashers','ovo','subwaysurfers','helpnobrake','snowrider','tunnelrush','houseofhazards','papaswingeria','papaspancakeria','bigtowertinysquare2']);
 function gmStage(f,k){const st=f&&f._gr;if(!st||st.shown)return;const up=(GM_STAGES[k]||0)>(st.stage||0);st.stage=Math.max(st.stage||0,GM_STAGES[k]||0);
-  if(up&&GM_SAY[k]){const t=document.querySelector('#games .gm-load .gm-lsub');if(t)t.innerHTML=working(GM_SAY[k]);}gmPaint(f);}
+  /* a game still downloading once its save is in says Loading, not Almost ready (it shows when the files are in) */
+  const say=k==='replied'&&gmDl(f)?'Loading':GM_SAY[k];
+  if(up&&say){const t=document.querySelector('#games .gm-load .gm-lsub');if(t)t.innerHTML=working(say);}gmPaint(f);}
 function gmBytes(f,m){const st=f&&f._gr;if(!st)return;
   /* after the game is showing, the counts still keep up with late downloads */
   if(st.shown){if((+m.loaded||0)>(st.bytes||0)||+m.unity>(st.unity||0))st.lastB=Date.now();st.unity=Math.max(st.unity||0,+m.unity||0);st.bytes=Math.max(st.bytes||0,+m.loaded||0);return;}
   const id=f.title,loaded=Math.max(0,+m.loaded||0);
   if(loaded>(st.bytes||0)||+m.unity>(st.unity||0))st.lastB=Date.now();st.unity=Math.max(st.unity||0,+m.unity||0);
-  st.bytes=Math.max(st.bytes||0,loaded);const need=Math.max(lsJSON('sx-gbytes')[id]||0,GAME_BYTES[id]||0);
+  st.bytes=Math.max(st.bytes||0,loaded);const need=gmNeed(id);
   let fr=need?loaded/need:0;if(m.unity>0)fr=Math.max(fr,+m.unity);st.bfrac=Math.max(st.bfrac||0,Math.min(.98,fr));gmPaint(f);gmCheck(f);}
+/* a game that downloads under the loading screen (gmDl): the quick steps fill the first quarter and its bytes fill the
+   rest. Before, the steps alone took the bar to 92% within a second or two and it sat there for the whole download
+   (Snow Rider 3D, 14 MB: 33 s at "Almost ready" on a 3 Mbps line), which players read as not loading */
 function gmPaint(f){const st=f&&f._gr;if(!st||st.shown)return;
-  const floor=st.stage||0,next=Math.min(.98,...Object.values(GM_STAGES).filter(v=>v>floor).concat([.98]));
+  const dl=gmDl(f),floor=dl?Math.min(st.stage||0,GM_STAGES.frame):st.stage||0,
+    next=dl?.98:Math.min(.98,...Object.values(GM_STAGES).filter(v=>v>floor).concat([.98]));
   const took=lsJSON('sx-gload')[f.title]||0,el=Date.now()-(st.t0||Date.now());
   const timed=took?Math.min(next-.02,el/took):floor;
-  const frac=Math.max(floor,timed,st.bfrac||0);
+  const frac=Math.max(floor,timed,dl?GM_STAGES.frame+(.98-GM_STAGES.frame)*(st.bfrac||0):st.bfrac||0);
   if(frac<=(st.frac||0))return;st.frac=frac;
   const bar=document.querySelector('#games .gm-load .gm-bar');if(bar){bar.classList.add('det');bar.style.setProperty('--p',Math.round(frac*100)+'%');}}
 function gmLearn(f){const st=f&&f._gr;if(!st||!st.t0)return;const id=f.title,el=Date.now()-st.t0;clearInterval(st.tick);
@@ -16597,7 +16631,8 @@ function playGame(id,sure){if(SAFE)return;
      (.gm-bar, filled by gmPaint) and what is happening (.gm-lsub, from gmStage) */
   /* Torah Runner opens on its own titles instead of the loading screen (trIntro) */
   g.innerHTML=(NV_INTRO[id]?trIntroHtml(id):`<div class="gm-load"><div class="stack gm-lbox">${thumbImg(id,'photo')}<h1 class="title gm-lname">${esc(gm?gm.name:id)}</h1>`+
-    `<div class="gm-bar"><i></i></div><p class="muted gm-lsub">${working(GM_SAY.wrap)}</p></div></div>`)+`
+    `<div class="gm-bar"><i></i></div><p class="muted gm-lsub">${working(GM_SAY.wrap)}</p>`+
+    (LONG_GAMES.has(id)?'<p class="gm-lnote">This one takes a while to load the first time.</p>':'')+`</div></div>`)+`
     ${gm&&!gm.labels.includes('Embed')?'<button type="button" class="gm-side" data-gm-side aria-label="'+(tlBack?'Tools':'Lounge')+'" title="'+(tlBack?'Tools':'Lounge')+'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>':''}<iframe class="gm-frame" allow="fullscreen; gamepad; autoplay" title="${esc(id)}"></iframe>`;
   if(NV_INTRO[id])trIntro(g,id);
   loadGame(id).then(src=>{const f=g.querySelector('.gm-frame');if(!f)return;

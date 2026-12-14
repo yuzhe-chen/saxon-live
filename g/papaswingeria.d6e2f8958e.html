@@ -33,7 +33,11 @@ function stage(v){return function(x){try{parent.postMessage({type:'game-stage',g
 stage.n=0;
 function load(){err.style.display='none';stage.n=0;
   Promise.all([get(CDN+'/'+DIR+'/index.html',3).then(stage()),get(BOOT,3).then(stage())]).then(function(a){
-    var html=a[0].replace(/<script src="\.\.\/bridge\.js"><\/script>/i,''),js=a[1].replace(/<\/script/gi,'<\\/script');
+    /* the arcade page asks Ruffle for its 'canvas' renderer, which has no BitmapData.draw: Wingeria and Pancakeria then
+       throw on every frame and sit on a dark screen after the intro where no button answers, and sliced buttons show seams.
+       wgpu-webgl draws everything; Ruffle still falls back to webgl and canvas on a device without WebGL2.
+       (Headless test browsers run WebGL in software, where wgpu-webgl stalls: test with --use-angle=metal --enable-gpu) */
+    var html=a[0].replace(/<script src="\.\.\/bridge\.js"><\/script>/i,'').replace(/preferredRenderer:\s*'canvas'/,"preferredRenderer:'wgpu-webgl'"),js=a[1].replace(/<\/script/gi,'<\\/script');
     var head='<base href="'+CDN+'/'+DIR+'/"><script>window.__SX='+JSON.stringify({game:GAME,dir:DIR,cdn:CDN})+';</'+'script><script>'+js+'</'+'script>';
     html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+head;}):head+html;
     g.srcdoc=html;
