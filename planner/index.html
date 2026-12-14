@@ -1737,18 +1737,24 @@ button.ch-who:hover .name{color:var(--accent-fg)}
   --chat-bg-pink:color-mix(in oklab,var(--note-pink) 45%,var(--bg));--chat-bg-purple:color-mix(in oklab,var(--note-purple) 45%,var(--bg))}
 :root[data-theme="dark"]{--chat-bg-blue:color-mix(in oklab,var(--note-blue) 38%,var(--bg));--chat-bg-green:color-mix(in oklab,var(--note-green) 38%,var(--bg));
   --chat-bg-pink:color-mix(in oklab,var(--note-pink) 38%,var(--bg));--chat-bg-purple:color-mix(in oklab,var(--note-purple) 38%,var(--bg))}
-:is(.ch-msw,.ch-bgsw)[data-bg="blue"]{background:var(--chat-bg-blue)}
-:is(.ch-msw,.ch-bgsw)[data-bg="green"]{background:var(--chat-bg-green)}
-:is(.ch-msw,.ch-bgsw)[data-bg="pink"]{background:var(--chat-bg-pink)}
-:is(.ch-msw,.ch-bgsw)[data-bg="purple"]{background:var(--chat-bg-purple)}
-.ch-msw.bg{border-radius:var(--r)}
-.ch-msw.bg>.ch-ms{position:relative;margin:0;padding:0 var(--s4) var(--s4);border-radius:var(--r)}
-.ch-bgpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:var(--r)}
-/* on a background the words outside the bubbles (names, times, days, Seen, typing) get a plain backing of the page's
-   ground, so they read on any photo or colour; the words clear its edge on every side */
-.ch-msw.bg :is(.ch-gh,.ch-day,.ch-sysl,.ch-seen,.ch-typing,.ch-lb){width:fit-content;max-width:100%;padding:var(--s1) var(--s2);border-radius:var(--r-xs);background:var(--bg)}
-.ch-msw.bg :is(.ch-day,.ch-sysl){margin-inline:auto}
-.ch-msw.bg .ch-seen{margin-left:auto}
+:is(.chm,.ch-bgsw)[data-bg="blue"]{background:var(--chat-bg-blue)}
+:is(.chm,.ch-bgsw)[data-bg="green"]{background:var(--chat-bg-green)}
+:is(.chm,.ch-bgsw)[data-bg="pink"]{background:var(--chat-bg-pink)}
+:is(.chm,.ch-bgsw)[data-bg="purple"]{background:var(--chat-bg-purple)}
+/* (owner, 2026-12-13: "background pics for chat show up on the entire clean screen ... not in the rounded box") the
+   colour or photo fills the whole conversation side, edge to edge from the sidebar's line to the window's edges, under
+   the header, the messages and the composer; no rounded box. The photo is the first child, absolute, and everything
+   else sits over it in order */
+.chm.bg>:not(.ch-bgpic){position:relative}
+.ch-bgpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* on a background the words outside the bubbles (names, times, days, Seen, typing) and the header's words (Chats, the
+   name and N people, Info) get a plain backing of the page's ground, so they read on any photo or colour; the words
+   clear its edge on every side */
+.chm.bg :is(.ch-gh,.ch-day,.ch-sysl,.ch-seen,.ch-typing,.ch-lb){width:fit-content;max-width:100%;padding:var(--s1) var(--s2);border-radius:var(--r-xs);background:var(--bg)}
+.chm.bg :is(.ch-day,.ch-sysl){margin-inline:auto}
+.chm.bg .ch-seen{margin-left:auto}
+.chm.bg>.ch-mh>:is(.ch-tx,.ch-infb){background:var(--bg);padding-inline:var(--s3)}
+.chm.bg>.ch-mh>.ch-who{padding:var(--s1) var(--s3);border-radius:var(--r-sm);background:var(--bg)}
 /* Background's choices (both grids, More wallpapers' too): small pictures three to a row, each named under it, the chosen one ringed a gap outside its
    edge (as the avatar picker's); under a downloaded wallpaper, Downloaded and Remove */
 .ch-bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4) var(--s3)}
@@ -14519,14 +14525,17 @@ function chatPaint(){
   else if(on)hd=chHeadHTML(CH.cur,chC(CH.cur));
   /* the header first: its height changes the message list's, and the list keeps its place at the end after that */
   if(mh._h!==hd){mh._h=hd;mh.innerHTML=hd;}
-  if(on){chBgPaint(msw,CH.cur);chConvPaint(p,CH.cur,chC(CH.cur),pre);}
+  /* the background fills the whole conversation side (owner: "the entire clean screen ... not in the rounded box"); off
+     for Friends, Notepad and no chat */
+  chBgPaint(q('.chm'),on?CH.cur:'');
+  if(on)chConvPaint(p,CH.cur,chC(CH.cur),pre);
   const er=q('.ch-merr'),ce=on?chC(CH.cur).err||'':'';er.hidden=!ce;if(er.textContent!==ce)er.textContent=ce;
   chSendOn(q('.ch-comp'));chSendOn(q('.ch-add'));
   chInfoPaint(p);chNgPaint(p);chSsPaint(p);
 }
-/* the open chat's background (09-chat.js): a colour fills the message area; a photo is an img under it, its small copy
+/* the open chat's background (09-chat.js): a colour fills the conversation side (.chm, header to composer); a photo is an img under it, its small copy
    at once and its sharp copy from the device (chWall) as soon as it is there */
-function chBgPaint(w,id){const v=chBgOf(id),k=chBgPhoto(v);
+function chBgPaint(w,id){const v=id?chBgOf(id):'',k=v?chBgPhoto(v):'';
   if((w.dataset.bg||'')!==v)w.dataset.bg=v;w.classList.toggle('bg',!!v);
   let img=w.querySelector(':scope>.ch-bgpic');
   if(!k){if(img)img.remove();return;}
