@@ -10576,8 +10576,8 @@ const TOOLS=[['phys','Table formatter'],['gpa','GPA calculator'],['soundboard','
 /* the game-free build has no Crashout, Departed, Poker or Imposter (they open in the games frame) */
 if(SAFE)['crashout','departed','poker','imposter'].forEach(id=>TOOLS.splice(TOOLS.findIndex(t=>t[0]===id),1));
 var tlBack=false,tlDz=false;
-/* sensitive pictures: Crashout stays hidden until Security turns on Sensitive pictures and then the switch at the
-   bottom of Tools; the sensitive game only needs the button at the bottom of the Games menu */
+/* sensitive pictures: Crashout stays hidden until Security turns on Sensitive pictures and Sensitive games and tools;
+   the sensitive game only needs Sensitive games and tools (one switch in Security sets sensGames and sensTools) */
 const SENS_TOOLS=['crashout'],SENS_GAMES=['fnae'];
 function sensOn(){return !SAFE&&!!(state.settings&&state.settings.sensPics);}
 function sensHidden(id){const s=state.settings||{};if(SAFE&&(SENS_TOOLS.includes(id)||SENS_GAMES.includes(id)))return true;
@@ -10591,7 +10591,6 @@ function openTools(){
     `<span class="name">${esc(n)}</span></button>`;
   g.innerHTML=`<div class="main gm-pick tl-pick"><div class="head"><h1 class="title">tools</h1></div>
     <div class="grid gm-row5">${TOOLS.filter(([id])=>!sensHidden(id)).map(tile).join('')}</div>
-    ${sensOn()?`<div class="section row"><button type="button" class="btn" data-tl-sens>${state.settings.sensTools?'Hide sensitive tools':'Show sensitive tools'}</button></div>`:''}
     ${placeBandHTML('tools')}</div>`;
   g.hidden=false;
   tipMaybe('tools');
@@ -12081,7 +12080,8 @@ function secPaint(r,note){
     <section class="stack"><h3 class="name">Logging in</h3><div class="list sec-rows">
       ${row('Picture password',`${r.pic?(r.picLocked?'On, but locked after 6 wrong tries. Logging in with your password unlocks it.':'On.'):'Off.'} 3 of 12 pictures, in order, that let you reset your password if you forget it.`,r.pic?alt('picset','Change')+alt('picoff','Turn off'):alt('picset','Set picture password'))}
       ${row('Two-step login','Asks for your picture password every time you log in.'+(r.pic?'':' Set a picture password first.'),sw('Two-step login','tfa-sw',r.tfa,!r.pic))}
-      ${SAFE?'':row('Sensitive pictures','',sw('Sensitive pictures','sens-sw',state.settings&&state.settings.sensPics,false))}</div></section>
+      ${SAFE?'':row('Sensitive pictures','',sw('Sensitive pictures','sens-sw',state.settings&&state.settings.sensPics,false))}
+      ${SAFE?'':row('Sensitive games and tools',(state.settings&&state.settings.sensPics)?'':'Crashout also needs Sensitive pictures.',sw('Sensitive games and tools','sens-gt-sw',!!(state.settings&&(state.settings.sensGames||state.settings.sensTools)),false))}</div></section>
     <section class="stack"><h3 class="name">Security notices</h3>${r.notices.length?`<div class="list sec-notes">${r.notices.map(([t,m])=>`<div class="item"><span class="muted">${esc(secDate(t))}</span><span class="grow">${esc(m)}</span></div>`).join('')}</div>`:'<p class="muted sx-none">No security notices yet.</p>'}</section></div>`,true);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act-sec]');if(!b)return;e.preventDefault();e.stopPropagation();
@@ -12271,14 +12271,13 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('change',e=>{
   if(!state.user)return;
-  if(e.target.classList&&e.target.classList.contains('sens-sw')){state.settings.sensPics=e.target.checked;saveSettings();try{if(state.view==='home')render();}catch(_){}}
+  if(e.target.classList&&e.target.classList.contains('sens-sw')){state.settings.sensPics=e.target.checked;saveSettings();try{if(state.view==='home')render();}catch(_){}
+    /* the games-and-tools row's note says whether Crashout still needs this switch: update just that note */
+    const n=document.querySelector('.sens-gt-sw'),g=n&&n.closest('.item')&&n.closest('.item').querySelector('.grow');
+    if(g){let d=g.querySelector('.muted');if(e.target.checked){if(d)d.remove();}else if(!d){d=document.createElement('div');d.className='muted';d.textContent='Crashout also needs Sensitive pictures.';g.appendChild(d);}}}
+  /* sensitive games and tools: one switch in Security (moved from the buttons under Tools and the lounge, owner 2026-12-14) */
+  if(e.target.classList&&e.target.classList.contains('sens-gt-sw')){state.settings.sensGames=state.settings.sensTools=e.target.checked;saveSettings();}
 });
-document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#games [data-tl-sens]')||!state.user)return;
-  state.settings.sensTools=!state.settings.sensTools;saveSettings();const p=document.querySelector('#games .gm-pick'),y=p?p.scrollTop:0;
-  openTools();const q=document.querySelector('#games .gm-pick');if(q)q.scrollTop=y;});
-document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#games [data-gm-sens]')||!state.user)return;
-  state.settings.sensGames=!state.settings.sensGames;saveSettings();const p=document.querySelector('#games .gm-pick'),y=p?p.scrollTop:0;
-  gmRenderPick();const q=document.querySelector('#games .gm-pick');if(q)q.scrollTop=y;});
 const MEME_BASE='https:'+SLASH2+'cdn.jsdelivr.net/gh/yuzhe-chen/saxon-arcade@main/memes/';
 let memeT=0,memeGot=null,memeMiss=0;
 /* the meme day is Eastern time (the server switches memes at midnight there); a page left open picks up the new one then */
@@ -15428,7 +15427,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"99f3bc3c75","pipworks":"3dcd75fbc8","solitaire":"7c3c83ccbf","geohunter":"318929a7b0","chess":"1156ce7948","gartic":"3066327ce2","guessbuild":"312e4c2526","imposter":"1d0675c73e","poker":"5edc5cc7c3","soundboard":"c6e40817db","capitalist":"ed194cd8c9","tinyfishing":"9d71d207e7","krillion":"cccc44d37b","voteout":"6e2803b1e0","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"52ab34e952","papasburgeria":"5099379dc5","papaswingeria":"d6e2f8958e","papastacomia":"ad00c9f629","papaspancakeria":"4effa1a85a","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"e4df207b67","crashout":"a017bdb3c3","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"d5a203be39","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"17cd0e987c","ngon":"a0f20e09ad","spacestationidle":"e176839f6e","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"a2eeac3bc2","adarkroom":"e38003ea31","funkin":"e52068fe07","noillirk":"f5e70b58d6","hextris":"66b0d1f107","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"cfb25bb7c0","edelweiss":"4ad7bf509d","wordl":"a3429b175a","rhythmism":"edaa6b33d8","g2048":"11be65e419","jsracer":"d34ee56c93","clumsy":"051f756eca","animalarena":"a7f174e64a","bitplanes":"c73d088b86","chessformer":"04805882f5","diredecks":"51272bb093","drifthunters":"c1bd8ac8cb","duckduckclicker":"f08bba3b13","gobble":"deedb6304a","golforbit":"9c4d50933b","gunspin":"c3d2b3591b","helpnobrake":"e66d77e0bf","leveldevil":"a529b7bca4","motox3m":"d54fe7e0d9","motox3m2":"afd1de7cd7","scritchyscratchy":"1abdd47a95","shadowtrick":"04d453c56b","soccerbros":"777ea84e17","vexx3m":"dae08f642c","webdashers":"1bb132c46b","webecomewhatwebehold":"5627f01554","tycoon":"51e6652bfd","territorial":"41ef4fe1a2","bigtowertinysquare2":"474bbca34c","brickgame":"85e8b0b707"};
+const GAME_VER={"lander":"99f3bc3c75","pipworks":"3dcd75fbc8","solitaire":"7c3c83ccbf","geohunter":"318929a7b0","chess":"1156ce7948","gartic":"3066327ce2","guessbuild":"312e4c2526","imposter":"1d0675c73e","poker":"5edc5cc7c3","soundboard":"c6e40817db","capitalist":"17bcbe3ef8","tinyfishing":"9d71d207e7","krillion":"cccc44d37b","voteout":"6e2803b1e0","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"52ab34e952","papasburgeria":"5099379dc5","papaswingeria":"d6e2f8958e","papastacomia":"ad00c9f629","papaspancakeria":"4effa1a85a","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"e4df207b67","crashout":"a017bdb3c3","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"d5a203be39","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"17cd0e987c","ngon":"a0f20e09ad","spacestationidle":"e176839f6e","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"a2eeac3bc2","adarkroom":"e38003ea31","funkin":"e52068fe07","noillirk":"f5e70b58d6","hextris":"66b0d1f107","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"cfb25bb7c0","edelweiss":"4ad7bf509d","wordl":"a3429b175a","rhythmism":"edaa6b33d8","g2048":"11be65e419","jsracer":"d34ee56c93","clumsy":"051f756eca","animalarena":"a7f174e64a","bitplanes":"c73d088b86","chessformer":"04805882f5","diredecks":"51272bb093","drifthunters":"c1bd8ac8cb","duckduckclicker":"f08bba3b13","gobble":"deedb6304a","golforbit":"9c4d50933b","gunspin":"c3d2b3591b","helpnobrake":"e66d77e0bf","leveldevil":"a529b7bca4","motox3m":"d54fe7e0d9","motox3m2":"afd1de7cd7","scritchyscratchy":"1abdd47a95","shadowtrick":"04d453c56b","soccerbros":"777ea84e17","vexx3m":"dae08f642c","webdashers":"1bb132c46b","webecomewhatwebehold":"5627f01554","tycoon":"51e6652bfd","territorial":"41ef4fe1a2","bigtowertinysquare2":"474bbca34c","brickgame":"85e8b0b707","wordbomb":"9b7d31884b"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -16315,7 +16314,6 @@ function gmRenderPick(){
   pick.innerHTML=`<div class="head"><h1 class="title">lounge</h1><div class="row">${gmFilterDrop()}<button type="button" class="btn" data-gm-sugg>Suggest a title</button></div></div>
     <div class="stack">${list.some(gameLocked)?gmLockPanel():''}<input type="text" id="gm-q" readonly data-noauto class="field gm-q" placeholder="Search the lounge" aria-label="Search the lounge" autocomplete="off" spellcheck="false" value="${esc(gmQ)}"></div>
     ${gmFeatTiles(list)}<section class="section stack gm-sec" data-sec="all"><h2 class="heading">${esc((gmFilter()?labelWord(gmFilter()):'everything').toLowerCase())}</h2><div class="grid gm-row5 gm-grid">${list.map(x=>gmTile(x)).join('')}</div></section>
-    ${SENS_GAMES.length?`<div class="section"><button class="btn" data-gm-sens>${state.settings.sensGames?'Hide sensitive titles':'Show sensitive titles'}</button></div>`:''}
     ${placeBandHTML('games')}`;
   gmFilterQ();
 }

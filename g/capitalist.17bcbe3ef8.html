@@ -9,10 +9,29 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #err{position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center}
 #err button{font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:11px 20px;cursor:pointer}
 #err button:hover{background:rgba(255,255,255,.2)}
-</style></head><body>
+/* the one-time note for players who had Tycoon Simulator progress: the game kit's tokens (tools/cards/game-kit.css),
+   its popup (.scrim + .popup) and primary button, light or dark as the planner */
+#tn{--accent:#4b9af3;--accent-hover:#3c81db;--accent-fg:#4b9af3;--on-accent:#ffffff;--bg:#ffffff;--fg:#4a4b4c;
+  --text:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;--t-body:17px;--s4:16px;--s5:24px;--s6:32px;--r-sm:12px;--r:16px;--control:48px;
+  position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:var(--s5);box-sizing:border-box;
+  background:color-mix(in srgb,var(--fg) 40%,transparent);font:600 var(--t-body)/1.5 var(--text);color:var(--fg);-webkit-font-smoothing:antialiased}
+#tn[data-theme="dark"]{--accent-fg:#8fc2fd;--bg:#131e25;--fg:#eef4f8}
+#tn[hidden]{display:none}
+#tn>div{width:min(480px,100%);max-height:calc(100% - 2 * var(--s5));overflow:hidden auto;box-sizing:border-box;padding:var(--s6);border-radius:var(--r);background:var(--bg)}
+#tn p{margin:0 0 var(--s5);overflow-wrap:break-word}
+#tn .row{display:flex;justify-content:flex-end}
+#tn button{min-height:var(--control);padding:0 var(--s5);border:2px solid var(--accent);border-radius:var(--r-sm);background:var(--accent);color:var(--on-accent);font:600 var(--t-body)/1 var(--text);cursor:pointer}
+#tn button:hover{border-color:var(--accent-hover);background:var(--accent-hover)}
+#tn button:focus{outline:none}
+#tn button:focus-visible{outline:2px solid var(--accent-fg);outline-offset:2px}
+@media (max-width:480px){#tn>div{padding:var(--s5)}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600&display=swap" rel="stylesheet"></head><body>
 <iframe id="g" sandbox="allow-scripts allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms allow-downloads allow-orientation-lock allow-presentation" allow="autoplay *; fullscreen *; gamepad *; clipboard-write *" title="AdVenture Capitalist"></iframe>
 <div id="err"><button id="retry">Retry</button></div>
 <button id="back" aria-label="Games" title="Games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div id="tn" role="dialog" aria-modal="true" aria-labelledby="tn-t" hidden><div><p id="tn-t">Your Tycoon Simulator progress is in Tycoon Simulator in the lounge. This is AdVenture Capitalist, a separate game.</p><div class="row"><button id="tn-ok" type="button">OK</button></div></div></div>
 <script>
 var GAME='capitalist',DIR='capitalist';
 /* REV: which commit of the arcade repo jsDelivr serves. '@main' follows the branch (cached by jsDelivr for up to 12 h); pin it to '@<commit>' after pushing */
@@ -23,12 +42,13 @@ var BOOT='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-arcade@b6c397bc6e0b
 /* testing mode (the planner sets SX_TEST for admins): the game starts from the maxed save below and nothing is saved */
 var TEST=window.SX_TEST===true;
 /* AdVenture Capitalist (the real game, arcade/capitalist: Hyper Hippo's Unity WebGL build, engine 5.1.3) replaced our own
-   Tycoon Simulator (games/capitalist.v-own.html) under the same id. A player whose planner save is still Tycoon Simulator's
-   ({v:1,cash,life,run,angels,spent,own,mgr,cu,...}) gets it carried over once: the game keeps its state as the PlayerPrefs
-   string GameStateData_Earth ('.' + base64 of LZF-compressed JSON) in the file /idbfs/PlayerPrefs of IndexedDB '/idbfs',
-   so that file is written into the first snapshot. Carried: cash, businesses owned, managers, cash and angel upgrades (matched
-   by name: 445 of 475 cash and 187 of 191 angel upgrades exist in this build), angels and lifetime earnings, mute.
-   Not carried: progress bars and the few upgrades the 2015 build doesn't have. The first save the game sends replaces the old one. */
+   Tycoon Simulator (games/capitalist.v-own.html) under the same id in 3.0, and from then until 2026-12-14 this wrapper
+   turned a planner save still in Tycoon Simulator's format ({v:1,cash,life,run,angels,spent,own,mgr,cu,...}) into an
+   AdVenture Capitalist save (games/capitalist.v-pretycoon.html). Tycoon Simulator is its own game again (tycoon), so it no
+   longer does: a Tycoon save found here starts AdVenture Capitalist fresh and is copied to tycoon first when the account
+   has no tycoon save (AdVenture Capitalist's first save replaces it here). carry() below now only builds testing mode's save:
+   the game keeps its state as the PlayerPrefs string GameStateData_Earth ('.' + base64 of LZF-compressed JSON) in the file
+   /idbfs/PlayerPrefs of IndexedDB '/idbfs', so that file is written into the snapshot. */
 function md5hex(bytes){
   var K=[],S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21],i;
   for(i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
@@ -80,7 +100,7 @@ function carry(o){
   var db={schema:{version:21,stores:[{name:'FILE_DATA',keyPath:null,autoIncrement:false,indexes:[{name:'timestamp',keyPath:'timestamp',unique:false,multiEntry:false}]}]},
     data:{FILE_DATA:[['/idbfs/PlayerPrefs',file]]}};
   return 'j:'+JSON.stringify({v:1,ls:{},idb:{'/idbfs':db}});}
-/* testing mode starts from a maxed save written the same way */
+/* testing mode starts from a maxed save written the way Tycoon saves used to be carried over */
 function preset(){return carry({v:1,cash:1e40,life:1e40,run:1e40,angels:1e12,spent:0,own:[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000],mgr:'ff3',cu:'fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'});}
 var g=document.getElementById('g'),err=document.getElementById('err');
 /* github.io is blocked at school, so the game page is read from jsDelivr as text and written into a sandboxed frame.
@@ -122,14 +142,38 @@ window.addEventListener('message',function(e){
       try{parent.postMessage({type:'games-close'},'*');}catch(_){}
     }else if(m.type==='arcade-save'&&!TEST&&typeof m.data==='string'){
       /* the planner stores JSON objects only: the bridge's (compressed) save goes inside one */
-      var w=JSON.stringify({arc:m.data});
-      if(w.length<=150000)try{parent.postMessage({type:'game-save',game:GAME,data:w},'*');}catch(_){}
+      lastArc=m.data;sendSave();
     }else if(m.type==='arcade-flushed'&&flush[m.reqId]){flush[m.reqId]();}
   }else if(e.source===parent&&m.type==='game-load-res'&&pend[m.reqId]){
     var r=pend[m.reqId];delete pend[m.reqId];
-    var d=typeof m.data==='string'?m.data:'';
-    try{var o=d?JSON.parse(d):null;if(o&&typeof o.arc==='string')d=o.arc;else if(o&&typeof o==='object')d=carry(o);}catch(_){d='';}
+    var d=typeof m.data==='string'?m.data:'',o=null;
+    try{o=d?JSON.parse(d):null;}catch(_){o=null;}
+    /* only AdVenture Capitalist's own save ({arc}) is loaded; anything else (an old Tycoon save) starts the game fresh */
+    if(o&&typeof o.arc==='string'){d=o.arc;lastArc=d;if(o.tn)noted=true;}else d='';
     toGame({type:'arcade-load-res',reqId:r,data:d});
+    if(!noted&&!tyReq)askTycoon(isTy(o)?m.data:'');
+  }else if(e.source===parent&&m.type==='game-load-res'&&tyReq&&m.reqId===tyReq){
+    tyHere(typeof m.data==='string'?m.data:'');
   }
 });
+/* Tycoon Simulator is its own game again (tycoon). A player whose account had Tycoon progress (the tycoon save has
+   lifetime earnings, or the save here is still Tycoon's) is told once where it went. Shown is remembered in this game's
+   own save (tn:1 beside arc), so it holds on every device; testing mode never shows it */
+var lastArc='',noted=false,tyReq='',tyOld='';
+function isTy(o){return !!(o&&typeof o==='object'&&o.v===1&&Array.isArray(o.own));}
+function sendSave(){if(TEST||!lastArc)return;
+  var o={arc:lastArc};if(noted)o.tn=1;var w=JSON.stringify(o);
+  if(w.length<=150000)try{parent.postMessage({type:'game-save',game:GAME,data:w},'*');}catch(_){}}
+function askTycoon(old){if(TEST)return;tyOld=old;tyReq='t'+(++n);
+  try{parent.postMessage({type:'game-load',game:'tycoon',reqId:tyReq},'*');}catch(_){}}
+function tyHere(s){var t=null;try{t=s?JSON.parse(s):null;}catch(_){t=null;}
+  /* the old Tycoon save still here goes to tycoon before AdVenture Capitalist's first save replaces it (only when the
+     account has no Tycoon save of its own: an existing one is never overwritten from here) */
+  if(tyOld&&!isTy(t))try{parent.postMessage({type:'game-save',game:'tycoon',data:tyOld},'*');}catch(_){}
+  if(tyOld||(isTy(t)&&+t.life>0))showNote();}
+var tn=document.getElementById('tn');
+function tnTheme(){var th=null;try{th=parent.document.documentElement.getAttribute('data-theme');}catch(_){}
+  var dk=th?th==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);tn.setAttribute('data-theme',dk?'dark':'light');}
+function showNote(){if(noted)return;tnTheme();tn.hidden=false;}
+document.getElementById('tn-ok').onclick=function(){noted=true;tn.hidden=true;sendSave();try{g.focus();}catch(_){}};
 </script></body></html>
