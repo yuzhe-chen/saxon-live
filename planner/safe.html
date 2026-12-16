@@ -722,7 +722,10 @@ html.sx-hold body>:not(#sxenter){visibility:hidden}
    title (Home: on its address line); the title row keeps its height and its buttons their place */
 .upd{font:700 var(--t-small)/1.4 var(--text);color:var(--fg2);white-space:nowrap}
 .head>:is(.title,.heading):has(+.upd){flex:0 1 auto;margin-right:0}
-.head>.upd{margin-right:auto}
+.head>.upd{margin-right:auto;position:relative;top:calc(var(--t-title) * .181 - 3.7px)}
+/* centring audit (owner, 2026-12-15: "properly center EVERYTHING... like the updating texts"): centred on the title's line
+   box, the label sat above the middle of the title's lowercase letters (5px at the 48px title, 2px at 32px), so it drops
+   by that much: measured on the ink (x-height middles), linear in --t-title. Checked by sideways-check --ink (kind c) */
 
 /* log out's bars (0.32 to 0.56 s each) and the login page's color fading in behind them; the dvd screensaver's cover */
 #sxdvd,#sxwipe{position:fixed;inset:0;z-index:1700;pointer-events:none;overflow:hidden}
@@ -1277,7 +1280,7 @@ html.hm-dragging .wrap{overflow-anchor:none}
 .wcol .task:not(:hover):not(:focus-within) .del,.ccard .task:not(:hover):not(:focus-within) .del,.ccard .task>.dot{display:none}
 .cal-next{margin-top:var(--s5);text-align:center}
 /* the month up to 1000px wide (phones, tablets) is a list of days (monthListHTML): the date in its round space, then the day */
-.mrow{align-items:flex-start;gap:var(--s3);padding:var(--s3) var(--s4)}
+.mrow{align-items:baseline;gap:var(--s3);padding:var(--s3) var(--s4)}
 .mrow .grow{gap:var(--s2)}
 .mrow .grow>.row{min-height:var(--s6)}
 
@@ -1413,6 +1416,10 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 .del{opacity:0}
 :is(.item,.task,.note,.evrow):hover .del,.del:focus-visible{opacity:1}
 @media (hover:none){.del{opacity:1}}
+/* centring audit (owner, 2026-12-15: "properly center EVERYTHING"): a label beside text of another size or font sits on
+   that text's baseline, not on its line box's middle (the display font's box is not centred on its letters): a class's
+   name and its period, a date and its Gold/Green day */
+.ccard .chd,.mhd,.whd>.row{align-items:baseline}
 /* ---------- area: classes setup, tools, GPA and clock ---------- */
 /* Only what site.css cannot do: grid columns, overlays, states, the timer face, the table preview. */
 
@@ -1902,6 +1909,8 @@ button.ch-who:hover .name{color:var(--accent-fg)}
   .ch-panel{left:var(--gut);right:var(--gut);width:auto}
 }
 
+/* a group message's name and its time share a baseline (centring audit, 2026-12-15) */
+.ch-gh{align-items:baseline}
 /* ---------- area: games ---------- */
 /* Behaviour only: #games itself is placed by site.css; the picker scrolls as .main inside it. Tiles are site.css .tile,
    with square pictures (every thumbnail is square), in the lounge, on Tools, on Home and on the loading screen */
@@ -1985,9 +1994,9 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 .side-lay>.side-hd{grid-area:h;margin-bottom:0}
 .side-main{grid-area:m;min-width:0}
 /* a field that shares a row with its button stretches; the button keeps the field's height (both --control) */
-:is(.sx-redeem,.rl-add,.rl-sys-to)>.field{flex:1;width:auto;min-width:0}
+:is(.sx-redeem,.rl-add,.rl-sys-to,.ap-dn)>.field{flex:1;width:auto;min-width:0}
 /* a status line takes no room until it has something to say */
-:is(.sx-redeem-msg,#roles .rl-msg,#roles .rl-sys-msg,#sugg .sg-msg):empty{display:none}
+:is(.sx-redeem-msg,#roles .rl-msg,#roles .rl-sys-msg,#sugg .sg-msg,#pwx .ap-dn-msg):empty{display:none}
 
 /* absence: the classes are boxes side by side across the page, the days you were away sit side by side too; the reason
    and the ask box span the page like Settings' rows (round 6: flush both sides) */
@@ -2241,6 +2250,9 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
   .rc-col:nth-child(n+4){display:none}
   .rc-ctrack img{width:96px;height:96px}
 }
+/* the dashboard's legend: a count and its share on one baseline, the colour dot centred (centring audit, 2026-12-15) */
+.db-lg span{align-items:baseline}
+.db-lg span>i{align-self:center}
 </style>
 <script>
 /* realtime.js: Saxon Planner's push layer, no dependencies, no external scripts.
@@ -2757,7 +2769,7 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 <p>Settings, in Menu at the top right, is a page with a sidebar of categories (the button beside its title hides or shows them):</p>
 <ul>
 <li><b>Classes</b>: <b>Extended view</b> shows dates and details on tasks (this computer remembers it). <b>Full course names</b> shows full names everywhere instead of short ones (AP Calc BC, AP US History). <span class="g-chat"><b>Friends can see my classes</b> lets your friends see your class list and periods from Chat.</span> <b>Classes and colors</b>, Edit opens Your Classes. <b>Schoology calendar</b> holds your iCal link. </li>
-<li><b>Appearance</b>: <b>Hide pages</b> takes any page out of the top bar, the menu and Home. <b>Edit home</b> opens Home's editor. <b>Footer</b> shows the links at the bottom of each page. <b>Show my name in the Thanks list</b> adds your username to the <a href="#g-thanks" data-docs-go="g-thanks">Thanks</a> list at the end of this guide (off until you turn it on). <b>Avatar</b> picks the face next to your name in Chat, from 15 faces (until you pick, you have one chosen for your username).</li>
+<li><b>Appearance</b>: <b>Display name</b> is the name people see in Chat instead of your username (up to 24 letters, numbers and spaces; you still log in with your username, and lists of people show your username beside it). <b>Avatar</b> picks the face next to your name in Chat, from 15 faces (until you pick, you have one chosen for your username). <b>Hide pages</b> takes any page out of the top bar, the menu and Home. <b>Edit home</b> opens Home's editor. <b>Footer</b> shows the links at the bottom of each page. <b>Show my name in the Thanks list</b> adds your username to the <a href="#g-thanks" data-docs-go="g-thanks">Thanks</a> list at the end of this guide (off until you turn it on).</li>
 <li><b>Security</b>: a <b>To do</b> list (Add your Schoology link, Set a picture password, Turn on two-step login), then <b>Change password</b> (the old one keeps working for 3 days), <b>Picture password</b> (3 of 12 pictures, in order, that let you reset a forgotten password; 6 wrong tries lock it until you log in with your password), <b>Two-step login</b> (asks for your pictures at every login; needs a picture password first), <b>Sensitive pictures</b>, and <b>Security notices</b>, a list of recent changes to your account.</li>
 </ul>
 <p>Dark mode, in the same menu, switches between light and dark themes. The planner is light until you choose dark, whatever your device uses.</p>
@@ -3025,7 +3037,7 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 <h3 class="name">Who can see your information</h3>
 <ol>
 <li><b>Only you</b> can see your planner data, settings, Schoology link and security settings, except as described below.</li>
-<li><b>Your friends</b> can see your username, your avatar and the conversations you share with them. If you turn on Friends can see my classes, they can also see your class list and periods.</li>
+<li><b>Your friends</b> can see your username, your display name, your avatar and the conversations you share with them. If you turn on Friends can see my classes, they can also see your class list and periods.</li>
 <li><b>Class chats:</b> while Friends can see my classes and Class chats are both on, you join a group chat for each class and period you list, together with the other users at your school who share their classes and list the same class and period. Its other members, who need not be your friends, can see that you are in it and read what is sent there.</li>
 <li><b>Everyone in a conversation</b> can see its messages, reactions and study sessions, who has seen the latest message, and when someone is typing.</li>
 <li><b>Public resources</b> are seen by Moderators while they await approval and, once approved, by every signed-in user, together with your username as the author. Private resources are seen only by you and the contributors you add.</li>
@@ -12151,6 +12163,12 @@ const avPic=(n,v)=>`<span class="ch-av ch-pic avp${avIdx(v,n)}" aria-hidden="tru
   const go=()=>{if(on)return;on=true;mo.disconnect();AVATAR_PIC.forEach((ks,i)=>ks.forEach((k,j)=>asSrc(k).then(u=>{if(u){got[i][j]=u;paint();}})));};
   const mo=new MutationObserver(()=>{if(need())go();});mo.observe(document.documentElement,{childList:true,subtree:true});if(need())go();})();
 let chAvs={};
+/* display names (2026-12-15): the name others see in chat, set in Settings, Appearance. chDns comes with every chat check
+   (account -> display name, like chAvs); without one, the username shows. Lists of people (friends, requests, members,
+   pickers) show the username beside a display name, so no one can pass for someone else. */
+let chDns={};
+const dname=n=>{if(!n)return n||'';let v=chDns[n];if(v===undefined&&state.user&&n===state.user.name)v=state.user.dn||'';return v||n;};
+const chWho=n=>{const d=dname(n);return esc(d)+(d!==n?` <span class="muted">${esc(n)}</span>`:'');};
 const AP_PAGES=[['courses','Courses'],['calendar','Calendar'],['advisory','To-do'],['assignments','Assignments'],['resources','Resources'],['tools','Tools'],
   ['tasks','Tasks'],['chat','Chat'],['absence','Absence'],['news','News'],['games','Lounge'],['guide','Guide']];
 const hiddenPages=()=>{const h=new Set((state.settings&&state.settings.hidePages)||[]);if(state.settings&&state.settings.hideChat)h.add('chat');if(SAFE||state.settings&&state.settings.hideGames)h.add('games');return h;};
@@ -12167,17 +12185,48 @@ function apOpen(note){
   pwx={mode:'appear',seq:[]};
   const h=hiddenPages(),own=!!state.user.owner;
   const pages=AP_PAGES.filter(([k])=>k!=='tasks'||(own&&document.querySelector('[data-v="tasks"]')));
+  const dn=state.user.dn===undefined?(chDns[state.user.name]||''):state.user.dn||'';
+  /* display name first, then the avatar, then the pages (owner, 2026-12-15: "move avatar above hide pages stuff") */
   pwxShow('Appearance',`<div class="stack sec">
+    <section class="stack"><h3 class="name">Display name</h3>
+      <div class="row ap-dn"><input type="text" class="field" id="ap-dn" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${esc(state.user.name)}" aria-label="Display name" value="${esc(dn)}"><button type="button" class="btn" data-ap-dn disabled>Save</button></div>
+      <p class="error ap-dn-msg" role="alert"></p>
+      <p class="muted">Others see this in chat. You still log in as ${esc(state.user.name)}.</p></section>
+    <section class="stack"><h3 class="name">Avatar</h3>
+      ${apAvHTML()}</section>
     <section class="stack"><h3 class="name">Hide pages</h3>
       <div class="list grid ap-hide">${pages.map(([k,n])=>`<label class="item"><input type="checkbox" class="hide-cb" data-ap-hide="${k}" ${h.has(k)?'checked':''}><span class="grow">${n}</span></label>`).join('')}</div></section>
     <div class="list">${setRow('Home',`<button type="button" class="btn small" data-hm-editgo>Edit</button>`)+swRow('Footer','ap-foot',!state.settings.footerOff)+swRow('Show my name in the Thanks list','ap-thanks',!!state.user.thanks)}</div>
-    <section class="stack"><h3 class="name">Avatar</h3>
-      ${apAvHTML()}</section>
     <p class="error pwx-msg" role="alert">${note?esc(note):''}</p></div>`,true);
 }
+/* display name: Save is on only while the box differs from the saved name. The new name shows at once and the server is
+   told after; a refusal puts the old one back and says why. With the name not known yet (an account that just logged
+   in and hasn't opened Chat), it is read first and filled in if the box is untouched. */
+const DN_ERR={dnlong:'Display names are up to 24 characters',dnchars:'Only letters, numbers, spaces and a few marks',badname:'That name isn’t allowed',dntaken:'That’s someone else’s username'};
+const dnNow=()=>state.user?(state.user.dn===undefined?(chDns[state.user.name]||''):state.user.dn||''):'';
+const dnClean=v=>String(v||'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g,'').replace(/\s+/g,' ').trim();
+function dnSet(v){if(!state.user)return;state.user.dn=v;if(v)chDns[state.user.name]=v;else delete chDns[state.user.name];
+  if(state.view==='chat'){const l=document.querySelector('#v-chat .ch-msgs');if(l)l._r=null;render();}}
+function dnMsg(t){const m=document.querySelector('#pwx .ap-dn-msg');if(m)m.textContent=t||'';}
+async function dnSave(){
+  const i=document.getElementById('ap-dn'),b=document.querySelector('#pwx [data-ap-dn]');if(!i||!state.user)return;
+  let v=dnClean(i.value);if(v.toLowerCase()===state.user.name)v='';
+  const bad=v.length>24?'dnlong':v&&!/^[\p{L}\p{N}][\p{L}\p{N}\p{M} .'\-_]*$/u.test(v)?'dnchars':v&&typeof SX!=='undefined'&&SX.badName&&SX.badName(v)?'badname':'';
+  if(bad){dnMsg(DN_ERR[bad]);return;}
+  const prev=dnNow();dnMsg('');i.value=v;if(b)b.disabled=true;dnSet(v);
+  let r=null;try{r=await pwRpc('rpcDisplayName',passKey,v);}catch(_){}
+  if(!r||!r.ok){dnSet(prev);const j=document.getElementById('ap-dn');if(j&&dnClean(j.value)===v){j.value=prev;}dnMsg(DN_ERR[r&&r.error]||PWX_ERR.conn);}
+}
+document.addEventListener('input',e=>{if(e.target.id!=='ap-dn')return;const b=document.querySelector('#pwx [data-ap-dn]');if(b)b.disabled=dnClean(e.target.value)===dnNow();dnMsg('');});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ap-dn'){e.preventDefault();const b=document.querySelector('#pwx [data-ap-dn]');if(b&&!b.disabled)dnSave();}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pwx [data-ap-dn]')){e.preventDefault();dnSave();}});
 document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-act-appear]');
-  if(o){e.preventDefault();e.stopPropagation();closeNavMenus();apOpen();return;}
+  if(o){e.preventDefault();e.stopPropagation();closeNavMenus();apOpen();
+    if(state.user&&state.user.dn===undefined&&!(state.user.name in chDns)){const was=dnNow();Promise.resolve(pwRpc('rpcDisplayName',passKey)).then(r=>{
+      if(!r||!r.ok||!state.user||state.user.dn!==undefined)return;state.user.dn=r.dn||'';if(r.dn)chDns[state.user.name]=r.dn;
+      const i=document.getElementById('ap-dn');if(i&&dnClean(i.value)===was)i.value=r.dn||'';}).catch(()=>{});}
+    return;}
   const b=e.target.closest('#pwx [data-ap-av],#chav-ov [data-ap-av]');if(!b||!state.user)return;
   const id=b.dataset.apAv,prev=state.user.av||'';
   state.user.av=id;chAvs[state.user.name]=id;
@@ -13649,11 +13698,11 @@ var CH={state:null,tabs:[],cur:null,conv:{},pane:null,ng:null,inf:false,menu:'',
 var CH_ERR={nouser:'No such user',self:'That\'s you',full:'Friend list full',slow:'Slow down',notfriend:'Not friends',
   members:'Pick at least one friend',toobig:'That group is too big',noconv:'Conversation gone',conn:'Not connected',
   norequest:'That request is gone',nomember:'Not in this group',notshared:'Not shared',bad:'Not available yet',readonly:'Read only',empty:'Nothing to send',notallowed:'Not allowed',nomsg:'Message gone'};
-function chatApi(op,args){return Promise.resolve(api('/api/social',{method:'POST',body:JSON.stringify({op,args:args||{}})})).then(r=>{if(r&&r.avs)chAvs=r.avs;return r;});}
+function chatApi(op,args){return Promise.resolve(api('/api/social',{method:'POST',body:JSON.stringify({op,args:args||{}})})).then(r=>{if(r&&r.avs)chAvs=r.avs;if(r&&r.dns)chDns=r.dns;return r;});}
 const chSave=()=>{try{localStorage.setItem('sx-chattabs',JSON.stringify({tabs:CH.tabs.filter(x=>!/^gtmp/.test(x)),cur:/^gtmp/.test(CH.cur||'')?null:CH.cur}));}catch(_){}};
 const chConv=id=>CH.state&&CH.state.convs.find(c=>c.id===id);
 const chOther=id=>id.startsWith('d:')?id.slice(2).split('|').find(n=>n!==me())||'':'';
-const chTitle=id=>{const c=CH.conv[id],cv=chConv(id);return (c&&c.info&&c.info.title)||(cv&&cv.title)||chOther(id)||'Group';};
+const chTitle=id=>{const c=CH.conv[id],cv=chConv(id);return (c&&c.info&&c.info.title)||(cv&&cv.title)||dname(chOther(id))||'Group';};
 /* a person's avatar in chat: the face they chose (Settings, Appearance), or their default face (avPic, 07-home.js); your
    own comes from your account until the chat data brings the avatars */
 const chAv=(n,grp)=>{if(grp||!n)return '';let v=chAvs[n];
@@ -14142,7 +14191,7 @@ function chBlockHTML(m,id,lines){
   if(m.from==='')return `<div class="muted ch-sysl" data-mk="${esc(chKey(m))}">${esc(m.text)}</div>`;
   /* yours on the right in blue, theirs on the left; a name above a run only in a group, where it says who wrote it */
   const sys=m.from==='system',mine=m.from===me(),who=!mine&&!sys&&id.startsWith('g');
-  return `<div class="ch-g${mine?' mine':''}">${sys?chSysAv():mine?chAvOwn():chAv(m.from)}<div class="ch-gb"><div class="row ch-gh">${who?`<span class="name">${esc(m.from)}</span>`:''}<time class="muted" title="${esc(chFull(m.time))}">${esc(chHM(m.time))}</time></div>${lines}</div></div>`;
+  return `<div class="ch-g${mine?' mine':''}">${sys?chSysAv():mine?chAvOwn():chAv(m.from)}<div class="ch-gb"><div class="row ch-gh">${who?`<span class="name" title="${esc(m.from)}">${esc(dname(m.from))}</span>`:''}<time class="muted" title="${esc(chFull(m.time))}">${esc(chHM(m.time))}</time></div>${lines}</div></div>`;
 }
 const chDayHTML=t=>`<div class="muted ch-day">${esc(chDayLabel(t))}</div>`;
 function chMsgsFull(list,id,c){
@@ -14532,7 +14581,7 @@ function chSidePaint(p){
   if(ld.firstChild)ld.textContent='';
   /* friend requests: a small banner, only while there are some */
   const rb=side.querySelector('.ch-reqb');rb.hidden=!st.incoming.length;
-  chKeyed(rb,st.incoming.map(n=>({k:n,h:`<div class="item ch-req"><div class="grow"><div class="name">${esc(n)}</div><div class="muted">Friend request</div></div><button type="button" class="btn small" data-ch="accept" data-n="${esc(n)}">Accept</button><button type="button" class="btn small" data-ch="decline" data-n="${esc(n)}">Decline</button></div>`})));
+  chKeyed(rb,st.incoming.map(n=>({k:n,h:`<div class="item ch-req"><div class="grow"><div class="name">${chWho(n)}</div><div class="muted">Friend request</div></div><button type="button" class="btn small" data-ch="accept" data-n="${esc(n)}">Accept</button><button type="button" class="btn small" data-ch="decline" data-n="${esc(n)}">Decline</button></div>`})));
   chKeyed(side.querySelector('.ch-list'),st.convs.map(c=>({k:c.id,h:chRowHTML(c)})));
   side.querySelector('.ch-none').hidden=st.convs.length>0;
   side.querySelector('[data-ch="people"]').classList.toggle('on',CH.pane==='people');
@@ -14577,13 +14626,13 @@ function chPplPaint(p){
    const sb=none.querySelector('[data-sx-link]');if(sb.hidden!==!st)sb.hidden=!st;}
   if(!st){pp.querySelector('[data-s="in"]').hidden=pp.querySelector('[data-s="out"]').hidden=true;return;}
   pp.querySelector('[data-s="in"]').hidden=!st.incoming.length;
-  chKeyed(pp.querySelector('[data-l="in"]'),st.incoming.map(n=>({k:n,h:`<div class="item ch-row"><span class="grow name">${esc(n)}</span><button type="button" class="btn small" data-ch="accept" data-n="${esc(n)}">Accept</button><button type="button" class="btn small" data-ch="decline" data-n="${esc(n)}">Decline</button></div>`})));
+  chKeyed(pp.querySelector('[data-l="in"]'),st.incoming.map(n=>({k:n,h:`<div class="item ch-row"><span class="grow name">${chWho(n)}</span><button type="button" class="btn small" data-ch="accept" data-n="${esc(n)}">Accept</button><button type="button" class="btn small" data-ch="decline" data-n="${esc(n)}">Decline</button></div>`})));
   chKeyed(pp.querySelector('[data-l="fr"]'),st.friends.map(n=>({k:n,h:CH.confirm==='fr:'+n
-    ?`<div class="item ch-row ch-conf"><span class="grow">Remove ${esc(n)} as a friend?</span><button type="button" class="btn small danger" data-ch="unfriend" data-n="${esc(n)}">Remove</button><button type="button" class="btn small" data-ch="unconf">Cancel</button></div>`
-    :`<div class="item ch-row fr"><span class="grow name">${esc(n)}</span><button type="button" class="btn small" data-ch="dm" data-n="${esc(n)}">Message</button><div class="drop ch-mw${CH.menu===n?' open':''}"><button type="button" class="btn small" data-ch="menu" data-n="${esc(n)}" aria-haspopup="menu" aria-expanded="${CH.menu===n}">More</button>${CH.menu===n?`<div class="menu right ch-menu" role="menu"><button type="button" role="menuitem" data-fc="${esc(n)}">${esc(n)}'s classes</button><button type="button" role="menuitem" data-ch="askunfriend" data-n="${esc(n)}">Remove friend</button></div>`:''}</div></div>`})));
+    ?`<div class="item ch-row ch-conf"><span class="grow">Remove ${esc(dname(n))} as a friend?</span><button type="button" class="btn small danger" data-ch="unfriend" data-n="${esc(n)}">Remove</button><button type="button" class="btn small" data-ch="unconf">Cancel</button></div>`
+    :`<div class="item ch-row fr"><span class="grow name">${chWho(n)}</span><button type="button" class="btn small" data-ch="dm" data-n="${esc(n)}">Message</button><div class="drop ch-mw${CH.menu===n?' open':''}"><button type="button" class="btn small" data-ch="menu" data-n="${esc(n)}" aria-haspopup="menu" aria-expanded="${CH.menu===n}">More</button>${CH.menu===n?`<div class="menu right ch-menu" role="menu"><button type="button" role="menuitem" data-fc="${esc(n)}">${esc(n)}'s classes</button><button type="button" role="menuitem" data-ch="askunfriend" data-n="${esc(n)}">Remove friend</button></div>`:''}</div></div>`})));
   pp.querySelector('[data-n="fr"]').hidden=st.friends.length>0;
   pp.querySelector('[data-s="out"]').hidden=!st.outgoing.length;
-  chKeyed(pp.querySelector('[data-l="out"]'),st.outgoing.map(n=>({k:n,h:`<div class="item ch-row"><span class="grow name">${esc(n)}</span><button type="button" class="btn small" data-ch="cancel" data-n="${esc(n)}">Cancel</button></div>`})));
+  chKeyed(pp.querySelector('[data-l="out"]'),st.outgoing.map(n=>({k:n,h:`<div class="item ch-row"><span class="grow name">${chWho(n)}</span><button type="button" class="btn small" data-ch="cancel" data-n="${esc(n)}">Cancel</button></div>`})));
 }
 /* ----- [Name]'s Classes (a friend's More menu in Friends): their classes by Green and Gold day, the way the day cards
    list a schedule, with "Same class" on the ones you take too. Only friends who turned on "Friends can see my
@@ -14592,11 +14641,11 @@ const FC={};
 function fcClose(){const o=document.getElementById('fc-ov');if(o)o.remove();}
 function fcBody(n,r){
   if(!r)return ldHTML();
-  if(r.error==='notshared')return `<div class="empty">${esc(n)} hasn't shared their classes</div>`;
+  if(r.error==='notshared')return `<div class="empty">${esc(dname(n))} hasn't shared their classes</div>`;
   if(r.error==='notfriend')return `<div class="empty">Only friends can see each other's classes</div>`;
   if(!r.ok||!r.classes)return `<div class="empty">Couldn't load their classes</div><div class="row"><button type="button" class="btn" data-fc-again>Try again</button></div>`;
   const cl=r.classes,per=cl.periods||{},col=cl.colors||{},lunch=cl.lunch||{},list=Array.isArray(cl.courses)?cl.courses:[];
-  if(!list.length)return `<div class="empty">${esc(n)} hasn't added classes yet</div>`;
+  if(!list.length)return `<div class="empty">${esc(dname(n))} hasn't added classes yet</div>`;
   /* Advisory (any name SX.isAdvisory knows) is never a class in common */
   const mine=new Set(COURSES.filter(c=>!SX.isAdvisory(c.name)).map(c=>SX.courseKey(c.name)).filter(Boolean)),same=list.filter(c=>mine.has(c.key)).length;
   /* a class's colour is data (a hex the friend picked), so it goes in as a custom property */
@@ -14614,7 +14663,7 @@ function fcBody(n,r){
 function fcOpen(n){
   fcClose();n=String(n||'');if(!n)return;
   const o=document.createElement('div');o.className='qov scrim fc-ov';o.id='fc-ov';
-  o.innerHTML=`<div class="popup fc-box" role="dialog" aria-modal="true" aria-labelledby="fc-h"><div class="head"><h2 class="heading" id="fc-h">${esc(n)}'s classes</h2><button type="button" class="btn small" data-fc-x>Close</button></div><div class="fc-body"></div></div>`;
+  o.innerHTML=`<div class="popup fc-box" role="dialog" aria-modal="true" aria-labelledby="fc-h"><div class="head"><h2 class="heading" id="fc-h">${esc(dname(n))}'s classes</h2><button type="button" class="btn small" data-fc-x>Close</button></div><div class="fc-body"></div></div>`;
   document.body.appendChild(o);
   o.addEventListener('mousedown',e=>{if(e.target===o)fcClose();});
   const paint=r=>{const b=o.querySelector('.fc-body');if(b)b.innerHTML=fcBody(n,r);};
@@ -14646,9 +14695,9 @@ function chInfoPaint(p){
     const w=el.querySelector('.ch-gpg .cpk'),col=(info.color||'').toLowerCase();if(w&&w.dataset.c!==col){w.dataset.c=col;const cb=w.firstChild;if(col)cb.style.setProperty('--c',col);else cb.style.removeProperty('--c');}}
   if(!sys){/* others first, you last; each with their face */
     const ms=grp?info.members.filter(n=>n!==me()).concat(info.members.includes(me())?[me()]:[]):[chOther(id),me()].filter(Boolean);
-    chKeyed(el.querySelector('.ch-gpl'),ms.map(n=>({k:n,h:`<div class="item ch-mem">${chAv(n)}<span class="grow ch-memn"><span class="name">${esc(n===me()?'You':n)}</span>${grp&&n===info.owner?' <span class="muted">Owner</span>':''}</span>${mine&&n!==me()?`<button type="button" class="btn small" data-ch="kick" data-n="${esc(n)}">Remove</button>`:''}</div>`})));}
+    chKeyed(el.querySelector('.ch-gpl'),ms.map(n=>({k:n,h:`<div class="item ch-mem">${chAv(n)}<span class="grow ch-memn"><span class="name">${n===me()?'You':chWho(n)}</span>${grp&&n===info.owner?' <span class="muted">Owner</span>':''}</span>${mine&&n!==me()?`<button type="button" class="btn small" data-ch="kick" data-n="${esc(n)}">Remove</button>`:''}</div>`})));}
   if(grp){const add=fr.filter(n=>!info.members.includes(n));
-    chKeyed(el.querySelector('.ch-gpa'),add.map(n=>({k:n,h:`<div class="item ch-mem">${chAv(n)}<span class="grow name">${esc(n)}</span><button type="button" class="btn small" data-ch="add" data-n="${esc(n)}">Add</button></div>`})));
+    chKeyed(el.querySelector('.ch-gpa'),add.map(n=>({k:n,h:`<div class="item ch-mem">${chAv(n)}<span class="grow name">${chWho(n)}</span><button type="button" class="btn small" data-ch="add" data-n="${esc(n)}">Add</button></div>`})));
     el.querySelector('.ch-gpa0').hidden=add.length>0;}
   chBgChooser(el.querySelector('.ch-bgw'));
   if(!sys){const w=grp?'group':'chat',fh=CH.confirm==='leave'?`<span class="grow">Leave this ${w}?</span><button type="button" class="btn small danger" data-ch="leave">Leave</button><button type="button" class="btn small" data-ch="unconf">Cancel</button>`
@@ -14669,7 +14718,7 @@ function chNgPaint(p){
     <div class="row end ch-popft"><button class="btn primary" type="button" data-ch="groupgo">Start chat</button></div></div>`;
     pop.querySelector('#ch-gname').value=CH.ng.title||'';}
   const pk=pop.querySelector('.ch-pick');
-  chKeyed(pk,fr.map(n=>({k:n,h:`<label class="item ch-row fr"><input type="checkbox" data-ch-pick="${esc(n)}"><span class="grow">${esc(n)}</span></label>`})));
+  chKeyed(pk,fr.map(n=>({k:n,h:`<label class="item ch-row fr"><input type="checkbox" data-ch-pick="${esc(n)}"><span class="grow">${chWho(n)}</span></label>`})));
   pk.querySelectorAll('[data-ch-pick]').forEach(x=>{const want=CH.ng.sel.includes(x.dataset.chPick);if(x.checked!==want)x.checked=want;});
   /* no friends to pick: none yet (Add friends), or the list hasn't come (Loading, or why not and Try again) */
   {const p0=pop.querySelector('.ch-pick0'),h=CH.state?'<p class="muted grow">No friends yet</p><div class="row"><button type="button" class="btn small" data-ch="ngpeople">Add friends</button>'+shareLinkBtn()+'</div>'
@@ -15001,7 +15050,7 @@ function cuAsk(cid,ds){
   const paint=()=>{const pk=o.querySelector('.ch-pick');if(!pk)return;const st=CH.state;
     if(!st){pk.innerHTML=ldHTML();return;}
     const mt=CU.mates||{},inC=n=>keys.some(k=>(mt[n]||[]).includes(k)),fr=(st.friends||[]).slice().sort((a,b)=>(inC(b)?1:0)-(inC(a)?1:0)||(a<b?-1:1));
-    pk.innerHTML=fr.length?fr.map(n=>`<button type="button" class="item ch-row" data-cu-to="${esc(n)}"><span class="grow name">${esc(n)}</span>${inC(n)?'<span class="muted">Same class</span>':''}</button>`).join('')
+    pk.innerHTML=fr.length?fr.map(n=>`<button type="button" class="item ch-row" data-cu-to="${esc(n)}"><span class="grow name">${chWho(n)}</span>${inC(n)?'<span class="muted">Same class</span>':''}</button>`).join('')
       :chNoFriends();};
   paint();
   if(!CH.state)Promise.resolve(chatApi('sync',{})).then(r=>{if(r&&r.state&&!CH.state)chApplyState(r.state);paint();},()=>paint());
@@ -15427,7 +15476,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"99f3bc3c75","pipworks":"3dcd75fbc8","solitaire":"7c3c83ccbf","geohunter":"318929a7b0","chess":"1156ce7948","gartic":"3066327ce2","guessbuild":"312e4c2526","imposter":"1d0675c73e","poker":"5edc5cc7c3","soundboard":"c6e40817db","capitalist":"17bcbe3ef8","tinyfishing":"9d71d207e7","krillion":"cccc44d37b","voteout":"6e2803b1e0","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"52ab34e952","papasburgeria":"5099379dc5","papaswingeria":"d6e2f8958e","papastacomia":"ad00c9f629","papaspancakeria":"4effa1a85a","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"e4df207b67","crashout":"a017bdb3c3","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"d5a203be39","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"17cd0e987c","ngon":"a0f20e09ad","spacestationidle":"e176839f6e","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"a2eeac3bc2","adarkroom":"e38003ea31","funkin":"e52068fe07","noillirk":"f5e70b58d6","hextris":"66b0d1f107","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"cfb25bb7c0","edelweiss":"4ad7bf509d","wordl":"a3429b175a","rhythmism":"edaa6b33d8","g2048":"11be65e419","jsracer":"d34ee56c93","clumsy":"051f756eca","animalarena":"a7f174e64a","bitplanes":"c73d088b86","chessformer":"04805882f5","diredecks":"51272bb093","drifthunters":"c1bd8ac8cb","duckduckclicker":"f08bba3b13","gobble":"deedb6304a","golforbit":"9c4d50933b","gunspin":"c3d2b3591b","helpnobrake":"e66d77e0bf","leveldevil":"a529b7bca4","motox3m":"d54fe7e0d9","motox3m2":"afd1de7cd7","scritchyscratchy":"1abdd47a95","shadowtrick":"04d453c56b","soccerbros":"777ea84e17","vexx3m":"dae08f642c","webdashers":"1bb132c46b","webecomewhatwebehold":"5627f01554","tycoon":"51e6652bfd","territorial":"41ef4fe1a2","bigtowertinysquare2":"474bbca34c","brickgame":"85e8b0b707","wordbomb":"9b7d31884b","narrowone":"4af5c130f1","datingkillmulator":"10f81ed9d2"};
+const GAME_VER={"lander":"99f3bc3c75","pipworks":"3dcd75fbc8","solitaire":"7c3c83ccbf","geohunter":"318929a7b0","chess":"1156ce7948","gartic":"3066327ce2","guessbuild":"312e4c2526","imposter":"1d0675c73e","poker":"5edc5cc7c3","soundboard":"c6e40817db","capitalist":"17bcbe3ef8","tinyfishing":"9d71d207e7","krillion":"cccc44d37b","voteout":"6e2803b1e0","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"52ab34e952","papasburgeria":"5099379dc5","papaswingeria":"d6e2f8958e","papastacomia":"ad00c9f629","papaspancakeria":"4effa1a85a","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"e4df207b67","crashout":"a017bdb3c3","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"d5a203be39","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"17cd0e987c","ngon":"a0f20e09ad","spacestationidle":"e176839f6e","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"a2eeac3bc2","adarkroom":"e38003ea31","funkin":"e52068fe07","noillirk":"f5e70b58d6","hextris":"66b0d1f107","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"cfb25bb7c0","edelweiss":"4ad7bf509d","wordl":"a3429b175a","rhythmism":"edaa6b33d8","g2048":"11be65e419","jsracer":"d34ee56c93","clumsy":"051f756eca","animalarena":"a7f174e64a","bitplanes":"c73d088b86","chessformer":"04805882f5","diredecks":"51272bb093","drifthunters":"c1bd8ac8cb","duckduckclicker":"f08bba3b13","gobble":"deedb6304a","golforbit":"9c4d50933b","gunspin":"c3d2b3591b","helpnobrake":"e66d77e0bf","leveldevil":"a529b7bca4","motox3m":"d54fe7e0d9","motox3m2":"afd1de7cd7","scritchyscratchy":"1abdd47a95","shadowtrick":"04d453c56b","soccerbros":"777ea84e17","vexx3m":"dae08f642c","webdashers":"1bb132c46b","webecomewhatwebehold":"5627f01554","tycoon":"51e6652bfd","territorial":"41ef4fe1a2","bigtowertinysquare2":"474bbca34c","brickgame":"85e8b0b707","wordbomb":"9b7d31884b","narrowone":"4af5c130f1","datingkillmulator":"10f81ed9d2","impossiblequiz":"90da807abc"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
