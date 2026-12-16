@@ -183,7 +183,9 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .stat:has(> .big:empty) { visibility: hidden; }
 
   /* a question, the answers to vote on, and who has finished */
-  .play { max-width: 720px; }
+  /* the question and its answers: one column centred in the frame (owner, 2026-12-16: "broken centering"; round 6 had put
+     it on the left). Home and the waiting room stay on the left like a planner page */
+  .play { max-width: 720px; margin-inline: auto; }
   .play > .big { overflow-wrap: anywhere; }
   .play > .row, .play > .list, .play > .stack { margin-top: var(--s4); }
   .answers { position: relative; }

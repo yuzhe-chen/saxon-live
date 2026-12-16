@@ -158,8 +158,11 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .start { margin-top: var(--s5); }
   .start .btn { min-width: 240px; }
 
-  /* the round: one thing at a time in a column under the title, the card the focal object */
-  .stage { display: flex; flex-direction: column; gap: var(--s5); max-width: 640px; }
+  /* the round: one thing at a time in a column under the title, centred in the frame, the card the focal object (owner,
+     2026-12-16: "broken centering"; round 6 had put it on the left, which left the frame's right side empty). Setup stays
+     on the left like a planner page */
+  .stage { display: flex; flex-direction: column; gap: var(--s5); max-width: 640px; margin-inline: auto; text-align: center; }
+  .stage :is(.prog, .stats) { justify-content: center; }
   .stage > .label { margin-bottom: calc(var(--s2) - var(--s5)); }
   .display.zero { color: var(--red); }
   .hold { height: min(52vh, 380px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s3);

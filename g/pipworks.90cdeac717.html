@@ -315,13 +315,17 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   #panel { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 20; display: none; overflow-y: auto; overflow-x: clip; overscroll-behavior: none; padding: var(--s4); }
   #panel.on { display: block; }
   #panel.top { bottom: calc(var(--ch) * 1.25 + 24px); }
-  /* a panel on the table: its heading (.heading), then its content, on the left like a planner page */
-  .pwrap { min-height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--s5); padding: var(--s2); }
-  .rounds { display: flex; gap: var(--s4); flex-wrap: wrap; width: 100%; }
-  .rsel { width: 216px; max-width: calc(33.3% - 11px); min-width: 0; padding: var(--s4) var(--s3); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); }
+  /* a panel on the table (round select, cash out, shop, packs): its heading, then its content, centred on the table, the
+     focal object of the run screen (owner, 2026-12-16: "broken centering ... pipworks"; round 6 had put it on the left
+     like a planner page, which left the table's right half empty). The title and end screens stay on the left */
+  .pwrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s5); padding: var(--s2); text-align: center; }
+  .rounds { display: flex; gap: var(--s4); justify-content: center; flex-wrap: wrap; width: 100%; }
+  .rsel { width: 216px; max-width: calc(33.3% - 11px); min-width: 0; padding: var(--s4) var(--s3); display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
   .rsel.cur { border-color: var(--accent); }
   .rsel.done, .rsel.later { opacity: .55; }
   .rsel .ico { width: 54px; height: 54px; }
+  /* the goal and reward sit at the foot of each card, so they line up across the three whatever the card says above them */
+  .rsel .gk { margin-top: auto; }
   .rsel .tw { min-height: 2.6em; }
   .rsel.plain .tw { display: none; }
   .rsel .rw { font-weight: 800; color: var(--gold-dark); }
@@ -329,13 +333,15 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .cash { width: min(400px, 100%); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
   .cash .ln { display: flex; align-items: center; gap: var(--s3); min-height: 40px; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--soft);
     font: 600 var(--t-body)/1.2 var(--text); color: var(--fg); }
+  /* the sum's lines and a pack's head read left to right inside their centred boxes */
+  .cash, .phead { text-align: left; }
   .cash .ln span { flex: 1; min-width: 0; }
   .cash .ln b { font: 800 var(--t-body)/1 var(--text); color: var(--gold-dark); }
   .cash .tot { margin-top: var(--s2); background: none; font-weight: 800; }
   .cash .tot b { font: 700 var(--t-box)/1 var(--display); }
   .shop { width: min(800px, 100%); display: flex; flex-direction: column; gap: var(--s5); }
-  .shopbar { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
-  .shoprow { display: flex; gap: var(--s4); flex-wrap: wrap; }
+  .shopbar { display: flex; gap: var(--s3); align-items: center; justify-content: center; flex-wrap: wrap; }
+  .shoprow { display: flex; gap: var(--s4); justify-content: center; flex-wrap: wrap; }
   .shop, .ptray { --jw: var(--ow); --jh: var(--oh); --cw: var(--ow); --ch: calc(var(--ow) * 1.4); }
   .offer { display: flex; flex-direction: column; align-items: center; gap: var(--s2); width: calc(var(--ow) + 24px); }
   .offer .price { font: 800 var(--t-body)/1 var(--text); color: var(--gold-dark); }
@@ -343,7 +349,7 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .pack { width: var(--ow); height: var(--oh); border-radius: var(--r-sm); position: relative; overflow: hidden; cursor: pointer;
     border: 2px solid rgba(0,0,0,.12); }
   .pack svg { width: 100%; height: 100%; }
-  .ptray { display: flex; gap: var(--s2); flex-wrap: wrap; }
+  .ptray { display: flex; gap: var(--s2); justify-content: center; flex-wrap: wrap; }
   .chooser { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
   .chooser .cname { width: 100%; text-align: center; font: 800 var(--t-small)/1.15 var(--text); color: var(--fg); overflow-wrap: anywhere; hyphens: none;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.3em; }
@@ -351,6 +357,8 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .phead .pht { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .phead .btn { flex: none; }
   #panel.pk .pwrap { gap: var(--s3); }
+  /* the pack chooser over the hand (.top) starts at the top, clear of the cards below it */
+  #panel.pk.top .pwrap { justify-content: flex-start; }
   .ptray.tiny .rb, .shop.tiny .rb { font-size: 0; }
   .chooser .pcard { position: relative; transition: none; }
 
@@ -448,7 +456,7 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
     /* the three rounds become rows: the picture, the name and its twist, the goal and reward */
     .rounds { flex-direction: column; gap: var(--s2); }
     .rsel { width: 100%; max-width: none; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "ico name gl" "ico tw rw" "ico st st";
-      column-gap: var(--s3); row-gap: 0; align-items: center; padding: var(--s3); }
+      column-gap: var(--s3); row-gap: 0; align-items: center; padding: var(--s3); text-align: left; }
     .rsel.plain { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name gl" "tw rw" "st st"; }
     .rsel .ico { grid-area: ico; width: 40px; height: 40px; }
     .rsel .name { grid-area: name; } .rsel .tw { grid-area: tw; min-height: 0; } .rsel .gl { grid-area: gl; text-align: right; }

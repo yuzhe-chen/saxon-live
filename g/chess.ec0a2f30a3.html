@@ -164,8 +164,10 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   #err:empty { display: none; }
 
   /* game */
-  /* the board and its side column from the left, at the kit's margins (layout() sizes the board to fit them) */
-  #game, #game4 { display: flex; justify-content: flex-start; align-items: flex-start; gap: var(--s5); max-width: calc(var(--shell) + 2 * var(--gut)); margin: 0 auto; padding: var(--top) var(--gut) var(--s6); }
+  /* the board and its side column centred as one group in the frame, inside the kit's margins (layout() sizes the board
+     to fit them). The board is the screen's focal object: on the left it left an empty band on the right (owner, 2026-12-16:
+     "broken centering ... chess (in-game)"); the setup screen stays on the left like a planner page */
+  #game, #game4 { display: flex; justify-content: center; align-items: flex-start; gap: var(--s5); max-width: calc(var(--shell) + 2 * var(--gut)); margin: 0 auto; padding: var(--top) var(--gut) var(--s6); }
   #bwrap { flex: none; }
   .pbar { display: flex; align-items: center; gap: var(--s3); height: 40px; }
   .pbar .nm { font: 700 var(--t-body)/1.2 var(--display); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 2px 0; }
@@ -320,7 +322,7 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   #arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 
   @media (max-width: 760px) {
-    #game, #game4 { flex-direction: column; align-items: flex-start; gap: var(--s3); }
+    #game, #game4 { flex-direction: column; align-items: center; gap: var(--s3); }
     #side, #side4 { width: 100%; }
     #moves { flex: none; max-height: 150px; min-height: 60px; }
     #log4 { max-height: 120px; }

@@ -165,7 +165,9 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .prompt > .grow { flex: 1; min-width: 0; }
   .prompt .label { margin-bottom: var(--s1); }
   .prompt .big, .write .big { overflow-wrap: anywhere; }
-  .write { max-width: 640px; }
+  /* writing a story or a guess is one column centred in the frame, like the drawing step's board and tools filling it
+     (owner, 2026-12-16: "broken centering"; round 6 had put it on the left) */
+  .write { max-width: 640px; margin-inline: auto; }
   .write .label { margin: 0; }
 
   /* home, lobby and the waiting screen: content on the left like a planner page */
