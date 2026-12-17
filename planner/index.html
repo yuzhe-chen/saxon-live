@@ -189,8 +189,9 @@ setTimeout(function(){if(h.classList.contains('sx-hold'))h.classList.remove('sx-
   --control:48px; --control-sm:36px; --bar:72px; --logo:40px; --t-brand:28px;
   /* the page margin: one value on every page, popup page and sheet, the bar included (narrow, round 4); content stops at --shell */
   --gut:clamp(16px,3vw,32px); --shell:1440px;
-  /* the reading measure: one column of long text (Terms and Privacy), about 80 characters a line */
-  --measure:40em;
+  /* no reading-width caps: text and blocks run to the page's right edge (--shell) wherever they could (owner, 2026-12-16:
+     "remove all unnecessary reading width settings... when something could extend all the way out but isn't"). Only
+     popups, tooltips, small controls, tiles and pictures that would blur when stretched keep a width */
   /* a popup's width, and the menu panel's */
   --popup:560px; --panel:300px;
   /* the page's left and right edge: the page margin, or wider once the content stops at --shell (the bar uses it too) */
@@ -320,7 +321,7 @@ html:not(.kb) :focus-visible{outline:none}
 :is(h2,h3,h4).name:not(.cls){color:var(--accent-fg)}
 .muted{font-size:var(--t-small);color:var(--fg2)}
 .label{display:block;margin:0 0 var(--s2);font:800 var(--t-small)/1.3 var(--text);color:var(--fg2)}
-.lead{max-width:var(--measure);color:var(--fg2)}
+.lead{color:var(--fg2)}
 .error{color:var(--red);font-weight:700}
 /* a class name (.cls, its colour --c on the element) is written like any other words, in the text colour of its place:
    normal text is never coloured (round 6, rule Y). The class colour shows as it is, vivid, in fills, edges and swatches
@@ -748,7 +749,7 @@ html.sx-hold body>:not(#sxenter){visibility:hidden}
 @keyframes dvspark{to{transform:translate(var(--sx),var(--sy)) scale(.2);opacity:0}}
 
 /* the Guide uses the page's width: its topic list in up to three columns (one on a phone), a topic's text in two columns
-   of a readable measure. Terms and Privacy are one column at the reading measure (.doc-legal, below) */
+   of a readable measure. Terms and Privacy are one column across the full width (.doc-legal, below) */
 .docs-groups{columns:3 14em;column-gap:var(--s7)}
 .docs-group{break-inside:avoid;padding-bottom:var(--s6)}
 .docs-group>.name{text-transform:lowercase}
@@ -772,10 +773,11 @@ html.sx-hold body>:not(#sxenter){visibility:hidden}
 /* a cell's words break only between words (a key name, Ctrl/Cmd, stays whole: the page's overflow-wrap:anywhere would
    squeeze the first column to a few letters); a word too long for its cell still breaks */
 .doc :is(th,td){padding:var(--s2) var(--s3);text-align:left;vertical-align:top;overflow-wrap:break-word}
-/* Terms and Privacy: one column at the reading measure, numbered like a contract: each section heading 1, 2 ...; each
+/* Terms and Privacy: one column that runs the page's full width (owner, 2026-12-16: "one column meaning extending out
+   to the other side, not a half column"; never capped), numbered like a contract: each section heading 1, 2 ...; each
    clause under it 1.1, 1.2 ... hanging in the left margin; a list inside a clause a, b ... (hidden g-games parts count no
    number, so the numbering never skips) */
-.doc.doc-legal{columns:auto;max-width:var(--measure);counter-reset:sec}
+.doc.doc-legal{columns:auto;counter-reset:sec}
 .doc-legal h3{counter-increment:sec}
 .doc-legal h3::before{content:counter(sec) ". "}
 .doc.doc-legal>ol{list-style:none;padding-left:0;counter-reset:cl}
@@ -1070,7 +1072,7 @@ html.hm-dragging .wrap{overflow-anchor:none}
 
 /* signed in, the account's data still on its way: the loading screen covers the page */
 #dataload{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);background:var(--bg)}
-#dataload .dl-sub{max-width:340px;text-align:center}
+#dataload .dl-sub{text-align:center}
 /* ---------- area: calendar, courses, to-do, assignments and resources ---------- */
 /* only what the shared classes don't do: grids, positions, show/hide and drag states. Colours, type and spacing are tokens */
 
@@ -1169,13 +1171,6 @@ html.hm-dragging .wrap{overflow-anchor:none}
 .rr-t,.rr-s,.rr-d{display:block}
 .rr-d{margin-top:var(--s1)}
 .rrow>:not(.grow){flex:none}
-/* Courses' Schoology box (crsLinkHTML): a .band with its line and a boxless close x whose ink sits at the box's padding
-   (the button's own padding reaches out past it, so it is still a full-size target), the link's box, the folded guide */
-.crs-lt{flex-wrap:nowrap;align-items:flex-start}
-.crs-lt>.name{flex:1;min-width:0}
-.crs-lx{flex:none;margin:calc(-1 * var(--s3)) calc(-1 * var(--s3)) 0 0;padding:var(--s3);border:0;border-radius:var(--r-sm);background:none;
-  color:var(--fg2);font:800 var(--t-body)/1 var(--text);cursor:pointer}
-.crs-lx:hover{color:var(--accent-fg)}
 /* the Courses notice (secWarnHTML) and Resources' how-to (howtoHTML): one outlined .band the page's width, its words at
    the left and its buttons at the right edge, centred on one line; on a phone the buttons wrap under the words, at the left */
 :is(.sec-warn,.res-howto){justify-content:space-between;align-items:center;gap:var(--s3) var(--s4)}
@@ -1463,12 +1458,12 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 /* a class row's colour picker (site.css .cpk) keeps the colour in a hidden field */
 .cpk .su-col{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 
-/* Schoology screenshots (pictures drawn in 01-start.js; only size and placement here): Your Classes and Courses' Schoology box */
-:is(#v-setup,#v-courses) .shot{display:block;width:100%;max-width:600px;margin:var(--s2) 0;background-position:center;background-size:100% 100%;
+/* Schoology screenshots (pictures drawn in 01-start.js; only size and placement here) */
+#v-setup .shot{display:block;width:100%;max-width:600px;margin:var(--s2) 0;background-position:center;background-size:100% 100%;
   background-repeat:no-repeat;border:2px solid var(--line);border-radius:var(--r-sm)}
-:is(#v-setup,#v-courses) .shot-export{aspect-ratio:390/80}
-:is(#v-setup,#v-courses) .shot-share,:is(#v-setup,#v-courses) .shot-disabled{aspect-ratio:380/182}
-:is(#v-setup,#v-courses) .shot-enable{aspect-ratio:565/107}
+#v-setup .shot-export{aspect-ratio:390/80}
+#v-setup .shot-share,#v-setup .shot-disabled{aspect-ratio:380/182}
+#v-setup .shot-enable{aspect-ratio:565/107}
 
 /* the tools screen is a .main in #games, as the lounge is; each tool a site.css .tile (a square photo and its name, the
    whole tile one button) in the lounge's columns (.gm-row5 and the square picture: area-games.css) */
@@ -1571,7 +1566,6 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 .mu-msg:empty,.mu-sub:empty{display:none}
 .mu-mini{flex-wrap:nowrap;max-width:280px;min-width:0}
 .mu-mt{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.wt-root>:not(.head,.wt-bar){max-width:calc(var(--s7) * 15)}
 .wt-room{margin-left:auto}
 .wt-join .field{flex:none;width:calc(var(--s7) * 2 + var(--s5))}
 .wt-feed{height:calc(100dvh - 260px);min-height:360px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;border-radius:var(--r);background:var(--fg)}
@@ -1606,31 +1600,31 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 
 /* chat mode (owner, 2026-12-13: "build chat as its own full-screen mode ... see discord layout for inspo"; the layout
    only, the planner's own look): the window's height (never less than its least height, so only a phone on its side
-   scrolls), no bar, footer or place band. The list is a sidebar on the left running from the window's top to its foot,
-   set off from the conversation by one 2px line like the bar's, Back to planner and Dark / Light on its first row and
-   New chat, Friends and Notepad under them; the open conversation fills the rest, no box round it, its messages
-   scrolling and the composer at the bottom. The sidebar's first row and the conversation's header are one height and
-   start --s5 under the window's top */
-.chp{display:grid;grid-template-columns:calc(var(--s7) * 7) minmax(0,1fr);height:100dvh;min-height:calc(var(--s7) * 8)}
-.chs{padding:var(--s5) var(--s4) 0;border-right:2px solid var(--line)}
-.chm{padding-top:var(--s5);padding-inline:var(--gut)}
-/* the sidebar's buttons: Back to planner at the left and the chat's theme at the right of the first row (they go under
-   one another only where there is no room), the three below, --s3 under them */
-.chs>.ch-hd1{justify-content:space-between;margin-bottom:var(--s3)}
-.chs>.ch-hd1+.ch-hd{min-height:var(--control-sm)}
-.ch-thm{flex:none}
+   scrolls), no bar, footer or place band. Its parts are outlined boxes like the rest of the planner (owner, 2026-12-16:
+   "don't forget the border around the chat stuff"; .box's 2px --line edge and --r corners, the owner's boxes, not
+   divider lines): the list a sidebar box on the left running the window's height, the open conversation (or Friends,
+   or the notepad) a box filling the rest, the two --s4 apart and --s4 from the window's edges (--chp). In each box the
+   content sits --s4 in (--chpad; the conversation --s5 at the sides on a wide screen), its messages scrolling and the
+   composer at the bottom */
+.chp{--chp:var(--s4);display:grid;grid-template-columns:calc(var(--s7) * 7) minmax(0,1fr);gap:var(--chp);height:100dvh;min-height:calc(var(--s7) * 8);padding:var(--chp)}
+.chs,.chm{--chpad:var(--s4);display:flex;flex-direction:column;min-height:0;border:2px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.chs{padding:var(--chpad) var(--chpad) 0}
+/* the conversation box is the stacking context its background photo sits at the bottom of (.ch-bgpic, z-index -1), so
+   nothing in it needs a position of its own to stay over the photo (Info stays absolute) */
+.chm{--chpad:var(--s5);position:relative;isolation:isolate;padding:var(--s4) var(--chpad) var(--s5);container:chm/inline-size}
+/* the sidebar's buttons: Back to planner alone on the first row, then New chat, Friends and Notepad sharing the second
+   row's width equally (owner: "extend to the other side with equal margins"), one gap apart, their outer edges on the
+   chat rows' edges */
+.chs>.ch-hd1{margin-bottom:var(--s3)}
+.chs>.ch-hd3{flex-wrap:nowrap}
+.chs>.ch-hd3>.ch-hb{flex:1 1 0;min-width:0;padding-inline:var(--s2)}
 /* Chats, at the left of the conversation's header, hides the list (so does picking a chat in it, batch 8) and brings it
    back; the chat takes the width */
 .chp.open.side-off{grid-template-columns:minmax(0,1fr)}
 .chp.open.side-off>.chs{display:none}
-.chs,.chm{display:flex;flex-direction:column;min-height:0}
-.chm{position:relative;padding-bottom:var(--s5);container:chm/inline-size}
-/* the list's header and the conversation's are one height (a picture's), so the list and the messages start level; one
-   gap under each */
-.chs>.ch-hd,.chm>.ch-mh{min-height:var(--control);margin-bottom:var(--s4)}
-.chs>.ch-hd{flex-wrap:wrap}
-/* the buttons keep their words' width, as every row of buttons does */
-.chs>.ch-hd>.ch-hb{flex:none}
+/* one gap under the sidebar's buttons and under the conversation's header; the header is a picture's height */
+.chs>.ch-hd3,.chm>.ch-mh{margin-bottom:var(--s4)}
+.chm>.ch-mh{min-height:var(--control)}
 /* scrollers: no scroll bar (batch 8, "hide the scroll bar in chat": the shared .no-scrollbar in the markup), still
    scrolled by wheel, touch and keys. Room round their contents for the keyboard's focus ring, which the scroller would
    otherwise cut */
@@ -1658,7 +1652,6 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 .ch-cv>*,.ch-tt>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-row .nm{font-weight:500}
 .ch-row.unread .nm{font-weight:700}
-.ch-row.on .nm{color:var(--accent-fg)}
 .ch-row.unread .pv{color:var(--fg);font-weight:800}
 .ch-rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:var(--s1)}
 .ch-unw{font:800 var(--t-small)/1.4 var(--text);color:var(--accent-fg)}
@@ -1683,21 +1676,21 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
    Add friends and Background), Appearance's: each group a .stack, its small heading (h3.name) --s3 over its rows, rows --s3
    apart (.list), a field's label --s2 over its field, groups --s6 apart */
 .ch-ppl{display:flex;flex-direction:column;gap:var(--s6)}
+/* a group's list with nobody in it takes no room, so its empty line ("All your friends are here") sits one gap under the
+   heading like any row */
+.ch-grp>.list:empty{display:none}
 /* a username in Friends stays on one line, cut short with an ellipsis beside its buttons (like the chat list's names) */
 .ch-pl>.ch-row>.name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* the open conversation's header (batch 8b, after Messages): Chats at the left and Info at the right, plain words in the
-   accent with no box; in the middle, centred between them, the faces overlapping a third of their width, then the name
+/* the open conversation's header (batch 8b, after Messages): Chats at the left and Info at the right, compact secondary
+   buttons like every other control in Chat (owner, 2026-12-16: they and the name were "perpetually in blue, not
+   following button conventions"; blue is Send's and a chosen thing's); in the middle, centred between them, the faces overlapping a third of their width, then the name
    (.name at body size, as class names on Courses, owner batch 7) over "N people". A long name ends in an ellipsis; the
    two buttons always keep their words */
 .chm>.ch-mh{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:var(--s4)}
 .ch-mh>:first-child{justify-self:start}
 .ch-mh>:last-child{justify-self:end}
-.btn.ch-tx{border-color:transparent;background:none;color:var(--accent-fg);font-weight:700;padding-inline:0}
-.btn.ch-tx:hover{border-color:transparent;color:var(--accent-fg-hover)}
-.btn.ch-tx:disabled{border-color:transparent;background:none;color:var(--faint)}
 .ch-who{display:flex;align-items:center;gap:var(--s3);min-width:0;padding:0;border:0;border-radius:var(--r-sm);background:none;color:inherit;font:inherit;text-align:left}
 button.ch-who{cursor:pointer}
-button.ch-who:hover .name{color:var(--accent-fg)}
 .ch-tt{display:flex;flex-direction:column;min-width:0}
 .ch-faces{flex:none;display:flex;align-items:center}
 .ch-faces>.ch-av+.ch-av{margin-left:calc(-1 * var(--s3))}
@@ -1745,6 +1738,9 @@ button.ch-who:hover .name{color:var(--accent-fg)}
    is going, the buttons) one gap apart. A study session's countdown takes no room while it has nothing to say */
 .ch-x{flex:0 1 auto;min-width:0;max-width:calc(var(--s7) * 9);padding:calc(var(--s4) - 2px);border:2px solid var(--line);border-radius:var(--r);background:var(--bg)}
 .ch-x>.ss-lw:empty{display:none}
+/* a cancelled study session: the planner's disabled look, its words faint on the card's opaque ground (owner,
+   2026-12-16: faded things are opaque grey, never see-through) */
+.ch-x.gone,.ch-x.gone *{color:var(--faint)}
 .ch-rx{margin-top:var(--s1)}
 .ch-g.mine .ch-rx,.ch-g.mine .ch-st{justify-content:flex-end}
 .ch-seen{margin-top:var(--s1);text-align:right}
@@ -1761,19 +1757,21 @@ button.ch-who:hover .name{color:var(--accent-fg)}
 :is(.chm,.ch-bgsw)[data-bg="pink"]{background:var(--chat-bg-pink)}
 :is(.chm,.ch-bgsw)[data-bg="purple"]{background:var(--chat-bg-purple)}
 /* (owner, 2026-12-13: "background pics for chat show up on the entire clean screen ... not in the rounded box") the
-   colour or photo fills the whole conversation side, edge to edge from the sidebar's line to the window's edges, under
-   the header, the messages and the composer; no rounded box. The photo is the first child, absolute, and everything
-   else sits over it in order */
-.chm.bg>:not(.ch-bgpic){position:relative}
-.ch-bgpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-/* on a background the words outside the bubbles (names, times, days, Seen, typing) and the header's words (Chats, the
-   name and N people, Info) get a plain backing of the page's ground, so they read on any photo or colour; the words
+   colour or photo fills the whole conversation box, edge to edge inside its line, under the header, the messages and
+   the composer; no box of its own inside it. The photo is the first child, absolute, at the bottom of the box's
+   stacking context (z-index -1 under .chm's isolation), so everything else paints over it as it is. (Until 2026-12-16
+   every child was made position:relative for that, which also pulled Info, absolute, into the column under the
+   composer the moment a background was chosen: the broken Background menu) */
+.ch-bgpic{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--r) - 2px);pointer-events:none}
+/* on a background the words outside the bubbles (names, times, days, Seen, typing) and the header's name and N people
+   (Chats and Info are outlined buttons with their own ground) get a plain backing of the page's ground, so they read on any photo or colour; the words
    clear its edge on every side */
 .chm.bg :is(.ch-gh,.ch-day,.ch-sysl,.ch-seen,.ch-typing,.ch-lb){width:fit-content;max-width:100%;padding:var(--s1) var(--s2);border-radius:var(--r-xs);background:var(--bg)}
 .chm.bg :is(.ch-day,.ch-sysl){margin-inline:auto}
 .chm.bg .ch-seen{margin-left:auto}
-.chm.bg>.ch-mh>:is(.ch-tx,.ch-infb){background:var(--bg);padding-inline:var(--s3)}
-.chm.bg>.ch-mh>.ch-who{padding:var(--s1) var(--s3);border-radius:var(--r-sm);background:var(--bg)}
+/* the name's backing room is there with or without a background, so choosing one never moves the header */
+.chm>.ch-mh>.ch-who{padding:var(--s1) var(--s3)}
+.chm.bg>.ch-mh>.ch-who{background:var(--bg)}
 /* Background's choices (both grids, More wallpapers' too): small pictures three to a row, each named under it, the chosen one ringed a gap outside its
    edge (as the avatar picker's); under a downloaded wallpaper, Downloaded and Remove */
 .ch-bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4) var(--s3)}
@@ -1807,7 +1805,10 @@ button.ch-who:hover .name{color:var(--accent-fg)}
   .ch-comp .field{order:-1;flex-basis:100%}
   .ch-comp .btn.primary{margin-left:auto}
 }
-.ch-comp.sys{opacity:.5;cursor:pointer}
+/* the Inbox's message box: Study session, the box and Send in the planner's disabled look (a faint edge and faint words
+   on the page's ground, opaque, never see-through; owner, 2026-12-16), the whole row opening Suggestions */
+.ch-comp.sys{cursor:pointer}
+.ch-comp .field:disabled{border-color:var(--line);background:var(--bg);color:var(--faint)}
 .ch-comp.sys>*{pointer-events:none}
 .ch-pad{flex:1;display:flex;min-height:0}
 /* the notepad is a field filling the conversation's room, with the usual field edge (there is no box round it) */
@@ -1816,7 +1817,7 @@ button.ch-who:hover .name{color:var(--accent-fg)}
 
 /* Info, a panel under the conversation's header: it ends on the conversation's right edge (both edges on a phone) and
    above the composer (chPanelPlace sets the top and the height); its groups --s6 apart, as Appearance's */
-.ch-panel{position:absolute;right:var(--gut);z-index:20;width:min(calc(100% - 2 * var(--gut)),calc(var(--s7) * 8))}
+.ch-panel{position:absolute;right:var(--chpad);z-index:20;width:min(calc(100% - 2 * var(--chpad)),calc(var(--s7) * 8))}
 .ch-panel-in{max-height:min(calc(var(--s7) * 11),calc(100dvh - var(--s7) * 5));overflow-y:auto}
 .ch-inf>.ch-panel-in{display:flex;flex-direction:column;gap:var(--s6)}
 .ch-memn{min-width:0;overflow-wrap:anywhere}
@@ -1911,9 +1912,11 @@ button.ch-who:hover .name{color:var(--accent-fg)}
 @media (max-width:760px){
   .chp{grid-template-columns:minmax(0,1fr)}
   .chp.open .chs,.chp:not(.open) .chm{display:none}
-  /* a phone: the list or the chat fills the window, both at the page margin; Chats goes back to the list */
-  .chs{padding-inline:var(--gut);border-right:0}
-  .ch-panel{left:var(--gut);right:var(--gut);width:auto}
+  /* a phone: the list or the chat fills the window, a box --s3 from its edges with --s3 inside, so the three buttons
+     keep their words on a 320 phone; Chats goes back to the list */
+  .chp{--chp:var(--s3)}
+  .chs,.chm{--chpad:var(--s3)}
+  .ch-panel{left:var(--chpad);right:var(--chpad);width:auto}
 }
 
 /* a group message's name and its time share a baseline (centring audit, 2026-12-15) */
@@ -1974,10 +1977,10 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
    the parts 32px apart (the card's 12px gap and 20px more) as Absence's form. The section starts level with the
    category buttons: the first row of the layout is the title's height */
 .set-list label.grow{cursor:pointer}
-/* Classes, Appearance and Security are one reading column wide (--measure), every block in it, so a switch stays near
-   its words on a wide screen and every tab's rows, tiles, faces and fields end on one right edge (Appearance's Hide
-   pages tiles and avatars used to run the page's width past its plain rows). Administration keeps the page's width */
-.set-body>:not(#roles){max-width:var(--measure)}
+/* Classes, Appearance and Security are one column that runs the page's full width, to the same right edge as the bar
+   (owner, 2026-12-16, the fifth time: "make it one column meaning extending out to the other side, not a half column";
+   "why is it inside a little box? the loading thing also doesn't appear centered as a result"). Never cap a block in
+   here with a reading width or a fixed width: every tab's rows, tiles, faces, fields and its loading line span .set-body */
 .set-card>.set-fld{margin-top:calc(var(--s6) - var(--s3))}
 .side-lay.set-lay{grid-template-rows:var(--t-title) 1fr}
 /* the side column: one component for Settings, the Dashboard and Tasks (owner, batch 7: "settings sidebar is designed
@@ -2592,7 +2595,7 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 <h3 class="name">Getting started</h3>
 <p><b>Sign up</b> on the login page with a username (3 to 24 letters, numbers, periods, dashes or underscores) and a password of at least 6 characters, and tick the box agreeing to the Terms and Conditions and Privacy Policy. You stay signed in on this computer until you choose Log out.</p>
 <p><b>Forgot my password</b>, on the login page, resets a password in one of two ways: with your Schoology link plus the title of one assignment from that calendar (capitals and spelling matter), or with your picture password. Setting a new password signs out every other computer. Without a Schoology link or a picture password a lost password can't be recovered, and Courses shows a warning until you add one.</p>
-<p><b>Set up your classes.</b> A new account opens on Courses, which shows the class table until you have classes: type each class and its period, then press Done. Courses then offers your Schoology link in a small box at the top. No tutorial plays unless you ask for it with the <b>tutorial</b> link in the footer.</p>
+<p><b>Set up your classes.</b> A new account opens on Home. Press <b>Edit classes</b> on Courses (blue until you have classes) to type each class and its period. No tutorial plays unless you ask for it with the <b>tutorial</b> link in the footer.</p>
 <p>Everything you change saves to your account right away. The planner also reloads your data every 5 minutes, and whenever you come back to its tab after a minute away, so it stays the same across computers. A change made while the connection drops, or just before you close the tab, waits on this computer and is sent the next time the planner opens (for up to 3 days).</p>
 
 <h3 class="name">Home and the menu</h3>
@@ -2611,7 +2614,7 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 <li>Scroll below the calendar and click <b>Export</b>.<span class="shot shot-export" role="img" aria-label="The Export link below the Schoology calendar"></span></li>
 <li>Click <b>Share Calendar</b> in the Export iCal Feed box.<span class="shot shot-share" role="img" aria-label="Share Calendar in the Export iCal Feed box"></span></li>
 <li>Copy the calendar link it shows.</li>
-<li>Paste it into the Schoology box on Courses, or the Schoology link box on Your Classes, and press Import.</li>
+<li>Paste it into the Schoology link box on Your Classes and press Import.</li>
 </ol>
 <p>The link is private to your account. Anyone who has it can read your Schoology calendar, so don't share it.</p>
 <p>If Share Calendar is gray, your calendar feed is off. Click <b>account settings</b> in the Export iCal Feed box, press <b>Enable</b> under Share Your Schoology Calendar, then start again from step 2.</p>
@@ -2619,7 +2622,7 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 <span class="shot shot-enable" role="img" aria-label="The Enable button under Share Your Schoology Calendar"></span>
 
 <h3 class="name">Your Classes</h3>
-<p>Open it any time from Settings (Classes, Edit) or the Edit classes button on Courses. Until you have classes, Courses shows the same class table, with Done to see your class cards.</p>
+<p>Open it any time from Settings (Classes, Edit) or the Edit classes button on Courses, which is blue while you have no classes.</p>
 <ul>
 <li><b>Classes</b>: name each class and fill in its period. The table starts with 8 rows; <b>Add</b> adds more, up to 20 classes, and <b>Remove</b> takes a row out.</li>
 <li><b>Not at Langley High School?</b> Press Change school beside School and pick your school (FCPS and MCPS middle and high schools). The planner then uses that school's bell schedule, its days (like Red and White) and its calendar. Lunch works the way your school does it: a lunch letter in the row of the class it falls in, your grade, or your own lunch time if the school hasn't published one. If the planner has today as the wrong day, press <b>Swap days</b> on the day's schedule.</li>
@@ -2680,9 +2683,8 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 <li>Type in a card's box (one item per line) and choose a kind to add items due at that class's next meeting.</li>
 <li>The header has <b>Print</b>, <b>Edit classes</b>, Mode and Resync. Print copies every class's open assignments as a formatted list and opens a new Google Doc to paste it into.</li>
 <li>With <b>Focus mode</b> off (the Focus mode button at the top of Courses) you can drag the cards by their headers into any order. With it on, a list on the left shows each class with its period or Meets today and a count, and one class card shows at a time.</li>
-<li>With no classes yet, Courses is the class table (see Your Classes); Done shows the class cards.</li>
-<li>With no Schoology link yet, a small box at the top offers it: paste your link there and it imports at once. Pasting it, or closing the box, ends the box for good; the link can still be added on Your Classes.</li>
-<li>With no Schoology link and no picture password, a <b>No way to reset your password</b> notice sits at the top with Add Schoology link and Set picture password buttons. It gives way to the Schoology box while that shows.</li>
+<li>With no classes yet, Courses is empty and <b>Edit classes</b> is the blue button.</li>
+<li>With no Schoology link and no picture password, a <b>No way to reset your password</b> notice sits at the top with Add Schoology link and Set picture password buttons.</li>
 </ul>
 
 <h3 class="name">Absence</h3>
@@ -2788,8 +2790,8 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 <p>Suggestions, in the menu at the top right, opens Suggestions. Choose <b>Suggestion</b> or <b>Bug</b>, write up to 2000 characters, and press Send (or <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd>). It's sent with your username, and a reply arrives in your inbox. This is also where to send questions about the Terms and Conditions or Privacy Policy, takedown requests and account deletion requests.</p>
 
 <h3 class="name">Tutorial and FAQ</h3>
-<p>The <b>Tutorial</b> plays only when you ask for it, with the <b>tutorial</b> link in the footer. It has three steps, shown at the top: a short <b>tour</b> where the page dims around one thing at a time on a made-up week, your <b>classes</b>, then your <b>Schoology</b> link with pictures of where to find it, with your classes and link already filled in. Back and Next sit at the bottom and Skip jumps ahead. Each page also walks you through its main buttons the first time you open it: Next goes on, and Skip or <kbd>Esc</kbd> on any page turns them off on every page. The tutorial link brings them all back. Until you first add something to To-do or Assignments, they show a faded example.</p>
-<p>The <b>FAQ</b>, in the footer, answers the common questions: an assignment in the wrong class, a missing assignment, a wrong label, and a class on the wrong days. New accounts get an I Can Read button that stops it blinking.</p>
+<p>The <b>Tutorial</b> plays only when you ask for it, with the <b>tutorial</b> link in the footer. It has three steps, shown at the top: a short <b>tour</b> where the page dims around one thing at a time on a made-up week, your <b>classes</b>, then your <b>Schoology</b> link with pictures of where to find it, with your classes and link already filled in. Back and Next sit at the bottom, Skip jumps ahead, and a reload comes back to the same step. Each page also walks you through its main buttons the first time you open it: Next goes on, and Skip or <kbd>Esc</kbd> on any page turns them off on every page. The tutorial link brings them all back. Until you first add something to To-do or Assignments, they show a faded example.</p>
+<p>The <b>FAQ</b>, in the footer, answers the common questions: an assignment in the wrong class, a missing assignment, a wrong label, and a class on the wrong days. New accounts get a Mark as read button at its end.</p>
 
 <div class="g-games"><h3 class="name">Lounge</h3>
 <p>Lounge, in the top bar (in the menu on a phone), or Open lounge on Home, opens the lounge. Press <kbd>H</kbd> at any time (outside a text box) to close it and go to Home. The menu bar hides while a title is on screen; the arrow on the left edge returns to the lounge.</p>
@@ -6451,11 +6453,11 @@ const PHOTO={"home":"data:image/webp;base64,UklGRuyCAABXRUJQVlA4IOCCAAAwOgKdASpY
 const PHOTO_GALLERY={"home":["pg/home-g1","pg/home-g2","pg/home-g3"],"courses":["pg/courses-g1","pg/courses-g2","pg/courses-g3"],"calendar":["pg/calendar-g1","pg/calendar-g2"],"advisory":["pg/advisory-g1","pg/advisory-g2","pg/advisory-g3"],"assignments":["pg/assignments-g1","pg/assignments-g2"],"resources":["pg/resources-g1","pg/resources-g2","pg/resources-g3"],"tools":["pg/tools-g1","pg/tools-g2","pg/tools-g3"],"chat":["pg/chat-g1","pg/chat-g2"],"games":["pg/games-g1","pg/games-g2","pg/games-g3"],"absence":["pg/absence-g1","pg/absence-g2","pg/absence-g3"],"news":["pg/news-g1","pg/news-g2"],"settings":["pg/settings-g1","pg/settings-g2"],"setup":["pg/setup-g1","pg/setup-g2","pg/setup-g3"],"suggestions":["pg/suggestions-g1","pg/suggestions-g2","pg/suggestions-g3"],"signin":["pg/signin-g1","pg/signin-g2"]};
 const PHOTO_PLACE={"home":"great falls","courses":"burke lake","calendar":"bull run","advisory":"lake needwood","assignments":"lady bird johnson park","resources":"the national mall","tools":"fountainhead","chat":"jefferson memorial","games":"meadowlark gardens","absence":"brookside gardens","news":"smithsonian castle","settings":"shenandoah in spring","setup":"the shenandoah valley","suggestions":"the tidal basin","signin":"mather gorge"};
 const PHOTO_HI={"home":"home.013f585f.webp","home-2400":"home-2400.a3dad05f.webp","home-g1":"home-g1.85a418fb.webp","home-g2":"home-g2.25db92f6.webp","home-g3":"home-g3.6ac8b8b3.webp","courses":"courses.169c6908.webp","courses-g1":"courses-g1.099796c7.webp","courses-g2":"courses-g2.7f412947.webp","courses-g3":"courses-g3.d2ed0526.webp","calendar":"calendar.4c8797ad.webp","calendar-g1":"calendar-g1.552bac0c.webp","calendar-g2":"calendar-g2.e8e68e9e.webp","advisory":"advisory.9b990d47.webp","advisory-g1":"advisory-g1.504d67e1.webp","advisory-g2":"advisory-g2.ea9e06c9.webp","advisory-g3":"advisory-g3.eaf54dd7.webp","assignments":"assignments.bc18684b.webp","assignments-g1":"assignments-g1.b7454528.webp","assignments-g2":"assignments-g2.a35e18a8.webp","resources":"resources.41f87d18.webp","resources-g1":"resources-g1.2f46380a.webp","resources-g2":"resources-g2.281252b9.webp","resources-g3":"resources-g3.027f0ee4.webp","tools":"tools.636a21b6.webp","tools-g1":"tools-g1.60d6446a.webp","tools-g2":"tools-g2.549d79de.webp","tools-g3":"tools-g3.a1e2a943.webp","chat":"chat.fc7aefca.webp","chat-g1":"chat-g1.5f88af67.webp","chat-g2":"chat-g2.a563a381.webp","games":"lounge.f7ce7fae.webp","games-g1":"lounge-g1.a3f55249.webp","games-g2":"lounge-g2.b08c671b.webp","games-g3":"lounge-g3.b2f019c9.webp","absence":"absence.e96215f7.webp","absence-g1":"absence-g1.7e65c89f.webp","absence-g2":"absence-g2.c0a2432d.webp","absence-g3":"absence-g3.be8f3bd7.webp","news":"news.75944236.webp","news-g1":"news-g1.708eee97.webp","news-g2":"news-g2.7c370d21.webp","settings":"settings.f6044d05.webp","settings-g1":"settings-g1.0573abba.webp","settings-g2":"settings-g2.bacab730.webp","setup":"setup.fad34004.webp","setup-g1":"setup-g1.6d58269c.webp","setup-g2":"setup-g2.8a0e657a.webp","setup-g3":"setup-g3.4e950df5.webp","suggestions":"suggestions.381f92ca.webp","suggestions-g1":"suggestions-g1.982c0911.webp","suggestions-g2":"suggestions-g2.e0112855.webp","suggestions-g3":"suggestions-g3.b8200832.webp","signin":"signin.77e22be4.webp","signin-g1":"signin-g1.4e035488.webp","signin-g2":"signin-g2.5fc7ecb1.webp"};
-const PHOTO_CREDITS=[{"page":"home","place":"great falls","title":"Great Falls Park - 52132536261","author":"markcbrennan","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Great_Falls_Park_-_52132536261.jpg","note":"colour adjusted"},{"page":"home","place":"great falls","title":"Great Falls of the Potomac River, Virginia (39547195941)","author":"Judy Gallagher","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Great_Falls_of_the_Potomac_River,_Virginia_(39547195941).jpg","note":"colour adjusted"},{"page":"home","place":"great falls","title":"2019-09-07 15 13 48 View north towards the Great Falls of the Potomac River from Overlook 1 about 100 feet downstream of the falls within Great Falls Park in Great Falls, Fairfax County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2019-09-07_15_13_48_View_north_towards_the_Great_Falls_of_the_Potomac_River_from_Overlook_1_about_100_feet_downstream_of_the_falls_within_Great_Falls_Park_in_Great_Falls,_Fairfax_County,_Virginia.jpg","note":"colour adjusted"},{"page":"home","place":"great falls","title":"Great Falls Park - 52132537511","author":"markcbrennan","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Great_Falls_Park_-_52132537511.jpg","note":"colour adjusted"},{"page":"courses","place":"burke lake","title":"Burke Lake Park","author":"Paulo Ordoveza from Washington, DC","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Burke_Lake_Park_(14181905709).jpg"},{"page":"courses","place":"burke lake","title":"Burke Lake Park- Kimmi's Point","author":"Paulo Ordoveza from Washington, DC","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Burke_Lake_Park-_Kimmi%27s_Point_(14368534045).jpg","note":"colour adjusted"},{"page":"courses","place":"burke lake","title":"Burke lake park 027","author":"Anita Mishra","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Burke_lake_park_027.JPG","note":"colour adjusted"},{"page":"courses","place":"burke lake","title":"Burke Lake Park","author":"Paulo Ordoveza from Washington, DC","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Burke_Lake_Park_(14182075197).jpg"},{"page":"calendar","place":"bull run","title":"Bull Run Park - Mertensia virginica - 09","author":"Jarek Tuszyński","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Bull_Run_Park_-_Mertensia_virginica_-_09.jpg"},{"page":"calendar","place":"bull run","title":"Bull Run Park - Mertensia virginica - 04","author":"Jarek Tuszyński","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Bull_Run_Park_-_Mertensia_virginica_-_04.jpg"},{"page":"calendar","place":"bull run","title":"View north up Bull Run from the Bull Run-Occoquan Trail, Hemlock Overlook Regional Park","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2017-08-19_11_34_41_View_north_up_Bull_Run_from_the_Bull_Run-Occoquan_Trail_between_the_Red_Trail_and_the_Yellow_Trail_within_Hemlock_Overlook_Regional_Park,_in_southwestern_Fairfax_County,_Virginia.jpg"},{"page":"advisory","place":"lake needwood","title":"Quiet Corner of Lake Needwood (53290736075)","author":"John Brighenti","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Quiet_Corner_of_Lake_Needwood_(53290736075).jpg"},{"page":"advisory","place":"lake needwood","title":"Autumn Trees Reflecting in Lake Needwood - Flickr - John Brighenti","author":"John Brighenti","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Autumn_Trees_Reflecting_in_Lake_Needwood_-_Flickr_-_John_Brighenti.jpg"},{"page":"advisory","place":"lake needwood","title":"Lake needwood from dam rockville md 20200621 133125 1","author":"G. Edward Johnson","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Lake_needwood_from_dam_rockville_md_20200621_133125_1.jpg","note":"colour adjusted"},{"page":"advisory","place":"lake needwood","title":"Lake Needwood (54090400446)","author":"John Brighenti","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Lake_Needwood_(54090400446).jpg"},{"page":"assignments","place":"lady bird johnson park","title":"Navy-Merchant Marine Memorial","author":"Victoria Stauffenberg (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Located_on_the_south_end_of_Lady_Bird_Johnson_Park,_the_memorial_is_also_commonly_referred_to_as_%22Waves_and_Gulls.%22_It_is_(d128d333-c9ff-4ca9-a3bd-aab8c132524e).jpg","note":"colour adjusted"},{"page":"assignments","place":"lady bird johnson park","title":"Daffodils in Lady Bird Johnson Memorial Park - 2011","author":"National Park Service","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Daffodils_in_Lady_Bird_Johnson_Memorial_Park_-_2011.jpg","note":"colour adjusted"},{"page":"assignments","place":"lady bird johnson park","title":"Columbia Island Marina","author":"Victoria Stauffenberg (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:The_walk_across_the_Boundary_Channel_to_LBJ_Memorial_Grove_offers_of_view_of_the_neighboring_Columbia_Island_Marina._(f352962e-4aeb-4db8-9939-9910791d9b5e).jpg"},{"page":"resources","place":"the national mall","title":"Washington Monument-A 06","author":"Crglenn","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Washington_Monument-A_06.jpg"},{"page":"resources","place":"the national mall","title":"US Capitol west side","author":"Martin Falbisoner","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:US_Capitol_west_side.JPG","note":"colour adjusted"},{"page":"resources","place":"the national mall","title":"Lincoln Memorial, Washington","author":"Pierre Blaché","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Lincoln_Memorial,_Washington_(49070673026).jpg"},{"page":"resources","place":"the national mall","title":"Cherry blossoms on the Washington Monument grounds","author":"NPS / Victoria Stauffenberg","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Cherry_blossoms_on_the_Washington_Monument_grounds_(da130071-c467-43c7-a758-fb46a51359ad).jpg"},{"page":"tools","place":"fountainhead","title":"Kayaking at Fountainhead (17275604508)","author":"Boris Burnayev","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kayaking_at_Fountainhead_(17275604508).jpg"},{"page":"tools","place":"fountainhead","title":"Kayaking at Fountainhead (17463033981)","author":"Boris Burnayev","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kayaking_at_Fountainhead_(17463033981).jpg"},{"page":"tools","place":"fountainhead","title":"Kayaking at Fountainhead (16840775384)","author":"Boris Burnayev","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kayaking_at_Fountainhead_(16840775384).jpg"},{"page":"tools","place":"fountainhead","title":"Kayaking at Fountainhead (17463372955)","author":"Boris Burnayev","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kayaking_at_Fountainhead_(17463372955).jpg","note":"colour adjusted"},{"page":"chat","place":"jefferson memorial","title":"Jefferson Memorial and Tidal Basin","author":"Erik Cox","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Jefferson_Memorial_and_Tidal_Basin.jpg","note":"colour adjusted"},{"page":"chat","place":"jefferson memorial","title":"Jefferson Memorial Overlooking the Tidal Basin","author":"pmcizhere","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Jefferson_Memorial_Overlooking_the_Tidal_Basin.png"},{"page":"chat","place":"jefferson memorial","title":"Jefferson Memorial Cherry Blossoms Tidal Basin Washington DC","author":"Jay Wald","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Jefferson_Memorial_Cherry_Blossoms_Tidal_Basin_Washington_DC.jpg"},{"page":"games","place":"meadowlark gardens","title":"Meadowlark Botanical Gardens in Ma","author":"Tom Stovall (DC Gardens)","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Meadowlark_Botanical_Gardens_in_Ma_(18286352711).jpg"},{"page":"games","place":"meadowlark gardens","title":"Lake at Meadowlark Botanical Gardens Vienna (VA) May 2012","author":"Ron Cogswell","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Lake_at_Meadowlark_Botanical_Gardens_Vienna_(VA)_May_2012_(7279200382).jpg","note":"colour adjusted"},{"page":"games","place":"meadowlark gardens","title":"Meadowlark Botanic Gardens in October","author":"Tom Stovall for DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Meadowlark_Botanic_Gardens_in_October_(16011657560).jpg"},{"page":"games","place":"meadowlark gardens","title":"CherryBlossomsGazeboLakeCaroline","author":"WBFolsom","license":"CC BY 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:CherryBlossomsGazeboLakeCaroline.JPG","note":"colour adjusted"},{"page":"absence","place":"brookside gardens","title":"Brookside Gardens in June (18755452486)","author":"DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brookside_Gardens_in_June_(18755452486).jpg"},{"page":"absence","place":"brookside gardens","title":"Brookside Gardens in June (18784575011)","author":"DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brookside_Gardens_in_June_(18784575011).jpg"},{"page":"absence","place":"brookside gardens","title":"Brookside Gardens in June (18784579351)","author":"DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brookside_Gardens_in_June_(18784579351).jpg"},{"page":"absence","place":"brookside gardens","title":"Brookside Gardens in July (19100111824)","author":"DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brookside_Gardens_in_July_(19100111824).jpg"},{"page":"news","place":"smithsonian castle","title":"Smithsonian Castle, Viewed from the Enid A. Haupt Garden (2014)","author":"Rizka","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Smithsonian_Castle,_Viewed_from_the_Enid_A._Haupt_Garden_(2014).jpg"},{"page":"news","place":"smithsonian castle","title":"Smithsonian Haupt Garden in April","author":"Wendy Niemi Kremer for Smithsonian Gardens (DC Gardens)","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Smithsonian_Haupt_Garden_in_April_(17612525862).jpg"},{"page":"news","place":"smithsonian castle","title":"Smithsonian Castle 2","author":"P. Hughes","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Smithsonian_Castle_2.jpg"},{"page":"settings","place":"shenandoah in spring","title":"Redbud","author":"N. Lewis, Shenandoah National Park (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Redbud_(51862131718).jpg","note":"colour adjusted"},{"page":"settings","place":"shenandoah in spring","title":"Dogwood Flowers","author":"N. Lewis, Shenandoah National Park (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Dogwood_Flowers_(51862049551).jpg","note":"colour adjusted"},{"page":"settings","place":"shenandoah in spring","title":"Early Spring at Gooney Manor Overlook","author":"N. Lewis, Shenandoah National Park (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Early_Spring_at_Gooney_Manor_Overlook_(51862134848).jpg","note":"colour adjusted"},{"page":"setup","place":"the shenandoah valley","title":"View southeast across the North Fork Shenandoah River Valley towards Massanutten Mountain from Virginia State Route 42 (Forestville Road) north of Timberville in northern Rockingham County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2016-06-26_18_06_52_View_southeast_across_the_North_Fork_Shenandoah_River_Valley_towards_Massanutten_Mountain_from_Virginia_State_Route_42_(Forestville_Road)_north_of_Timberville_in_northern_Rockingham_County,_Virginia.jpg","note":"colour adjusted"},{"page":"setup","place":"the shenandoah valley","title":"Big Meadows Green-Up Day 102","author":"ShenandoahNPS","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Big_Meadows_Green-Up_Day_102_(49871635427).jpg"},{"page":"setup","place":"the shenandoah valley","title":"Brown Mountain Overlook tree Shenandoah National Park VA 2017-06-18 11-20-57","author":"G. Edward Johnson","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brown_Mountain_Overlook_tree_Shenandoah_National_Park_VA_2017-06-18_11-20-57.jpg","note":"colour adjusted"},{"page":"setup","place":"the shenandoah valley","title":"Tanners Ridge Overlook summer evening Shenandoah National Park VA 2022-06-19 20-01-50","author":"G. Edward Johnson","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Tanners_Ridge_Overlook_summer_evening_Shenandoah_National_Park_VA_2022-06-19_20-01-50.jpg"},{"page":"suggestions","place":"the tidal basin","title":"Washington C D.C. Tidal Basin cherry trees","author":"Scott Bauer, U.S. Department of Agriculture (USDA photo)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Washington_C_D.C._Tidal_Basin_cherry_trees.jpg","note":"colour adjusted"},{"page":"suggestions","place":"the tidal basin","title":"Jefferson Memorial Sunrise With The Cherry Blossoms 2016 03 24","author":"Patrick Gillespie","license":"CC BY 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Jefferson_Memorial_Sunrise_With_The_Cherry_Blossoms_2016_03_24_(146164469).jpeg","note":"colour adjusted"},{"page":"suggestions","place":"the tidal basin","title":"Cherry Blossom Trees","author":"Danny Navarro","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Cherry_Blossom_Trees.jpg","note":"colour adjusted"},{"page":"suggestions","place":"the tidal basin","title":"Pink Cherry Blossoms - Flickr - treegrow","author":"Katja Schulz from Washington, D. C., USA","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Pink_Cherry_Blossoms_-_Flickr_-_treegrow.jpg"},{"page":"signin","place":"mather gorge","title":"View southeast down the Mather Gorge of the Potomac River from a point about 1.09 miles below Great Falls within Great Falls Park in Great Falls, Fairfax County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2019-09-07_13_48_18_View_southeast_down_the_Mather_Gorge_of_the_Potomac_River_from_a_point_about_1.09_miles_below_Great_Falls_within_Great_Falls_Park_in_Great_Falls,_Fairfax_County,_Virginia.jpg","note":"colour adjusted"},{"page":"signin","place":"mather gorge","title":"View southeast down the Mather Gorge of the Potomac River from a point about 0.23 miles below Great Falls within Great Falls Park in Great Falls, Fairfax County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2019-09-07_14_50_48_View_southeast_down_the_Mather_Gorge_of_the_Potomac_River_from_a_point_about_0.23_miles_below_Great_Falls_within_Great_Falls_Park_in_Great_Falls,_Fairfax_County,_Virginia.jpg","note":"colour adjusted"},{"page":"signin","place":"mather gorge","title":"View northwest up the Mather Gorge of the Potomac River from a point about 0.94 miles below Great Falls within Great Falls Park in Great Falls, Fairfax County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2019-09-07_14_00_33_View_northwest_up_the_Mather_Gorge_of_the_Potomac_River_from_a_point_about_0.94_miles_below_Great_Falls_within_Great_Falls_Park_in_Great_Falls,_Fairfax_County,_Virginia.jpg","note":"colour adjusted"},{"page":"games","place":"lounge","title":"Chess thumbnail","author":"Freepik","license":"Image by Freepik","url":"https:/\/www.freepik.com"},{"page":"games","place":"lounge","title":"Lander by Edwin Morris","author":"","license":"","url":"https:/\/ehmorris.com/lander/","note":"Lander here is an original take inspired by it"},{"page":"tools","place":"tools","title":"Pittsboro Merchant Business Ledger (page 258)","author":"Womack and Goodwin; Cumberland County Public Library via DPLA","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Pittsboro_Merchant_Business_Ledger_-_DPLA_-_4cbfce8f8f08c14f851ab74af046c082_(page_258).jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Aurora electronic calculator DT210 05","author":"Coyau","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Aurora_electronic_calculator_DT210_05.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Caller on Line 3!","author":"cogdogblog (Alan Levine)","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Caller_on_Line_3!_(15424969984).jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Two poker cards and poker chips","author":"Santeri Viinamäki","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Two_poker_cards_and_poker_chips_20170611.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Venetian Carnival Mask - Maschera di Carnevale - Venice Italy","author":"gnuckx","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Venetian_Carnival_Mask_-_Maschera_di_Carnevale_-_Venice_Italy_-_Creative_Commons_by_gnuckx_(4816122213).jpg","note":"cropped"},{"page":"tools","place":"tools","title":"TI-81 Calculator on Graph Screen","author":"Calcvids","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:TI-81_Calculator_on_Graph_Screen.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Black brown headphones wired","author":"Marcus-richardson","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Black_brown_headphones_wired.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Kino Atlas Interier J","author":"Mojmir Churavy","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kino_Atlas_Interier_J.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Hourglass with sand","author":"John Morgan","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Hourglass_with_sand.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Disappearing Peaks reflecting in Lake Gunn on a calm winter morning","author":"Pseudopanax at English Wikipedia","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Disappearing_Peaks_reflecting_in_Lake_Gunn_on_a_calm_winter_morning.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Teddy Bear - 7","author":"Dan Bollinger","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Teddy_Bear_-_7.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Dark corridor","author":"IDS.photos from Tiverton, UK","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Dark_corridor_(4676385338).jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Stormy, Stormy Night Chesapeake and Ohio 614","author":"jpmueller99","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Stormy,_Stormy_Night_Chesapeake_and_Ohio_614.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Lemon","author":"André Karwath aka Aka","license":"CC BY-SA 2.5","url":"https:/\/commons.wikimedia.org/wiki/File:Lemon.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Space Shuttle Columbia launching","author":"NASA","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Pink Cupcakes","author":"Jess Watters","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Pink_Cupcakes.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"00 Walden Acoustic Guitar D310e body","author":"Elmschrat","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:00_Walden_Acoustic_Guitar_D310e_body.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Cactus-plant-pot-stand-1599155636","author":"Ukman12345","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Cactus-plant-pot-stand-1599155636.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Crown, Sword and Globus Cruciger of Hungary2","author":"User:CSvBibra","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Crown,_Sword_and_Globus_Cruciger_of_Hungary2.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Red Umbrella 1","author":"DLG Images","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Red_Umbrella_1.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Kite flying over Pasing 04","author":"Kritzolina","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Kite_flying_over_Pasing_04.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Dunkin-Donuts-Chocolate-Sprinkled","author":"Evan-Amos","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Dunkin-Donuts-Chocolate-Sprinkled.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"2006 Ojiya balloon festival 011","author":"Kropsoq","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:2006_Ojiya_balloon_festival_011.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Ice cream cone with spoon","author":"Thegreatmutata","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Ice_cream_cone_with_spoon.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Gluehlampe 01 KMJ","author":"KMJ","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Gluehlampe_01_KMJ.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Slice of Watermelon from Wilson Farm, Lexington MA","author":"John Phelan","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Slice_of_Watermelon_from_Wilson_Farm,_Lexington_MA.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Coffee mug on table","author":"Adam S. Keck","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Coffee_mug_on_table.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Colouring pencils","author":"MichaelMaggs","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Colouring_pencils.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Glybbs Paper Plane","author":"RegiegeigeR at German Wikipedia","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Glybbs_Paper_Plane.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"6sided dice","author":"Diacritica","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:6sided_dice.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Congrats bqt","author":"Warren Denning","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Congrats_bqt.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Office desk with computer and music player (Unsplash)","author":"Jeff Sheldon ugmonk","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Office_desk_with_computer_and_music_player_(Unsplash).jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Eq it-na pizza-margherita sep2005 sml","author":"Valerio Capello at English Wikipedia","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Eq_it-na_pizza-margherita_sep2005_sml.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Crayons with colors","author":"Ks.mini","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Crayons_with_colors.JPG","note":"cropped"},{"page":"games","place":"votesout","title":"Globe with yellow background 1","author":"Wendy Cope","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Globe_with_yellow_background_1.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Jack-o-lantern pumpkins","author":"Petr Kratochvil","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Jack-o-lantern_pumpkins.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"A simple campfire","author":"Leon Bovenkerk","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:A_simple_campfire.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Woman writing on a notebook with a pen","author":"Kristin Hardwick","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Woman_writing_on_a_notebook_with_a_pen.jpg","note":"cropped"},{"page":"games","place":"krillion","title":"Pacific double-saddle butterflyfish (Chaetodon ulietensis) and other Chaetodon Moorea","author":"Charles J. Sharp","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Pacific_double-saddle_butterflyfish_(Chaetodon_ulietensis)_and_other_Chaetodon_Moorea.jpg","note":"pixelated, cropped (Endless dive)"},{"page":"games","place":"krillion","title":"Pterois volitans Manado-e","author":"Jens Petersen (Edit by Olegiwit)","license":"CC BY 2.5","url":"https:/\/commons.wikimedia.org/wiki/File:Pterois_volitans_Manado-e.jpg","note":"pixelated, cropped (Free dive)"},{"page":"games","place":"krillion","title":"Total internal reflection of Chelonia mydas","author":"Brocken Inaglory","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Total_internal_reflection_of_Chelonia_mydas.jpg","note":"pixelated, cropped (Themed packs)"},{"page":"games","place":"krillion","title":"Synchiropus splendidus 2 Luc Viatour","author":"Luc Viatour","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Synchiropus_splendidus_2_Luc_Viatour.jpg","note":"pixelated, cropped (Archive)"},{"page":"games","place":"krillion","title":"Amphiprion ocellaris (Clown anemonefish) by Nick Hobgood","author":"Nick Hobgood","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Amphiprion_ocellaris_(Clown_anemonefish)_by_Nick_Hobgood.jpg","note":"pixelated, cropped (Play with friends)"},{"page":"games","place":"krillion","title":"Pez ángel real (Pygoplites diacanthus), parque nacional Ras Muhammad, Egipto, 2022-03-26, DD 155","author":"Diego Delso","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Pez_%C3%A1ngel_real_(Pygoplites_diacanthus),_parque_nacional_Ras_Muhammad,_Egipto,_2022-03-26,_DD_155.jpg","note":"pixelated, cropped (Logbook)"},{"page":"games","place":"krillion","title":"Porcupinefish","author":"NOAA","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Porcupinefish.jpg","note":"pixelated, cropped, colour adjusted (puffer party)"},{"page":"games","place":"krillion","title":"Scuba diver","author":"David Haberthür","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Scuba_diver.jpg","note":"pixelated, cropped, colour adjusted (diver Diver)"},{"page":"games","place":"krillion","title":"Krill666","author":"Uwe Kils","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Krill666.jpg","note":"pixelated, cropped, colour adjusted (diver Krill)"},{"page":"games","place":"krillion","title":"Lutjanus kasmira school","author":"Jim and Becca Wicks","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Lutjanus_kasmira_school.jpg","note":"pixelated, cropped, colour adjusted (diver Schooler)"},{"page":"games","place":"krillion","title":"Caribbean reef squid","author":"Togabi (Wikimedia Commons)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Caribbean_reef_squid.jpg","note":"pixelated, cropped, colour adjusted (diver Rare squid)"},{"page":"games","place":"krillion","title":"Ranisapo de Commerson (Antennarius commerson), Zanzíbar, Tanzania, 2024-05-31, DD 10","author":"Diego Delso","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Ranisapo_de_Commerson_(Antennarius_commerson),_Zanz%C3%ADbar,_Tanzania,_2024-05-31,_DD_10.jpg","note":"pixelated, cropped, colour adjusted (diver Angler)"},{"page":"games","place":"krillion","title":"Meganyctiphanes norvegica2","author":"Øystein Paulsen","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Meganyctiphanes_norvegica2.jpg","note":"pixelated, cropped, colour adjusted (diver Evil krill)"},{"page":"games","place":"tycoon simulator","title":"Coloured pencils, crayons in a cup","author":"Anant Nath Sharma (www.thelensor.tumblr.com)","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Coloured_pencils,_crayons_in_a_cup.jpg","note":"cropped (Pencil Stand)"},{"page":"games","place":"tycoon simulator","title":"Seven sorts of cookies red","author":"WhatamIdoing","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Seven_sorts_of_cookies_red.png","note":"cropped (Bake Sale)"},{"page":"games","place":"tycoon simulator","title":"Vending machine with protective masks, Łódź April 2020 01","author":"Zorro2212","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Vending_machine_with_protective_masks,_%C5%81%C3%B3d%C5%BA_April_2020_01.jpg","note":"cropped (Vending Machine)"},{"page":"games","place":"tycoon simulator","title":"Tutoring Chemistry","author":"Preply.com Images","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Tutoring_Chemistry.jpg","note":"cropped (Tutoring)"},{"page":"games","place":"tycoon simulator","title":"School Supplies","author":"TheUltimateGrass","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:School_Supplies.jpg","note":"cropped (School Store)"},{"page":"games","place":"tycoon simulator","title":"Movie theater popcorn machine","author":"Tim Evanson","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Movie_theater_popcorn_machine.jpg","note":"cropped (Concession Stand)"},{"page":"games","place":"tycoon simulator","title":"St. Louis Park High School Yearbook 1981; Echowan '81 - DPLA - f24247771392f86860d84e7bc1287424 (page 16)","author":"St. Louis Park High School","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:St._Louis_Park_High_School_Yearbook_1981;_Echowan_%2781_-_DPLA_-_f24247771392f86860d84e7bc1287424_(page_16).jpg","note":"cropped (Yearbook)"},{"page":"games","place":"tycoon simulator","title":"School Lunch (Team Nutrition) (20221028-FNS-RC-0005)","author":"USDAgov","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:School_Lunch_(Team_Nutrition)_(20221028-FNS-RC-0005).jpg","note":"cropped (Cafeteria)"},{"page":"games","place":"tycoon simulator","title":"High School Musical 2008 Muny","author":"Meetmeatthemuny","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:High_School_Musical_2008_Muny.jpg","note":"cropped (School Musical)"},{"page":"games","place":"tycoon simulator","title":"Peden Stadium at Night","author":"NotJamestack","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Peden_Stadium_at_Night.jpg","note":"cropped (Football Stadium)"},{"page":"games","place":"tycoon simulator","title":"Cyclone Cup trophy","author":"BlueHypercane761","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Cyclone_Cup_trophy.png","note":"cropped (Swag & stats)"},{"page":"games","place":"tycoon simulator","title":"Money - Flickr - AMagill","author":"Andrew Magill from Boulder, USA","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Money_-_Flickr_-_AMagill.jpg","note":"cropped (the shop and the lounge tile)"},{"page":"games","place":"tycoon simulator","title":"Superior IHC Loadstar school bus in Rodeberg (Be) (2)","author":"Pierre André Leclercq","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Superior_IHC_Loadstar_school_bus_in_Rodeberg_(Be)_(2).jpg","note":"cropped (every business)"},{"page":"games","place":"tycoon simulator","title":"Hands count a US twenty dollar bill beside a cash register at a shop counter","author":"Shixart1985","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Hands_count_a_US_twenty_dollar_bill_beside_a_cash_register_at_a_shop_counter.jpg","note":"cropped (the boosters)"}];
+const PHOTO_CREDITS=[{"page":"home","place":"great falls","title":"Great Falls Park - 52132536261","author":"markcbrennan","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Great_Falls_Park_-_52132536261.jpg","note":"colour adjusted"},{"page":"home","place":"great falls","title":"Great Falls of the Potomac River, Virginia (39547195941)","author":"Judy Gallagher","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Great_Falls_of_the_Potomac_River,_Virginia_(39547195941).jpg","note":"colour adjusted"},{"page":"home","place":"great falls","title":"2019-09-07 15 13 48 View north towards the Great Falls of the Potomac River from Overlook 1 about 100 feet downstream of the falls within Great Falls Park in Great Falls, Fairfax County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2019-09-07_15_13_48_View_north_towards_the_Great_Falls_of_the_Potomac_River_from_Overlook_1_about_100_feet_downstream_of_the_falls_within_Great_Falls_Park_in_Great_Falls,_Fairfax_County,_Virginia.jpg","note":"colour adjusted"},{"page":"home","place":"great falls","title":"Great Falls Park - 52132537511","author":"markcbrennan","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Great_Falls_Park_-_52132537511.jpg","note":"colour adjusted"},{"page":"courses","place":"burke lake","title":"Burke Lake Park","author":"Paulo Ordoveza from Washington, DC","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Burke_Lake_Park_(14181905709).jpg"},{"page":"courses","place":"burke lake","title":"Burke Lake Park- Kimmi's Point","author":"Paulo Ordoveza from Washington, DC","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Burke_Lake_Park-_Kimmi%27s_Point_(14368534045).jpg","note":"colour adjusted"},{"page":"courses","place":"burke lake","title":"Burke lake park 027","author":"Anita Mishra","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Burke_lake_park_027.JPG","note":"colour adjusted"},{"page":"courses","place":"burke lake","title":"Burke Lake Park","author":"Paulo Ordoveza from Washington, DC","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Burke_Lake_Park_(14182075197).jpg"},{"page":"calendar","place":"bull run","title":"Bull Run Park - Mertensia virginica - 09","author":"Jarek Tuszyński","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Bull_Run_Park_-_Mertensia_virginica_-_09.jpg"},{"page":"calendar","place":"bull run","title":"Bull Run Park - Mertensia virginica - 04","author":"Jarek Tuszyński","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Bull_Run_Park_-_Mertensia_virginica_-_04.jpg"},{"page":"calendar","place":"bull run","title":"View north up Bull Run from the Bull Run-Occoquan Trail, Hemlock Overlook Regional Park","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2017-08-19_11_34_41_View_north_up_Bull_Run_from_the_Bull_Run-Occoquan_Trail_between_the_Red_Trail_and_the_Yellow_Trail_within_Hemlock_Overlook_Regional_Park,_in_southwestern_Fairfax_County,_Virginia.jpg"},{"page":"advisory","place":"lake needwood","title":"Quiet Corner of Lake Needwood (53290736075)","author":"John Brighenti","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Quiet_Corner_of_Lake_Needwood_(53290736075).jpg"},{"page":"advisory","place":"lake needwood","title":"Autumn Trees Reflecting in Lake Needwood - Flickr - John Brighenti","author":"John Brighenti","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Autumn_Trees_Reflecting_in_Lake_Needwood_-_Flickr_-_John_Brighenti.jpg"},{"page":"advisory","place":"lake needwood","title":"Lake needwood from dam rockville md 20200621 133125 1","author":"G. Edward Johnson","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Lake_needwood_from_dam_rockville_md_20200621_133125_1.jpg","note":"colour adjusted"},{"page":"advisory","place":"lake needwood","title":"Lake Needwood (54090400446)","author":"John Brighenti","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Lake_Needwood_(54090400446).jpg"},{"page":"assignments","place":"lady bird johnson park","title":"Navy-Merchant Marine Memorial","author":"Victoria Stauffenberg (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Located_on_the_south_end_of_Lady_Bird_Johnson_Park,_the_memorial_is_also_commonly_referred_to_as_%22Waves_and_Gulls.%22_It_is_(d128d333-c9ff-4ca9-a3bd-aab8c132524e).jpg","note":"colour adjusted"},{"page":"assignments","place":"lady bird johnson park","title":"Daffodils in Lady Bird Johnson Memorial Park - 2011","author":"National Park Service","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Daffodils_in_Lady_Bird_Johnson_Memorial_Park_-_2011.jpg","note":"colour adjusted"},{"page":"assignments","place":"lady bird johnson park","title":"Columbia Island Marina","author":"Victoria Stauffenberg (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:The_walk_across_the_Boundary_Channel_to_LBJ_Memorial_Grove_offers_of_view_of_the_neighboring_Columbia_Island_Marina._(f352962e-4aeb-4db8-9939-9910791d9b5e).jpg"},{"page":"resources","place":"the national mall","title":"Washington Monument-A 06","author":"Crglenn","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Washington_Monument-A_06.jpg"},{"page":"resources","place":"the national mall","title":"US Capitol west side","author":"Martin Falbisoner","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:US_Capitol_west_side.JPG","note":"colour adjusted"},{"page":"resources","place":"the national mall","title":"Lincoln Memorial, Washington","author":"Pierre Blaché","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Lincoln_Memorial,_Washington_(49070673026).jpg"},{"page":"resources","place":"the national mall","title":"Cherry blossoms on the Washington Monument grounds","author":"NPS / Victoria Stauffenberg","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Cherry_blossoms_on_the_Washington_Monument_grounds_(da130071-c467-43c7-a758-fb46a51359ad).jpg"},{"page":"tools","place":"fountainhead","title":"Kayaking at Fountainhead (17275604508)","author":"Boris Burnayev","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kayaking_at_Fountainhead_(17275604508).jpg"},{"page":"tools","place":"fountainhead","title":"Kayaking at Fountainhead (17463033981)","author":"Boris Burnayev","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kayaking_at_Fountainhead_(17463033981).jpg"},{"page":"tools","place":"fountainhead","title":"Kayaking at Fountainhead (16840775384)","author":"Boris Burnayev","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kayaking_at_Fountainhead_(16840775384).jpg"},{"page":"tools","place":"fountainhead","title":"Kayaking at Fountainhead (17463372955)","author":"Boris Burnayev","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kayaking_at_Fountainhead_(17463372955).jpg","note":"colour adjusted"},{"page":"chat","place":"jefferson memorial","title":"Jefferson Memorial and Tidal Basin","author":"Erik Cox","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Jefferson_Memorial_and_Tidal_Basin.jpg","note":"colour adjusted"},{"page":"chat","place":"jefferson memorial","title":"Jefferson Memorial Overlooking the Tidal Basin","author":"pmcizhere","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Jefferson_Memorial_Overlooking_the_Tidal_Basin.png"},{"page":"chat","place":"jefferson memorial","title":"Jefferson Memorial Cherry Blossoms Tidal Basin Washington DC","author":"Jay Wald","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Jefferson_Memorial_Cherry_Blossoms_Tidal_Basin_Washington_DC.jpg"},{"page":"games","place":"meadowlark gardens","title":"Meadowlark Botanical Gardens in Ma","author":"Tom Stovall (DC Gardens)","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Meadowlark_Botanical_Gardens_in_Ma_(18286352711).jpg"},{"page":"games","place":"meadowlark gardens","title":"Lake at Meadowlark Botanical Gardens Vienna (VA) May 2012","author":"Ron Cogswell","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Lake_at_Meadowlark_Botanical_Gardens_Vienna_(VA)_May_2012_(7279200382).jpg","note":"colour adjusted"},{"page":"games","place":"meadowlark gardens","title":"Meadowlark Botanic Gardens in October","author":"Tom Stovall for DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Meadowlark_Botanic_Gardens_in_October_(16011657560).jpg"},{"page":"games","place":"meadowlark gardens","title":"CherryBlossomsGazeboLakeCaroline","author":"WBFolsom","license":"CC BY 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:CherryBlossomsGazeboLakeCaroline.JPG","note":"colour adjusted"},{"page":"absence","place":"brookside gardens","title":"Brookside Gardens in June (18755452486)","author":"DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brookside_Gardens_in_June_(18755452486).jpg"},{"page":"absence","place":"brookside gardens","title":"Brookside Gardens in June (18784575011)","author":"DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brookside_Gardens_in_June_(18784575011).jpg"},{"page":"absence","place":"brookside gardens","title":"Brookside Gardens in June (18784579351)","author":"DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brookside_Gardens_in_June_(18784579351).jpg"},{"page":"absence","place":"brookside gardens","title":"Brookside Gardens in July (19100111824)","author":"DC Gardens","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brookside_Gardens_in_July_(19100111824).jpg"},{"page":"news","place":"smithsonian castle","title":"Smithsonian Castle, Viewed from the Enid A. Haupt Garden (2014)","author":"Rizka","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Smithsonian_Castle,_Viewed_from_the_Enid_A._Haupt_Garden_(2014).jpg"},{"page":"news","place":"smithsonian castle","title":"Smithsonian Haupt Garden in April","author":"Wendy Niemi Kremer for Smithsonian Gardens (DC Gardens)","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Smithsonian_Haupt_Garden_in_April_(17612525862).jpg"},{"page":"news","place":"smithsonian castle","title":"Smithsonian Castle 2","author":"P. Hughes","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Smithsonian_Castle_2.jpg"},{"page":"settings","place":"shenandoah in spring","title":"Redbud","author":"N. Lewis, Shenandoah National Park (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Redbud_(51862131718).jpg","note":"colour adjusted"},{"page":"settings","place":"shenandoah in spring","title":"Dogwood Flowers","author":"N. Lewis, Shenandoah National Park (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Dogwood_Flowers_(51862049551).jpg","note":"colour adjusted"},{"page":"settings","place":"shenandoah in spring","title":"Early Spring at Gooney Manor Overlook","author":"N. Lewis, Shenandoah National Park (NPS)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Early_Spring_at_Gooney_Manor_Overlook_(51862134848).jpg","note":"colour adjusted"},{"page":"setup","place":"the shenandoah valley","title":"View southeast across the North Fork Shenandoah River Valley towards Massanutten Mountain from Virginia State Route 42 (Forestville Road) north of Timberville in northern Rockingham County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2016-06-26_18_06_52_View_southeast_across_the_North_Fork_Shenandoah_River_Valley_towards_Massanutten_Mountain_from_Virginia_State_Route_42_(Forestville_Road)_north_of_Timberville_in_northern_Rockingham_County,_Virginia.jpg","note":"colour adjusted"},{"page":"setup","place":"the shenandoah valley","title":"Big Meadows Green-Up Day 102","author":"ShenandoahNPS","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Big_Meadows_Green-Up_Day_102_(49871635427).jpg"},{"page":"setup","place":"the shenandoah valley","title":"Brown Mountain Overlook tree Shenandoah National Park VA 2017-06-18 11-20-57","author":"G. Edward Johnson","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Brown_Mountain_Overlook_tree_Shenandoah_National_Park_VA_2017-06-18_11-20-57.jpg","note":"colour adjusted"},{"page":"setup","place":"the shenandoah valley","title":"Tanners Ridge Overlook summer evening Shenandoah National Park VA 2022-06-19 20-01-50","author":"G. Edward Johnson","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Tanners_Ridge_Overlook_summer_evening_Shenandoah_National_Park_VA_2022-06-19_20-01-50.jpg"},{"page":"suggestions","place":"the tidal basin","title":"Washington C D.C. Tidal Basin cherry trees","author":"Scott Bauer, U.S. Department of Agriculture (USDA photo)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Washington_C_D.C._Tidal_Basin_cherry_trees.jpg","note":"colour adjusted"},{"page":"suggestions","place":"the tidal basin","title":"Jefferson Memorial Sunrise With The Cherry Blossoms 2016 03 24","author":"Patrick Gillespie","license":"CC BY 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Jefferson_Memorial_Sunrise_With_The_Cherry_Blossoms_2016_03_24_(146164469).jpeg","note":"colour adjusted"},{"page":"suggestions","place":"the tidal basin","title":"Cherry Blossom Trees","author":"Danny Navarro","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Cherry_Blossom_Trees.jpg","note":"colour adjusted"},{"page":"suggestions","place":"the tidal basin","title":"Pink Cherry Blossoms - Flickr - treegrow","author":"Katja Schulz from Washington, D. C., USA","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Pink_Cherry_Blossoms_-_Flickr_-_treegrow.jpg"},{"page":"signin","place":"mather gorge","title":"View southeast down the Mather Gorge of the Potomac River from a point about 1.09 miles below Great Falls within Great Falls Park in Great Falls, Fairfax County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2019-09-07_13_48_18_View_southeast_down_the_Mather_Gorge_of_the_Potomac_River_from_a_point_about_1.09_miles_below_Great_Falls_within_Great_Falls_Park_in_Great_Falls,_Fairfax_County,_Virginia.jpg","note":"colour adjusted"},{"page":"signin","place":"mather gorge","title":"View southeast down the Mather Gorge of the Potomac River from a point about 0.23 miles below Great Falls within Great Falls Park in Great Falls, Fairfax County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2019-09-07_14_50_48_View_southeast_down_the_Mather_Gorge_of_the_Potomac_River_from_a_point_about_0.23_miles_below_Great_Falls_within_Great_Falls_Park_in_Great_Falls,_Fairfax_County,_Virginia.jpg","note":"colour adjusted"},{"page":"signin","place":"mather gorge","title":"View northwest up the Mather Gorge of the Potomac River from a point about 0.94 miles below Great Falls within Great Falls Park in Great Falls, Fairfax County, Virginia","author":"Famartin","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:2019-09-07_14_00_33_View_northwest_up_the_Mather_Gorge_of_the_Potomac_River_from_a_point_about_0.94_miles_below_Great_Falls_within_Great_Falls_Park_in_Great_Falls,_Fairfax_County,_Virginia.jpg","note":"colour adjusted"},{"page":"games","place":"lounge","title":"Chess thumbnail","author":"Freepik","license":"Image by Freepik","url":"https:/\/www.freepik.com"},{"page":"games","place":"lounge","title":"Lander by Edwin Morris","author":"","license":"","url":"https:/\/ehmorris.com/lander/","note":"Lander here is an original take inspired by it"},{"page":"tools","place":"tools","title":"Pittsboro Merchant Business Ledger (page 258)","author":"Womack and Goodwin; Cumberland County Public Library via DPLA","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Pittsboro_Merchant_Business_Ledger_-_DPLA_-_4cbfce8f8f08c14f851ab74af046c082_(page_258).jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Aurora electronic calculator DT210 05","author":"Coyau","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Aurora_electronic_calculator_DT210_05.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Caller on Line 3!","author":"cogdogblog (Alan Levine)","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Caller_on_Line_3!_(15424969984).jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Two poker cards and poker chips","author":"Santeri Viinamäki","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Two_poker_cards_and_poker_chips_20170611.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Venetian Carnival Mask - Maschera di Carnevale - Venice Italy","author":"gnuckx","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Venetian_Carnival_Mask_-_Maschera_di_Carnevale_-_Venice_Italy_-_Creative_Commons_by_gnuckx_(4816122213).jpg","note":"cropped"},{"page":"tools","place":"tools","title":"TI-81 Calculator on Graph Screen","author":"Calcvids","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:TI-81_Calculator_on_Graph_Screen.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Black brown headphones wired","author":"Marcus-richardson","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Black_brown_headphones_wired.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Kino Atlas Interier J","author":"Mojmir Churavy","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Kino_Atlas_Interier_J.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Hourglass with sand","author":"John Morgan","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Hourglass_with_sand.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Disappearing Peaks reflecting in Lake Gunn on a calm winter morning","author":"Pseudopanax at English Wikipedia","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Disappearing_Peaks_reflecting_in_Lake_Gunn_on_a_calm_winter_morning.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Teddy Bear - 7","author":"Dan Bollinger","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Teddy_Bear_-_7.jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Dark corridor","author":"IDS.photos from Tiverton, UK","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Dark_corridor_(4676385338).jpg","note":"cropped"},{"page":"tools","place":"tools","title":"Stormy, Stormy Night Chesapeake and Ohio 614","author":"jpmueller99","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Stormy,_Stormy_Night_Chesapeake_and_Ohio_614.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Lemon","author":"André Karwath aka Aka","license":"CC BY-SA 2.5","url":"https:/\/commons.wikimedia.org/wiki/File:Lemon.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Space Shuttle Columbia launching","author":"NASA","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Pink Cupcakes","author":"Jess Watters","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Pink_Cupcakes.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"00 Walden Acoustic Guitar D310e body","author":"Elmschrat","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:00_Walden_Acoustic_Guitar_D310e_body.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Cactus-plant-pot-stand-1599155636","author":"Ukman12345","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Cactus-plant-pot-stand-1599155636.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Crown, Sword and Globus Cruciger of Hungary2","author":"User:CSvBibra","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Crown,_Sword_and_Globus_Cruciger_of_Hungary2.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Red Umbrella 1","author":"DLG Images","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Red_Umbrella_1.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Kite flying over Pasing 04","author":"Kritzolina","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Kite_flying_over_Pasing_04.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Dunkin-Donuts-Chocolate-Sprinkled","author":"Evan-Amos","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Dunkin-Donuts-Chocolate-Sprinkled.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"2006 Ojiya balloon festival 011","author":"Kropsoq","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:2006_Ojiya_balloon_festival_011.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Ice cream cone with spoon","author":"Thegreatmutata","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Ice_cream_cone_with_spoon.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Gluehlampe 01 KMJ","author":"KMJ","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Gluehlampe_01_KMJ.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Slice of Watermelon from Wilson Farm, Lexington MA","author":"John Phelan","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Slice_of_Watermelon_from_Wilson_Farm,_Lexington_MA.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Coffee mug on table","author":"Adam S. Keck","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Coffee_mug_on_table.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Colouring pencils","author":"MichaelMaggs","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Colouring_pencils.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Glybbs Paper Plane","author":"RegiegeigeR at German Wikipedia","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Glybbs_Paper_Plane.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"6sided dice","author":"Diacritica","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:6sided_dice.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Congrats bqt","author":"Warren Denning","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Congrats_bqt.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Office desk with computer and music player (Unsplash)","author":"Jeff Sheldon ugmonk","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Office_desk_with_computer_and_music_player_(Unsplash).jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Eq it-na pizza-margherita sep2005 sml","author":"Valerio Capello at English Wikipedia","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Eq_it-na_pizza-margherita_sep2005_sml.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Crayons with colors","author":"Ks.mini","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Crayons_with_colors.JPG","note":"cropped"},{"page":"games","place":"votesout","title":"Globe with yellow background 1","author":"Wendy Cope","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Globe_with_yellow_background_1.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Jack-o-lantern pumpkins","author":"Petr Kratochvil","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Jack-o-lantern_pumpkins.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"A simple campfire","author":"Leon Bovenkerk","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:A_simple_campfire.jpg","note":"cropped"},{"page":"games","place":"votesout","title":"Woman writing on a notebook with a pen","author":"Kristin Hardwick","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:Woman_writing_on_a_notebook_with_a_pen.jpg","note":"cropped"},{"page":"games","place":"krillion","title":"Pacific double-saddle butterflyfish (Chaetodon ulietensis) and other Chaetodon Moorea","author":"Charles J. Sharp","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Pacific_double-saddle_butterflyfish_(Chaetodon_ulietensis)_and_other_Chaetodon_Moorea.jpg","note":"pixelated, cropped (Endless dive)"},{"page":"games","place":"krillion","title":"Pterois volitans Manado-e","author":"Jens Petersen (Edit by Olegiwit)","license":"CC BY 2.5","url":"https:/\/commons.wikimedia.org/wiki/File:Pterois_volitans_Manado-e.jpg","note":"pixelated, cropped (Free dive)"},{"page":"games","place":"krillion","title":"Total internal reflection of Chelonia mydas","author":"Brocken Inaglory","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Total_internal_reflection_of_Chelonia_mydas.jpg","note":"pixelated, cropped (Themed packs)"},{"page":"games","place":"krillion","title":"Synchiropus splendidus 2 Luc Viatour","author":"Luc Viatour","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Synchiropus_splendidus_2_Luc_Viatour.jpg","note":"pixelated, cropped (Archive)"},{"page":"games","place":"krillion","title":"Amphiprion ocellaris (Clown anemonefish) by Nick Hobgood","author":"Nick Hobgood","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Amphiprion_ocellaris_(Clown_anemonefish)_by_Nick_Hobgood.jpg","note":"pixelated, cropped (Play with friends)"},{"page":"games","place":"krillion","title":"Pez ángel real (Pygoplites diacanthus), parque nacional Ras Muhammad, Egipto, 2022-03-26, DD 155","author":"Diego Delso","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Pez_%C3%A1ngel_real_(Pygoplites_diacanthus),_parque_nacional_Ras_Muhammad,_Egipto,_2022-03-26,_DD_155.jpg","note":"pixelated, cropped (Logbook)"},{"page":"games","place":"krillion","title":"Porcupinefish","author":"NOAA","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Porcupinefish.jpg","note":"pixelated, cropped, colour adjusted (puffer party)"},{"page":"games","place":"krillion","title":"Scuba diver","author":"David Haberthür","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Scuba_diver.jpg","note":"pixelated, cropped, colour adjusted (diver Diver)"},{"page":"games","place":"krillion","title":"Krill666","author":"Uwe Kils","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Krill666.jpg","note":"pixelated, cropped, colour adjusted (diver Krill)"},{"page":"games","place":"krillion","title":"Lutjanus kasmira school","author":"Jim and Becca Wicks","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Lutjanus_kasmira_school.jpg","note":"pixelated, cropped, colour adjusted (diver Schooler)"},{"page":"games","place":"krillion","title":"Caribbean reef squid","author":"Togabi (Wikimedia Commons)","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:Caribbean_reef_squid.jpg","note":"pixelated, cropped, colour adjusted (diver Rare squid)"},{"page":"games","place":"krillion","title":"Ranisapo de Commerson (Antennarius commerson), Zanzíbar, Tanzania, 2024-05-31, DD 10","author":"Diego Delso","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Ranisapo_de_Commerson_(Antennarius_commerson),_Zanz%C3%ADbar,_Tanzania,_2024-05-31,_DD_10.jpg","note":"pixelated, cropped, colour adjusted (diver Angler)"},{"page":"games","place":"krillion","title":"Meganyctiphanes norvegica2","author":"Øystein Paulsen","license":"CC BY-SA 3.0","url":"https:/\/commons.wikimedia.org/wiki/File:Meganyctiphanes_norvegica2.jpg","note":"pixelated, cropped, colour adjusted (diver Evil krill)"},{"page":"games","place":"tycoon simulator","title":"Coloured pencils, crayons in a cup","author":"Anant Nath Sharma (www.thelensor.tumblr.com)","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Coloured_pencils,_crayons_in_a_cup.jpg","note":"cropped (Pencil Stand)"},{"page":"games","place":"tycoon simulator","title":"Seven sorts of cookies red","author":"WhatamIdoing","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Seven_sorts_of_cookies_red.png","note":"cropped (Bake Sale)"},{"page":"games","place":"tycoon simulator","title":"Vending machine with protective masks, Łódź April 2020 01","author":"Zorro2212","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Vending_machine_with_protective_masks,_%C5%81%C3%B3d%C5%BA_April_2020_01.jpg","note":"cropped (Vending Machine)"},{"page":"games","place":"tycoon simulator","title":"Tutoring Chemistry","author":"Preply.com Images","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Tutoring_Chemistry.jpg","note":"cropped (Tutoring)"},{"page":"games","place":"tycoon simulator","title":"School Supplies","author":"TheUltimateGrass","license":"CC0","url":"https:/\/commons.wikimedia.org/wiki/File:School_Supplies.jpg","note":"cropped (School Store)"},{"page":"games","place":"tycoon simulator","title":"Movie theater popcorn machine","author":"Tim Evanson","license":"CC BY-SA 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Movie_theater_popcorn_machine.jpg","note":"cropped (Concession Stand)"},{"page":"games","place":"tycoon simulator","title":"St. Louis Park High School Yearbook 1981; Echowan '81 - DPLA - f24247771392f86860d84e7bc1287424 (page 16)","author":"St. Louis Park High School","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:St._Louis_Park_High_School_Yearbook_1981;_Echowan_%2781_-_DPLA_-_f24247771392f86860d84e7bc1287424_(page_16).jpg","note":"cropped (Yearbook)"},{"page":"games","place":"tycoon simulator","title":"School Lunch (Team Nutrition) (20221028-FNS-RC-0005)","author":"USDAgov","license":"Public domain","url":"https:/\/commons.wikimedia.org/wiki/File:School_Lunch_(Team_Nutrition)_(20221028-FNS-RC-0005).jpg","note":"cropped (Cafeteria)"},{"page":"games","place":"tycoon simulator","title":"High School Musical 2008 Muny","author":"Meetmeatthemuny","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:High_School_Musical_2008_Muny.jpg","note":"cropped (School Musical)"},{"page":"games","place":"tycoon simulator","title":"Peden Stadium at Night","author":"NotJamestack","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Peden_Stadium_at_Night.jpg","note":"cropped (Football Stadium)"},{"page":"games","place":"tycoon simulator","title":"Cyclone Cup trophy","author":"BlueHypercane761","license":"CC BY-SA 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Cyclone_Cup_trophy.png","note":"cropped (Swag & stats)"},{"page":"games","place":"tycoon simulator","title":"Money - Flickr - AMagill","author":"Andrew Magill from Boulder, USA","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Money_-_Flickr_-_AMagill.jpg","note":"cropped (the shop)"},{"page":"games","place":"tycoon simulator","title":"Superior IHC Loadstar school bus in Rodeberg (Be) (2)","author":"Pierre André Leclercq","license":"CC BY 4.0","url":"https:/\/commons.wikimedia.org/wiki/File:Superior_IHC_Loadstar_school_bus_in_Rodeberg_(Be)_(2).jpg","note":"cropped (every business and the lounge tile)"},{"page":"games","place":"tycoon simulator","title":"Hands count a US twenty dollar bill beside a cash register at a shop counter","author":"Shixart1985","license":"CC BY 2.0","url":"https:/\/commons.wikimedia.org/wiki/File:Hands_count_a_US_twenty_dollar_bill_beside_a_cash_register_at_a_shop_counter.jpg","note":"cropped (the boosters)"}];
 const AVATAR_PIC=[["av/p0-48","av/p0-128"],["av/p1-48","av/p1-128"],["av/p2-48","av/p2-128"],["av/p3-48","av/p3-128"],["av/p4-48","av/p4-128"],["av/p5-48","av/p5-128"],["av/p6-48","av/p6-128"],["av/p7-48","av/p7-128"],["av/p8-48","av/p8-128"],["av/p9-48","av/p9-128"],["av/p10-48","av/p10-128"],["av/p11-48","av/p11-128"],["av/p12-48","av/p12-128"],["av/p13-48","av/p13-128"],["av/p14-48","av/p14-128"]];
 /* ---------- pictures served as files (built by tools/assets.js from page/thumbs; do not edit) ---------- */
 /* ASSET: name -> [file in a/ (also planner-assets/ in saxon-arcade), the commit that added it there ("" until published)] */
-const ASSET={"th/adarkroom":["8d92b31ef1.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/animalarena":["e494d36d6f.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/basketballrandom":["69e385e6f0.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/beatlanes":["74cc969bf5.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/bidgeon":["5bce80e881.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/bigtowertinysquare2":["f9ce6c7e70.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/bitplanes":["c2e6e77fa3.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/blockdrop":["0c520980d1.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/blockhop":["d1ab7cf792.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/brickgame":["4187d2ae6c.webp","b0672285984bb5268b7622bf8ecf80f839652c64"],"th/capitalist":["7b93c0ea6a.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/cards":["39b36094db.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/chess":["5b79b6c414.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/chessformer":["e083682b53.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/clumsy":["44cae24340.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/cookieclicker":["7419ef9f1d.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/crossyroad":["79b4e7e900.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/crowdguess":["8a1a672255.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/datingkillmulator":["bcd31a420b.webp","6b0670ab84ef61e2766c82a0d7d66b74a37c7c7c"],"th/departed":["492b3eb18a.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/diredecks":["c013519995.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/doom":["fb8348360b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/driftboss":["a0eb83c76f.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/drifthunters":["ba847b17c3.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/drivemad":["6da24b4d77.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/duckduckclicker":["5907da08ac.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/edelweiss":["80cd215e32.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/extraplot":["3f6a53acce.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/farflung":["68ac4bdf3b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/fnae":["0685aaf84a.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/funkin":["f4cae5c9c2.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/g2048":["db3fb6fef9.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/gartic":["2937cb333f.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/geohunter":["99f53e565b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/getaway":["1b87988536.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/gladihoppers":["a145c6c8b4.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/gobble":["d05708dd4a.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/golforbit":["e84534a683.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/guessbuild":["14014f5806.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/gunspin":["bd47b05509.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/haunt":["aad257ced6.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/helpnobrake":["d7de0cd1e7.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/hextris":["1946e85905.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/houseofhazards":["41799d56f1.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/idlebreakout":["3ae5938364.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/impossiblequiz":["e30b3c05fd.webp","8fed9619eef31ef43dc4dd9ba3eb3f0d7fe71cf6"],"th/imposter":["34fc9bab50.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/jamborine":["a7ba213f4c.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/janissarybattles":["27eb9d8e61.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/jsracer":["aedc8ca5da.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/knessetcombat":["60fea98844.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/knightclash":["68882d2ab6.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/krillion":["6eeb545184.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/lander":["727a5d8117.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/lckmanager":["2366e9be2b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/leveldevil":["22e16d768e.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/luckydig":["570029610b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/monkeymart":["7aa8c8989d.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/motox3m":["83fd4f7f13.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/motox3m2":["6415471c40.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/narrowone":["5d40d7add3.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/ngon":["12f5c585b6.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/noillirk":["4dadfb7043.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/ovo":["46243cfe70.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/pakistanrunner":["4afdfbb1cd.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/papasburgeria":["86391ac51f.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/papaspancakeria":["681edc26d4.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/papaspizzeria":["2da4528604.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/papastacomia":["ec06d0bd9d.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/papaswingeria":["3602821a7e.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/paperio":["d9084da962.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/pegbounce":["fac42cfcb7.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/pipworks":["bcb71b1db8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/poker":["219502bb38.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/powerlineio":["9fb4f05af8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/reelrogue":["d947385379.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/retrobowl":["619d0ba804.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/retrobowlcollege":["a1a560848e.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/rhythmism":["65cee71487.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/scrapyard":["59cbda26d0.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/scritchyscratchy":["d35c37837b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/shadowtrick":["233d1477be.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/smashkarts":["ac880f2e93.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/snake":["649528370b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/snowrider":["bd14ef3f4b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/soccerbros":["a7c24a13f2.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/solitaire":["b1112ef36c.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/soundboard":["07c892a4a2.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/spacestationidle":["9fa24bcdd8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/squawk":["611c6ae2e2.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/stickmanhook":["0d5ec01cb8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/stonks":["af64a14c34.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/subwaysurfers":["1cec6be3b2.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tag":["12947db936.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tag2":["88c2d737eb.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tanukisunset":["af8cb6aaad.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/territorial":["f508b0417c.webp","b0672285984bb5268b7622bf8ecf80f839652c64"],"th/tinyfishing":["09b4e917f2.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-clock":["4dc8136ed0.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-crashout":["5d236ba05b.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-departed":["b4f2c45c4a.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-desmos":["a44fd96f7a.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-gpa":["00ba1199b5.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-imposter":["9c1292c992.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-meditation":["22f8ea6440.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-music":["c1595b5a21.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-phys":["ad9f5be1a2.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-poker":["8a62bf4fd6.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-scare":["10145d74d7.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-soundboard":["46c2c652db.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-watch":["73f3bfb649.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/torahrunner":["44fcce8abd.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tunnelrush":["dc371662e8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tycoon":["8f9df4d89e.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/vexx3m":["d7aae76ff7.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/voteout":["917b335fd4.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/webdashers":["56752e1433.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/webecomewhatwebehold":["8368b32e91.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/wordbomb":["4f469e471c.webp","d184b750f2f66874aaba60694b20050299f30279"],"th/wordl":["10a0773e7d.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/yohoho":["01ffadabfe.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"ph/absence":["f39a303bad.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/advisory":["2dfd52c606.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/assignments":["9c7d56378c.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/calendar":["54297937af.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/chat":["bdf3ca101b.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/courses":["b059e6e726.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/games":["b6ecb147fd.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/news":["8123c78a61.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/resources":["aefad87c17.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/settings":["6ec9d312bd.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/setup":["d120481541.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/signin":["d0f1ed54b4.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/suggestions":["793a232ff3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/tools":["ba1f53fe2a.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/absence-g1":["14d081b9d3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/absence-g2":["1b299dafb9.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/absence-g3":["def76ac059.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/advisory-g1":["7604d4eded.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/advisory-g2":["89da698bb9.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/advisory-g3":["6ddf50e0ce.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/assignments-g1":["572c320e69.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/assignments-g2":["f5d46cf829.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/calendar-g1":["1f381ea47b.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/calendar-g2":["9aa442a2b7.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/chat-g1":["9ca59855f2.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/chat-g2":["78f5c451d3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/courses-g1":["a07d666d20.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/courses-g2":["4adc07a955.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/courses-g3":["8978c83103.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/games-g1":["1471d4dfae.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/games-g2":["662dcd3977.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/games-g3":["2a6da48398.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/home-g1":["bc40376de7.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/home-g2":["acc48e7c18.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/home-g3":["ca8c416cde.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/news-g1":["e86f074609.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/news-g2":["580121b387.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/resources-g1":["b9f13aaf02.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/resources-g2":["c3b98f70d8.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/resources-g3":["ef616706be.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/settings-g1":["4a1a244530.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/settings-g2":["f012fe4bf2.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/setup-g1":["58c858ac28.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/setup-g2":["0499021327.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/setup-g3":["f9f51d0aa4.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/signin-g1":["6f1efcd552.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/signin-g2":["e8b89553d0.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/suggestions-g1":["9baf62ed6b.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/suggestions-g2":["882fd75b1b.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/suggestions-g3":["25df901201.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/tools-g1":["616746c355.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/tools-g2":["fe0467e3de.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/tools-g3":["0ff66f9132.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p0-128":["283e0a9ac2.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p0-48":["9cd3a4535a.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p1-128":["e667b9c9fa.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p1-48":["0872641622.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p10-128":["5423b93fac.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p10-48":["765dff352f.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p11-128":["cc0914082a.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p11-48":["9226860796.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p12-128":["dce82ee81e.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p12-48":["4c13407abe.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p13-128":["119782587c.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p13-48":["8b531a0ddf.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p14-128":["cc24fb24f3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p14-48":["016627225e.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p2-128":["aed6cc3026.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p2-48":["b48dd5844a.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p3-128":["f32f7ebdb3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p3-48":["03dfc39363.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p4-128":["4cfa875799.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p4-48":["7862c94ff0.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p5-128":["866a764b31.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p5-48":["dcb5456ab2.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p6-128":["f6ccfb5472.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p6-48":["808aa2014d.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p7-128":["c2557dc9d1.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p7-48":["e8942ea5d9.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p8-128":["9190eda0f9.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p8-48":["385fab2379.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p9-128":["aa3b7bb551.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p9-48":["e2c229df1d.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"sc/s0":["a9f064a150.jpg","c9d9d74818379ba197ccf986335b57d8d4adc825"],"sc/s1":["3ac5c8246c.jpg","c9d9d74818379ba197ccf986335b57d8d4adc825"],"sc/s2":["7d32a00084.jpg","c9d9d74818379ba197ccf986335b57d8d4adc825"]};
+const ASSET={"th/adarkroom":["8d92b31ef1.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/animalarena":["e494d36d6f.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/basketballrandom":["69e385e6f0.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/beatlanes":["74cc969bf5.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/bidgeon":["5bce80e881.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/bigtowertinysquare2":["f9ce6c7e70.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/bitplanes":["c2e6e77fa3.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/blockdrop":["0c520980d1.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/blockhop":["d1ab7cf792.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/brickgame":["707984f5d7.webp","60cd7337b69f6f5c0e2ca37e947dd42f26a371e0"],"th/capitalist":["7b93c0ea6a.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/cards":["39b36094db.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/chess":["5b79b6c414.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/chessformer":["e083682b53.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/clumsy":["44cae24340.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/cookieclicker":["7419ef9f1d.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/crossyroad":["79b4e7e900.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/crowdguess":["8a1a672255.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/datingkillmulator":["bcd31a420b.webp","6b0670ab84ef61e2766c82a0d7d66b74a37c7c7c"],"th/departed":["492b3eb18a.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/diredecks":["c013519995.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/doom":["fb8348360b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/driftboss":["a0eb83c76f.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/drifthunters":["ba847b17c3.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/drivemad":["6da24b4d77.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/duckduckclicker":["5907da08ac.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/edelweiss":["80cd215e32.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/extraplot":["3f6a53acce.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/farflung":["68ac4bdf3b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/fnae":["0685aaf84a.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/funkin":["f4cae5c9c2.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/g2048":["db3fb6fef9.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/gartic":["2937cb333f.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/geohunter":["99f53e565b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/getaway":["1b87988536.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/gladihoppers":["a145c6c8b4.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/gobble":["d05708dd4a.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/golforbit":["e84534a683.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/guessbuild":["14014f5806.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/gunspin":["bd47b05509.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/haunt":["aad257ced6.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/helpnobrake":["d7de0cd1e7.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/hextris":["1946e85905.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/houseofhazards":["41799d56f1.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/idlebreakout":["3ae5938364.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/impossiblequiz":["e30b3c05fd.webp","8fed9619eef31ef43dc4dd9ba3eb3f0d7fe71cf6"],"th/imposter":["34fc9bab50.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/jamborine":["a7ba213f4c.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/janissarybattles":["27eb9d8e61.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/jsracer":["aedc8ca5da.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/knessetcombat":["60fea98844.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/knightclash":["68882d2ab6.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/krillion":["6eeb545184.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/lander":["727a5d8117.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/lckmanager":["2366e9be2b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/leveldevil":["22e16d768e.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/luckydig":["570029610b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/monkeymart":["7aa8c8989d.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/motox3m":["83fd4f7f13.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/motox3m2":["6415471c40.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/narrowone":["5d40d7add3.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/ngon":["12f5c585b6.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/noillirk":["4dadfb7043.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"th/ovo":["46243cfe70.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/pakistanrunner":["4afdfbb1cd.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/papasburgeria":["86391ac51f.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/papaspancakeria":["681edc26d4.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/papaspizzeria":["943f9dd778.webp","60cd7337b69f6f5c0e2ca37e947dd42f26a371e0"],"th/papastacomia":["ec06d0bd9d.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/papaswingeria":["3602821a7e.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/paperio":["d9084da962.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/pegbounce":["fac42cfcb7.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/pipworks":["bcb71b1db8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/poker":["219502bb38.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/powerlineio":["9fb4f05af8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/reelrogue":["d947385379.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/retrobowl":["619d0ba804.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/retrobowlcollege":["a1a560848e.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/rhythmism":["65cee71487.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/scrapyard":["59cbda26d0.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/scritchyscratchy":["d35c37837b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/shadowtrick":["233d1477be.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/smashkarts":["ac880f2e93.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/snake":["649528370b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/snowrider":["bd14ef3f4b.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/soccerbros":["a7c24a13f2.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/solitaire":["b1112ef36c.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/soundboard":["07c892a4a2.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/spacestationidle":["9fa24bcdd8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/squawk":["611c6ae2e2.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/stickmanhook":["0d5ec01cb8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/stonks":["af64a14c34.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/subwaysurfers":["1cec6be3b2.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tag":["12947db936.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tag2":["88c2d737eb.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tanukisunset":["66bedd85b6.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/territorial":["f508b0417c.webp","b0672285984bb5268b7622bf8ecf80f839652c64"],"th/tinyfishing":["09b4e917f2.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-clock":["4dc8136ed0.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-crashout":["5d236ba05b.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-departed":["b4f2c45c4a.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-desmos":["a44fd96f7a.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-gpa":["00ba1199b5.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-imposter":["9c1292c992.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-meditation":["22f8ea6440.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-music":["c1595b5a21.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-phys":["ad9f5be1a2.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-poker":["8a62bf4fd6.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-scare":["10145d74d7.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-soundboard":["46c2c652db.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/tool-watch":["73f3bfb649.webp","afc322e612efc4ae37e302f5a8acbdc686c45a7d"],"th/torahrunner":["44fcce8abd.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tunnelrush":["dc371662e8.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/tycoon":["88d29baebf.webp","60cd7337b69f6f5c0e2ca37e947dd42f26a371e0"],"th/vexx3m":["d7aae76ff7.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/voteout":["917b335fd4.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/webdashers":["56752e1433.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/webecomewhatwebehold":["8368b32e91.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/wordbomb":["4f469e471c.webp","d184b750f2f66874aaba60694b20050299f30279"],"th/wordl":["10a0773e7d.webp","abddf3b7bbab6c6428961da94242f03a0162bd95"],"th/yohoho":["01ffadabfe.webp","96d769e736509b4d5b1288ccbb1490d7f30b08f5"],"ph/absence":["f39a303bad.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/advisory":["2dfd52c606.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/assignments":["9c7d56378c.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/calendar":["54297937af.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/chat":["bdf3ca101b.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/courses":["b059e6e726.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/games":["b6ecb147fd.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/news":["8123c78a61.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/resources":["aefad87c17.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/settings":["6ec9d312bd.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/setup":["d120481541.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/signin":["d0f1ed54b4.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/suggestions":["793a232ff3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"ph/tools":["ba1f53fe2a.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/absence-g1":["14d081b9d3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/absence-g2":["1b299dafb9.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/absence-g3":["def76ac059.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/advisory-g1":["7604d4eded.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/advisory-g2":["89da698bb9.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/advisory-g3":["6ddf50e0ce.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/assignments-g1":["572c320e69.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/assignments-g2":["f5d46cf829.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/calendar-g1":["1f381ea47b.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/calendar-g2":["9aa442a2b7.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/chat-g1":["9ca59855f2.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/chat-g2":["78f5c451d3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/courses-g1":["a07d666d20.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/courses-g2":["4adc07a955.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/courses-g3":["8978c83103.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/games-g1":["1471d4dfae.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/games-g2":["662dcd3977.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/games-g3":["2a6da48398.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/home-g1":["bc40376de7.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/home-g2":["acc48e7c18.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/home-g3":["ca8c416cde.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/news-g1":["e86f074609.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/news-g2":["580121b387.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/resources-g1":["b9f13aaf02.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/resources-g2":["c3b98f70d8.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/resources-g3":["ef616706be.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/settings-g1":["4a1a244530.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/settings-g2":["f012fe4bf2.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/setup-g1":["58c858ac28.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/setup-g2":["0499021327.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/setup-g3":["f9f51d0aa4.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/signin-g1":["6f1efcd552.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/signin-g2":["e8b89553d0.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/suggestions-g1":["9baf62ed6b.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/suggestions-g2":["882fd75b1b.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/suggestions-g3":["25df901201.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/tools-g1":["616746c355.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/tools-g2":["fe0467e3de.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"pg/tools-g3":["0ff66f9132.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p0-128":["283e0a9ac2.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p0-48":["9cd3a4535a.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p1-128":["e667b9c9fa.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p1-48":["0872641622.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p10-128":["5423b93fac.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p10-48":["765dff352f.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p11-128":["cc0914082a.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p11-48":["9226860796.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p12-128":["dce82ee81e.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p12-48":["4c13407abe.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p13-128":["119782587c.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p13-48":["8b531a0ddf.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p14-128":["cc24fb24f3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p14-48":["016627225e.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p2-128":["aed6cc3026.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p2-48":["b48dd5844a.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p3-128":["f32f7ebdb3.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p3-48":["03dfc39363.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p4-128":["4cfa875799.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p4-48":["7862c94ff0.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p5-128":["866a764b31.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p5-48":["dcb5456ab2.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p6-128":["f6ccfb5472.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p6-48":["808aa2014d.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p7-128":["c2557dc9d1.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p7-48":["e8942ea5d9.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p8-128":["9190eda0f9.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p8-48":["385fab2379.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p9-128":["aa3b7bb551.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"av/p9-48":["e2c229df1d.webp","c9d9d74818379ba197ccf986335b57d8d4adc825"],"sc/s0":["a9f064a150.jpg","c9d9d74818379ba197ccf986335b57d8d4adc825"],"sc/s1":["3ac5c8246c.jpg","c9d9d74818379ba197ccf986335b57d8d4adc825"],"sc/s2":["7d32a00084.jpg","c9d9d74818379ba197ccf986335b57d8d4adc825"]};
 /* Apps Script strips comments from this script and can mistake a double slash inside a string for one,
    so URLs are assembled without writing the two slashes together. */
 const SLASH2='/'+'/';
@@ -7488,7 +7490,7 @@ function applyData(d,cached){
     /* what the calendar resync tries an import on before asking the server (icalRun): the account as the server keeps it */
     ICAL_BASE={tasks:d.tasks||{},events:d.events||{},removed:d.removed||{},courses:st.courses||[],icalAt:+d.icalAt||0};
     COURSES=(st.courses||[]).map(c=>({id:c.id,name:c.name,abbr:c.abbr||makeAbbr(c.name),raw:c.raw||'',keys:c.keys||[],fresh:!!c.fresh}));
-    const first=!settingsLoaded;settingsLoaded=true;
+    settingsLoaded=true;
     /* classes the calendar import just created get their proper names here */
     const fresh=COURSES.filter(c=>c.fresh);
     fresh.forEach(c=>{const n=normalizeCourse(c.raw||c.name);if(n.name){c.name=n.name;c.abbr=n.abbr;}
@@ -7517,12 +7519,10 @@ function applyData(d,cached){
     state.user=d.user||null;
     /* remembered for the next reload, so Home can show at once before the data arrives */
     try{if(state.user)localStorage.setItem('sx-boot',JSON.stringify({u:state.user,hc:!!state.settings.hideChat,hg:!!state.settings.hideGames}));}catch(_){}
-    /* no classes yet: a visit's first data (sign up, log in, a reload) opens Courses, which is the class table until
-       there are classes (renderCourses). No tutorial or setup screen comes up by itself; the footer's tutorial link plays it */
-    if(first&&!COURSES.length&&state.view==='home'&&!pageHidden('courses')){state.view='courses';try{localStorage.setItem('sx-tab','courses');}catch(_){}}
-    /* the device copy had no classes but the server's data has them: the table gives way to the cards, unless something
-       was typed in it */
-    if(COURSES.length&&state.crsSu&&!document.querySelector('#v-courses .su-row [data-touched]'))state.crsSu=false;
+    /* no classes yet: the account stays on Home (no tutorial or class setup comes up by itself; Courses' Edit classes is
+       the blue button then, and the footer's tutorial link plays the tutorial). A tutorial started on this device and
+       not ended comes back where it was (obResume) */
+    obResume();
     /* spinning resync button until the watcher finishes a requested sync */
     state.syncPending=GS?!!(state.hostedSync||icalBusy):!!(d.syncRequested&&(!d.syncedAt||d.syncedAt<d.syncRequested));
     clearTimeout(syncPollT);
@@ -7539,7 +7539,6 @@ function resetAccountState(){
   state.tasks=[];state.advisory=[];state.events=[];COURSES=[];settingsLoaded=false;state.setup=false;RES=null;state.calcmap={};
   ['qaDay','qaCourse','resCourse','resItem','resSub','resQ','tlQ','docQ','suManual','suErr','uaOpen','myOpen','libOpen','resLib','libPick','libFOpen'].forEach(k=>{state[k]=k==='qaCourse'?'':null;});
   if(typeof MYRES!=='undefined'){MYRES=null;LIB=null;}
-  CRS_LINK=false;
   if(typeof closeResEditor==='function')closeResEditor();
 }
 async function saveTask(t){if(STALE.has(t))return;try{await api('/api/task',{method:'POST',body:JSON.stringify(t)});}catch(e){console.warn('save failed',e);}}
@@ -8288,10 +8287,12 @@ function courseOrderIds(){
   courseDefaultCells().forEach(x=>{if(!seen.has(x)&&courseById(x)){ids.push(x);seen.add(x);}});
   return [...new Set(ids)];
 }
+/* Edit classes is the blue primary button while the account has no classes (the page is empty then; owner, 2026-12-16:
+   a blue button, nothing that blinks) */
 function courseHeadHTML(){
   const ical=!!state.settings.ical;
   return `<div class="head cal-head crs-head"><h1 class="title mname">Courses</h1>
-    <button class="btn" data-act="classes"${ical?'':' title="No Schoology link yet. Add it here so your assignments sync, and so you can reset your password with it if you forget it."'}>Edit classes</button>
+    <button class="btn${COURSES.length?'':' primary'}" data-act="classes"${ical?'':' title="No Schoology link yet. Add it here so your assignments sync, and so you can reset your password with it if you forget it."'}>Edit classes</button>
     <button class="btn" data-act="gdocs" data-k="courses">Copy to Google Docs</button>
     <button class="btn${state.settings.focusMode?' on':''}" data-act="focusmode" aria-pressed="${!!state.settings.focusMode}">Focus mode</button>
     ${modeBtnHTML()}${syncBtnHTML()}<button class="btn" data-act="faq" data-at="schoology">FAQ</button></div>`;
@@ -8311,51 +8312,15 @@ function courseFocusHTML(){
       ${n?`<span class="muted cf-c">${n===1?'1 assignment':n+' assignments'}</span>`:''}</button>`;}).join('');
   return `<div class="cfocus section"><div class="list cf-list">${rows}</div><div class="cf-main">${courseCard(cur,true)}</div></div>`;
 }
-/* Courses' Schoology box: with classes saved and no Schoology link yet, one small box at the top offers the link (a box to
-   paste it in, which imports at once, and the guide's pictures folded away). Its close, or a link pasted here, ends it for
-   good (seenTips 'schlink'); while its import runs or fails (CRS_LINK) it stays to show that */
-let CRS_LINK=false;
-const crsLinkOn=()=>!!(state.user&&COURSES.length&&!tipSeen('schlink')&&(!state.settings.ical||CRS_LINK));
-function crsLinkEnd(){if(CRS_LINK)state.suErr='';CRS_LINK=false;if(!tipSeen('schlink')){tipsAdd('schlink');saveSettings().catch(()=>{});}}
-function crsLinkHTML(){
-  const busy=state.suBusy?' busy pend':'',err=CRS_LINK&&state.suErr?`<p class="error">${esc(state.suErr)}</p>`:'';
-  return `<div class="band stack crs-link" role="note"><div class="row crs-lt"><label class="name grow" for="crs-ical">Get your homework from Schoology</label>
-    <button type="button" class="crs-lx" data-act="crslinkx" aria-label="Close" title="Close">\u00d7</button></div>
-    <div class="row su-ir"><input type="text" class="field grow" id="crs-ical" value="${esc(CRS_LINK?state.settings.ical||'':'')}" placeholder="Paste your calendar link" autocomplete="off" spellcheck="false">
-      <button type="button" class="btn${busy}" data-act="crsimport"><span>Import</span></button></div>${err}
-    <details class="su-howto"><summary class="btn link">How to find it</summary><div class="stack"><div class="row"><a class="btn" href="${'https:'+SLASH2+'lms.fcps.edu/calendar'}" target="_blank" rel="noopener">Open Schoology</a></div>${SU_GUIDE}</div></details></div>`;
-}
-/* a link pasted in the box imports at once (Enter and Import too); the box goes once it's in */
-function crsImport(inp){if(!inp||state.suBusy)return;CRS_LINK=true;
-  suImport(inp).then(()=>{if(CRS_LINK&&!state.suErr){crsLinkEnd();render();}});}
-document.addEventListener('input',e=>{if(e.target.id!=='crs-ical'||!/^insertFrom/.test(e.inputType||''))return;
-  if(/^(https|webcal):\S+$/i.test(e.target.value.trim()))crsImport(e.target);});
-/* no classes yet (state.crsSu, set in render): Courses is the class table, the same rows and saving as Your Classes, with
-   Done to see the class cards. The table is written once and then kept as typed; a new or removed row redraws it from
-   what is typed (model) */
-function crsSuRender(el,model){
-  if(!model&&!suFresh&&el.querySelector('.su-list'))return;
-  if(!model)model=suRowsFromCourses();suFresh=false;
-  el._h='';
-  el.innerHTML=`<div class="head crs-head"><h1 class="title mname">Courses</h1><button type="button" class="btn primary" data-act="crsdone">Done</button></div>
-    <div class="section stack crs-su">${SU_COLS}${suTableHTML(model,true,'v-courses')}</div>`+placeBandHTML('courses');
-  suFlagAll();
-}
-function renderCourses(model){
-  const el=document.getElementById('v-courses');
-  if(state.crsSu){crsSuRender(el,model);return;}
+function renderCourses(){
   const focus=!!state.settings.focusMode;
   let body;
   if(focus)body=courseFocusHTML();
   else body=`<div class="grid keep cgrid section">${courseOrderIds().map(x=>courseById(x)?courseCard(courseById(x)):'').join('')}</div>`;
   /* written only when the HTML changed (_h, like Home's widgets; editDirty clears it after an in-place edit): a redraw
-     that changed nothing kept rewriting every card and decoding the place photos again. The notice under the head (the
-     Schoology box, which stands in for the password notice while it shows: both offer the link) changes on its own (_t) */
-  const head=courseHeadHTML(),top=crsLinkOn()?crsLinkHTML():secWarnHTML(),rest=body+placeBandHTML('courses'),h=head+rest;
-  if(el._h!==h){el._h=h;el._t=top;el.innerHTML=head+top+rest;return;}
-  if(el._t===top)return;el._t=top;
-  const o=el.querySelector(':scope>:is(.crs-link,.sec-warn)');
-  if(o){if(top)o.outerHTML=top;else o.remove();}else if(top)el.querySelector(':scope>.crs-head').insertAdjacentHTML('afterend',top);
+     that changed nothing kept rewriting every card and decoding the place photos again */
+  const el=document.getElementById('v-courses'),h=courseHeadHTML()+secWarnHTML()+body+placeBandHTML('courses');
+  if(el._h!==h){el._h=h;el.innerHTML=h;}
 }
 
 /* ---------- to-do and school events ---------- */
@@ -8608,13 +8573,14 @@ function tableHTML(groups,cols,hl=esc){
 const resView=()=>state.resTable?'table':'timeline';
 /* a list of resources is ONE box (owner, "keep how it was before, but rather than the individual boxes, see profe
    conjugation": ProfeGPT's .conjwrap): a 2px --edge outline at --r, the rows a 2px line apart inside it (none after the
-   last), each row the name in bold over a muted line (its kind, a link's host, who it is from), the hovered row on --soft.
+   last), each row the title in the page's regular text (owner, 2026-12-16: "unbold all resource titles"; Home's
+   Resources widget the same) over a muted line (its kind, a link's host, who it is from), the hovered row on --soft.
    Every row is the whole-row link or button it always was: a link (opens a new tab) or a button is the row itself
    (resRowHTML); a row with its own action at the right (Edit, Import) is a div whose words are the button (.rr-go, so
    it is reached from the keyboard) and a click anywhere else on it is passed to that button (below) */
-const resRowHTML=(tag,attrs,title,sub)=>`<${tag} class="rrow" ${attrs}><span class="grow"><span class="name rr-t">${title}</span>${sub?`<span class="muted rr-s">${sub}</span>`:''}</span></${tag}>`;
+const resRowHTML=(tag,attrs,title,sub)=>`<${tag} class="rrow" ${attrs}><span class="grow"><span class="rr-t">${title}</span>${sub?`<span class="muted rr-s">${sub}</span>`:''}</span></${tag}>`;
 const resLinkHTML=(url,title)=>resRowHTML('a',`href="${esc(sisU(url))}" target="_blank" rel="noopener"`,esc(title),esc(hostOf(url)));
-const resActRowHTML=(attrs,title,sub,after,id)=>`<div class="rrow"${id?` data-rid="${esc(id)}"`:''}><button type="button" class="grow rr-go" ${attrs}><span class="name rr-t">${title}</span>${sub||''}</button>${after||''}</div>`;
+const resActRowHTML=(attrs,title,sub,after,id)=>`<div class="rrow"${id?` data-rid="${esc(id)}"`:''}><button type="button" class="grow rr-go" ${attrs}><span class="rr-t">${title}</span>${sub||''}</button>${after||''}</div>`;
 const resBoxHTML=(rows,cls)=>rows?`<div class="rbox${cls?' '+cls:''}">${rows}</div>`:'';
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.rbox>div.rrow,.res-howto');
   if(!r||e.target.closest('a,button,input,.menu'))return;const go=r.querySelector('.rr-go,[data-act=howto]');if(go)go.click();});
@@ -8703,7 +8669,7 @@ const HOWTO_ID='sx-howto';
 function howtoOn(){const k='sx-howto-off-'+me();
   if((MYRES||[]).length){try{localStorage.setItem(k,'1');}catch(_){}return false;}
   try{return localStorage.getItem(k)!=='1';}catch(_){return true;}}
-const howtoHTML=()=>howtoOn()?`<div class="band row res-howto" role="note"><span class="grow"><span class="name rr-t">How to write a resource</span><span class="muted rr-s">Document, example</span></span><button type="button" class="btn small" data-act="howto">Open</button></div>`:'';
+const howtoHTML=()=>howtoOn()?`<div class="band row res-howto" role="note"><span class="grow"><span class="rr-t">How to write a resource</span><span class="muted rr-s">Document, example</span></span><button type="button" class="btn small" data-act="howto">Open</button></div>`:'';
 /* the example itself: a resource laid out the way a good one is (its class and unit, what it covers, the key notes, links) */
 function howtoDocHTML(){const ln=(u,t,d)=>`<li><a href="${esc(sisU('https:'+SLASH2+u))}" target="_blank" rel="noopener">${t}</a>, ${d}</li>`;
   return `<p><b>Class and unit:</b> any class, any unit</p>
@@ -9640,7 +9606,7 @@ function settingsHTML(m){
       <div class="row sx-redeem"><input type="text" class="field" id="${m}redeem" placeholder="Paste a guest code" autocomplete="off" spellcheck="false"><button type="button" class="btn" data-act-redeem="${m}">Move progress</button></div>
       <p class="muted sx-redeem-msg" id="${m}redeem-msg" role="status"></p></div>`;
 }
-/* ---------- FAQ: a pop-up from the Courses page; new accounts see the button blink until "Mark as read" ---------- */
+/* ---------- FAQ: a pop-up from the Courses page; new accounts get a Mark as read button at its end (nothing blinks) ---------- */
 const FAQ=[
   ['An assignment is in the wrong class. How do I move it?',
    'Click the assignment to edit it, then click the class name at the top and pick the right class under Change course. The planner remembers: imported items with the same kind of title go to that class from then on. Items it couldn\'t place at all wait under <b>Unassigned</b> on the Assignments page, each with a class picker.'],
@@ -10077,25 +10043,19 @@ document.addEventListener('click',async e=>{
     const f=document.getElementById('su-ical');if(f){f.scrollIntoView({block:'center'});if(!matchMedia('(pointer: coarse)').matches)f.focus({preventScroll:true});}return;}
   if(act==='classes'){closeNavMenus();state.setup=true;state.suPhase=null;render();document.querySelector('.wrap').scrollTop=0;return;}
   if(act==='susave'){saveSetup();return;}
-  /* Courses' class table (an account with no classes yet): Done saves it and the class cards take its place */
-  if(act==='crsdone'){if(![...document.querySelectorAll(SU_ON+'.su-name')].some(x=>x.value.trim())){needClasses(el);return;}
-    state.crsSu=false;saveSetup().catch(()=>{});document.querySelector('.wrap').scrollTop=0;return;}
-  /* Courses' Schoology box: closed for good (seenTips 'schlink') */
-  if(act==='crslinkx'){crsLinkEnd();render();return;}
-  if(act==='crsimport'){crsImport(document.getElementById('crs-ical'));return;}
   if(act==='suimport'){suImport();return;}
   if(act==='suadd'){
     /* keep every row as typed (names, periods, lunches, colors), then add one more */
-    const m=suRowsFromDom();setupRows=Math.min(SETUP_MAX,setupRows+1);suRedraw(m);
+    const m=suRowsFromDom();setupRows=Math.min(SETUP_MAX,setupRows+1);renderSetup(m);
     suFlagAll();
     const nx=document.getElementById('su-n'+(setupRows-1));if(nx)nx.focus();return;}
   if(act==='sudel'){
     /* empty the row (saving then drops that class); extra empty rows at the bottom go away */
     /* the row goes; the rows under it move up with everything typed in them */
     const r=el.closest('.su-row');if(!r)return;
-    const i=[...document.querySelectorAll(SU_ON+'.su-row')].indexOf(r),m=suRowsFromDom();if(i<0)return;
+    const i=[...document.querySelectorAll('#v-setup .su-row')].indexOf(r),m=suRowsFromDom();if(i<0)return;
     m.splice(i,1);while(m.length&&suEmpty(m[m.length-1]))m.pop();
-    setupRows=Math.max(SETUP_MIN,m.length);suRedraw(m);
+    setupRows=Math.max(SETUP_MIN,m.length);renderSetup(m);
     if(m.some(x=>x.name.trim()))saveSetup(true,true);return;}
   if(act==='faq'){openFaq(el.dataset.at);return;}
   /* Focus mode: the button in Courses' head shows one class at a time (round 6: moved out of Settings) */
@@ -10410,9 +10370,6 @@ const SETUP_MIN=8,SETUP_MAX=20;let setupRows=0;
    in the background, a new row, a removed row) never shifts what was typed into another row or drops a lunch */
 const XDD_ON={};
 let suFresh=true,suLastView='';
-/* the class table is on Your Classes (#v-setup) or, while an account has no classes yet, on Courses (renderCourses):
-   whichever is showing. Only one of them holds the rows at a time (suTableHTML's host takes them from the other) */
-const SU_ON=':is(#v-setup,#v-courses).on ';
 /* the school line on Your Classes: Langley needs nothing; another school shows its name, a grade or lunch-group
    choice when lunch goes by that, or a box for the student's own lunch time when the school published none */
 let SU_PICK=null;
@@ -10437,7 +10394,7 @@ function suPickerHTML(){
 function suRowsFromCourses(){const lunch=state.settings.lunch||{};
   return COURSES.map(c=>{const p=state.settings.periods[c.id]||'';
     const LP=lunchPeriodsNow();return {id:c.id,name:c.name,raw:c.raw||'',per:p?String(p):'',lunch:lunch[p]||'',col:color(c.id)};});}
-function suRowsFromDom(){return [...document.querySelectorAll(SU_ON+'.su-row')].map(r=>{
+function suRowsFromDom(){return [...document.querySelectorAll('#v-setup .su-row')].map(r=>{
   const n=r.querySelector('.su-name'),p=r.querySelector('.su-per'),l=r.querySelector('.su-lunch'),c=r.querySelector('.su-col');
   return {id:n.dataset.id||'',name:n.value,raw:n.dataset.raw||'',per:p.value,lunch:l&&l.dataset.v||'',col:c?c.value:'',tn:n.dataset.touched==='1',tp:p.dataset.touched==='1'};});}
 const suEmpty=m=>!m.name.trim()&&!m.per;
@@ -10950,42 +10907,34 @@ const SU_GUIDE=`<ol class="grid su-guide">
         <li class="stack"><span class="shot shot-disabled" role="img" aria-label="The account settings link when the feed is off"></span><span class="name">Gray? Open account settings</span></li>
         <li class="stack"><span class="shot shot-enable" role="img" aria-label="The Enable button under Share Your Schoology Calendar"></span><span class="name">Enable, then start again</span></li>
       </ol>`;
-/* the class table's rows and Add class (Your Classes, the tutorial's Classes step and Courses with no classes yet). ex: the
-   first row's placeholders are a worked example. New classes take the next colour of the one class palette (PALETTE, the
-   vivid colours). The host it goes in takes the rows from the other one, so their ids (su-n0, ...) are never on the page twice */
-function suTableHTML(model,ex,host){
-  const other=document.getElementById(host==='v-courses'?'v-setup':'v-courses');
-  if(other&&other.querySelector('.su-row')){if(host==='v-courses')other.innerHTML='';else{other.innerHTML='';other._h='';}}
+function renderSetup(model){
+  const el=document.getElementById('v-setup');
+  const rows=[];
+  if(!model)model=!suFresh&&suLastView==='setup'&&el.querySelector('.su-row')?suRowsFromDom():suRowsFromCourses();
+  suFresh=false;
   setupRows=Math.min(SETUP_MAX,Math.max(SETUP_MIN,model.length,setupRows));
-  const rows=[],nextCol=i=>PALETTE[i%PALETTE.length];
+  /* onboarding: the tour has no table; the first row's placeholders are a worked example. New classes take the next
+     colour of the one class palette (PALETTE, the vivid colours), in onboarding too */
+  const ph=state.setup?state.suPhase||'':'',ob=ph==='tour'||ph==='classes'||ph==='link';
+  if(ph==='tour'){el.innerHTML=obTourHTML();suLastView='';requestAnimationFrame(()=>obStep(true));return;}
+  const nextCol=i=>PALETTE[i%PALETTE.length];
   const LPN=lunchPeriodsNow(),LPA=[...new Set(Object.values(LPN).flat())];
-  for(let i=0;i<setupRows;i++){const c=model[i]||{id:'',name:'',raw:'',per:'',lunch:'',col:''},p=c.per,col=c.col||nextCol(i),e=ex&&i===0;
+  for(let i=0;i<setupRows;i++){const c=model[i]||{id:'',name:'',raw:'',per:'',lunch:'',col:''},p=c.per,col=c.col||nextCol(i),ex=ob&&i===0;
     rows.push(`<div class="item su-row"><span class="grow row su-nw"><input type="text" class="field su-name" id="su-n${i}" data-id="${esc(c.id)}" data-raw="${esc(c.raw)}"${c.tn?' data-touched="1"':''}
-      value="${esc(c.name)}" placeholder="${e?'Chemistry HN':'Class'}" autocomplete="off" spellcheck="false" maxlength="80"><button type="button" class="btn link su-warn" aria-haspopup="true">Check name</button></span>
-      <input type="text" class="field su-per" id="su-p${i}" value="${esc(p)}" placeholder="${e?'1':'Period'}" inputmode="numeric" maxlength="1" autocomplete="off"${c.tp?' data-touched="1"':''}>
+      value="${esc(c.name)}" placeholder="${ex?'Chemistry HN':'Class'}" autocomplete="off" spellcheck="false" maxlength="80"><button type="button" class="btn link su-warn" aria-haspopup="true">Check name</button></span>
+      <input type="text" class="field su-per" id="su-p${i}" value="${esc(p)}" placeholder="${ex?'1':'Period'}" inputmode="numeric" maxlength="1" autocomplete="off"${c.tp?' data-touched="1"':''}>
       ${xddHTML({kind:'lunch',id:'su-l'+i,cls:'su-lunch'+(LPN[p]?'':' off'),value:c.lunch,ph:'Lunch',label:'Lunch',
         options:[{v:'',t:'Lunch'}].concat(LPA.map(l=>({v:l,t:l+' lunch'})))})}
       <span class="cpk"><button type="button" class="cpk-btn" data-cpk aria-label="Colour" title="Colour" style="--c:${esc(col)}"></button><input type="color" class="su-col" id="su-c${i}" value="${esc(col)}" tabindex="-1" aria-hidden="true"></span>
       <button type="button" class="btn su-del" data-act="sudel">Remove</button></div>`);}
-  return `<div class="list su-list">${rows.join('')}</div>${setupRows<SETUP_MAX?'<div class="row su-addrow"><button type="button" class="btn" data-act="suadd">Add class</button></div>':''}`;
-}
-/* the column names over the table (hidden on a phone, where a class takes two lines) */
-const SU_COLS='<div class="row su-cols" aria-hidden="true"><span class="label grow">Class</span><span class="label c-p">Period</span><span class="label c-l">Lunch</span><span class="label c-c">Color</span><span class="c-x"></span></div>';
-/* a new row or a removed one: the table redrawn from what is typed, wherever it is */
-function suRedraw(m){if(state.setup)renderSetup(m);else renderCourses(m);}
-function renderSetup(model){
-  const el=document.getElementById('v-setup');
-  if(!model)model=!suFresh&&suLastView==='setup'&&el.querySelector('.su-row')?suRowsFromDom():suRowsFromCourses();
-  suFresh=false;
-  /* the tutorial (asked for from the footer, 08-sign-in-and-splash.js): the tour has no table */
-  const ph=state.setup?state.suPhase||'':'';
-  if(ph==='tour'){el.innerHTML=obTourHTML();suLastView='';requestAnimationFrame(()=>obStep(true));return;}
-  const list=suTableHTML(model,ph==='classes'||ph==='link','v-setup');
+  /* how to find the Schoology link: the tutorial's four pictures (round 6, "shorten the schoology guide"); Edit classes folds
+     it away under its own line */
+  const how=SU_GUIDE;
+  const list=`<div class="list su-list">${rows.join('')}</div>${setupRows<SETUP_MAX?'<div class="row su-addrow"><button type="button" class="btn" data-act="suadd">Add class</button></div>':''}`;
   const busy=state.suBusy?' busy pend':'',err=state.suErr?`<p class="error">${esc(state.suErr)}</p>`:'';
-  /* the tutorial's Classes and Schoology steps in their shell: the class table on its own, then the Schoology link with the
-     guide as pictures */
+  /* onboarding's phases 2 and 3 in their shell: the class table on its own, then the Schoology link with the guide as pictures */
   if(ph==='classes')el.innerHTML=obShell('classes',`<div class="ob-main"><div class="stack"><h1 class="title">Your classes</h1><p class="lead">Type each class and its period.</p></div>
-    <div class="section">${SU_COLS}${list}</div></div>`,
+    <div class="section"><div class="row su-cols" aria-hidden="true"><span class="label grow">Class</span><span class="label c-p">Period</span><span class="label c-l">Lunch</span><span class="label c-c">Color</span><span class="c-x"></span></div>${list}</div></div>`,
     obBar(true,'','Next',!COURSES.length&&!model.some(x=>x.name&&x.name.trim())));
   else if(ph==='link'){const ok=!!state.settings.ical;
     el.innerHTML=obShell('link',`<div class="ob-main"><div class="stack"><h1 class="title">Schoology</h1><p class="lead">Your homework comes in from Schoology.</p></div>
@@ -10996,7 +10945,7 @@ function renderSetup(model){
       ${err||(ok&&!state.suBusy?'<p class="muted ob-ok">Linked</p>':'')}</div>
       <div class="section">${SU_GUIDE}</div></div>`,obBar(true,ok?'':'Skip',ok?'Done':''));}
   /* Edit classes: a plain editor (no steps, no explainer): your school, the classes, the Schoology link; how to find the
-     link (the tutorial's four pictures) folds away under its own line */
+     link folds away under its own line */
   else el.innerHTML=`<div class="su-edit"><div class="head"><h1 class="title">Your classes</h1><button type="button" class="btn primary" data-act="susave">Done</button></div>
     ${suSchoolHTML()}
     <div class="section stack"><span class="label">Classes</span>${list}</div>
@@ -11004,13 +10953,12 @@ function renderSetup(model){
       <div class="row su-ir"><input type="text" class="field grow" id="su-ical" value="${esc(state.settings.ical||'')}" placeholder="iCal link" autocomplete="off" spellcheck="false">
         <button type="button" class="btn${busy}" data-act="suimport"><span>Import</span></button></div>
       ${err}
-      <details class="su-howto"><summary class="btn link">How to find your Schoology link</summary>${SU_GUIDE}</details></div></div>`+placeBandHTML('setup');
+      <details class="su-howto"><summary class="btn link">How to find your Schoology link</summary>${how}</details></div></div>`+placeBandHTML('setup');
   suFlagAll();
 }
 /* import from the pasted link: the server saves it, adds this week's events and creates classes for the calendar's
    courses; the page then names them properly (loadData) and shows the filled table */
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
-  if(e.target.id==='su-ical'){e.preventDefault();suImport(e.target);}else if(e.target.id==='crs-ical'){e.preventDefault();crsImport(e.target);}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='su-ical'){e.preventDefault();suImport();}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='su-schq'&&SU_PICK){SU_PICK.q=e.target.value;render();}});
 /* a lunch time typed for a school that publishes none: saved when it reads like 11:30-12:00 */
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='su-lunchc')return;const v=e.target.value.replace(/\s+/g,'');
@@ -11018,11 +10966,9 @@ document.addEventListener('change',e=>{if(!e.target||e.target.id!=='su-lunchc')r
   state.settings.lunch=L;render();saveSettings();});
 document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('su-per'))return;const l=e.target.parentElement.querySelector('.su-lunch');if(l)l.classList.toggle('off',!lunchPeriodsNow()[e.target.value.trim()]);});
 XDD_ON.lunch=()=>suAutoSave(true);
-/* inp: the link's box (Your Classes' su-ical, or Courses' Schoology box, crs-ical) */
-async function suImport(inp){
+async function suImport(){
   if(state.suBusy)return;
-  if(!inp||!inp.isConnected)inp=document.getElementById('su-ical');
-  const url=(inp?inp.value:'').trim();
+  const inp=document.getElementById('su-ical'),url=(inp?inp.value:'').trim();
   if(!/^(https|webcal):\S+$/i.test(url)){state.suErr='Paste your Schoology iCal link';render();return;}
   /* the button spins at once (a second click or Enter finds it busy); the page stays usable while it runs, and the
      filled table is the confirmation. The server keeps the link before it reads the calendar, so the box keeps it too */
@@ -11030,7 +10976,7 @@ async function suImport(inp){
   let ok=false;
   try{
     /* keep classes typed into the table but not saved yet (the import files assignments under them) */
-    if([...document.querySelectorAll(SU_ON+'.su-name')].some(x=>x.value.trim()))await saveSetup(true);
+    if([...document.querySelectorAll('#v-setup .su-name')].some(x=>x.value.trim()))await saveSetup(true);
     await api('/api/ical-import',{method:'POST',body:JSON.stringify({url,detect:true})});state.suManual=true;ok=true;}
   catch(e){state.suErr='Couldn\'t read that calendar';}
   finally{state.suBusy=false;}
@@ -11085,7 +11031,7 @@ function suFlag(inp){
   const k=suKind(inp.value);w.classList.toggle('warn',!!k);w.dataset.kind=k;
   if(!k&&suPopFor===inp)suPopHide();
 }
-function suFlagAll(){document.querySelectorAll(SU_ON+'.su-name').forEach(suFlag);}
+function suFlagAll(){document.querySelectorAll('#v-setup .su-name').forEach(suFlag);}
 function suPopHide(){clearTimeout(suPopTimer);document.querySelectorAll('.su-pop').forEach(x=>x.remove());suPopFor=null;suPopTap=false;}
 function suPopShow(inp){
   clearTimeout(suPopTimer);
@@ -11142,18 +11088,18 @@ document.addEventListener('input',e=>{
   if(e.target.classList&&e.target.classList.contains('su-per'))e.target.value=e.target.value.replace(/[^1-8]/g,'').slice(0,1);
   if(e.target.classList&&e.target.classList.contains('su-name')&&!e.target.value.trim())e.target.dataset.raw='';
 });
-/* the class table saves itself: a short pause in typing, or leaving a box, saves it (an empty table never saves, and the
-   server keeps saved classes if it ever gets an empty list); Done saves and leaves */
+/* Your Classes saves itself: a short pause in typing, or leaving a box, saves the table (an empty table never saves,
+   and the server keeps saved classes if it ever gets an empty list); Done saves and leaves */
 let suSaveT=0;
-function suAutoSave(now){clearTimeout(suSaveT);suSaveT=0;if(!state.user||!document.querySelector(SU_ON+'.su-row'))return;
+function suAutoSave(now){clearTimeout(suSaveT);suSaveT=0;if(!state.setup||!state.user)return;
   if(now)suSaveNow();else suSaveT=setTimeout(suSaveNow,900);}
 function suSaveNow(){clearTimeout(suSaveT);suSaveT=0;
-  if(!state.user||!document.querySelector(SU_ON+'.su-row'))return;saveSetup(true,true).catch(()=>{});}
+  if(!state.setup||!document.querySelector('#v-setup .su-row'))return;saveSetup(true,true).catch(()=>{});}
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest)return;
-  if(t.closest('.su-row'))suAutoSave();
+  if(t.closest('#v-setup .su-row'))suAutoSave();
   else if(t.id==='su-ical')suIcalSave();});
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest)return;
-  if(t.closest('.su-row'))suAutoSave(true);
+  if(t.closest('#v-setup .su-row'))suAutoSave(true);
   else if(t.id==='su-ical')suIcalSave(true);});
 /* the Schoology link saves as it's pasted or typed (Import still brings the assignments in) */
 let suIcalT=0;
@@ -11167,14 +11113,14 @@ async function saveSetup(stay,quiet){
   /* a grade / lunch-group choice and a typed lunch time are set above the table, not in its rows: keep them */
   {const ol=state.settings.lunch||{};if(ol.g)lunch.g=ol.g;if(ol.c)lunch.c=ol.c;}
   const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12)||'class';
-  document.querySelectorAll(SU_ON+'.su-row').forEach(r=>{
+  document.querySelectorAll('#v-setup .su-row').forEach(r=>{
     const ni=r.querySelector('.su-name'),pi=r.querySelector('.su-per');
     const typed=ni.value.trim();if(!typed)return;
     const n=normalizeCourse(typed),raw=(ni.dataset.raw||'').trim();
     const extra=raw?normalizeCourse(raw).keys.concat([ckey(raw)]):[];
     const prev=COURSES.find(c=>c.id===ni.dataset.id);
     let id=prev&&!used.has(prev.id)?prev.id:slug(n.abbr);
-    if(!prev){let b=id,i=2;while(used.has(id)||COURSES.some(c=>c.id===id&&!document.querySelector(`${SU_ON}.su-name[data-id="${id}"]`)))id=b+(i++);}
+    if(!prev){let b=id,i=2;while(used.has(id)||COURSES.some(c=>c.id===id&&!document.querySelector(`#v-setup .su-name[data-id="${id}"]`)))id=b+(i++);}
     while(used.has(id))id=id+'x';
     used.add(id);ni.dataset.id=id;
     list.push({id,name:n.name,abbr:n.abbr,raw:raw||typed,keys:[...new Set(n.keys.concat(extra))].filter(Boolean).slice(0,16)});
@@ -11192,7 +11138,7 @@ async function saveSetup(stay,quiet){
   COURSES=list;
   state.settings.periods=periods;state.settings.lunch=lunch;
   state.settings.colors={...state.settings.colors,...colors};
-  if(!quiet)document.querySelectorAll(SU_ON+'[data-touched]').forEach(x=>delete x.dataset.touched);
+  if(!quiet)document.querySelectorAll('#v-setup [data-touched]').forEach(x=>delete x.dataset.touched);
   if(!stay)state.setup=false;if(!quiet)render();
   await saveSettings();
   /* the server files imported assignments that had no class under the classes just saved: they come back in the save's
@@ -12828,14 +12774,12 @@ function render(){
   document.querySelectorAll('.view.on input[id],.view.on textarea[id],.view.on select[id]').forEach(el=>{
     if(el.type==='checkbox')return;
     if(el===document.activeElement){focusId=el.id;try{selS=el.selectionStart;selE=el.selectionEnd;}catch(_){}}
-    /* the class table's rows carry their own values (suRowsFromDom reads them from the rows): restoring them by position
+    /* Your Classes rows carry their own values (renderSetup reads them from the rows): restoring them by position
        could put one class's name on another class's row */
-    if(el.closest('.su-row'))return;
+    if(el.closest('#v-setup .su-row'))return;
     saved[el.id]={v:el.value,t:el.dataset.touched==='1'};
   });
   if(state.user&&state.view!=='home'&&pageHidden(state.view))state.view='home';
-  /* Courses is the class table while the account has no classes (renderCourses), until Done or the page is left */
-  if(state.view!=='courses'||state.setup)state.crsSu=false;else if(state.user&&settingsLoaded&&!COURSES.length)state.crsSu=true;
   /* leaving Home with Edit home open keeps the changes, as Done does */
   if(HM_EDIT&&(state.view!=='home'||state.setup))hmeDone();
   /* Tasks (opportunities: contests, grants, programs) is the owner's alone */
@@ -13320,8 +13264,7 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
       trackAuth(su?'up-ok':'in-ok');
       resetAccountState();
       state.view='home';try{localStorage.setItem('sx-tab','home');}catch(_){}
-      /* an account with no classes yet (a new one too) lands on Courses, its class table (applyData); a new account's FAQ
-         button blinks. No tutorial plays unless asked for (the footer's tutorial link) */
+      /* a new account lands on Home like any other (no tutorial unless asked for: the footer's tutorial link) */
       if(su)window.SX_NEWACCT=1;
       /* the data came with the reply (r.data); the sign-in service's profile is short, so the full one (avatar,
          multiplayer) follows from the main backend right after */
@@ -13366,7 +13309,7 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
          further down (GAMES, the chat helpers, ...) exists when Home draws. With the account's data on this device (warm)
          Home is the first paint: no photo, no loading card (owner, batch 7: "make all pages load straight from the cache
          or asap"); homeHold 'show' draws it as it is, with nothing dropping in */
-      queueMicrotask(()=>{if(warm)homeHold='show';try{render();}catch(e){console.warn('first render failed',e);}
+      queueMicrotask(()=>{if(warm)homeHold='show';obResume();try{render();}catch(e){console.warn('first render failed',e);}
         if(warm){homeHold=false;document.documentElement.classList.remove('sx-hold');}});
     }
     /* the starter page (web-shell.py) may have asked for the data already: use its answer instead of asking again */
@@ -13384,8 +13327,7 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
     /* a start with a saved session but no copy of its data here (opened from atoll with the login it handed over, a new
        device, a cleared cache) plays the photo: the page shows nothing else from its first paint (html.sx-hold, head.html)
        until the photo is over it, and the card waits there while the data loads */
-    /* (state.view is Home, or Courses when the account has no classes yet: applyData) */
-    else photoEnter(lp,{swap:()=>{try{localStorage.setItem('sx-tab',state.view);}catch(_){}
+    else photoEnter(lp,{swap:()=>{state.view=quick&&state.view!=='home'?state.view:'home';try{localStorage.setItem('sx-tab',state.view);}catch(_){}
         if(!quick){finish();document.documentElement.classList.remove('splash-on');}
         homeHold=true;render();}})
       .then(ok=>{if(!ok)bad();});
@@ -13395,7 +13337,7 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
 })();
 
 /* ---------- the tutorial, only when asked for (the footer's tutorial link; nothing starts it by itself since 2026-12-16,
-   a student's suggestion: a new account lands on Courses, its class table, instead). Three phases (state.suPhase): 'tour'
+   a student's suggestion: a new account lands on Home, where Courses' Edit classes is the blue button). Three phases (state.suPhase): 'tour'
    shows the planner at work on a made-up stage under a spotlight, 'classes' is the class table, 'link' the Schoology link
    with its guide as pictures. A full-screen shell takes the top bar's place: the three steps named on top, Back on the left
    and Skip / Next on the right of the bar at the bottom. It plays with the classes and the link already filled in. Every
@@ -13462,7 +13404,7 @@ function spotText(o,html,first){const tip=o.querySelector('.ob-tip'),tt=tip.quer
 
 /* ---- phase 1, the tour: real planner pieces (class cards, assignments, the week) filled with made-up classes ---- */
 /* st.at: the hint box goes under its target when there is room (beside it, it covered the next class's assignments) */
-var OB={i:0,raf:0,st:{key:'',at:'down'},wide:true,sc:'',t:0};
+var OB={i:0,u:'',raf:0,st:{key:'',at:'down'},wide:true,sc:'',t:0};
 /* t names each step for the Dashboard's "Where they skip the tutorial" */
 var OB_TOUR=[
   {t:'Sync',sc:'courses',p:'Homework syncs from Schoology',s:'.obx-new'},
@@ -13505,16 +13447,30 @@ function obTourHTML(){const s=OB_TOUR[OB.i];OB.sc=s.sc;
   return obShell('tour',`<div class="ob-main ob-tour"><div class="ob-stage" data-sc="${s.sc}">${obScene(s.sc)}</div></div>`,
     obBar(OB.i>0,'Skip',obLast()?'Add classes':'Next'));}
 var obHasClass=()=>[...document.querySelectorAll('#v-setup .su-name')].some(x=>x.value.trim()&&!SX.isAdvisory(x.value.trim()));
-/* from the start (the footer's tutorial link): the classes and link already saved fill phases 2 and 3 */
+/* where a tutorial is (phase and tour step) is kept on this device (sx-ob) as it moves, so a reload, or the tab closed and
+   opened again, comes back to the same place; it is forgotten when the tutorial ends (Done, Skip at the end, or a page word) */
+function obKeep(){try{if(state.user&&state.suPhase)localStorage.setItem('sx-ob',JSON.stringify({u:state.user.name,ph:state.suPhase,i:OB.i}));}catch(_){}}
+function obForget(){try{localStorage.removeItem('sx-ob');}catch(_){}}
+/* the account's data is in (applyData, and the first draw from this device's copy): a tutorial this account started on
+   this device and didn't end goes on where it was. Once per account per page load (OB.u; log out clears it). Before this
+   part of the script has run (the device copy is applied earlier), OB isn't there yet and the first draw asks again */
+function obResume(){
+  if(typeof OB==='undefined'||!OB||!state.user||OB.u===state.user.name)return;OB.u=state.user.name;
+  let r=null;try{r=JSON.parse(localStorage.getItem('sx-ob')||'null');}catch(_){}
+  if(!r||r.u!==state.user.name||!OB_PH.includes(r.ph))return;
+  if(r.ph!=='tour'){suFresh=true;setupRows=0;}
+  state.setup=true;state.suPhase=r.ph;OB.i=Math.max(0,Math.min(OB_TOUR.length-1,+r.i||0));
+}
+/* from the start (the footer's tutorial link, Home's Tutorial button): the classes and link already saved fill phases 2 and 3 */
 function obStart(){
   if(!state.user)return;
   closeNavMenus();closeFaq();closeDocs();try{pgCloseAll('');}catch(_){}ptEnd();
-  suFresh=true;setupRows=0;obGo('tour',0);
+  OB.u=state.user.name;suFresh=true;setupRows=0;obGo('tour',0);
 }
 function obGo(ph,i){
   const was=state.suPhase;
   if(ph==='tour')OB.i=Math.max(0,Math.min(OB_TOUR.length-1,i||0));
-  state.setup=true;state.suPhase=ph;
+  state.setup=true;state.suPhase=ph;obKeep();
   {const nt=document.getElementById('needtip');if(nt)nt.classList.remove('on');}
   /* the next tour step on the same stage only moves the spotlight */
   if(was==='tour'&&ph==='tour'&&OB.sc===OB_TOUR[OB.i].sc&&document.querySelector('#v-setup .ob-tour')){
@@ -13568,10 +13524,10 @@ document.addEventListener('input',e=>{if(state.suPhase!=='classes'||!e.target.cl
 /* a pasted Schoology link imports at once */
 document.addEventListener('input',e=>{if(e.target.id!=='su-ical'||state.suPhase!=='link')return;
   const v=e.target.value.trim();if(/^(https|webcal):\S+$/i.test(v)&&v!==(state.settings.ical||''))suImport();});
-/* the end: Courses with the classes just added. The Schoology step counts as Courses' Schoology box answered (crsLinkEnd) */
+/* the end: Courses with the classes just added */
 function obFinish(how){
   firstStep({e:'tut',how,i:OB_TOUR.length+2,n:OB_TOUR.length+2,at:'Schoology'});
-  obSpotOff();state.suPhase=null;crsLinkEnd();
+  obForget();obSpotOff();state.suPhase=null;
   if(COURSES.length){state.setup=false;state.view='courses';try{localStorage.setItem('sx-tab','courses');}catch(_){}}
   render();const w=document.querySelector('.wrap');if(w)w.scrollTop=0;
 }
@@ -14337,8 +14293,9 @@ function chSeenText(id,c){
 /* ----- chat mode (owner, 2026-12-13: "build chat as its own full-screen mode ... Messages-style conversations ... a return
    to planner button in the sidebar ... see discord layout for inspo", then "just list of chats in the sidebar, additional
    buttons on top, default dark mode, and chat middle, no profiles"). Chat on screen is a mode of its own: html.chat-mode
-   hides the planner's bar, footer and page margins (area-shell.css); the list is a full-height sidebar on the left with
-   Back to planner, New chat, Friends, Notepad and Dark / Light over it, the conversation fills the rest. Its theme is its
+   hides the planner's bar, footer and page margins (area-shell.css); the list is a full-height sidebar box on the left with
+   Back to planner, New chat, Friends and Notepad over it, the conversation fills a box beside it; Dark / Light are in
+   Info. Its theme is its
    own: dark unless Light was picked there (sx-chtheme, this device), never the planner's sx-theme, which comes back in
    the same frame on the way out (head.html puts the chat theme on before the first paint of a reload in chat). Back to
    planner, and the browser's Back, return to the page the person came from (CH.from, kept for the tab in sessionStorage
@@ -14527,13 +14484,12 @@ function renderChat(){
      It is secondary like Friends and Notepad: Send is the page's one primary, and a filled New chat beside a chosen (filled)
      Notepad read as two chosen tabs. The list is shown and hidden by Chats at the left of the conversation's header (batch
      8b; it replaced Hide chats and Show chats). The open chats are the list itself, no row of tabs over the conversation
-     ("make open chats show only in the sidebar"). Chat mode (2026-12-13, 09-chat.js chModeSync): the list is a sidebar the
-     window's height with Back to planner first and the chat's own Dark and Light over the three; no place band, no footer */
+     ("make open chats show only in the sidebar"). Chat mode (2026-12-13, 09-chat.js chModeSync): the list is a sidebar box the
+     window's height with Back to planner alone on the first row and the three sharing the second; the chat's own Dark
+     and Light are in Info (owner, 2026-12-16); no place band, no footer */
   if(!v.querySelector('.chp'))v.innerHTML=`<div class="chp"><aside class="chs" id="ch-side">
-      <div class="row ch-hd ch-hd1">
-        <button type="button" class="btn small ch-hb" data-ch="planner">Back to planner</button>
-        <div class="row ch-thm" role="group" aria-label="Chat theme"><button type="button" class="btn small" data-ch="theme" data-t="dark" aria-pressed="false">Dark</button><button type="button" class="btn small" data-ch="theme" data-t="light" aria-pressed="false">Light</button></div></div>
-      <div class="row ch-hd">
+      <div class="row ch-hd1"><button type="button" class="btn small ch-hb" data-ch="planner">Back to planner</button></div>
+      <div class="row ch-hd3">
         <button type="button" class="btn small ch-hb ch-new" data-ch="newgroup">New chat</button>
         <button type="button" class="btn small ch-hb" data-ch="people">Friends</button>
         <button type="button" class="btn small ch-hb" data-ch="pad">Notepad</button></div>
@@ -14572,13 +14528,13 @@ function chSideSet(on,keep){if(CH.side===on)return;CH.side=on;if(keep!==false)tr
 const chPhone=()=>matchMedia('(max-width:760px)').matches;
 const chWide=()=>matchMedia('(min-width:861px)').matches;
 /* Send, Add and the like stay off until their box has text */
-function chSendOn(f){const i=f&&f.querySelector('.field'),b=f&&f.querySelector('[type=submit]');if(i&&b&&b.disabled!==!i.value.trim())b.disabled=!i.value.trim();}
+function chSendOn(f){const i=f&&f.querySelector('.field'),b=f&&f.querySelector('[type=submit]'),off=!!i&&(i.disabled||!i.value.trim());if(i&&b&&b.disabled!==off)b.disabled=off;}
 /* ----- the conversation's header (owner, batch 8b, after Messages, in the planner's own style): Chats at the left, a
    plain text button; in the middle who is in it, up to three faces overlapping and the rest as a count (a group logo
    someone chose stands for the group instead), its name and, for a group, "N people" under the name (a one-to-one chat:
    the other person's face and name); Info at the right, the one button for the members, Background and Leave (and a
    group's name and logo). The middle opens Info too. The planner has usernames only, so a name is the username ----- */
-const chChatsBtn=()=>{const ph=chPhone();return `<button type="button" class="btn ch-tx" data-ch="side"${ph?'':` aria-controls="ch-side" aria-expanded="${!!CH.side}"`}>Chats</button>`;};
+const chChatsBtn=()=>{const ph=chPhone();return `<button type="button" class="btn small" data-ch="side"${ph?'':` aria-controls="ch-side" aria-expanded="${!!CH.side}"`}>Chats</button>`;};
 function chFaces(id,c){
   const grp=id.startsWith('g'),info=c&&c.info;
   if(id==='inbox'||(info&&info.system))return chSysAv();
@@ -14593,13 +14549,15 @@ function chHeadHTML(id,c){
   const grp=id.startsWith('g'),n=grp&&c.info&&Array.isArray(c.info.members)?c.info.members.length:0,tmp=chTmp(id),f=chFaces(id,c);
   const who=`${f?`<span class="ch-faces" aria-hidden="true">${f}</span>`:''}<span class="ch-tt"><span class="name">${esc(chTitle(id))}</span>${n?`<span class="muted">${n} people</span>`:''}</span>`;
   return chChatsBtn()+(tmp?`<span class="ch-who">${who}</span>`:`<button type="button" class="ch-who" data-ch="info" tabindex="-1" aria-hidden="true">${who}</button>`)+
-    `<button type="button" class="btn ch-tx ch-infb" data-ch="info" aria-expanded="${!!CH.inf}"${tmp?' disabled':''}>Info</button>`;}
+    `<button type="button" class="btn small ch-infb" data-ch="info" aria-expanded="${!!CH.inf}"${tmp?' disabled':''}>Info</button>`;}
 const chPaneHead=t=>`${chChatsBtn()}<span class="ch-who"><span class="ch-tt"><span class="name">${esc(t)}</span></span></span><span></span>`;
 /* the system chat can't be written in: the box stays but is grayed out, hovering points to Suggestions (a click opens them) */
 function chSysComp(f,sys){
   if(!f||f.classList.contains('sys')===sys)return;
   f.classList.toggle('sys',sys);
   const t=f.querySelector('textarea');
+  /* Study session and the box take the planner's disabled look (no see-through fading); Send is off with the box empty */
+  f.querySelector('[data-ch="study"]').disabled=sys;t.disabled=sys;
   if(sys){f.title='You can\'t chat with the system. Send a suggestion instead.';f.setAttribute('data-act-sugg','');t.placeholder='Chatting with the system is off';t.tabIndex=-1;t.blur();}
   else{f.removeAttribute('title');f.removeAttribute('data-act-sugg');t.placeholder='Message';t.removeAttribute('tabindex');}
 }
@@ -14687,8 +14645,6 @@ function chSidePaint(p){
   side.querySelector('.ch-none').hidden=st.convs.length>0;
   side.querySelector('[data-ch="people"]').classList.toggle('on',CH.pane==='people');
   side.querySelector('[data-ch="pad"]').classList.toggle('on',CH.pane==='pad');
-  /* the chat's theme: the one showing is chosen */
-  const th=chThemeGet();side.querySelectorAll('[data-ch="theme"]').forEach(b=>{const on=b.dataset.t===th;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}});
 }
 function chConvPaint(p,id,c,pre){
   const ms=p.querySelector('.ch-ms'),list=p.querySelector('.ch-msgs'),ob=p.querySelector('.ch-oldbox');
@@ -14778,17 +14734,18 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(typeof CH!=='undefined'&&CH.menu){CH.menu='';chatPaint();}fcOpen(b.dataset.fc);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('fc-ov')){e.stopPropagation();fcClose();}},true);
 /* Info, under the conversation's header (batch 8b; it took in Group settings and Background): a group's name and logo,
-   the members with their faces (a group's owner can remove them), friends to add, Background, then Leave. The Inbox has
-   only Background */
+   the members with their faces (a group's owner can remove them), friends to add, Theme (the chat's own Dark and Light,
+   moved here from the sidebar, owner 2026-12-16), Background, then Leave. The Inbox has Theme and Background */
 function chInfoPaint(p){
   const el=p.querySelector('.ch-inf'),id=CH.cur,show=!!(CH.inf&&id&&!CH.pane&&!chTmp(id));
   el.hidden=!show;if(!show){el._id=null;return;}
   const c=chC(id),grp=id.startsWith('g'),sys=id==='inbox'||!!(c.info&&c.info.system),info=c.info||{members:[],owner:'',title:''},mine=grp&&info.owner===me(),fr=CH.state?CH.state.friends:[];
   if(el._id!==id){el._id=id;el.innerHTML=`<div class="ch-panel-in no-scrollbar box" role="dialog" aria-label="Info">`+
-    (grp?`<div class="ch-grp stack"><label class="label" for="ch-gpname">Group name</label><form class="row ch-gpn" autocomplete="off"><input type="text" id="ch-gpname" class="field" maxlength="60"><button class="btn" type="submit">Rename</button></form></div>
+    (grp?`<div class="ch-grp stack"><h3 class="name"><label for="ch-gpname">Group name</label></h3><form class="row ch-gpn" autocomplete="off"><input type="text" id="ch-gpname" class="field" maxlength="60"><button class="btn" type="submit">Rename</button></form></div>
     <div class="ch-grp stack"><h3 class="name">Logo</h3><div class="row ch-gpg"><span class="cpk" data-chat="1"><button type="button" class="cpk-btn" data-cpk aria-label="Colour" title="Colour"></button></span><button type="button" class="btn small" data-ch="gpemo">Emoji</button></div></div>`:'')+
     (sys?'':`<div class="ch-grp stack"><h3 class="name">Members</h3><div class="list ch-gpl"></div></div>`)+
     (grp?`<div class="ch-grp stack"><h3 class="name">Add friends</h3><div class="list ch-gpa"></div><div class="muted ch-gpa0">All your friends are here</div></div>`:'')+
+    `<div class="ch-grp stack"><h3 class="name">Theme</h3><div class="row" role="group" aria-label="Chat theme"><button type="button" class="btn small" data-ch="theme" data-t="dark" aria-pressed="false">Dark</button><button type="button" class="btn small" data-ch="theme" data-t="light" aria-pressed="false">Light</button></div></div>`+
     `<div class="ch-grp stack ch-bgw"><h3 class="name">Background</h3><div class="ch-bgs ch-bgd"></div><div class="row ch-wmr"></div><div class="ch-bgs ch-bgm" hidden></div></div>`+
     (sys?'':`<div class="row ch-gpf"></div>`)+`</div>`;}
   if(grp){const ni=el.querySelector('#ch-gpname');if(document.activeElement!==ni&&ni.value!==(info.title||''))ni.value=info.title||'';
@@ -14800,6 +14757,8 @@ function chInfoPaint(p){
   if(grp){const add=fr.filter(n=>!info.members.includes(n));
     chKeyed(el.querySelector('.ch-gpa'),add.map(n=>({k:n,h:`<div class="item ch-mem">${chAv(n)}<span class="grow name">${chWho(n)}</span><button type="button" class="btn small" data-ch="add" data-n="${esc(n)}">Add</button></div>`})));
     el.querySelector('.ch-gpa0').hidden=add.length>0;}
+  /* the chat's theme: the one showing is chosen */
+  const th=chThemeGet();el.querySelectorAll('[data-ch="theme"]').forEach(b=>{const on=b.dataset.t===th;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}});
   chBgChooser(el.querySelector('.ch-bgw'));
   if(!sys){const w=grp?'group':'chat',fh=CH.confirm==='leave'?`<span class="grow">Leave this ${w}?</span><button type="button" class="btn small danger" data-ch="leave">Leave</button><button type="button" class="btn small" data-ch="unconf">Cancel</button>`
       :`<button type="button" class="btn small" data-ch="askleave">Leave ${w}</button>`;
@@ -15431,7 +15390,7 @@ function authLost(){
    what's left once the bars have passed */
 function logOutClose(){
   const t=f=>{try{f();}catch(e){console.warn('close on log out failed',e);}};
-  t(()=>{obSpotOff();ptEnd();});
+  t(()=>{obSpotOff();ptEnd();OB.u='';});
   t(()=>pgCloseAll(''));
   t(()=>{const g=document.getElementById('games');if(gmPark){clearTimeout(gmPark.t);gmPark=null;}
     if(g&&(!g.hidden||g.innerHTML)){roomLeaveAll();g.hidden=true;g.innerHTML='';}gmDirect=false;});
@@ -15559,6 +15518,9 @@ const GAMES=[
   {id:'doom',name:'Doom',labels:['Singleplayer','Embed']},
   {id:'papaspizzeria',name:"Papa's Pizzeria",labels:['Singleplayer','Embed']},
   {id:'papasburgeria',name:"Papa's Burgeria",labels:['Singleplayer','Embed']},
+  {id:'papaswingeria',name:"Papa's Wingeria",labels:['Singleplayer','Embed']},
+  {id:'papastacomia',name:"Papa's Taco Mia",labels:['Singleplayer','Embed']},
+  {id:'papaspancakeria',name:"Papa's Pancakeria",labels:['Singleplayer','Embed']},
   {id:'stonks',name:'Stonks',labels:['Singleplayer','Original']},
   /* the owner's own daily games, shown in a frame like Stonks: Squawk (playjay.web.app), Bidgeon (bidgeon.web.app), Ghoul (hauntgame.web.app) */
   {id:'squawk',name:'Squawk',labels:['Singleplayer','Original']},
@@ -15566,9 +15528,6 @@ const GAMES=[
   {id:'haunt',name:'Ghoul',labels:['Singleplayer','Original']},
   /* Departed: the owner's own daily murder mystery on a train through time (departed.web.app), shown in a frame */
   {id:'departed',name:'Departed',labels:['Singleplayer','Original']},
-  {id:'papaswingeria',name:"Papa's Wingeria",labels:['Singleplayer','Embed']},
-  {id:'papastacomia',name:"Papa's Taco Mia",labels:['Singleplayer','Embed']},
-  {id:'papaspancakeria',name:"Papa's Pancakeria",labels:['Singleplayer','Embed']},
   {id:'pakistanrunner',name:'Pakistan Runner',labels:['Singleplayer','Embed']},
   {id:'subwaysurfers',name:'Subway Surfers',labels:['Singleplayer','Embed']},
   {id:'tunnelrush',name:'Tunnel Rush',labels:['Singleplayer','Embed']},
@@ -15645,7 +15604,7 @@ const labelWord=l=>LABEL_WORD[l]||l;
 const mpLocked=()=>!!(state.user&&state.user.mpLock&&state.user.mpUnlocked===false);
 const gameLocked=x=>!!(x&&(x.labels.includes('Multiplayer')||x.labels.includes('Online'))&&!x.labels.includes('Social')&&mpLocked());
 const HOSTED_URL='https:'+SLASH2+'script.google.com/macros/s/AKfycbxDk0GrC7XrtoekZdrW4qPsffwxxuG0ujTopOYe5m3rzRPX1GOtbv9-aUtvaXAZlFLW/exec';
-/* the notice above the games while any is locked: a soft band (id gm-lock: a locked tile scrolls to it and flashes it) */
+/* the notice above the games while any is locked: a soft band (id gm-lock: a locked tile scrolls up to it) */
 function gmLockPanel(){
   return `<div class="band gm-lock" id="gm-lock"><p class="name">Rooms are paused</p>
     <p class="muted">With others and Online titles are resting for a little while and will be back soon.</p></div>`;
@@ -15686,7 +15645,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"99f3bc3c75","pipworks":"90cdeac717","solitaire":"7c3c83ccbf","geohunter":"318929a7b0","chess":"ec0a2f30a3","gartic":"9583a3582a","guessbuild":"312e4c2526","imposter":"bcd5c9613a","poker":"5edc5cc7c3","soundboard":"c6e40817db","capitalist":"17bcbe3ef8","tinyfishing":"9d71d207e7","krillion":"cccc44d37b","voteout":"9017ead6ba","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"52ab34e952","papasburgeria":"5099379dc5","papaswingeria":"d6e2f8958e","papastacomia":"ad00c9f629","papaspancakeria":"4effa1a85a","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"e4df207b67","crashout":"a017bdb3c3","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"d5a203be39","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"17cd0e987c","ngon":"a0f20e09ad","spacestationidle":"e176839f6e","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"a2eeac3bc2","adarkroom":"e38003ea31","funkin":"e52068fe07","noillirk":"f5e70b58d6","hextris":"66b0d1f107","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"cfb25bb7c0","edelweiss":"4ad7bf509d","wordl":"a3429b175a","rhythmism":"edaa6b33d8","g2048":"11be65e419","jsracer":"d34ee56c93","clumsy":"051f756eca","animalarena":"a7f174e64a","bitplanes":"c73d088b86","chessformer":"04805882f5","diredecks":"51272bb093","drifthunters":"c1bd8ac8cb","duckduckclicker":"f08bba3b13","gobble":"deedb6304a","golforbit":"9c4d50933b","gunspin":"c3d2b3591b","helpnobrake":"e66d77e0bf","leveldevil":"a529b7bca4","motox3m":"d54fe7e0d9","motox3m2":"afd1de7cd7","scritchyscratchy":"1abdd47a95","shadowtrick":"04d453c56b","soccerbros":"777ea84e17","vexx3m":"dae08f642c","webdashers":"1bb132c46b","webecomewhatwebehold":"5627f01554","tycoon":"423f405167","territorial":"41ef4fe1a2","bigtowertinysquare2":"474bbca34c","brickgame":"85e8b0b707","wordbomb":"9b7d31884b","narrowone":"4af5c130f1","datingkillmulator":"10f81ed9d2","impossiblequiz":"90da807abc"};
+const GAME_VER={"lander":"395a089953","pipworks":"f6a20c0efa","solitaire":"c0d2c5e3d3","geohunter":"257f1ad83a","chess":"fe2443bb50","gartic":"9cd54c553f","guessbuild":"5ab4f80e8a","imposter":"fa5da2a6eb","poker":"0d3ac2020d","soundboard":"c6e40817db","capitalist":"17bcbe3ef8","tinyfishing":"9d71d207e7","krillion":"cccc44d37b","voteout":"9017ead6ba","getaway":"9dda126d83","tag":"8bc7736018","crossyroad":"da8570d413","drivemad":"127bf09cfc","gladihoppers":"87d1b808b0","monkeymart":"4ce25762a3","ovo":"f564966222","stickmanhook":"a5c495f4f5","paperio":"8198023f59","smashkarts":"806875291a","yohoho":"24208763a5","basketballrandom":"175bedac55","houseofhazards":"7b313f0931","snake":"c5420e56c9","torahrunner":"999330d0cd","knessetcombat":"40048a6819","doom":"4f3b061ac7","papaspizzeria":"52ab34e952","papasburgeria":"5099379dc5","papaswingeria":"d6e2f8958e","papastacomia":"ad00c9f629","papaspancakeria":"4effa1a85a","pakistanrunner":"f31a76e05b","departed":"a354fdc1d9","retrobowl":"d7ddcc1688","subwaysurfers":"c332af6b02","tunnelrush":"dec240f546","driftboss":"71fad4f513","fnae":"9844ce377d","meditation":"e4df207b67","crashout":"2802d4755d","snowrider":"a692396710","retrobowlcollege":"3ad9da6ab9","powerlineio":"a874292b22","janissarybattles":"6da0602eb4","tag2":"cda72138aa","cookieclicker":"7422c6501f","idlebreakout":"57034162f4","farflung":"f4528c1e43","cards":"d5a203be39","jamborine":"6b3031482b","stonks":"00e653f0c7","scrapyard":"6ae157e457","tanukisunset":"f43650a20f","extraplot":"17cd0e987c","ngon":"a0f20e09ad","spacestationidle":"e176839f6e","squawk":"0d3122ef01","bidgeon":"ff560d567e","haunt":"f5582f7aaa","lckmanager":"a2eeac3bc2","adarkroom":"e38003ea31","funkin":"e52068fe07","noillirk":"f5e70b58d6","hextris":"66b0d1f107","blockdrop":"fcb2e609ad","pegbounce":"d3a989cd22","knightclash":"d3fa60016a","luckydig":"487f7a43c7","beatlanes":"adafa087f9","reelrogue":"1444ac5c6a","crowdguess":"1ca63f38e7","blockhop":"cfb25bb7c0","edelweiss":"4ad7bf509d","wordl":"a3429b175a","rhythmism":"edaa6b33d8","g2048":"11be65e419","jsracer":"d34ee56c93","clumsy":"051f756eca","animalarena":"a7f174e64a","bitplanes":"c73d088b86","chessformer":"04805882f5","diredecks":"51272bb093","drifthunters":"c1bd8ac8cb","duckduckclicker":"f08bba3b13","gobble":"deedb6304a","golforbit":"9c4d50933b","gunspin":"c3d2b3591b","helpnobrake":"e66d77e0bf","leveldevil":"a529b7bca4","motox3m":"d54fe7e0d9","motox3m2":"afd1de7cd7","scritchyscratchy":"1abdd47a95","shadowtrick":"04d453c56b","soccerbros":"777ea84e17","vexx3m":"dae08f642c","webdashers":"1bb132c46b","webecomewhatwebehold":"5627f01554","tycoon":"df14ed299b","territorial":"41ef4fe1a2","bigtowertinysquare2":"474bbca34c","brickgame":"85e8b0b707","wordbomb":"9b7d31884b","narrowone":"4af5c130f1","datingkillmulator":"10f81ed9d2","impossiblequiz":"90da807abc"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -17563,7 +17522,7 @@ document.getElementById('games').addEventListener('click',e=>{
   if(e.target.closest('[data-game-locked]')){const p=document.getElementById('gm-lock');
     /* scroll the page all the way up (scrolling just to the panel leaves its top under the sticky bar) */
     if(p){for(let el=p.parentElement;el;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight){el.scrollTo({top:0,behavior:'smooth'});break;}}
-      window.scrollTo({top:0,behavior:'smooth'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');}return;}
+      window.scrollTo({top:0,behavior:'smooth'});}return;}
   const cp=e.target.closest('[data-ref-copy]');
   if(cp){const i=document.getElementById('gm-ref-link');
     (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>{i.select();document.execCommand('copy');}).finally(()=>{cp.textContent='Copied';setTimeout(()=>{if(cp.isConnected)cp.textContent='Copy';},1500);});return;}
@@ -18646,8 +18605,8 @@ function navClose(keep){
 function navAfterPop(fn){let done=false,tm=0;const run=()=>{if(done)return;done=true;removeEventListener('popstate',run);clearTimeout(tm);fn();};
   addEventListener('popstate',run);tm=setTimeout(run,600);}
 function navView(t){const v=t.view;
-  /* a page word leaves Your Classes (or the tutorial) whether or not there are classes yet: Courses has the class table */
-  if(state.setup){state.setup=false;if(state.suPhase){obSpotOff();state.suPhase=null;}}
+  /* a page word leaves Your Classes (or the tutorial) whether or not there are classes yet */
+  if(state.setup){state.setup=false;if(state.suPhase){obForget();obSpotOff();state.suPhase=null;}}
   if(v==='settings'){state.setCat=t.cat||state.setCat||'classes';const el=document.getElementById('v-settings');if(el)el.dataset.cat='';}
   state.view=v;
   if(v==='calendar'&&!t.back)state.calView='month';
@@ -18670,7 +18629,8 @@ function navGo(t,o){o=o||{};
   if(typeof t==='string')t=NAV_SHEETS.includes(t)?{sheet:t}:{view:t};
   if(!t||(!t.sheet&&!t.view))return;
   if(!state.user&&(t.view||t.sheet==='games'||t.sheet==='dash'))return;
-  /* with no classes yet the pages other than Home, Courses (the class table then) and Settings have nothing to show */
+  /* with no classes yet the pages other than Home, Courses (its Edit classes is the blue button then) and Settings have
+     nothing to show */
   if(t.view&&!COURSES.length&&!['home','settings','courses'].includes(t.view)){if(o.el)needClasses(o.el);return;}
   closeNavMenus();
   if(typeof closeFaq==='function')closeFaq();

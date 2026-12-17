@@ -184,7 +184,7 @@ function lsGet(k, d){ try { var v = localStorage.getItem('sx-crash-' + k); retur
 function lsSet(k, v){ try { localStorage.setItem('sx-crash-' + k, v); } catch (e) {} }
 
 var dollName = lsGet('name', 'Mochi');
-var muted = lsGet('mute', '0') === '1';
+var muted = lsGet('mute', '1') === '1'; /* muted until turned on (owner, 2026-12-16) */
 var toolId = lsGet('tool', 'grab');
 
 /* ---------- helpers ---------- */

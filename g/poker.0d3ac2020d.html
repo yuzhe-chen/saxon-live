@@ -6,7 +6,7 @@
 (function () {
   if (window.SXR) return;
   var n = 0, armed = false, sent = false, keys = {};
-  function go() { if (sent || !armed || n > 0) return; sent = true; try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'game-ready', game: 'imposter' }, '*'); } catch (e) {} }
+  function go() { if (sent || !armed || n > 0) return; sent = true; try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'game-ready', game: 'poker' }, '*'); } catch (e) {} }
   function hold(key) {
     if (sent) return function () {};
     n++; var done = false, t;
@@ -23,7 +23,7 @@
 })();
 </script><script>/* no bounce and no scroll chaining: a box that really overflows stops dead at its ends */(function(){function ob(e){for(var el=e.target;el&&el.nodeType===1;el=el.parentElement){var o=getComputedStyle(el).overflowY;if(o!=="auto"&&o!=="scroll")continue;var on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute("data-ob")){if(on)el.setAttribute("data-ob","");else el.removeAttribute("data-ob");}}}["pointerover","wheel","touchstart"].forEach(function(t){addEventListener(t,ob,{capture:true,passive:true});});})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>imposter</title>
+<title>poker</title>
 <!--sx-kit--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><script>(function(){var R=document.documentElement;function s(){var t=null;try{t=parent.document.documentElement.getAttribute("data-theme")}catch(e){}var d=t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);R.setAttribute("data-theme",d?"dark":"light")}s();try{new MutationObserver(s).observe(parent.document.documentElement,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}})();</script><style id="sx-kit">
 :root{
 --accent:#4b9af3; --accent-hover:#3c81db; --accent-light:#a4ceff; --accent-soft:#e6f1ff; --accent-fg:#4b9af3; --accent-fg-hover:#3a6fb3;
@@ -141,276 +141,534 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><!--/sx-kit-->
 <style>
-  /* Imposter is a tool of the planner (Tools): a word game passed round one device. Built on the game kit
-     (tools/cards/game-kit.css, synced into the markers above): the planner's tokens, title, buttons, fields and boxes.
-     Only what its own layout needs is here, written with the kit's tokens */
+  /* Poker is a tool of the planner (Tools): it keeps the chips for a table playing with real cards. Built on the game kit
+     (tools/cards/game-kit.css, synced into the markers above): the planner's tokens, title, buttons, fields, boxes and
+     popups. Only what its own layout needs is here, written with the kit's tokens */
   body { -webkit-user-select: none; user-select: none; }
   input, textarea { -webkit-user-select: text; user-select: text; }
+  .field { font-variant-numeric: tabular-nums; }
   .tbar { display: contents; }
+  .fl { display: flex; flex-direction: column; min-width: 0; }
+  .c2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  .c3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
   .box.stack { gap: var(--s4); }
   .box > .heading { margin-bottom: var(--s1); }
-  .fl { display: flex; flex-direction: column; min-width: 0; }
-  .fl > .label { margin-bottom: var(--s2); }
-  .names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
-  /* a choice: a row of buttons, the chosen one .on */
-  .seg { display: flex; flex-wrap: wrap; gap: var(--s2); }
-  .head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
-  .start { margin-top: var(--s5); }
-  .start .btn { min-width: 240px; }
+  /* setup: players and chips side by side, Start under them */
+  .setup .start { margin-top: var(--s5); }
+  .setup .start .btn { min-width: 240px; }
 
-  /* the round: one thing at a time in a column under the title, centred in the frame, the card the focal object (owner,
-     2026-12-16: "broken centering"; round 6 had put it on the left, which left the frame's right side empty). Setup stays
-     on the left like a planner page */
-  .stage { display: flex; flex-direction: column; gap: var(--s5); max-width: 640px; margin-inline: auto; text-align: center; }
-  .stage :is(.prog, .stats) { justify-content: center; }
-  .stage > .label { margin-bottom: calc(var(--s2) - var(--s5)); }
-  .display.zero { color: var(--red); }
-  .hold { height: min(52vh, 380px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s3);
-    padding: var(--s5); border: 2px solid var(--line); border-radius: var(--r); background: var(--soft); text-align: center; cursor: pointer;
-    touch-action: none; -webkit-touch-callout: none; }
-  .hold .face { display: none; }
-  .hold.on { border-color: var(--accent); background: var(--accent-soft); }
-  .hold.on .face { display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
-  .hold.on .cover { display: none; }
-  .hold.imp.on { background: var(--accent); color: var(--on-accent); }
-  .hold.imp.on :is(.label, .display, .hint) { color: var(--on-accent); }
-  .hold .label { margin: 0; }
-  .hold .hint { font: 700 var(--t-body)/1.3 var(--text); }
-  .prog { display: flex; gap: var(--s1); }
-  .prog i { flex: 0 1 24px; min-width: 6px; height: 8px; border-radius: var(--r-xs); background: var(--line); }
-  .prog i.d { background: var(--accent); }
-  .meter { height: 16px; border-radius: var(--r-xs); background: var(--soft); overflow: hidden; }
-  .meter i { display: block; height: 100%; border-radius: var(--r-xs); background: var(--accent); transition: width .3s linear; }
-  .imps .item { background: var(--accent); color: var(--on-accent); }
-  .imps .big { color: var(--on-accent); }
-  .c2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); }
-  @media (max-width: 600px) { .start .btn { width: 100%; } }
+  /* the table: the hand's numbers, the players, the action box beside them on a wide screen */
+  .tbl { display: grid; gap: var(--s5); align-items: start; }
+  .plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--s2); }
+  .pl { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s1) var(--s3); min-height: 76px;
+    padding: var(--s3) var(--s4); border: 2px solid transparent; border-radius: var(--r-sm); background: var(--soft); }
+  .pl.turn { border-color: var(--accent); background: var(--accent-soft); }
+  .pl.fold, .pl.sitout, .pl.fold .big, .pl.sitout .big { color: var(--faint); }
+  .pl:has(.ed:hover) { border-color: var(--line-hi); }
+  .pl .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .pl .tags { min-height: 20px; font-size: var(--t-small); line-height: 1.3; color: var(--fg2); }
+  .pl .tags .ai { color: var(--red); }
+  .pl .tags span + span { margin-left: var(--s3); }
+  .pl .st { text-align: right; }
+  .pl .bet { min-height: 20px; margin-top: var(--s1); font: 800 var(--t-small)/1.3 var(--text); color: var(--accent-fg); font-variant-numeric: tabular-nums; }
+  .pl .ed { position: absolute; inset: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+  .act { position: sticky; bottom: 0; z-index: 4; display: flex; flex-direction: column; gap: var(--s3);
+    padding: var(--s4) 0 calc(var(--s4) + env(safe-area-inset-bottom)); background: var(--bg); }
+  @media (min-width: 900px) {
+    .tbl { grid-template-columns: minmax(0, 1fr) minmax(360px, 400px); grid-template-rows: auto 1fr; column-gap: var(--s6); }
+    .tbl .stats, .tbl .plist { grid-column: 1; }
+    .tbl .act { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--s5); bottom: auto;
+      padding: var(--s5); border: 2px solid var(--line); border-radius: var(--r); }
+  }
+  .who { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
+  .who .big { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .who .tc { flex: none; font-size: var(--t-small); color: var(--fg2); }
+  .who .tc b { font: 700 var(--t-box)/1 var(--display); color: var(--fg); font-variant-numeric: tabular-nums; }
+  .abtns { display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: var(--s2); }
+  .abtns .btn { min-height: 76px; flex-direction: column; gap: var(--s1); padding: 0 var(--s2); }
+  .btn i { font: 700 var(--t-body)/1.1 var(--display); font-style: normal; font-variant-numeric: tabular-nums; }
+  /* the raise pad */
+  .pad { display: flex; flex-direction: column; gap: var(--s2); }
+  .pad .amt { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--soft); }
+  .pad .amt .label, .potbox .label { margin: 0; }
+  .pad .amt .n { font: 700 var(--t-title)/1.1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .pad .amt .n.bad { color: var(--red); }
+  .pre { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+  .pre .btn { min-height: 64px; flex-direction: column; gap: 2px; padding: var(--s1); font-size: var(--t-small); white-space: normal; }
+  .pre .btn i { font: 800 var(--t-small)/1.1 var(--text); color: var(--fg2); }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .keys .btn { min-height: 56px; font: 700 var(--t-box)/1 var(--display); }
+  .keys .btn.wd { font: 600 var(--t-body)/1 var(--text); }
+  .pad .go { display: grid; grid-template-columns: 1fr 2fr; gap: var(--s2); }
+  /* showdown: each pot a box on the soft ground, its possible winners as buttons */
+  .potbox { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4); border-radius: var(--r); background: var(--soft); }
+  .potbox .row { justify-content: space-between; }
+  .wins { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .wins .btn { flex: 1 1 40%; min-height: 52px; }
+  /* popups: the kit's scrim and popup, their content in one column */
+  .popup { display: flex; flex-direction: column; gap: var(--s4); }
+  .popup > .heading { margin-bottom: 0; }
+  .popup > .btn.wide:last-child { margin-top: var(--s2); }
+  .popup .heading.nm-h { text-transform: none; }
+  .popup .sp { justify-content: space-between; }
+  .hist, .net { display: flex; flex-direction: column; gap: var(--s2); }
+  .hi { padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--soft); cursor: pointer; }
+  .hi .row { justify-content: space-between; align-items: baseline; }
+  .hi .t { font-weight: 800; }
+  .hi .lg { display: none; margin-top: var(--s2); font-size: var(--t-small); line-height: 1.55; color: var(--fg2); }
+  .hi.open .lg { display: block; }
+  .net .pl { min-height: 0; }
+  .net .up { color: var(--accent-fg); } .net .dn { color: var(--red); }
+  @media (max-width: 600px) {
+    .setup .start .btn { width: 100%; }
+  }
 </style>
 </head>
 <body>
 <div class="game">
-<div class="head"><h1 class="title">imposter</h1><div class="row"><span class="tbar" id="tools"><button class="btn small" id="tSetup" data-a="setup" type="button" hidden>Setup</button></span><button class="btn small" id="bMusic" type="button"></button></div></div>
+<div class="head"><h1 class="title">poker</h1><div class="row"><span class="tbar" id="tbar"></span><button class="btn small" id="bMusic" type="button"></button></div></div>
 <div id="app"></div>
 </div>
+<div id="sheet"></div>
+<script id="engine">
+// ---------- rules engine (pure, no DOM). Chips are integers. ----------
+var PE = (function () {
+  'use strict';
+  var STREETS = ['Preflop', 'Flop', 'Turn', 'River', 'Showdown'];
+  function newGame(o) {
+    var g = { players: [], sb: o.sb, bb: o.bb, ante: o.ante || 0, every: o.every || 0, level: 1, handNo: 0, buttonId: null, nextId: 1, hand: null, history: [] };
+    (o.names || []).forEach(function (n) { addPlayer(g, n, o.stack); });
+    return g;
+  }
+  function addPlayer(g, name, stack) {
+    var p = { id: g.nextId++, name: name, stack: stack, buyin: stack, out: false, gone: false };
+    g.players.push(p); return p;
+  }
+  function P(g, id) { for (var i = 0; i < g.players.length; i++) if (g.players[i].id === id) return g.players[i]; return null; }
+  function canDeal(g) { return g.players.filter(function (p) { return !p.gone && !p.out && p.stack > 0; }).length >= 2; }
+  function put(g, h, id, amt) {
+    var p = P(g, id); amt = Math.min(amt, p.stack);
+    p.stack -= amt; h.bet[id] = (h.bet[id] || 0) + amt; h.contrib[id] = (h.contrib[id] || 0) + amt;
+    if (p.stack === 0) h.allin[id] = true;
+    return amt;
+  }
+  function startHand(g) {
+    if (g.hand && !g.hand.done) throw new Error('hand in progress');
+    var seated = g.players.filter(function (p) { return !p.gone; });
+    var elig = seated.filter(function (p) { return !p.out && p.stack > 0; });
+    if (elig.length < 2) return false;
+    g.handNo++;
+    if (g.every > 0 && g.handNo > 1 && (g.handNo - 1) % g.every === 0) { g.sb *= 2; g.bb *= 2; g.ante *= 2; g.level++; }
+    // button moves to the next eligible player after the old button (table order = players array order)
+    var order = g.players.map(function (p) { return p.id; });
+    var ok = function (id) { return elig.some(function (p) { return p.id === id; }); };
+    var start = g.buttonId == null ? -1 : order.indexOf(g.buttonId);
+    if (start < 0 && g.buttonId != null) start = -1;
+    var btn = null;
+    for (var k = 1; k <= order.length; k++) { var id = order[(start + k + order.length) % order.length]; if (ok(id)) { btn = id; break; } }
+    g.buttonId = btn;
+    var bi = order.indexOf(btn), seats = [];
+    for (k = 1; k <= order.length; k++) { id = order[(bi + k) % order.length]; if (ok(id)) seats.push(id); }
+    // seats: left of button first, button last
+    var h = { no: g.handNo, seats: seats, street: 0, bet: {}, contrib: {}, folded: {}, allin: {}, acted: {}, actedAt: {}, cur: 0, minRaise: g.bb,
+      toAct: null, done: false, pots: null, log: [], buttonId: btn, sbId: null, bbId: null, blinds: [g.sb, g.bb, g.ante], result: null };
+    g.hand = h;
+    if (g.ante > 0) seats.forEach(function (id) { var a = put(g, h, id, g.ante); h.bet[id] -= a; });
+    var sbId, bbId;
+    if (seats.length === 2) { sbId = btn; bbId = seats[0]; } else { sbId = seats[0]; bbId = seats[1]; }
+    h.sbId = sbId; h.bbId = bbId;
+    var a1 = put(g, h, sbId, g.sb), a2 = put(g, h, bbId, g.bb);
+    if (g.ante > 0) h.log.push('Antes ' + g.ante);
+    h.log.push(P(g, sbId).name + ' posts SB ' + a1);
+    h.log.push(P(g, bbId).name + ' posts BB ' + a2);
+    h.cur = g.bb; h.minRaise = g.bb;
+    var first = seats.length === 2 ? sbId : seats[2 % seats.length];
+    h.toAct = nextActor(g, h, seats.indexOf(first), true);
+    settle(g);
+    return true;
+  }
+  function live(h) { return h.seats.filter(function (id) { return !h.folded[id]; }); }
+  function active(h) { return h.seats.filter(function (id) { return !h.folded[id] && !h.allin[id]; }); }
+  function needs(h, id) { return !h.folded[id] && !h.allin[id] && (!h.acted[id] || (h.bet[id] || 0) < h.cur); }
+  function roundDone(h) {
+    var L = live(h); if (L.length <= 1) return true;
+    var A = active(h); if (A.length === 0) return true;
+    if (A.length === 1) {
+      var p = A[0], mx = 0;
+      L.forEach(function (id) { if (id !== p) mx = Math.max(mx, h.bet[id] || 0); });
+      return (h.bet[p] || 0) >= mx;
+    }
+    return A.every(function (id) { return h.acted[id] && (h.bet[id] || 0) === h.cur; });
+  }
+  // first player from seat index i (inclusive) that still needs to act
+  function nextActor(g, h, i, incl) {
+    var n = h.seats.length;
+    for (var k = incl ? 0 : 1; k <= n; k++) { var id = h.seats[((i + k) % n + n) % n]; if (needs(h, id)) return id; }
+    return null;
+  }
+  function refundUncalled(g, h) {
+    var ids = h.seats.slice().sort(function (a, b) { return (h.bet[b] || 0) - (h.bet[a] || 0); });
+    var top = ids[0], b1 = h.bet[top] || 0, b2 = ids.length > 1 ? (h.bet[ids[1]] || 0) : 0;
+    if (b1 > b2) {
+      var r = b1 - b2; h.bet[top] -= r; h.contrib[top] -= r; P(g, top).stack += r;
+      if (P(g, top).stack > 0) delete h.allin[top];
+      h.log.push(P(g, top).name + ' gets back ' + r);
+    }
+  }
+  // after any action: close the street if done, deal with runouts and the end of the hand
+  function settle(g) {
+    var h = g.hand;
+    while (!h.done && h.street < 4 && roundDone(h)) {
+      refundUncalled(g, h);
+      var L = live(h);
+      if (L.length === 1) {
+        var w = L[0], amt = potTotal(h);
+        P(g, w).stack += amt; h.done = true; h.toAct = null;
+        h.result = [{ amount: amt, winners: [w] }];
+        h.log.push(P(g, w).name + ' wins ' + amt);
+        finish(g); return;
+      }
+      h.street++;
+      h.bet = {}; h.cur = 0; h.minRaise = g.bb; h.acted = {}; h.actedAt = {};
+      if (h.street < 4) h.log.push(STREETS[h.street]);
+      if (h.street === 4 || active(h).length <= 1) {
+        if (h.street < 4) h.log.push('Run out');
+        h.street = 4;
+      }
+      if (h.street === 4) { h.toAct = null; h.pots = pots(h); return; }
+      h.toAct = nextActor(g, h, 0, true);
+    }
+  }
+  function potTotal(h) { var t = 0; for (var k in h.contrib) t += h.contrib[k]; return t; }
+  function pots(h) {
+    var rem = {}, out = [];
+    h.seats.forEach(function (id) { rem[id] = h.contrib[id] || 0; });
+    var L = live(h);
+    for (;;) {
+      var lr = L.filter(function (id) { return rem[id] > 0; });
+      if (!lr.length) break;
+      var m = Math.min.apply(null, lr.map(function (id) { return rem[id]; })), amt = 0;
+      h.seats.forEach(function (id) { var t = Math.min(rem[id], m); amt += t; rem[id] -= t; });
+      var last = out[out.length - 1];
+      if (last && last.elig.join() === lr.join()) last.amount += amt; else out.push({ amount: amt, elig: lr });
+    }
+    var left = 0; h.seats.forEach(function (id) { left += rem[id]; });
+    if (left && out.length) out[out.length - 1].amount += left;
+    return out;
+  }
+  function legal(g) {
+    var h = g.hand; if (!h || h.done || h.toAct == null) return null;
+    var id = h.toAct, p = P(g, id), my = h.bet[id] || 0, toCall = Math.max(0, h.cur - my), maxTo = my + p.stack;
+    var others = active(h).filter(function (x) { return x !== id; }).length > 0;
+    var reopened = !h.acted[id] || (h.cur - (h.actedAt[id] || 0)) >= h.minRaise;
+    var canRaise = others && reopened && p.stack > toCall;
+    var minTo = h.cur === 0 ? Math.min(g.bb, maxTo) : Math.min(h.cur + h.minRaise, maxTo);
+    if (h.cur === 0) minTo = Math.max(minTo, 1);
+    return { id: id, toCall: Math.min(toCall, p.stack), canCheck: toCall === 0, canRaise: canRaise, isBet: h.cur === 0, minTo: minTo, maxTo: maxTo, my: my, cur: h.cur,
+      pot: potTotal(h) };
+  }
+  // amount a raise-to of size frac*pot would be (pot-size raise: call first, then raise the pot)
+  function potRaiseTo(g, frac) {
+    var L = legal(g); if (!L) return 0;
+    var after = L.pot + L.toCall, to = L.cur + Math.round(after * frac);
+    return Math.max(L.minTo, Math.min(L.maxTo, to));
+  }
+  function act(g, a) {
+    var h = g.hand, L = legal(g); if (!L) throw new Error('no action');
+    var id = L.id, nm = P(g, id).name;
+    if (a.type === 'fold') { h.folded[id] = true; h.acted[id] = true; h.log.push(nm + ' folds'); }
+    else if (a.type === 'check') { if (!L.canCheck) throw new Error('cannot check'); h.acted[id] = true; h.actedAt[id] = h.cur; h.log.push(nm + ' checks'); }
+    else if (a.type === 'call') {
+      if (L.canCheck) throw new Error('nothing to call');
+      put(g, h, id, L.toCall); h.acted[id] = true; h.actedAt[id] = h.cur;
+      h.log.push(nm + ' calls ' + L.toCall + (h.allin[id] ? ' (all in)' : ''));
+    } else if (a.type === 'raise') {
+      var to = Math.floor(a.to);
+      if (!L.canRaise) throw new Error('cannot raise');
+      if (to > L.maxTo || to <= h.cur) throw new Error('bad amount');
+      if (to < L.minTo && to !== L.maxTo) throw new Error('below min');
+      var inc = to - h.cur;
+      if (inc >= h.minRaise) h.minRaise = inc;
+      put(g, h, id, to - L.my); h.cur = to; h.acted[id] = true; h.actedAt[id] = to;
+      h.log.push(nm + (L.isBet ? ' bets ' : ' raises to ') + to + (h.allin[id] ? ' (all in)' : ''));
+    } else throw new Error('bad action');
+    var idx = h.seats.indexOf(id);
+    if (!roundDone(h)) h.toAct = nextActor(g, h, idx, false);
+    settle(g);
+  }
+  // winners: array (one per pot) of arrays of player ids
+  function award(g, winners) {
+    var h = g.hand; if (!h || h.done || h.street !== 4) throw new Error('not at showdown');
+    var res = [];
+    h.pots.forEach(function (pot, i) {
+      var w = (winners[i] || []).filter(function (id) { return pot.elig.indexOf(id) >= 0; });
+      if (!w.length) throw new Error('pot ' + i + ' has no winner');
+      w.sort(function (a, b) { return h.seats.indexOf(a) - h.seats.indexOf(b); });
+      var share = Math.floor(pot.amount / w.length), odd = pot.amount - share * w.length;
+      w.forEach(function (id, j) { P(g, id).stack += share + (j < odd ? 1 : 0); });
+      res.push({ amount: pot.amount, winners: w });
+      h.log.push((h.pots.length > 1 ? (i === 0 ? 'Main pot ' : 'Side pot ' + i + ' ') : 'Pot ') + pot.amount + ': ' + w.map(function (id) { return P(g, id).name; }).join(', '));
+    });
+    h.result = res; h.done = true; finish(g);
+  }
+  function finish(g) {
+    var h = g.hand;
+    g.history.unshift({ no: h.no, result: h.result.map(function (r) { return { amount: r.amount, names: r.winners.map(function (id) { return P(g, id).name; }) }; }),
+      street: h.street, log: h.log.slice() });
+  }
+  function chipsInPlay(g) {
+    var t = 0; g.players.forEach(function (p) { if (!p.gone) t += p.stack; });
+    if (g.hand && !g.hand.done) t += potTotal(g.hand);
+    return t;
+  }
+  return { STREETS: STREETS, newGame: newGame, addPlayer: addPlayer, P: P, canDeal: canDeal, startHand: startHand, legal: legal, act: act, award: award,
+    pots: pots, potTotal: potTotal, potRaiseTo: potRaiseTo, chipsInPlay: chipsInPlay, live: live, active: active };
+})();
+if (typeof module !== 'undefined') module.exports = PE;
+</script>
 <script>
 (function () {
 'use strict';
-// word bank: "word:related" pairs, | separated
-var BANK = {
-  'Animals': 'Lion:mane|Elephant:trunk|Giraffe:neck|Penguin:ice|Kangaroo:pouch|Dolphin:fin|Owl:night|Frog:pond|Shark:teeth|Zebra:stripes|Panda:bamboo|Octopus:tentacles|Camel:hump|Rabbit:carrot|Turtle:shell|Bat:cave|Parrot:talk|Snake:hiss|Bee:honey|Horse:saddle|Cow:milk|Pig:mud|Sheep:wool|Wolf:howl|Fox:sly|Squirrel:acorn|Peacock:feathers|Crocodile:swamp|Spider:web|Butterfly:wings|Whale:ocean|Gorilla:jungle|Koala:eucalyptus|Hedgehog:spikes|Flamingo:pink|Polar Bear:arctic|Cheetah:fast|Skunk:smell|Beaver:dam|Jellyfish:sting',
-  'Food': 'Pizza:cheese|Hamburger:bun|Spaghetti:sauce|Sushi:rice|Taco:shell|Pancakes:syrup|Popcorn:movie|Ice Cream:cone|Chocolate:sweet|Sandwich:bread|Soup:bowl|Salad:lettuce|Hot Dog:mustard|French Fries:ketchup|Donut:hole|Cupcake:frosting|Cereal:milk|Waffle:grid|Burrito:wrap|Cookie:crumbs|Pretzel:twist|Bacon:crispy|Omelette:eggs|Lasagna:layers|Dumplings:steamed|Cheesecake:creamy|Nachos:chips|Mac and Cheese:pasta|Fried Chicken:crunchy|Grilled Cheese:melted|Muffin:breakfast|Pie:slice|Peanut Butter:jelly|Curry:spicy|Ramen:noodles|Bagel:cream cheese|Meatballs:round|Toast:butter|Smoothie:blender|Corn Dog:stick',
-  'Fruits and Veggies': 'Banana:peel|Apple:core|Strawberry:seeds|Watermelon:summer|Pineapple:spiky|Grapes:bunch|Orange:juice|Lemon:sour|Cherry:pit|Mango:tropical|Coconut:palm|Kiwi:fuzzy|Peach:fuzz|Blueberry:muffin|Avocado:guacamole|Carrot:orange|Broccoli:tree|Potato:fries|Tomato:red|Corn:cob|Onion:tears|Pumpkin:Halloween|Cucumber:pickle|Lettuce:leaf|Pepper:bell|Mushroom:cap|Garlic:clove|Pear:shape|Raspberry:red|Spinach:green|Eggplant:purple|Celery:stalk|Pea:pod|Cabbage:head|Radish:crunch|Zucchini:squash|Plum:prune|Lime:green|Cantaloupe:melon|Sweet Potato:yam',
-  'Places': 'Beach:sand|Library:books|Hospital:doctor|Airport:planes|Zoo:animals|Museum:exhibits|Castle:king|Farm:barn|Desert:sand|Jungle:vines|Volcano:lava|Bakery:bread|Movie Theater:screen|Supermarket:cart|Gym:weights|Restaurant:menu|Park:swings|Camping Site:tent|Space Station:orbit|Amusement Park:rides|Bowling Alley:pins|Aquarium:fish|Train Station:platform|Mall:shops|Island:palm tree|Mountain:peak|Cave:dark|Lighthouse:coast|Stadium:crowd|Fire Station:truck|Post Office:mail|Bank:money|School:classes|Ice Rink:skates|Waterpark:slides|Hotel:room|Pirate Ship:treasure|Farmers Market:stalls|Bridge:river|Arcade:games',
-  'Jobs': 'Doctor:stethoscope|Teacher:classroom|Firefighter:hose|Chef:kitchen|Pilot:cockpit|Astronaut:space|Police Officer:badge|Farmer:tractor|Dentist:teeth|Artist:paint|Mechanic:wrench|Scientist:lab|Baker:oven|Lifeguard:pool|Librarian:books|Plumber:pipes|Veterinarian:pets|Musician:instrument|Photographer:camera|Mail Carrier:letters|Judge:court|Architect:blueprint|Nurse:hospital|Electrician:wires|Carpenter:wood|Zookeeper:animals|Magician:wand|Barber:haircut|Cashier:register|Lawyer:case|Engineer:build|Coach:team|Journalist:news|Waiter:tray|Detective:clues|Gardener:plants|Tailor:sewing|Bus Driver:route|Actor:stage|Fisherman:boat',
-  'Sports': 'Soccer:goal|Basketball:hoop|Tennis:racket|Baseball:bat|Swimming:pool|Golf:club|Volleyball:net|Hockey:puck|Football:touchdown|Skiing:snow|Surfing:wave|Boxing:gloves|Bowling:pins|Cycling:bike|Gymnastics:flip|Skateboarding:ramp|Karate:belt|Archery:arrow|Badminton:shuttlecock|Table Tennis:paddle|Wrestling:mat|Rowing:oars|Fencing:sword|Climbing:wall|Track:sprint|Snowboarding:board|Diving:board|Rugby:scrum|Cricket:wicket|Lacrosse:stick|Figure Skating:spin|Water Polo:pool|Marathon:miles|Dodgeball:throw|Sailing:wind|Kayaking:river|Horse Riding:saddle|Darts:bullseye|Frisbee:disc|Curling:stone',
-  'Household': 'Toothbrush:teeth|Pillow:bed|Lamp:light|Couch:living room|Mirror:reflection|Refrigerator:cold|Microwave:heat|Umbrella:rain|Clock:time|Television:remote|Blanket:warm|Scissors:cut|Broom:sweep|Candle:flame|Vacuum:dust|Toaster:bread|Shower:water|Key:lock|Backpack:school|Calendar:dates|Doorbell:ring|Ladder:climb|Washing Machine:laundry|Fan:breeze|Trash Can:garbage|Bathtub:bubbles|Curtains:window|Hanger:closet|Alarm Clock:wake|Bookshelf:books|Doormat:welcome|Coat Rack:jacket|Light Switch:on|Rug:floor|Kettle:tea|Sponge:dishes|Faucet:sink|Iron:wrinkles|Remote:buttons|Stapler:paper',
-  'Vehicles': 'Car:wheels|Bicycle:pedals|Airplane:wings|Train:tracks|Boat:water|Helicopter:rotor|Motorcycle:helmet|Bus:stops|Submarine:underwater|Rocket:launch|Skateboard:wheels|Tractor:farm|Ambulance:siren|Fire Truck:ladder|Taxi:yellow|Hot Air Balloon:basket|Sailboat:sail|Scooter:handlebar|Canoe:paddle|Limousine:fancy|Garbage Truck:trash|Ice Cream Truck:music|Cable Car:mountain|Tank:army|Spaceship:aliens|Jet Ski:waves|Snowmobile:snow|Golf Cart:course|Monster Truck:big|Bulldozer:dirt|Tricycle:three|Blimp:sky|Cruise Ship:vacation|Race Car:speed|Subway:underground|Unicycle:balance|Forklift:warehouse|Wagon:pull|Kayak:river|Glider:silent',
-  'Nature': 'Rainbow:colors|Thunderstorm:lightning|Waterfall:cliff|Forest:trees|River:flow|Snowflake:winter|Sunflower:yellow|Tornado:spin|Ocean:waves|Moon:night|Sun:hot|Cloud:sky|Glacier:ice|Earthquake:shake|Rose:thorns|Cactus:desert|Lake:calm|Hill:slope|Leaf:autumn|Seashell:beach|Tree:branches|Meadow:grass|Puddle:splash|Fog:mist|Hurricane:wind|Sunset:orange|Mushroom:forest|Pine Cone:pine|Coral Reef:fish|Canyon:deep|Island:sea|Stars:sky|Dew:morning|Pebble:small|Avalanche:snow|Geyser:steam|Oasis:desert|Tide:ocean|Swamp:frogs|Comet:tail',
-  'School': 'Pencil:eraser|Backpack:books|Homework:due|Teacher:desk|Calculator:math|Recess:play|Lunchbox:food|Ruler:measure|Notebook:pages|Chalkboard:chalk|Library:quiet|Field Trip:bus|Science Fair:project|Report Card:grades|Locker:combination|Principal:office|Crayons:colors|Glue Stick:sticky|Globe:world|Spelling Bee:words|Gym Class:exercise|Cafeteria:lunch|Test:questions|Map:countries|Microscope:cells|Bell:ring|Hall Pass:hallway|Yearbook:photos|Graduation:cap|Highlighter:yellow|Textbook:chapter|Detention:trouble|School Bus:yellow|Art Class:paint|Music Class:sing|Sharpener:pencil|Whiteboard:marker|Quiz:short|Diploma:paper|Group Project:team',
-  'Holidays': 'Birthday:cake|Halloween:costume|Christmas:presents|Thanksgiving:turkey|Valentines Day:hearts|New Years Eve:countdown|Easter:eggs|Fourth of July:fireworks|Wedding:rings|Graduation:diploma|Hanukkah:candles|Diwali:lights|Lunar New Year:dragon|Mothers Day:flowers|Fathers Day:tie|Saint Patricks Day:green|Earth Day:planet|April Fools:prank|Baby Shower:gifts|Sleepover:pajamas|Picnic:basket|Camping Trip:tent|Road Trip:car|Pool Party:swim|Snow Day:sled|Talent Show:stage|Carnival:rides|Parade:floats|Bake Sale:cookies|Family Reunion:relatives|Prom:dance|Movie Night:popcorn|Game Night:board games|Surprise Party:shout|Barbecue:grill|Holiday Market:stalls|First Day of School:new|Summer Vacation:beach|Housewarming:new home|Anniversary:years',
-  'Music': 'Guitar:strings|Piano:keys|Drums:beat|Violin:bow|Trumpet:brass|Flute:wind|Saxophone:jazz|Harp:angel|Microphone:sing|Headphones:listen|Concert:crowd|Choir:voices|Orchestra:conductor|Banjo:country|Ukulele:Hawaii|Accordion:squeeze|Tambourine:jingle|Xylophone:bars|Cello:large|Harmonica:mouth|Bagpipes:Scotland|Triangle:ding|Clarinet:reed|Trombone:slide|Tuba:big|DJ:turntable|Karaoke:lyrics|Lullaby:sleep|Rap:rhymes|Opera:soprano|Rock Band:loud|Music Box:wind up|Metronome:tempo|Record Player:vinyl|Radio:station|Bass:low|Keyboard:electric|Maracas:shake|Cymbals:crash|Drumsticks:hit',
-  'Clothing': 'Hat:head|Scarf:neck|Gloves:hands|Boots:feet|Sneakers:laces|Jacket:zipper|Sweater:knit|Pajamas:sleep|Dress:twirl|Tie:knot|Socks:pair|Sunglasses:sun|Swimsuit:pool|Raincoat:wet|Belt:buckle|Shorts:summer|Jeans:denim|Hoodie:hood|Mittens:winter|Crown:royal|Cape:hero|Apron:cooking|Uniform:team|Sandals:beach|Slippers:cozy|Backpack:straps|Watch:wrist|Necklace:jewelry|Bow Tie:fancy|Overalls:farmer|Tuxedo:formal|Helmet:safety|Earmuffs:cold|Beanie:knit|Vest:sleeveless|Bathrobe:towel|Costume:dress up|Skirt:pleats|Flip Flops:sandals|Cap:brim',
-  'Fantasy': 'Dragon:fire|Unicorn:horn|Wizard:spell|Mermaid:tail|Fairy:wings|Giant:tall|Robot:metal|Ghost:boo|Vampire:fangs|Pirate:parrot|Knight:armor|Princess:tower|Superhero:cape|Alien:UFO|Troll:bridge|Elf:pointy ears|Genie:lamp|Witch:broom|Zombie:slow|Ninja:stealth|Phoenix:rebirth|Cyclops:one eye|Treasure Chest:gold|Magic Wand:sparkle|Time Machine:travel|Haunted House:spooky|Crystal Ball:future|Potion:bottle|Castle:moat|Sorcerer:magic|Gnome:garden|Werewolf:moon|Monster:scary|Leprechaun:gold|Dinosaur:fossil|Yeti:snow|Pegasus:flying horse|Kraken:sea|Invisibility:hidden|Teleport:instant',
-  'Countries': 'France:Paris|Japan:sushi|Brazil:carnival|Egypt:pyramids|Italy:pizza|Mexico:tacos|Canada:maple|Australia:kangaroo|China:wall|India:spices|Spain:flamenco|Germany:pretzel|England:London|Russia:cold|Greece:Athens|Kenya:safari|Peru:llama|Iceland:volcano|Switzerland:chocolate|Netherlands:windmills|Ireland:shamrock|Norway:fjords|Thailand:temples|South Korea:Seoul|Argentina:tango|New Zealand:kiwi|Turkey:Istanbul|Sweden:Stockholm|Jamaica:reggae|Morocco:desert|Portugal:Lisbon|Vietnam:pho|Scotland:kilt|Hawaii:islands|Antarctica:penguins|Cuba:Havana|Chile:long|Denmark:Lego|Philippines:islands|Madagascar:lemur',
-  'Kitchen': 'Spoon:soup|Fork:prongs|Knife:cut|Plate:dinner|Bowl:cereal|Cup:drink|Frying Pan:eggs|Oven:bake|Blender:smoothie|Whisk:beat|Rolling Pin:dough|Cutting Board:chop|Spatula:flip|Ladle:scoop|Colander:drain|Kettle:boil|Mug:coffee|Napkin:wipe|Toaster:toast|Teapot:pour|Grater:cheese|Oven Mitt:hot|Measuring Cup:recipe|Chopsticks:pair|Lunch Box:school|Dishwasher:clean|Freezer:ice|Salt Shaker:salty|Tongs:grab|Corkscrew:bottle|Cookie Jar:snack|Apron:messy|Can Opener:tin|Strainer:pasta|Pot:stew|Timer:ding|Peeler:potato|Straw:sip|Tray:carry|Pitcher:lemonade',
-  'Activities': 'Reading:book|Painting:brush|Dancing:music|Cooking:recipe|Gardening:plants|Fishing:rod|Hiking:trail|Knitting:yarn|Singing:voice|Photography:camera|Baking:oven|Juggling:balls|Puzzles:pieces|Chess:checkmate|Video Games:controller|Camping:tent|Origami:paper|Drawing:pencil|Yoga:mat|Bird Watching:binoculars|Magic Tricks:cards|Skating:rink|Kite Flying:wind|Sledding:snow|Building Blocks:stack|Board Games:dice|Swimming:pool|Collecting:stamps|Coding:computer|Writing:story|Sewing:needle|Pottery:clay|Shopping:mall|Running:shoes|Bowling:pins|Karaoke:sing|Sandcastles:beach|Scrapbooking:photos|Rock Climbing:ropes|Stargazing:telescope',
-  'Space': 'Planet:orbit|Star:shine|Rocket:launch|Astronaut:suit|Moon:craters|Sun:hot|Comet:tail|Galaxy:spiral|Black Hole:gravity|Telescope:lens|Satellite:signal|Alien:green|Mars:red|Saturn:rings|Meteor:shooting|Space Station:orbit|Jupiter:giant|Eclipse:shadow|Constellation:pattern|Asteroid:rock|Rover:wheels|Nebula:cloud|Launch Pad:countdown|Milky Way:galaxy|Zero Gravity:float|Spacesuit:helmet|UFO:saucer|Big Dipper:stars|Solar Panel:energy|Wormhole:shortcut|Earth:home|Venus:bright|Pluto:dwarf|Sunspot:dark|Lunar Lander:landing|Mission Control:headset|Orbit:circle|Crater:hole|Gravity:fall|Starlight:twinkle'
-};
-var CATS = Object.keys(BANK);
-function words(cat) { return BANK[cat].split('|').map(function (s) { var p = s.split(':'); return { w: p[0], r: p[1] || '', c: cat }; }); }
+var KEY = 'poker.v1';
+var S = { g: null, undo: [], cfg: { n: 6, names: [], stack: 1000, sb: 5, bb: 10, ante: 0, every: 0 }, mode: 'idle', pad: '', padOpen: false, sel: null, sheet: null, err: '' };
+try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) { if (sv.cfg) S.cfg = sv.cfg; if (sv.g) S.g = sv.g; if (sv.undo) S.undo = sv.undo; } } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ cfg: S.cfg, g: S.g, undo: S.undo.slice(-40) })); } catch (e) {} }
+function snap() { S.undo.push(JSON.stringify(S.g)); if (S.undo.length > 150) S.undo.shift(); }
+function doUndo() { if (!S.undo.length) return; S.g = JSON.parse(S.undo.pop()); S.padOpen = false; S.pad = ''; S.sel = null; }
 
-var DEF = { n: 5, names: [], imp: 1, cats: { 'Animals': 1, 'Food': 1, 'Places': 1, 'Jobs': 1 }, useCustom: false, custom: '', hint: 'none', timer: 180 };
-var S = { cfg: JSON.parse(JSON.stringify(DEF)), screen: 'setup', round: null, used: {}, err: '' };
-try { var sv = JSON.parse(localStorage.getItem('imposter.v1') || 'null'); if (sv && sv.cfg) { for (var k in DEF) if (sv.cfg[k] !== undefined) S.cfg[k] = sv.cfg[k]; } } catch (e) {}
-function save() { try { localStorage.setItem('imposter.v1', JSON.stringify({ cfg: S.cfg })); } catch (e) {} }
-
-var app = document.getElementById('app');
+var app = document.getElementById('app'), sheet = document.getElementById('sheet'), tbar = document.getElementById('tbar');
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function maxImp(n) { return Math.max(1, Math.floor((n - 1) / 2)); }
+function n(x) { return Number(x).toLocaleString('en-US'); }
 function pname(i) { var s = (S.cfg.names[i] || '').trim(); return s || 'Player ' + (i + 1); }
-function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-function rnd(n) { return Math.floor(Math.random() * n); }
-function customWords() {
-  return S.cfg.custom.split(/\n|,/).map(function (l) { var p = l.split(':'); return { w: p[0].trim(), r: (p[1] || '').trim(), c: 'Custom' }; }).filter(function (o) { return o.w; });
-}
-function pool() {
-  var p = [];
-  CATS.forEach(function (c) { if (S.cfg.cats[c]) p = p.concat(words(c)); });
-  if (S.cfg.useCustom) p = p.concat(customWords());
-  return p;
-}
 
-// --- timer ---
-var T = { left: 0, total: 0, run: false, last: 0, iv: 0 };
-function stopTimer() { T.run = false; clearInterval(T.iv); T.iv = 0; }
-function tick() {
-  if (!T.run) return;
-  var now = Date.now(); T.left = Math.max(0, T.left - (now - T.last) / 1000); T.last = now;
-  if (T.left <= 0) { stopTimer(); beep(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
-  paintTimer();
-}
-var actx = null;
-function beep() {
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); var o = actx.createOscillator(), g = actx.createGain();
-    o.frequency.value = 880; g.gain.setValueAtTime(0.2, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.8);
-    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.8); } catch (e) {}
-}
-function fmt(s) { s = Math.ceil(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-function paintTimer() {
-  var el = document.getElementById('tv'); if (!el) return;
-  el.textContent = fmt(T.left); el.classList.toggle('zero', T.left <= 0);
-  var b = document.getElementById('tb'); if (b) b.style.width = (T.total ? (T.left / T.total) * 100 : 0) + '%';
-  var go = document.getElementById('tgo'); if (go) go.textContent = T.run ? 'Pause' : (T.left <= 0 ? 'Restart' : (T.left < T.total ? 'Resume' : 'Start timer'));
-}
-
-// --- round ---
-function newRound() {
-  var p = pool(), n = S.cfg.n;
-  if (!p.length) { S.err = 'Pick a category'; return false; }
-  var fresh = p.filter(function (o) { return !S.used[o.c + '|' + o.w]; });
-  if (!fresh.length) { S.used = {}; fresh = p; }
-  var pick = fresh[rnd(fresh.length)];
-  S.used[pick.c + '|' + pick.w] = 1;
-  var k = Math.min(S.cfg.imp, maxImp(n));
-  var idx = shuffle(Array.from({ length: n }, function (_, i) { return i; })).slice(0, k);
-  var hint = '';
-  /* a custom word has no category of its own ("Custom" would tell the imposter nothing): its hint is the word after the colon */
-  var cat = pick.c === 'Custom' ? '' : pick.c;
-  if (S.cfg.hint === 'cat') hint = cat || pick.r;
-  else if (S.cfg.hint === 'rel') hint = pick.r || cat;
-  S.round = { word: pick.w, cat: pick.c, hint: hint, imps: idx, cur: 0, seen: false, starter: rnd(n) };
-  S.err = ''; stopTimer(); T.total = T.left = S.cfg.timer;
-  S.screen = 'cover';
-  return true;
-}
-
-/* Setup and Mute sit in the title row (Setup only while a round is on) */
-function put(h) { app.innerHTML = h; }
 function render() {
-  document.getElementById('tSetup').hidden = S.screen === 'setup' || S.screen === 'reveal';
-  ({ setup: rSetup, cover: rCover, card: rCard, talk: rTalk, reveal: rReveal })[S.screen]();
+  var g = S.g;
+  tbar.innerHTML = g ? '<button class="btn small" data-a="undo"' + (S.undo.length ? '' : ' disabled') + '>Undo</button><button class="btn small" data-a="hist">History</button><button class="btn small" data-a="menu">Table</button>' : '';
+  if (!g) rSetup(); else rTable();
+  rSheet();
 }
 
 function rSetup() {
-  var c = S.cfg, n = c.n, h = '', mi = maxImp(n), ci = Math.min(c.imp, mi);
-  h += '<div class="split"><section class="box stack"><h2 class="heading">players</h2><div class="names">';
-  for (var i = 0; i < n; i++) h += '<input class="field" data-nm="' + i + '" maxlength="16" placeholder="Player ' + (i + 1) + '" value="' + esc(c.names[i] || '') + '" aria-label="Player ' + (i + 1) + '">';
-  h += '</div><div class="row"><button class="btn" data-a="n+"' + (n >= 20 ? ' disabled' : '') + '>Add player</button><button class="btn" data-a="n-"' + (n <= 3 ? ' disabled' : '') + '>Remove player</button></div></section>';
-  h += '<section class="box stack"><h2 class="heading">rules</h2><div class="fl"><div class="label">Imposters</div><div class="seg">';
-  for (var k = 1; k <= mi; k++) h += '<button class="btn small' + (k === ci ? ' on' : '') + '" data-imp="' + k + '">' + k + '</button>';
-  h += '</div></div><div class="fl"><div class="label">Imposter hint</div><div class="seg">';
-  [['none', 'None'], ['cat', 'Category'], ['rel', 'Related word']].forEach(function (o) { h += '<button class="btn small' + (c.hint === o[0] ? ' on' : '') + '" data-hint="' + o[0] + '">' + o[1] + '</button>'; });
-  h += '</div></div><div class="fl"><div class="label">Discussion timer</div><div class="seg">';
-  [[0, 'Off'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min'], [480, '8 min']].forEach(function (o) { h += '<button class="btn small' + (c.timer === o[0] ? ' on' : '') + '" data-tm="' + o[0] + '">' + o[1] + '</button>'; });
-  h += '</div></div></section></div>';
-  h += '<section class="box stack section"><div class="head-row"><h2 class="heading">words</h2><div class="row"><button class="btn small" data-a="all">All</button><button class="btn small" data-a="none">None</button></div></div><div class="seg">';
-  CATS.forEach(function (k) { h += '<button class="btn small' + (c.cats[k] ? ' on' : '') + '" data-cat="' + esc(k) + '">' + esc(k) + '</button>'; });
-  h += '<button class="btn small' + (c.useCustom ? ' on' : '') + '" data-a="cust">Custom</button></div>';
-  h += '<textarea class="field" id="cust"' + (c.useCustom ? '' : ' hidden') + ' placeholder="One per line, word:hint" aria-label="Custom words">' + esc(c.custom) + '</textarea></section>';
-  h += '<div class="stack start">' + (S.err ? '<p class="error" id="err">' + esc(S.err) + '</p>' : '') + '<div class="row"><button class="btn primary" data-a="start">Start</button></div></div>';
-  put(h);
+  var c = S.cfg, h = '<div class="setup"><div class="split"><section class="box stack"><h2 class="heading">players</h2><div class="c2 names">';
+  for (var i = 0; i < c.n; i++) h += '<input class="field" data-nm="' + i + '" maxlength="14" placeholder="Player ' + (i + 1) + '" value="' + esc(c.names[i] || '') + '">';
+  h += '</div><div class="row"><button class="btn" data-a="n+"' + (c.n >= 10 ? ' disabled' : '') + '>Add player</button><button class="btn" data-a="n-"' + (c.n <= 2 ? ' disabled' : '') + '>Remove player</button></div></section>';
+  h += '<section class="box stack"><h2 class="heading">chips</h2><div class="c3">' + numf('Stack', 'stack') + numf('Small blind', 'sb') + numf('Big blind', 'bb') + '</div>';
+  h += '<div class="c2">' + numf('Ante', 'ante') + numf('Hands per level', 'every', 'Off') + '</div></section></div>';
+  h += '<div class="stack start">' + (S.err ? '<p class="error">' + esc(S.err) + '</p>' : '') + '<div class="row"><button class="btn primary" data-a="start">Start</button></div></div></div>';
+  app.innerHTML = h;
 }
+function numf(label, k, ph) { return '<div class="fl"><div class="label">' + label + '</div><input class="field" inputmode="numeric" data-cf="' + k + '" value="' + (S.cfg[k] || '') + '" placeholder="' + (ph || '0') + '"></div>'; }
 
-function rCover() {
-  var r = S.round, i = r.cur;
-  var h = '<div class="stage"><div class="prog">' + progress() + '</div><div class="label">Pass to</div><div class="display">' + esc(pname(i)) + '</div>';
-  h += '<button class="btn primary wide" data-a="ready">I am ' + esc(pname(i)) + '</button></div>';
-  put(h);
-}
-function progress() { var r = S.round, h = ''; for (var i = 0; i < S.cfg.n; i++) h += '<i class="' + (i < r.cur ? 'd' : '') + '"></i>'; return h; }
-
-function rCard() {
-  var r = S.round, i = r.cur, imp = r.imps.indexOf(i) >= 0;
-  var face = imp
-    ? '<div class="label">You are the</div><div class="display">Imposter</div>' + (r.hint ? '<div class="hint">' + (r.hint === r.cat ? 'Category: ' : 'Hint: ') + esc(r.hint) + '</div>' : '')
-    : '<div class="label">Secret word</div><div class="display">' + esc(r.word) + '</div>';
-  var last = i === S.cfg.n - 1;
-  var h = '<div class="stage"><div class="prog">' + progress() + '</div><div class="big">' + esc(pname(i)) + '</div>';
-  h += '<div class="hold' + (imp ? ' imp' : '') + '" id="hold"><div class="cover"><div class="big">Hold to see your word</div></div><div class="face">' + face + '</div></div>';
-  h += '<button class="btn primary wide" data-a="next"' + (r.seen ? '' : ' disabled') + ' id="nextb">' + (last ? 'Done' : 'Next') + '</button></div>';
-  put(h);
-  var el = document.getElementById('hold');
-  function on(e) { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} el.classList.add('on'); }
-  function off() { if (!el.classList.contains('on')) return; el.classList.remove('on'); r.seen = true; var b = document.getElementById('nextb'); if (b) b.disabled = false; }
-  el.addEventListener('pointerdown', on);
-  ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave'].forEach(function (t) { el.addEventListener(t, off); });
-  el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-}
-
-function rTalk() {
-  var r = S.round, h = '<div class="stage"><div class="label">Starts</div><div class="big">' + esc(pname(r.starter)) + '</div>';
-  if (S.cfg.timer) {
-    h += '<div class="display" id="tv">' + fmt(T.left) + '</div><div class="meter"><i id="tb" style="width:' + (T.total ? T.left / T.total * 100 : 0) + '%"></i></div>';
-    h += '<div class="c2"><button class="btn" data-a="tgo" id="tgo">Start timer</button><button class="btn" data-a="trs">Reset</button></div>';
+function tagsFor(g, h, p) {
+  var t = [];
+  if (h && h.buttonId === p.id) t.push('Dealer');
+  if (h && h.sbId === p.id && h.seats.length > 2) t.push('Small blind');
+  if (h && h.bbId === p.id) t.push('Big blind');
+  if (h && !h.done && h.seats.indexOf(p.id) >= 0) {
+    if (h.folded[p.id]) t.push('Folded');
+    else if (h.allin[p.id]) t.push('<span class="ai">All in</span>');
   }
-  h += '<button class="btn primary wide" data-a="reveal">Reveal imposter' + (r.imps.length > 1 ? 's' : '') + '</button></div>';
-  put(h); paintTimer();
+  if (p.out) t.push('Sitting out');
+  else if (p.stack === 0 && (!h || h.done || h.seats.indexOf(p.id) < 0)) t.push('<span class="ai">Busted</span>');
+  return t.join(', ');
 }
 
-function rReveal() {
-  var r = S.round, h = '<div class="stage"><div class="label">Imposter' + (r.imps.length > 1 ? 's' : '') + '</div><div class="list imps">';
-  r.imps.slice().sort(function (a, b) { return a - b; }).forEach(function (i) { h += '<div class="item"><span class="big grow">' + esc(pname(i)) + '</span></div>'; });
-  h += '</div><div class="stats"><div class="stat"><span class="label">Word</span><span class="big">' + esc(r.word) + '</span></div><div class="stat"><span class="label">Category</span><span class="big">' + esc(r.cat) + '</span></div></div>';
-  h += '<div class="c2"><button class="btn" data-a="setup">Setup</button><button class="btn primary" data-a="again">Play again</button></div></div>';
-  put(h);
+function rTable() {
+  var g = S.g, h = g.hand, inHand = h && !h.done, L = inHand ? PE.legal(g) : null;
+  var bl = inHand ? h.blinds : nextBlinds(), stat = function (l, v) { return '<div class="stat"><span class="label">' + l + '</span><span class="big">' + v + '</span></div>'; };
+  var html = '<div class="tbl"><div class="stats">' + stat('Hand ' + (inHand ? h.no : (h ? h.no : g.handNo + 1)), inHand ? PE.STREETS[h.street] : (h ? 'Done' : 'Ready'));
+  html += stat('Blinds', n(bl[0]) + '/' + n(bl[1])) + (bl[2] ? stat('Ante', n(bl[2])) : '') + stat('Pot', n(inHand ? PE.potTotal(h) : 0)) + '</div>';
+  html += '<div class="plist">';
+  g.players.forEach(function (p) {
+    if (p.gone) return;
+    var cls = 'pl', b = '';
+    if (inHand) {
+      var inS = h.seats.indexOf(p.id) >= 0;
+      if (!inS) cls += ' sitout'; else if (h.folded[p.id]) cls += ' fold';
+      if (h.toAct === p.id) cls += ' turn';
+      if (inS && h.bet[p.id]) b = 'Bet ' + n(h.bet[p.id]);
+    } else if (p.out) cls += ' sitout';
+    if (!inHand && h && h.result) { var won = 0; h.result.forEach(function (r) { if (r.winners.indexOf(p.id) >= 0) won = 1; }); if (won) b = 'Won'; }
+    html += '<div class="' + cls + '"><div style="min-width:0"><div class="name">' + esc(p.name) + '</div><div class="tags">' + tagsFor(g, h, p) + '</div></div>';
+    html += '<div class="st"><div class="big">' + n(p.stack) + '</div><div class="bet">' + b + '</div></div>';
+    if (!inHand) html += '<button class="ed" data-ed="' + p.id + '" aria-label="Edit ' + esc(p.name) + '"></button>';
+    html += '</div>';
+  });
+  html += '</div><div class="act">';
+  if (inHand && L) html += S.padOpen ? rPad(g, L) : rActions(g, L);
+  else if (inHand && h.street === 4) html += rShow(g, h);
+  else {
+    var busted = g.players.some(function (p) { return !p.gone && p.stack === 0; });
+    html += busted ? '<div class="c2"><button class="btn" data-a="rmbust">Remove busted</button><button class="btn" data-a="settle">Settle up</button></div>' : '<button class="btn wide" data-a="settle">Settle up</button>';
+    html += '<button class="btn primary wide" data-a="deal"' + (PE.canDeal(g) ? '' : ' disabled') + '>Deal hand ' + (g.handNo + 1) + '</button>';
+  }
+  html += '</div></div>';
+  app.innerHTML = html;
+}
+function nextBlinds() { var g = S.g, f = (g.every > 0 && g.handNo > 0 && g.handNo % g.every === 0) ? 2 : 1; return [g.sb * f, g.bb * f, g.ante * f]; }
+
+function rActions(g, L) {
+  var p = PE.P(g, L.id), h = '<div class="who"><div class="big">' + esc(p.name) + '</div><div class="tc">' + (L.toCall ? 'To call <b>' + n(L.toCall) + '</b>' : 'Stack <b>' + n(p.stack) + '</b>') + '</div></div><div class="abtns">';
+  h += '<button class="btn" data-act="fold">Fold</button>';
+  h += L.canCheck ? '<button class="btn" data-act="check">Check</button>' : '<button class="btn" data-act="call">' + (L.toCall >= p.stack ? 'All in' : 'Call') + '<i>' + n(L.toCall) + '</i></button>';
+  h += '<button class="btn primary" data-a="pad"' + (L.canRaise ? '' : ' disabled') + '>' + (L.isBet ? 'Bet' : 'Raise') + (L.canRaise ? '<i>' + n(L.minTo) + '+</i>' : '') + '</button></div>';
+  return h;
+}
+function rPad(g, L) {
+  var v = S.pad === '' ? 0 : +S.pad, ok = v <= L.maxTo && v > L.cur && (v >= L.minTo || v === L.maxTo);
+  var h = '<div class="pad"><div class="amt"><div class="label">' + (L.isBet ? 'Bet' : 'Raise to') + '</div><div class="n' + (ok || S.pad === '' ? '' : ' bad') + '">' + n(v) + '</div></div>';
+  var pre = [['Min', L.minTo], ['Half pot', PE.potRaiseTo(g, 0.5)], ['Pot', PE.potRaiseTo(g, 1)], ['All in', L.maxTo]];
+  h += '<div class="pre">' + pre.map(function (x) { return '<button class="btn" data-set="' + x[1] + '">' + x[0] + '<i>' + n(x[1]) + '</i></button>'; }).join('') + '</div>';
+  h += '<div class="keys">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, 'del'].map(function (k) { return '<button class="btn' + (k === 'C' || k === 'del' ? ' wd' : '') + '" data-k="' + k + '">' + (k === 'del' ? 'Delete' : k === 'C' ? 'Clear' : k) + '</button>'; }).join('') + '</div>';
+  h += '<div class="go"><button class="btn" data-a="padx">Back</button><button class="btn primary" data-a="raise"' + (ok ? '' : ' disabled') + '>' + (v === L.maxTo ? 'All in ' : (L.isBet ? 'Bet ' : 'Raise to ')) + n(v) + '</button></div></div>';
+  return h;
+}
+function rShow(g, h) {
+  if (!S.sel || S.sel.length !== h.pots.length) S.sel = h.pots.map(function (p) { return p.elig.length === 1 ? p.elig.slice() : []; });
+  var html = '';
+  h.pots.forEach(function (pot, i) {
+    html += '<div class="potbox"><div class="row"><div class="label">' + (h.pots.length > 1 ? (i === 0 ? 'Main pot' : 'Side pot ' + i) : 'Pot') + '</div><div class="big">' + n(pot.amount) + '</div></div><div class="wins">';
+    pot.elig.forEach(function (id) { html += '<button class="btn' + (S.sel[i].indexOf(id) >= 0 ? ' on' : '') + '" data-win="' + i + ':' + id + '">' + esc(PE.P(g, id).name) + '</button>'; });
+    html += '</div></div>';
+  });
+  var ready = S.sel.every(function (s) { return s.length; });
+  html += '<button class="btn primary wide" data-a="pay"' + (ready ? '' : ' disabled') + '>Pay out</button>';
+  return html;
 }
 
-function setN(n) { S.cfg.n = Math.max(3, Math.min(20, n)); S.cfg.imp = Math.min(S.cfg.imp, maxImp(S.cfg.n)); }
+function rSheet() {
+  var g = S.g, s = S.sheet;
+  if (!s || !g) { sheet.innerHTML = ''; return; }
+  var h = '<div class="scrim" data-a="close"><div class="popup" role="dialog" aria-modal="true">';
+  if (s.t === 'edit') {
+    var p = PE.P(g, s.id);
+    h += '<h2 class="heading nm-h">' + esc(p.name) + '</h2><div class="row sp"><div class="label">Stack</div><div class="big">' + n(p.stack) + '</div></div>';
+    h += '<div class="fl"><div class="label">Amount</div><input class="field" id="edv" inputmode="numeric" placeholder="' + S.cfg.stack + '"></div>';
+    h += '<div class="c2"><button class="btn primary" data-a="rebuy">Rebuy</button><button class="btn" data-a="setstack">Set stack</button></div>';
+    h += '<div class="c2"><button class="btn" data-a="sitout">' + (p.out ? 'Sit in' : 'Sit out') + '</button><button class="btn danger" data-a="remove">Remove</button></div>';
+    h += '<div class="fl"><div class="label">Name</div><input class="field" id="edn" maxlength="14" value="' + esc(p.name) + '"></div>';
+    h += '<button class="btn wide" data-a="close">Done</button>';
+  } else if (s.t === 'hist') {
+    h += '<h2 class="heading">history</h2><div class="hist">';
+    if (!g.history.length) h += '<div class="empty">No hands yet</div>';
+    g.history.forEach(function (x, i) {
+      h += '<div class="hi" data-hi="' + i + '"><div class="row"><div class="t">' + x.result.map(function (r) { return esc(r.names.join(' and ')) + ' ' + n(r.amount); }).join(', ') + '</div><div class="muted">Hand ' + x.no + '</div></div>';
+      h += '<div class="lg">' + x.log.map(esc).join('<br>') + '</div></div>';
+    });
+    h += '</div><button class="btn wide" data-a="close">Close</button>';
+  } else if (s.t === 'menu') {
+    var inHand = g.hand && !g.hand.done;
+    h += '<h2 class="heading">table</h2><div class="c3">' + tf('Small blind', 'sb', g.sb) + tf('Big blind', 'bb', g.bb) + tf('Ante', 'ante', g.ante) + '</div>';
+    h += '<div class="c2">' + tf('Hands per level', 'every', g.every || '') + '<div class="fl"><div class="label">Add player</div><input class="field" id="addn" maxlength="14" placeholder="Name"></div></div>';
+    h += '<div class="c2"><button class="btn" data-a="applyt">Apply</button><button class="btn" data-a="addp"' + (inHand ? ' disabled' : '') + '>Add player</button></div>';
+    h += '<div class="c2"><button class="btn" data-a="settle">Settle up</button><button class="btn" data-a="newgame">New game</button></div>';
+    h += '<button class="btn wide" data-a="close">Close</button>';
+  } else if (s.t === 'settle') {
+    var rows = g.players.map(function (p) { return { p: p, net: p.stack - p.buyin }; }).sort(function (a, b) { return b.net - a.net; });
+    h += '<h2 class="heading">settle up</h2><div class="net">';
+    rows.forEach(function (r) {
+      h += '<div class="pl"><div style="min-width:0"><div class="name">' + esc(r.p.name) + '</div><div class="tags"><span>In ' + n(r.p.buyin) + '</span><span>Out ' + n(r.p.stack) + '</span>' + (r.p.gone ? '<span>Left</span>' : '') + '</div></div>';
+      h += '<div class="st"><div class="big ' + (r.net > 0 ? 'up' : r.net < 0 ? 'dn' : '') + '">' + (r.net > 0 ? '+' : '') + n(r.net) + '</div></div></div>';
+    });
+    h += '</div><button class="btn wide" data-a="close">Close</button>';
+  } else if (s.t === 'confirm') {
+    h += '<h2 class="heading">new game?</h2><div class="c2"><button class="btn" data-a="close">Cancel</button><button class="btn danger" data-a="reset">New game</button></div>';
+  }
+  sheet.innerHTML = h + '</div></div>';
+}
+function tf(label, k, v) { return '<div class="fl"><div class="label">' + label + '</div><input class="field" inputmode="numeric" data-tf="' + k + '" value="' + v + '" placeholder="Off"></div>'; }
+function int(v) { v = parseInt(String(v).replace(/[^0-9]/g, ''), 10); return isNaN(v) ? 0 : v; }
 
-document.addEventListener('click', function (e) {
-  var b = e.target.closest('button'); if (!b || b.disabled) return;
-  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-  var a = b.dataset.a, c = S.cfg;
-  if (b.dataset.cat) { if (c.cats[b.dataset.cat]) delete c.cats[b.dataset.cat]; else c.cats[b.dataset.cat] = 1; S.err = ''; save(); b.classList.toggle('on'); return; }
-  if (b.dataset.hint) { c.hint = b.dataset.hint; save(); return rSetup(); }
-  if (b.dataset.imp) { c.imp = Math.min(maxImp(c.n), +b.dataset.imp); save(); return rSetup(); }
-  if (b.dataset.tm !== undefined) { c.timer = +b.dataset.tm; save(); return rSetup(); }
+function onClick(e) {
+  var b = e.target.closest('button, [data-a="close"], .hi');
+  if (!b) return;
+  if (b.classList.contains('scrim') && e.target !== b) return;
+  if (b.disabled) return;
+  if (b.tagName === 'BUTTON') { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  var g = S.g, d = b.dataset, a = d.a;
+  if (b.classList.contains('hi')) { b.classList.toggle('open'); return; }
+  if (d.act) { snap(); PE.act(g, { type: d.act }); S.sel = null; return done(); }
+  if (d.k !== undefined) {
+    if (d.k === 'C') S.pad = ''; else if (d.k === 'del') S.pad = S.fresh ? '' : S.pad.slice(0, -1); else padKey(String(d.k));
+    S.fresh = false;
+    return done();
+  }
+  if (d.set) { S.pad = d.set; S.fresh = true; return done(); }
+  if (d.win) {
+    var pr = d.win.split(':'), i = +pr[0], id = +pr[1], s = S.sel[i], j = s.indexOf(id);
+    if (j >= 0) s.splice(j, 1); else s.push(id);
+    // same winners carry down to side pots they can win
+    if (j < 0) for (var k = i + 1; k < S.sel.length; k++) if (g.hand.pots[k].elig.indexOf(id) >= 0 && !S.sel[k].length) S.sel[k] = [id];
+    return done();
+  }
+  if (d.ed) { S.sheet = { t: 'edit', id: +d.ed }; return done(); }
+  var sp = S.sheet && S.sheet.id ? PE.P(g, S.sheet.id) : null;
   switch (a) {
-    case 'n-': setN(c.n - 1); break;
-    case 'n+': setN(c.n + 1); break;
-    case 'i-': c.imp = Math.max(1, Math.min(c.imp, maxImp(c.n)) - 1); break;
-    case 'i+': c.imp = Math.min(maxImp(c.n), c.imp + 1); break;
-    case 'all': CATS.forEach(function (k) { c.cats[k] = 1; }); S.err = ''; break;
-    case 'none': c.cats = {}; c.useCustom = false; break;
-    case 'cust': c.useCustom = !c.useCustom; S.err = ''; break;
-    case 'start':
-      if (c.useCustom && !customWords().length && !Object.keys(c.cats).length) { S.err = 'Add custom words'; break; }
-      if (!newRound()) break;
+    case 'n-': S.cfg.n = Math.max(2, S.cfg.n - 1); break;
+    case 'n+': S.cfg.n = Math.min(10, S.cfg.n + 1); break;
+    case 'start': {
+      var c = S.cfg;
+      if (c.stack < 1 || c.bb < 1) { S.err = 'Set stack and big blind'; break; }
+      if (c.sb > c.bb) { S.err = 'Small blind above big blind'; break; }
+      var names = [], seen = {};
+      for (var q = 0; q < c.n; q++) { var nm = pname(q), base = nm, z = 2; while (seen[nm.toLowerCase()]) nm = base + ' ' + z++; seen[nm.toLowerCase()] = 1; names.push(nm); }
+      S.g = PE.newGame({ names: names, stack: c.stack, sb: c.sb, bb: c.bb, ante: c.ante, every: c.every }); S.undo = []; S.err = '';
       break;
-    case 'ready': S.screen = 'card'; break;
-    case 'next':
-      S.round.seen = false;
-      if (S.round.cur >= c.n - 1) { S.screen = 'talk'; } else { S.round.cur++; S.screen = 'cover'; }
-      break;
-    case 'tgo':
-      if (T.run) { tick(); stopTimer(); }
-      else { if (T.left <= 0) T.left = T.total; T.run = true; T.last = Date.now(); T.iv = setInterval(tick, 250); }
-      return paintTimer();
-    case 'trs': stopTimer(); T.left = T.total; return paintTimer();
-    case 'reveal': stopTimer(); S.screen = 'reveal'; break;
-    case 'again': newRound(); break;
-    case 'setup': stopTimer(); S.screen = 'setup'; break;
+    }
+    case 'deal': snap(); PE.startHand(g); S.sel = null; S.padOpen = false; break;
+    case 'pad': S.padOpen = true; S.pad = String(PE.legal(g).minTo); S.fresh = true; break;
+    case 'padx': S.padOpen = false; break;
+    case 'raise': snap(); PE.act(g, { type: 'raise', to: +S.pad }); S.padOpen = false; S.pad = ''; S.sel = null; break;
+    case 'pay': snap(); PE.award(g, S.sel); S.sel = null; break;
+    case 'undo': doUndo(); break;
+    case 'hist': S.sheet = { t: 'hist' }; break;
+    case 'menu': S.sheet = { t: 'menu' }; break;
+    case 'settle': S.sheet = { t: 'settle' }; break;
+    case 'close': saveName(); S.sheet = null; break;
+    case 'rebuy': { var v = int(document.getElementById('edv').value) || S.cfg.stack; snap(); sp.stack += v; sp.buyin += v; break; }
+    case 'setstack': { var raw = document.getElementById('edv').value; if (raw.trim() === '') return; snap(); if (g.handNo === 0) sp.buyin = int(raw); sp.stack = int(raw); break; }
+    case 'sitout': snap(); sp.out = !sp.out; break;
+    case 'remove': snap(); sp.gone = true; S.sheet = null; break;
+    case 'rmbust': snap(); g.players.forEach(function (p) { if (p.stack === 0) p.gone = true; }); break;
+    case 'applyt': {
+      snap();
+      document.querySelectorAll('[data-tf]').forEach(function (el) { g[el.dataset.tf] = int(el.value); });
+      if (g.bb < 1) g.bb = 1; if (g.sb > g.bb) g.sb = g.bb;
+      S.sheet = null; break;
+    }
+    case 'addp': {
+      var nn = document.getElementById('addn').value.trim(); if (!nn) return;
+      snap(); var np = PE.addPlayer(g, nn.slice(0, 14), S.cfg.stack); S.sheet = { t: 'edit', id: np.id }; break;
+    }
+    case 'newgame': S.sheet = { t: 'confirm' }; break;
+    case 'reset': S.g = null; S.undo = []; S.sheet = null; break;
     default: return;
   }
-  save(); render();
-});
+  done();
+}
+function padKey(k) { if (S.fresh) S.pad = ''; if (S.pad.length < 9) S.pad = (S.pad + k).replace(/^0+/, ''); }
+function saveName() {
+  var el = document.getElementById('edn');
+  if (el && S.sheet && S.sheet.t === 'edit') { var v = el.value.trim(); if (v) PE.P(S.g, S.sheet.id).name = v.slice(0, 14); }
+}
+function done() { save(); render(); }
+document.addEventListener('click', onClick);
 app.addEventListener('input', function (e) {
   var t = e.target;
   if (t.dataset.nm !== undefined) { S.cfg.names[+t.dataset.nm] = t.value; save(); }
-  else if (t.id === 'cust') { S.cfg.custom = t.value; save(); }
+  else if (t.dataset.cf) { S.cfg[t.dataset.cf] = int(t.value); save(); }
+});
+// number keys type into the raise pad
+document.addEventListener('keydown', function (e) {
+  if (!S.padOpen || /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
+  if (/^[0-9]$/.test(e.key)) { padKey(e.key); S.fresh = false; render(); }
+  else if (e.key === 'Backspace') { S.pad = S.fresh ? '' : S.pad.slice(0, -1); S.fresh = false; render(); }
+  else if (e.key === 'Enter') { var bt = document.querySelector('[data-a="raise"]'); if (bt && !bt.disabled) bt.click(); }
+  else if (e.key === 'Escape') { S.padOpen = false; render(); }
 });
 /* the planner's back arrow calls this: back to Tools (the planner sends a tool opened from Tools back there) */
-window.toMenu = function () { stopTimer(); try { parent.postMessage({ type: 'games-menu' }, '*'); } catch (e) {} };
-// space bar also holds the card on keyboards
-document.addEventListener('keydown', function (e) {
-  if (e.code !== 'Space' || S.screen !== 'card' || e.repeat) return;
-  var el = document.getElementById('hold'); if (el) { e.preventDefault(); el.classList.add('on'); }
-});
-document.addEventListener('keyup', function (e) {
-  if (e.code !== 'Space' || S.screen !== 'card') return;
-  var el = document.getElementById('hold'); if (el && el.classList.contains('on')) { el.classList.remove('on'); S.round.seen = true; var b = document.getElementById('nextb'); if (b) b.disabled = false; }
-});
-window.__imp = S;
+window.toMenu = function () { try { parent.postMessage({ type: 'games-menu' }, '*'); } catch (e) {} };
+window.__pk = S;
 render();
 })();
 </script>
@@ -418,7 +676,8 @@ render();
 /* GameMusic: Lander's synthesized music (Track 2, Holst's Mars and Mercury), engine and note data copied from lander.html */
 var GameMusic = (function () {
   var ac = null, master = null, music = null, noiseBuf = null;
-  var songId = null, game = 'game', opts = {}, want = false, muted = false, touched = false, saved = null, btns = [];
+  /* muted until the player turns music on (owner, 2026-12-16: "games: always have them on mute by default"); a choice they made is kept */
+  var songId = null, game = 'game', opts = {}, want = false, muted = true, touched = false, saved = null, btns = [];
   function now() { return ac.currentTime; }
   function makeNoise() {
     var len = ac.sampleRate * 2, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
@@ -996,7 +1255,6 @@ var GameMusic = (function () {
     if (document.hidden) ac.suspend(); else if (!muted) ac.resume();
   });
   window.addEventListener('pagehide', function () { if (ac) ac.suspend(); });
-  /* words, not icons: the button says what it does (Mute or Unmute), as in Poker */
   function paint() {
     btns.forEach(function (b) {
       b.textContent = muted ? 'Unmute' : 'Mute';
@@ -1078,7 +1336,7 @@ var GameMusic = (function () {
     state: function () { return { ctx: ac ? ac.state : 'none', song: songId, playing: !!(ac && tracks[songId] && tracks[songId].on && !tracks[songId].stopAt), step: ac && tracks[songId] ? tracks[songId].step : 0, muted: muted }; }
   };
 })();
-GameMusic.init('mars', { game: 'imposter', button: 'bMusic', key: true, pop: 'pop' }); GameMusic.play();
+GameMusic.init('mercury', { game: 'poker', button: 'bMusic', key: true, pop: 'pop' }); GameMusic.play();
 </script>
 </body>
 </html>

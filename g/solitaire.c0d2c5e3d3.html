@@ -1013,7 +1013,8 @@ window.toMenu = function () { try { parent.postMessage({ type: 'games-menu' }, '
 /* GameMusic: Lander's synthesized music (Track 2, Holst's Mars and Mercury), engine and note data copied from lander.html */
 var GameMusic = (function () {
   var ac = null, master = null, music = null, noiseBuf = null;
-  var songId = null, game = 'game', opts = {}, want = false, muted = false, touched = false, saved = null, btns = [];
+  /* muted until the player turns music on (owner, 2026-12-16: "games: always have them on mute by default"); a choice they made is kept */
+  var songId = null, game = 'game', opts = {}, want = false, muted = true, touched = false, saved = null, btns = [];
   function now() { return ac.currentTime; }
   function makeNoise() {
     var len = ac.sampleRate * 2, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);

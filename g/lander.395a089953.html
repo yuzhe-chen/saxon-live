@@ -494,7 +494,7 @@
   var PROGRESS_KEY = "lander.progress.v2";
   var SX_TEST = !!window.SX_TEST; // planner testing mode: maxed out, nothing saved
   function loadProgress() {
-    var pr = { landings: {}, bases: {}, towers: {}, baseOrder: [], beltDeaths: 0, kuiperDeaths: 0, muted: false, coins: 0, upgrades: {}, crashStreak: 0, shieldBank: 0, route: "outer", innerUnlocked: false, savedAt: 0,
+    var pr = { landings: {}, bases: {}, towers: {}, baseOrder: [], beltDeaths: 0, kuiperDeaths: 0, muted: true, coins: 0, upgrades: {}, crashStreak: 0, shieldBank: 0, route: "outer", innerUnlocked: false, savedAt: 0,
       coinsEarned: 0, bestLanding: 0, flights: 0, sunAt: 0, oortDeaths: 0, reached: {}, heaven: false, logExtra: false, shieldColors: {}, shieldColor: "blue", skins: {}, skin: "classic" };
     try {
       // v2: everything saved before this version is discarded

@@ -32,7 +32,9 @@
      look in the planner's dark theme as well, like the other drawn games. */
   :root {
     --pri: #7ccdf2; --pri-dark: #56b6e4; --pri-light: #b9e5f9; --pri-wash: #e3f4fc; --on-pri: #111111;
-    --cash: #7ccf3c; --cash-dark: #5fb124;
+    --cash: #7ccf3c;
+    /* bricks are flat: one fill inside the black outline, no darker bottom edge (owner, 2026-12-16: "remove the weird blue
+       line thing in the buy buttons"), and their words are centred on that fill */
     --ink: #111111;
     --red: #d8342c;
     --bg: #f4eedb; --soft: #e8dfbf; --line: #111111; --line-hi: #111111;
@@ -52,9 +54,9 @@
   button { font-family: inherit; color: inherit; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; }
 
   /* the two button looks: blue = can buy (the planner's primary), grey = can't yet (the planner's disabled) */
-  .bo, .bg { position: relative; border-radius: var(--r-sm); border: 3px solid var(--line); background: var(--pri); color: var(--on-pri); box-shadow: inset 0 -4px 0 var(--pri-dark); }
-  .bg { border-color: var(--line); background: var(--soft); color: var(--faint); box-shadow: none; }
-  @media (hover: hover) { .bo:not(.bg):hover { border-color: var(--pri-dark); background: var(--pri-dark); } }
+  .bo, .bg { position: relative; border-radius: var(--r-sm); border: 3px solid var(--line); background: var(--pri); color: var(--on-pri); }
+  .bg { border-color: var(--line); background: var(--soft); color: var(--faint); }
+  @media (hover: hover) { .bo:not(.bg):hover { background: var(--pri-dark); } }
 
   /* ---------- stage: 1280x720 ---------- */
   #stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: var(--bg); }
@@ -75,9 +77,9 @@
   .nav .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     font: 400 var(--t-body)/1 var(--sans); color: var(--fg); white-space: nowrap; text-transform: uppercase; }
   /* something new to buy in it: the planner's blue outline; open: the planner's chosen (filled) look */
-  .nav.new .pp { background: var(--pri); box-shadow: inset 0 -4px 0 var(--pri-dark); }
+  .nav.new .pp { background: var(--pri); }
   .nav.new .lbl { color: var(--on-pri); }
-  .nav.on .pp { background: var(--fg); box-shadow: none; }
+  .nav.on .pp { background: var(--fg); }
   .nav.on .lbl { color: #fff; }
   @media (hover: hover) { .nav:not(.on):not(.new):hover .pp { border-color: var(--line-hi); } }
   .shop { position: absolute; left: 24px; top: 632px; width: 208px; height: 64px; border-radius: var(--r-sm); border: 3px solid var(--line); background: var(--bg);
@@ -93,7 +95,7 @@
   #play .card, #play #top > * { pointer-events: auto; }
   #top { position: absolute; left: 0; top: 0; width: 1280px; height: 0; }
   #money { position: absolute; left: 304px; top: 24px; white-space: nowrap; }
-  #cash { display: flex; align-items: baseline; height: 64px; padding: 0 var(--s4); color: var(--ink); background: var(--cash); border: 3px solid var(--line); border-radius: var(--r-sm); box-shadow: inset 0 -4px 0 var(--cash-dark); }
+  #cash { display: flex; align-items: baseline; height: 64px; padding: 0 var(--s4); color: var(--ink); background: var(--cash); border: 3px solid var(--line); border-radius: var(--r-sm); }
   #cash .v { font: 400 var(--t-display)/58px var(--display); }
   #cash .u { margin-left: var(--s3); font: 400 var(--t-box)/1 var(--display); color: var(--ink); }
   #cash .u { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -106,14 +108,14 @@
   .tag .tq { font: 400 var(--t-box)/1 var(--display); color: var(--fg); }
   @media (hover: hover) { .tag:hover { border-color: var(--line-hi); } }
   .best { position: absolute; left: 928px; top: 24px; width: 164px; height: 64px; border-radius: var(--r-sm); border: 3px solid var(--line); background: var(--bg); }
-  .best .lb { position: absolute; left: var(--s3); top: 0; bottom: 0; width: auto; height: auto; display: flex; align-items: center; border: 0; border-radius: 0; background: none;
+  .best .lb { position: absolute; left: var(--s3); top: 0; bottom: 0; width: auto; height: auto; padding: 0; display: flex; align-items: center; border: 0; border-radius: 0; background: none;
     font: 400 var(--t-body)/1 var(--sans); color: var(--fg2); text-transform: uppercase; }
-  .best .bc { position: absolute; left: 52px; right: var(--s2); top: 6px; height: 48px; }
+  .best .bc { position: absolute; left: 52px; right: var(--s2); top: 5px; height: 48px; }
   .best .bi { position: absolute; left: 0; top: 4px; width: 40px; height: 40px; border-radius: var(--r-xs); background-color: var(--soft); background-size: 32px 32px; background-position: center; background-repeat: no-repeat; }
   .best .bp { display: none; }
   .best b { position: absolute; left: 44px; right: 0; top: 0; text-align: center; font: 400 var(--t-box)/48px var(--display); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (hover: hover) { .best:not(.no):hover { background: var(--pri-dark); } }
-  .best:not(.no) { background: var(--pri); box-shadow: inset 0 -4px 0 var(--pri-dark); }
+  .best:not(.no) { background: var(--pri); }
   .best:not(.no) .lb { color: var(--on-pri); }
   .best.no { cursor: default; }
   .best.no .lb, .best.no b { color: var(--faint); }
@@ -148,12 +150,13 @@
   .hit.ps .tx .b { display: none; }
   .buy { position: absolute; left: 112px; right: 104px; top: 56px; height: 48px; }
   .buy.no { cursor: default; }
-  .buy .lb { position: absolute; left: var(--s3); top: 3px; font: 400 var(--t-small)/18px var(--sans); text-transform: uppercase; }
-  .buy .qt { position: absolute; left: var(--s3); top: 21px; font: 400 var(--t-body)/20px var(--display); white-space: nowrap; }
-  .buy .c { position: absolute; right: var(--s3); top: 4px; text-align: right; white-space: nowrap; }
+  /* Buy's two lines and its price, centred in the 42px inside the outline */
+  .buy .lb { position: absolute; left: var(--s3); top: 4px; font: 400 var(--t-small)/16px var(--sans); text-transform: uppercase; }
+  .buy .qt { position: absolute; left: var(--s3); top: 20px; font: 400 var(--t-body)/18px var(--display); white-space: nowrap; }
+  .buy .c { position: absolute; right: var(--s3); top: 2px; text-align: right; white-space: nowrap; }
   .buy .c .a { display: block; font: 400 26px/24px var(--display); }
   .buy .c .b { display: block; font: 400 16px/14px var(--sans); }
-  .buy.one .c { top: 10px; }
+  .buy.one .c { top: 9px; }
   .tm { position: absolute; right: 0; top: 56px; width: 96px; height: 48px; display: flex; align-items: center; justify-content: center;
     border-radius: var(--r-sm); border: 3px solid var(--line); background: var(--bg); font: 400 var(--t-small)/1 var(--sans); color: var(--fg2); font-variant-numeric: tabular-nums; }
   .card .lock { display: none; position: absolute; left: 112px; right: 0; top: 0; height: 104px; text-align: center; }
@@ -173,7 +176,12 @@
 
   /* ---------- panels: a box over the businesses; each entry its own box on --soft, no lines ---------- */
   #panel { position: absolute; left: 304px; right: 24px; top: 24px; bottom: 24px; z-index: 8; display: none; flex-direction: column; border-radius: var(--r);
-    background: var(--bg); border: 3px solid var(--line); color: var(--fg); overflow: hidden; }
+    background: var(--bg); border: 3px solid var(--line); color: var(--fg);
+    /* it scrolls as one piece: nothing in it stays pinned, its title and Close go up with the list (owner, 2026-12-16:
+       "nothing pinned in menus for tycoon") */
+    overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  #panel::-webkit-scrollbar { width: 10px; }
+  #panel::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
   #panel.show { display: flex; }
   #stage.pan #top { visibility: hidden; }
   #stage.pan .fl { display: none; }
@@ -181,9 +189,7 @@
   .ribbon { margin: 0 auto 0 0; font: 400 var(--t-title)/1.05 var(--display); text-transform: uppercase; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #pclose { flex: none; height: 36px; padding: 0 var(--s3); border-radius: var(--r-sm); border: 3px solid var(--line); background: var(--bg); color: var(--fg); font: 400 var(--t-small)/1 var(--sans); }
   @media (hover: hover) { #pclose:hover { border-color: var(--line-hi); } }
-  #pb { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 var(--s5) var(--s5); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-  #pb::-webkit-scrollbar { width: 10px; }
-  #pb::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
+  #pb { flex: none; padding: 0 var(--s5) var(--s5); }
   .paper { position: relative; }
   .list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
   .row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; column-gap: var(--s4); padding: var(--s3) var(--s4); min-height: 88px; border-radius: var(--r-sm); background: var(--soft); border: 3px solid var(--line); }
@@ -232,7 +238,7 @@
     background: var(--bg); border-top: 3px solid var(--line); }
   body.narrow #cap, body.narrow #side .rail { display: none; }
   body.narrow .nav { position: relative; left: auto !important; top: auto !important; width: auto !important; height: 48px; flex: 1 1 0; min-width: 0; }
-  body.narrow .nav .lbl { left: 0; right: 0; font-size: 18px; overflow: hidden; text-overflow: clip; display: block; line-height: 44px; text-align: center; }
+  body.narrow .nav .lbl { left: 0; right: 0; font-size: 18px; overflow: hidden; text-overflow: clip; display: block; line-height: 48px; text-align: center; }
   body.narrow .shop { position: relative; left: auto; top: auto; flex: none; width: 52px; height: 48px; }
   body.narrow .shop .pic { width: 32px; height: 32px; }
   body.narrow .shop i { display: none; }
@@ -818,7 +824,7 @@ var DATA={"unl":[[[25,"","s",2,0],[50,"","s",2,0],[100,"","s",2,0],[200,"","s",2
     if (name === 'unlocks') seenMs = msTotal();
     $('ptitle').textContent = TITLES[name] || name;
     panel.classList.add('show'); stage.classList.add('pan');
-    pb.scrollTop = 0;
+    panel.scrollTop = 0;
     renderPanel();
   }
   function closePanel() {
@@ -942,11 +948,11 @@ var DATA={"unl":[[[25,"","s",2,0],[50,"","s",2,0],[100,"","s",2,0],[200,"","s",2
     }
     if (sig === panelSig) return;
     panelSig = sig;
-    var st = pb.scrollTop;
+    var st = panel.scrollTop;
     h = h.replace(/class="(row|st|rs)\b/g, 'class="$1 paper').replace(/class="pbuy([^"]*)"/g, function (m, c) { return 'class="pbuy bo' + c + (/ (no|alt)\b/.test(c) ? ' bg' : '') + '"'; });
     pb.innerHTML = h || '<div class="empty"></div>';
     if (TEST) fitStats();
-    pb.scrollTop = st;
+    panel.scrollTop = st;
   }
   pb.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return;
@@ -1061,7 +1067,8 @@ var DATA={"unl":[[[25,"","s",2,0],[50,"","s",2,0],[100,"","s",2,0],[200,"","s",2
 /* GameMusic: Lander's synthesized music (Track 2, Holst's Mars and Mercury), engine and note data copied from lander.html */
 var GameMusic = (function () {
   var ac = null, master = null, music = null, noiseBuf = null;
-  var songId = null, game = 'game', opts = {}, want = false, muted = false, touched = false, saved = null, btns = [];
+  /* muted until the player turns music on (owner, 2026-12-16: "games: always have them on mute by default"); a choice they made is kept */
+  var songId = null, game = 'game', opts = {}, want = false, muted = true, touched = false, saved = null, btns = [];
   function now() { return ac.currentTime; }
   function makeNoise() {
     var len = ac.sampleRate * 2, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);

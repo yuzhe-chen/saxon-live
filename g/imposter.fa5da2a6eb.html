@@ -6,7 +6,7 @@
 (function () {
   if (window.SXR) return;
   var n = 0, armed = false, sent = false, keys = {};
-  function go() { if (sent || !armed || n > 0) return; sent = true; try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'game-ready', game: 'gartic' }, '*'); } catch (e) {} }
+  function go() { if (sent || !armed || n > 0) return; sent = true; try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'game-ready', game: 'imposter' }, '*'); } catch (e) {} }
   function hold(key) {
     if (sent) return function () {};
     n++; var done = false, t;
@@ -22,8 +22,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
 })();
 </script><script>/* no bounce and no scroll chaining: a box that really overflows stops dead at its ends */(function(){function ob(e){for(var el=e.target;el&&el.nodeType===1;el=el.parentElement){var o=getComputedStyle(el).overflowY;if(o!=="auto"&&o!=="scroll")continue;var on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute("data-ob")){if(on)el.setAttribute("data-ob","");else el.removeAttribute("data-ob");}}}["pointerover","wheel","touchstart"].forEach(function(t){addEventListener(t,ob,{capture:true,passive:true});});})();</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>gartic phone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>imposter</title>
 <!--sx-kit--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><script>(function(){var R=document.documentElement;function s(){var t=null;try{t=parent.document.documentElement.getAttribute("data-theme")}catch(e){}var d=t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);R.setAttribute("data-theme",d?"dark":"light")}s();try{new MutationObserver(s).observe(parent.document.documentElement,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}})();</script><style id="sx-kit">
 :root{
 --accent:#4b9af3; --accent-hover:#3c81db; --accent-light:#a4ceff; --accent-soft:#e6f1ff; --accent-fg:#4b9af3; --accent-fg-hover:#3a6fb3;
@@ -141,926 +141,285 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><!--/sx-kit-->
 <style>
-  /* gartic phone: the planner's game kit (above, synced from tools/cards/game-kit.css) gives the tokens, type, buttons,
-     fields, lists and the notice. Only the board, the drawing tools, a task and the album are here */
-  :root { --board-max: max(300px, calc((100vh - 240px) * 4 / 3)); }
-  /* the paper the drawing is made on stays white in both themes */
-  .board { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper); border: 2px solid var(--line); border-radius: var(--r); }
-  .board canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  .board.ed canvas { cursor: crosshair; }
-  /* a drawing someone skipped: the word on the paper */
-  .skipped { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 var(--t-box)/1.2 var(--display); color: color-mix(in srgb, var(--ink) 40%, var(--paper)); }
-  .skip { color: var(--fg2); }
+  /* Imposter is a tool of the planner (Tools): a word game passed round one device. Built on the game kit
+     (tools/cards/game-kit.css, synced into the markers above): the planner's tokens, title, buttons, fields and boxes.
+     Only what its own layout needs is here, written with the kit's tokens */
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  .tbar { display: contents; }
+  .box.stack { gap: var(--s4); }
+  .box > .heading { margin-bottom: var(--s1); }
+  .fl { display: flex; flex-direction: column; min-width: 0; }
+  .fl > .label { margin-bottom: var(--s2); }
+  .names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  /* a choice: a row of buttons, the chosen one .on */
+  .seg { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+  .start { margin-top: var(--s5); }
+  .start .btn { min-width: 240px; }
 
-  /* the drawing tools: words in rows, sizes as dots of that size, colours as the planner's round swatches */
-  .tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s3) var(--s5); }
-  .tools .size i { display: block; border-radius: 50%; background: currentColor; }
-  .pal { display: grid; grid-template-columns: repeat(10, var(--s6)); gap: var(--s2); }
-
-  /* a task: what to do over the board, the tools or the guess beside it */
-  .task { display: grid; grid-template-columns: minmax(0, var(--board-max)) minmax(0, 1fr); grid-template-areas: "p ." "b t"; gap: var(--s4) var(--s6); align-items: start; }
-  .task > .prompt { grid-area: p; display: flex; align-items: flex-end; gap: var(--s4); min-width: 0; }
-  .task > .board { grid-area: b; }
-  .task > .tools, .task > .guess { grid-area: t; min-width: 0; }
-  .prompt > .grow { flex: 1; min-width: 0; }
-  .prompt .label { margin-bottom: var(--s1); }
-  .prompt .big, .write .big { overflow-wrap: anywhere; }
-  /* writing a story or a guess is one column centred in the frame, like the drawing step's board and tools filling it
-     (owner, 2026-12-16: "broken centering"; round 6 had put it on the left) */
-  .write { max-width: 640px; margin-inline: auto; }
-  .write .label { margin: 0; }
-
-  /* home, lobby and the waiting screen: content on the left like a planner page */
-  .start { max-width: 480px; }
-  .start .label { margin: var(--s5) 0 0; }
-  .start > .btn { align-self: flex-start; }
-  .start > .row.opts + .btn.primary { margin-top: var(--s5); }
-  .start > .row.mode { margin-bottom: var(--s3); }
-  .start > .row.mode + .label { margin-top: 0; }
-  .start .list { gap: var(--s2); }
-  .lobby .display { margin: var(--s1) 0 var(--s5); letter-spacing: .04em; }
-  .lobby .acts { margin-top: var(--s6); }
-  .wait { max-width: 480px; }
-  .wait > .label { margin: 0; }
-
-  /* the album: every turn of a chain in order, the host's buttons kept in view at the foot */
-  .album { max-width: 640px; }
-  .album > .label { margin: 0; }
-  .list > .entry { flex-direction: column; align-items: stretch; gap: var(--s2); padding: var(--s4); border-radius: var(--r); }
-  .entry > .label { margin: 0; }
-  .entry canvas, .entry .sk { display: block; width: 100%; height: auto; background: var(--paper); border-radius: var(--r-sm); }
-  .entry .sk { position: relative; aspect-ratio: 4 / 3; }
-  .entry .big { overflow-wrap: anywhere; }
-  .dock { position: sticky; bottom: 0; z-index: 5; padding: var(--s4) 0; background: var(--bg); }
-  .dock:empty { display: none; }
-
-  @media (max-width: 1000px) {
-    :root { --board-max: max(300px, calc((100vh - 330px) * 4 / 3)); }
-    .task { grid-template-columns: minmax(0, var(--board-max)); grid-template-areas: "p" "b" "t"; }
-  }
-  @media (max-width: 480px) {
-    .tools { gap: var(--s3); }
-    /* ten round swatches share the row, 26px or less on the narrowest phones */
-    .pal { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--s1); width: min(296px, 100%); }
-    .pal .cpk-sw { width: 100%; height: auto; aspect-ratio: 1; }
-    .start .row.opts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s1); }
-    .start .row.opts .btn { padding: 0; }
-  }
+  /* the round: one thing at a time in a column under the title, centred in the frame, the card the focal object (owner,
+     2026-12-16: "broken centering"; round 6 had put it on the left, which left the frame's right side empty). Setup stays
+     on the left like a planner page */
+  .stage { display: flex; flex-direction: column; gap: var(--s5); max-width: 640px; margin-inline: auto; text-align: center; }
+  .stage :is(.prog, .stats) { justify-content: center; }
+  .stage > .label { margin-bottom: calc(var(--s2) - var(--s5)); }
+  .display.zero { color: var(--red); }
+  .hold { height: min(52vh, 380px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s3);
+    padding: var(--s5); border: 2px solid var(--line); border-radius: var(--r); background: var(--soft); text-align: center; cursor: pointer;
+    touch-action: none; -webkit-touch-callout: none; }
+  .hold .face { display: none; }
+  .hold.on { border-color: var(--accent); background: var(--accent-soft); }
+  .hold.on .face { display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
+  .hold.on .cover { display: none; }
+  .hold.imp.on { background: var(--accent); color: var(--on-accent); }
+  .hold.imp.on :is(.label, .display, .hint) { color: var(--on-accent); }
+  .hold .label { margin: 0; }
+  .hold .hint { font: 700 var(--t-body)/1.3 var(--text); }
+  .prog { display: flex; gap: var(--s1); }
+  .prog i { flex: 0 1 24px; min-width: 6px; height: 8px; border-radius: var(--r-xs); background: var(--line); }
+  .prog i.d { background: var(--accent); }
+  .meter { height: 16px; border-radius: var(--r-xs); background: var(--soft); overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: var(--r-xs); background: var(--accent); transition: width .3s linear; }
+  .imps .item { background: var(--accent); color: var(--on-accent); }
+  .imps .big { color: var(--on-accent); }
+  .c2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); }
+  @media (max-width: 600px) { .start .btn { width: 100%; } }
 </style>
 </head>
 <body>
 <div class="game">
-  <div class="head" id="top">
-    <h1 class="title" id="ttl">gartic phone</h1>
-    <div class="stats" id="hud" hidden></div>
-    <button class="btn small" id="bMusic" type="button">Mute music</button>
-  </div>
-  <div id="main"></div>
+<div class="head"><h1 class="title">imposter</h1><div class="row"><span class="tbar" id="tools"><button class="btn small" id="tSetup" data-a="setup" type="button" hidden>Setup</button></span><button class="btn small" id="bMusic" type="button"></button></div></div>
+<div id="app"></div>
 </div>
-<div class="toast" id="note" hidden></div>
 <script>
+(function () {
 'use strict';
-/* ================= room bridge ================= */
-var Room = (function () {
-  var n = 0, waits = {};
-  window.addEventListener('message', function (e) {
-    var m = e.data; if (!m || m.type !== 'room-res' || !waits[m.reqId]) return;
-    var w = waits[m.reqId]; delete waits[m.reqId]; m.ok ? w.res(m.result) : w.rej(new Error(m.error || 'conn'));
-  });
-  function call(op, args) {
-    return new Promise(function (res, rej) {
-      if (window.parent === window) { rej(new Error('conn')); return; }
-      var id = 'r' + (++n) + '_' + Date.now();
-      waits[id] = { res: res, rej: rej };
-      try { parent.postMessage({ type: 'room', reqId: id, op: op, args: args || {} }, '*'); } catch (e) { delete waits[id]; rej(new Error('conn')); }
-      setTimeout(function () { if (waits[id]) { delete waits[id]; rej(new Error('conn')); } }, 20000);
-    });
-  }
-  return { call: call };
-})();
+// word bank: "word:related" pairs, | separated
+var BANK = {
+  'Animals': 'Lion:mane|Elephant:trunk|Giraffe:neck|Penguin:ice|Kangaroo:pouch|Dolphin:fin|Owl:night|Frog:pond|Shark:teeth|Zebra:stripes|Panda:bamboo|Octopus:tentacles|Camel:hump|Rabbit:carrot|Turtle:shell|Bat:cave|Parrot:talk|Snake:hiss|Bee:honey|Horse:saddle|Cow:milk|Pig:mud|Sheep:wool|Wolf:howl|Fox:sly|Squirrel:acorn|Peacock:feathers|Crocodile:swamp|Spider:web|Butterfly:wings|Whale:ocean|Gorilla:jungle|Koala:eucalyptus|Hedgehog:spikes|Flamingo:pink|Polar Bear:arctic|Cheetah:fast|Skunk:smell|Beaver:dam|Jellyfish:sting',
+  'Food': 'Pizza:cheese|Hamburger:bun|Spaghetti:sauce|Sushi:rice|Taco:shell|Pancakes:syrup|Popcorn:movie|Ice Cream:cone|Chocolate:sweet|Sandwich:bread|Soup:bowl|Salad:lettuce|Hot Dog:mustard|French Fries:ketchup|Donut:hole|Cupcake:frosting|Cereal:milk|Waffle:grid|Burrito:wrap|Cookie:crumbs|Pretzel:twist|Bacon:crispy|Omelette:eggs|Lasagna:layers|Dumplings:steamed|Cheesecake:creamy|Nachos:chips|Mac and Cheese:pasta|Fried Chicken:crunchy|Grilled Cheese:melted|Muffin:breakfast|Pie:slice|Peanut Butter:jelly|Curry:spicy|Ramen:noodles|Bagel:cream cheese|Meatballs:round|Toast:butter|Smoothie:blender|Corn Dog:stick',
+  'Fruits and Veggies': 'Banana:peel|Apple:core|Strawberry:seeds|Watermelon:summer|Pineapple:spiky|Grapes:bunch|Orange:juice|Lemon:sour|Cherry:pit|Mango:tropical|Coconut:palm|Kiwi:fuzzy|Peach:fuzz|Blueberry:muffin|Avocado:guacamole|Carrot:orange|Broccoli:tree|Potato:fries|Tomato:red|Corn:cob|Onion:tears|Pumpkin:Halloween|Cucumber:pickle|Lettuce:leaf|Pepper:bell|Mushroom:cap|Garlic:clove|Pear:shape|Raspberry:red|Spinach:green|Eggplant:purple|Celery:stalk|Pea:pod|Cabbage:head|Radish:crunch|Zucchini:squash|Plum:prune|Lime:green|Cantaloupe:melon|Sweet Potato:yam',
+  'Places': 'Beach:sand|Library:books|Hospital:doctor|Airport:planes|Zoo:animals|Museum:exhibits|Castle:king|Farm:barn|Desert:sand|Jungle:vines|Volcano:lava|Bakery:bread|Movie Theater:screen|Supermarket:cart|Gym:weights|Restaurant:menu|Park:swings|Camping Site:tent|Space Station:orbit|Amusement Park:rides|Bowling Alley:pins|Aquarium:fish|Train Station:platform|Mall:shops|Island:palm tree|Mountain:peak|Cave:dark|Lighthouse:coast|Stadium:crowd|Fire Station:truck|Post Office:mail|Bank:money|School:classes|Ice Rink:skates|Waterpark:slides|Hotel:room|Pirate Ship:treasure|Farmers Market:stalls|Bridge:river|Arcade:games',
+  'Jobs': 'Doctor:stethoscope|Teacher:classroom|Firefighter:hose|Chef:kitchen|Pilot:cockpit|Astronaut:space|Police Officer:badge|Farmer:tractor|Dentist:teeth|Artist:paint|Mechanic:wrench|Scientist:lab|Baker:oven|Lifeguard:pool|Librarian:books|Plumber:pipes|Veterinarian:pets|Musician:instrument|Photographer:camera|Mail Carrier:letters|Judge:court|Architect:blueprint|Nurse:hospital|Electrician:wires|Carpenter:wood|Zookeeper:animals|Magician:wand|Barber:haircut|Cashier:register|Lawyer:case|Engineer:build|Coach:team|Journalist:news|Waiter:tray|Detective:clues|Gardener:plants|Tailor:sewing|Bus Driver:route|Actor:stage|Fisherman:boat',
+  'Sports': 'Soccer:goal|Basketball:hoop|Tennis:racket|Baseball:bat|Swimming:pool|Golf:club|Volleyball:net|Hockey:puck|Football:touchdown|Skiing:snow|Surfing:wave|Boxing:gloves|Bowling:pins|Cycling:bike|Gymnastics:flip|Skateboarding:ramp|Karate:belt|Archery:arrow|Badminton:shuttlecock|Table Tennis:paddle|Wrestling:mat|Rowing:oars|Fencing:sword|Climbing:wall|Track:sprint|Snowboarding:board|Diving:board|Rugby:scrum|Cricket:wicket|Lacrosse:stick|Figure Skating:spin|Water Polo:pool|Marathon:miles|Dodgeball:throw|Sailing:wind|Kayaking:river|Horse Riding:saddle|Darts:bullseye|Frisbee:disc|Curling:stone',
+  'Household': 'Toothbrush:teeth|Pillow:bed|Lamp:light|Couch:living room|Mirror:reflection|Refrigerator:cold|Microwave:heat|Umbrella:rain|Clock:time|Television:remote|Blanket:warm|Scissors:cut|Broom:sweep|Candle:flame|Vacuum:dust|Toaster:bread|Shower:water|Key:lock|Backpack:school|Calendar:dates|Doorbell:ring|Ladder:climb|Washing Machine:laundry|Fan:breeze|Trash Can:garbage|Bathtub:bubbles|Curtains:window|Hanger:closet|Alarm Clock:wake|Bookshelf:books|Doormat:welcome|Coat Rack:jacket|Light Switch:on|Rug:floor|Kettle:tea|Sponge:dishes|Faucet:sink|Iron:wrinkles|Remote:buttons|Stapler:paper',
+  'Vehicles': 'Car:wheels|Bicycle:pedals|Airplane:wings|Train:tracks|Boat:water|Helicopter:rotor|Motorcycle:helmet|Bus:stops|Submarine:underwater|Rocket:launch|Skateboard:wheels|Tractor:farm|Ambulance:siren|Fire Truck:ladder|Taxi:yellow|Hot Air Balloon:basket|Sailboat:sail|Scooter:handlebar|Canoe:paddle|Limousine:fancy|Garbage Truck:trash|Ice Cream Truck:music|Cable Car:mountain|Tank:army|Spaceship:aliens|Jet Ski:waves|Snowmobile:snow|Golf Cart:course|Monster Truck:big|Bulldozer:dirt|Tricycle:three|Blimp:sky|Cruise Ship:vacation|Race Car:speed|Subway:underground|Unicycle:balance|Forklift:warehouse|Wagon:pull|Kayak:river|Glider:silent',
+  'Nature': 'Rainbow:colors|Thunderstorm:lightning|Waterfall:cliff|Forest:trees|River:flow|Snowflake:winter|Sunflower:yellow|Tornado:spin|Ocean:waves|Moon:night|Sun:hot|Cloud:sky|Glacier:ice|Earthquake:shake|Rose:thorns|Cactus:desert|Lake:calm|Hill:slope|Leaf:autumn|Seashell:beach|Tree:branches|Meadow:grass|Puddle:splash|Fog:mist|Hurricane:wind|Sunset:orange|Mushroom:forest|Pine Cone:pine|Coral Reef:fish|Canyon:deep|Island:sea|Stars:sky|Dew:morning|Pebble:small|Avalanche:snow|Geyser:steam|Oasis:desert|Tide:ocean|Swamp:frogs|Comet:tail',
+  'School': 'Pencil:eraser|Backpack:books|Homework:due|Teacher:desk|Calculator:math|Recess:play|Lunchbox:food|Ruler:measure|Notebook:pages|Chalkboard:chalk|Library:quiet|Field Trip:bus|Science Fair:project|Report Card:grades|Locker:combination|Principal:office|Crayons:colors|Glue Stick:sticky|Globe:world|Spelling Bee:words|Gym Class:exercise|Cafeteria:lunch|Test:questions|Map:countries|Microscope:cells|Bell:ring|Hall Pass:hallway|Yearbook:photos|Graduation:cap|Highlighter:yellow|Textbook:chapter|Detention:trouble|School Bus:yellow|Art Class:paint|Music Class:sing|Sharpener:pencil|Whiteboard:marker|Quiz:short|Diploma:paper|Group Project:team',
+  'Holidays': 'Birthday:cake|Halloween:costume|Christmas:presents|Thanksgiving:turkey|Valentines Day:hearts|New Years Eve:countdown|Easter:eggs|Fourth of July:fireworks|Wedding:rings|Graduation:diploma|Hanukkah:candles|Diwali:lights|Lunar New Year:dragon|Mothers Day:flowers|Fathers Day:tie|Saint Patricks Day:green|Earth Day:planet|April Fools:prank|Baby Shower:gifts|Sleepover:pajamas|Picnic:basket|Camping Trip:tent|Road Trip:car|Pool Party:swim|Snow Day:sled|Talent Show:stage|Carnival:rides|Parade:floats|Bake Sale:cookies|Family Reunion:relatives|Prom:dance|Movie Night:popcorn|Game Night:board games|Surprise Party:shout|Barbecue:grill|Holiday Market:stalls|First Day of School:new|Summer Vacation:beach|Housewarming:new home|Anniversary:years',
+  'Music': 'Guitar:strings|Piano:keys|Drums:beat|Violin:bow|Trumpet:brass|Flute:wind|Saxophone:jazz|Harp:angel|Microphone:sing|Headphones:listen|Concert:crowd|Choir:voices|Orchestra:conductor|Banjo:country|Ukulele:Hawaii|Accordion:squeeze|Tambourine:jingle|Xylophone:bars|Cello:large|Harmonica:mouth|Bagpipes:Scotland|Triangle:ding|Clarinet:reed|Trombone:slide|Tuba:big|DJ:turntable|Karaoke:lyrics|Lullaby:sleep|Rap:rhymes|Opera:soprano|Rock Band:loud|Music Box:wind up|Metronome:tempo|Record Player:vinyl|Radio:station|Bass:low|Keyboard:electric|Maracas:shake|Cymbals:crash|Drumsticks:hit',
+  'Clothing': 'Hat:head|Scarf:neck|Gloves:hands|Boots:feet|Sneakers:laces|Jacket:zipper|Sweater:knit|Pajamas:sleep|Dress:twirl|Tie:knot|Socks:pair|Sunglasses:sun|Swimsuit:pool|Raincoat:wet|Belt:buckle|Shorts:summer|Jeans:denim|Hoodie:hood|Mittens:winter|Crown:royal|Cape:hero|Apron:cooking|Uniform:team|Sandals:beach|Slippers:cozy|Backpack:straps|Watch:wrist|Necklace:jewelry|Bow Tie:fancy|Overalls:farmer|Tuxedo:formal|Helmet:safety|Earmuffs:cold|Beanie:knit|Vest:sleeveless|Bathrobe:towel|Costume:dress up|Skirt:pleats|Flip Flops:sandals|Cap:brim',
+  'Fantasy': 'Dragon:fire|Unicorn:horn|Wizard:spell|Mermaid:tail|Fairy:wings|Giant:tall|Robot:metal|Ghost:boo|Vampire:fangs|Pirate:parrot|Knight:armor|Princess:tower|Superhero:cape|Alien:UFO|Troll:bridge|Elf:pointy ears|Genie:lamp|Witch:broom|Zombie:slow|Ninja:stealth|Phoenix:rebirth|Cyclops:one eye|Treasure Chest:gold|Magic Wand:sparkle|Time Machine:travel|Haunted House:spooky|Crystal Ball:future|Potion:bottle|Castle:moat|Sorcerer:magic|Gnome:garden|Werewolf:moon|Monster:scary|Leprechaun:gold|Dinosaur:fossil|Yeti:snow|Pegasus:flying horse|Kraken:sea|Invisibility:hidden|Teleport:instant',
+  'Countries': 'France:Paris|Japan:sushi|Brazil:carnival|Egypt:pyramids|Italy:pizza|Mexico:tacos|Canada:maple|Australia:kangaroo|China:wall|India:spices|Spain:flamenco|Germany:pretzel|England:London|Russia:cold|Greece:Athens|Kenya:safari|Peru:llama|Iceland:volcano|Switzerland:chocolate|Netherlands:windmills|Ireland:shamrock|Norway:fjords|Thailand:temples|South Korea:Seoul|Argentina:tango|New Zealand:kiwi|Turkey:Istanbul|Sweden:Stockholm|Jamaica:reggae|Morocco:desert|Portugal:Lisbon|Vietnam:pho|Scotland:kilt|Hawaii:islands|Antarctica:penguins|Cuba:Havana|Chile:long|Denmark:Lego|Philippines:islands|Madagascar:lemur',
+  'Kitchen': 'Spoon:soup|Fork:prongs|Knife:cut|Plate:dinner|Bowl:cereal|Cup:drink|Frying Pan:eggs|Oven:bake|Blender:smoothie|Whisk:beat|Rolling Pin:dough|Cutting Board:chop|Spatula:flip|Ladle:scoop|Colander:drain|Kettle:boil|Mug:coffee|Napkin:wipe|Toaster:toast|Teapot:pour|Grater:cheese|Oven Mitt:hot|Measuring Cup:recipe|Chopsticks:pair|Lunch Box:school|Dishwasher:clean|Freezer:ice|Salt Shaker:salty|Tongs:grab|Corkscrew:bottle|Cookie Jar:snack|Apron:messy|Can Opener:tin|Strainer:pasta|Pot:stew|Timer:ding|Peeler:potato|Straw:sip|Tray:carry|Pitcher:lemonade',
+  'Activities': 'Reading:book|Painting:brush|Dancing:music|Cooking:recipe|Gardening:plants|Fishing:rod|Hiking:trail|Knitting:yarn|Singing:voice|Photography:camera|Baking:oven|Juggling:balls|Puzzles:pieces|Chess:checkmate|Video Games:controller|Camping:tent|Origami:paper|Drawing:pencil|Yoga:mat|Bird Watching:binoculars|Magic Tricks:cards|Skating:rink|Kite Flying:wind|Sledding:snow|Building Blocks:stack|Board Games:dice|Swimming:pool|Collecting:stamps|Coding:computer|Writing:story|Sewing:needle|Pottery:clay|Shopping:mall|Running:shoes|Bowling:pins|Karaoke:sing|Sandcastles:beach|Scrapbooking:photos|Rock Climbing:ropes|Stargazing:telescope',
+  'Space': 'Planet:orbit|Star:shine|Rocket:launch|Astronaut:suit|Moon:craters|Sun:hot|Comet:tail|Galaxy:spiral|Black Hole:gravity|Telescope:lens|Satellite:signal|Alien:green|Mars:red|Saturn:rings|Meteor:shooting|Space Station:orbit|Jupiter:giant|Eclipse:shadow|Constellation:pattern|Asteroid:rock|Rover:wheels|Nebula:cloud|Launch Pad:countdown|Milky Way:galaxy|Zero Gravity:float|Spacesuit:helmet|UFO:saucer|Big Dipper:stars|Solar Panel:energy|Wormhole:shortcut|Earth:home|Venus:bright|Pluto:dwarf|Sunspot:dark|Lunar Lander:landing|Mission Control:headset|Orbit:circle|Crater:hole|Gravity:fall|Starlight:twinkle'
+};
+var CATS = Object.keys(BANK);
+function words(cat) { return BANK[cat].split('|').map(function (s) { var p = s.split(':'); return { w: p[0], r: p[1] || '', c: cat }; }); }
 
-/* ================= utils ================= */
-const GAME = 'gartic';
-const $ = (s, r) => (r || document).querySelector(s);
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function add(p, ...k) { k.forEach(c => c && p.appendChild(c)); return p; }
-function btn(label, cls, fn) { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.onclick = fn; return b; }
-function rid() { return Math.random().toString(36).slice(2, 10); }
-function sget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function sset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-/* keys typed into inputs stay in the game (the planner listens for keys on this document) */
-function inp(cls, ph, max) {
-  const i = el('input', 'field' + (cls ? ' ' + cls : '')); i.type = 'text'; i.autocomplete = 'off'; i.spellcheck = false;
-  if (ph) i.placeholder = ph; if (max) i.maxLength = max;
-  i.addEventListener('keydown', e => e.stopPropagation()); i.addEventListener('keyup', e => e.stopPropagation()); i.addEventListener('keypress', e => e.stopPropagation());
-  return i;
-}
-function onEnter(i, fn) { i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fn(); } }); }
-/* drawing tools by name: words, not icons (the same words as Guess the Drawing) */
-const TOOL_NAME = { pen: 'Pen', eraser: 'Eraser', fill: 'Fill', line: 'Line', rect: 'Box', ellipse: 'Oval', pick: 'Pick colour', solid: 'Filled', undo: 'Undo', redo: 'Redo', clear: 'Clear' };
+var DEF = { n: 5, names: [], imp: 1, cats: { 'Animals': 1, 'Food': 1, 'Places': 1, 'Jobs': 1 }, useCustom: false, custom: '', hint: 'none', timer: 180 };
+var S = { cfg: JSON.parse(JSON.stringify(DEF)), screen: 'setup', round: null, used: {}, err: '' };
+try { var sv = JSON.parse(localStorage.getItem('imposter.v1') || 'null'); if (sv && sv.cfg) { for (var k in DEF) if (sv.cfg[k] !== undefined) S.cfg[k] = sv.cfg[k]; } } catch (e) {}
+function save() { try { localStorage.setItem('imposter.v1', JSON.stringify({ cfg: S.cfg })); } catch (e) {} }
 
-
-/* ================= drawing ================= */
-const LW = 800, LH = 600, SC = 2, MAXD = 84000;
-/* palette slots 0 to 11 keep their old indexes so older drawings look the same */
-const COLORS = ['#14161c', '#ffffff', '#9aa0aa', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#00acc1', '#1e88e5', '#8e24aa', '#ec407a', '#795548',
-  '#55595f', '#8e1b1b', '#1b5e20', '#0d2c6b', '#90caf9', '#f8bbd0', '#ffd7b0', '#c9a36b'];
-const PAL = [0, 12, 2, 1, 11, 19, 18, 3, 13, 4, 5, 6, 14, 7, 16, 8, 15, 9, 10, 17];
-const SIZES = [3, 7, 14, 28, 48, 1.5];
-const SZ = [5, 0, 1, 2, 3, 4];
-const SHAPES = { line: 'l', rect: 'r', ellipse: 'e' };
-const HEXC = /^#[0-9a-f]{6}$/i;
-const colOf = c => typeof c === 'string' && HEXC.test(c) ? c : (COLORS[c] || '#000000');
-function wipe(x) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.restore(); }
-function mkCanvas(k) { const c = document.createElement('canvas'); c.width = LW * k; c.height = LH * k; const x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); wipe(x); return c; }
-function pts(op) { const a = []; let x = +op[3] || 0, y = +op[4] || 0; a.push(x, y); for (let i = 5; i + 1 < op.length; i += 2) { x += +op[i] || 0; y += +op[i + 1] || 0; a.push(x, y); } return a; }
-function enc(p, c, w) { const o = ['s', c, w, p[0], p[1]]; for (let i = 2; i < p.length; i += 2) o.push(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return o; }
-function rdp(p, eps) {
-  const n = p.length / 2; if (n < 3) return p.slice();
-  const keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1;
-  const st = [0, n - 1];
-  while (st.length) {
-    const b = st.pop(), a = st.pop(); let md = 0, mi = -1;
-    const ax = p[2 * a], ay = p[2 * a + 1], dx = p[2 * b] - ax, dy = p[2 * b + 1] - ay, L = Math.hypot(dx, dy);
-    for (let i = a + 1; i < b; i++) {
-      const px = p[2 * i] - ax, py = p[2 * i + 1] - ay;
-      const d = L ? Math.abs(dy * px - dx * py) / L : Math.hypot(px, py);
-      if (d > md) { md = d; mi = i; }
-    }
-    if (md > eps && mi > 0) { keep[mi] = 1; st.push(a, mi, mi, b); }
-  }
-  const o = []; for (let i = 0; i < n; i++) if (keep[i]) o.push(p[2 * i], p[2 * i + 1]); return o;
+var app = document.getElementById('app');
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function maxImp(n) { return Math.max(1, Math.floor((n - 1) / 2)); }
+function pname(i) { var s = (S.cfg.names[i] || '').trim(); return s || 'Player ' + (i + 1); }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function rnd(n) { return Math.floor(Math.random() * n); }
+function customWords() {
+  return S.cfg.custom.split(/\n|,/).map(function (l) { var p = l.split(':'); return { w: p[0].trim(), r: (p[1] || '').trim(), c: 'Custom' }; }).filter(function (o) { return o.w; });
 }
-function fitOps(ops) {
-  if (JSON.stringify(ops).length <= MAXD) return ops;
-  let o2 = ops;
-  for (const eps of [1.5, 2.5, 4, 6, 9, 14]) {
-    o2 = ops.map(o => o[0] === 's' ? enc(rdp(pts(o), eps), o[1], o[2]) : o);
-    if (JSON.stringify(o2).length <= MAXD) return o2;
-  }
-  o2 = o2.slice(); while (o2.length && JSON.stringify(o2).length > MAXD) o2.pop();
-  return o2;
-}
-function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-function flood(x, lx, ly, hex) {
-  const cv = x.canvas, W = cv.width, H = cv.height, k = W / LW;
-  const sx = Math.floor(lx * k), sy = Math.floor(ly * k);
-  if (!(sx >= 0 && sy >= 0 && sx < W && sy < H)) return;
-  const img = x.getImageData(0, 0, W, H), d = new Uint32Array(img.data.buffer);
-  const [r, g, b] = hexRgb(hex); const fill = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
-  const t = d[sy * W + sx], tr = t & 255, tg = (t >>> 8) & 255, tb = (t >>> 16) & 255;
-  if (Math.abs(tr - r) + Math.abs(tg - g) + Math.abs(tb - b) < 8) return;
-  const seen = new Uint8Array(W * H), TOL = 90;
-  const m = i => { if (seen[i]) return false; const p = d[i]; return Math.abs((p & 255) - tr) + Math.abs(((p >>> 8) & 255) - tg) + Math.abs(((p >>> 16) & 255) - tb) <= TOL; };
-  const st = [sx, sy];
-  while (st.length) {
-    const y = st.pop(); let xx = st.pop(), i = y * W + xx;
-    if (!m(i)) continue;
-    while (xx > 0 && m(i - 1)) { xx--; i--; }
-    let up = false, dn = false;
-    while (xx < W && m(i)) {
-      d[i] = fill; seen[i] = 1;
-      if (y > 0) { const q = m(i - W); if (q && !up) { st.push(xx, y - 1); up = true; } else if (!q) up = false; }
-      if (y < H - 1) { const q = m(i + W); if (q && !dn) { st.push(xx, y + 1); dn = true; } else if (!q) dn = false; }
-      xx++; i++;
-    }
-  }
-  /* grow one pixel to cover antialiased edges */
-  for (let y = 1; y < H - 1; y++) for (let xx = 1, i = y * W + 1; xx < W - 1; xx++, i++) {
-    if (!seen[i] && (seen[i - 1] === 1 || seen[i + 1] === 1 || seen[i - W] === 1 || seen[i + W] === 1)) { d[i] = fill; seen[i] = 2; }
-  }
-  x.putImageData(img, 0, 0);
-}
-/* l, r, e: line, rectangle, ellipse as [type, color, size, x1, y1, x2, y2, filled] */
-function shape(x, op) {
-  const t = op[0], col = colOf(op[1]), w = SIZES[op[2]] || 7, x1 = +op[3] || 0, y1 = +op[4] || 0, x2 = +op[5] || 0, y2 = +op[6] || 0, f = t !== 'l' && op[7] === 1;
-  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = t === 'r' ? 'miter' : 'round';
-  x.beginPath();
-  if (t === 'l') {
-    if (x1 === x2 && y1 === y2) { x.arc(x1, y1, w / 2, 0, Math.PI * 2); x.fill(); return; }
-    x.moveTo(x1, y1); x.lineTo(x2, y2);
-  } else if (t === 'r') x.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
-  else x.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2, 0, 0, Math.PI * 2);
-  if (f) x.fill();
-  x.stroke();
-}
-function drawOp(x, op) {
-  if (!Array.isArray(op)) return;
-  const t = op[0];
-  if (t === 'c') { wipe(x); return; }
-  if (t === 'f') { flood(x, +op[2], +op[3], colOf(op[1])); return; }
-  if (t === 'l' || t === 'r' || t === 'e') { shape(x, op); return; }
-  if (t !== 's') return;
-  const col = colOf(op[1]), w = SIZES[op[2]] || 7, p = pts(op);
-  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round';
-  if (p.length <= 2 || (p.length === 4 && p[0] === p[2] && p[1] === p[3])) { x.beginPath(); x.arc(p[0], p[1], w / 2, 0, Math.PI * 2); x.fill(); return; }
-  x.beginPath(); x.moveTo(p[0], p[1]);
-  if (p.length === 4) x.lineTo(p[2], p[3]);
-  else { for (let i = 2; i < p.length - 2; i += 2) x.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); x.lineTo(p[p.length - 2], p[p.length - 1]); }
-  x.stroke();
-}
-function staticCanvas(ops, k) { const c = mkCanvas(k || 1), x = c.getContext('2d'); (ops || []).forEach(o => drawOp(x, o)); return c; }
-/* zoom and screen changes alter devicePixelRatio: listeners rerun on each change (re-armed every time) */
-const dprFns = [];
-function onDpr(fn) { dprFns.push(fn); }
-(function armDpr() {
-  const mq = matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
-  const h = () => { mq.removeEventListener('change', h); armDpr(); dprFns.forEach(f => f()); };
-  mq.addEventListener('change', h);
-})();
-/* a canvas whose backing store follows its displayed size in device pixels; redraw(k) repaints at logical scale k */
-function crisp(c, redraw) {
-  const fit = () => {
-    if (!c.isConnected) return;
-    const w = c.getBoundingClientRect().width;
-    if (!w) return;
-    const bw = Math.max(1, Math.round(w * (window.devicePixelRatio || 1)));
-    if (c.width === bw) return;
-    const k = bw / LW;
-    c.width = bw; c.height = Math.max(1, Math.round(LH * k));
-    redraw(k);
-  };
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(c);
-  onDpr(fit); addEventListener('resize', fit);
-  c._fit = fit;
-  return c;
-}
-/* drawings in the album: always drawn at the screen's real resolution */
-function viewCanvas(ops) {
-  const c = mkCanvas(1);
-  (ops || []).forEach(o => drawOp(c.getContext('2d'), o));
-  return crisp(c, k => { const x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); wipe(x); (ops || []).forEach(o => drawOp(x, o)); });
+function pool() {
+  var p = [];
+  CATS.forEach(function (c) { if (S.cfg.cats[c]) p = p.concat(words(c)); });
+  if (S.cfg.useCustom) p = p.concat(customWords());
+  return p;
 }
 
-/* a board shows ops; editable boards take mouse, touch and pen input */
-function Board(host, editable) {
-  const B = { ops: [], redo: [], live: null, baked: 0, rebake: false, en: !!editable, color: 0, custom: null, size: 1, tool: 'pen', prev: 'pen', solid: false, df: null, onChange: null, ui: null };
-  const wrap = el('div', 'board' + (editable ? ' ed' : '')), cv = mkCanvas(SC), base = mkCanvas(SC);
-  wrap.appendChild(cv); host.appendChild(wrap);
-  const ctx = cv.getContext('2d'), bx = base.getContext('2d', { willReadFrequently: true });
-  /* match the board's backing store to its on-screen size in device pixels, then rebake every op at that scale */
-  crisp(cv, k => {
-    base.width = cv.width; base.height = cv.height;
-    ctx.setTransform(k, 0, 0, k, 0, 0); bx.setTransform(k, 0, 0, k, 0, 0); wipe(ctx); wipe(bx);
-    cps.length = 0; B.baked = 0; B.rebake = true;
-    if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    paint();
-  });
-  /* copies of the base image after fills, so undo does not replay every fill */
-  const cps = [];
-  const cut = n => { while (cps.length && cps[cps.length - 1].i > n) cps.pop(); };
-  const tag = o => Array.isArray(o) ? o[0] : '';
-  let raf = 0;
-  B.el = wrap;
-  B.draw = () => { if (!raf) raf = requestAnimationFrame(paint); };
-  function paint() {
-    raf = 0;
-    const L = B.ops, n = L.length, lt = n ? tag(L[n - 1]) : '';
-    const upto = B.en || lt === 'f' || lt === 'c' ? n : n - 1;
-    if (B.rebake || B.baked > upto) {
-      B.rebake = false;
-      let s = 0;
-      for (let j = upto - 1; j >= 0; j--) if (tag(L[j]) === 'c') { s = j; break; }
-      let cp = null;
-      for (let j = cps.length - 1; j >= 0; j--) if (cps[j].i <= upto) { cp = cps[j]; break; }
-      if (cp && cp.i > s) { bx.save(); bx.setTransform(1, 0, 0, 1, 0, 0); bx.drawImage(cp.c, 0, 0); bx.restore(); B.baked = cp.i; }
-      else { wipe(bx); B.baked = s; }
-    }
-    for (let i = B.baked; i < upto; i++) {
-      drawOp(bx, L[i]);
-      if (tag(L[i]) === 'f' && (!cps.length || cps[cps.length - 1].i < i + 1)) {
-        const old = cps.length >= 4 ? cps.shift() : null, c = old ? old.c : document.createElement('canvas');
-        c.width = base.width; c.height = base.height; c.getContext('2d').drawImage(base, 0, 0);
-        cps.push({ i: i + 1, c });
-      }
-    }
-    B.baked = upto;
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(base, 0, 0); ctx.restore();
-    if (upto < n) drawOp(ctx, L[n - 1]);
-    if (B.live) drawOp(ctx, B.live);
-  }
-  const ui = () => { if (B.ui) B.ui(); };
-  B.setEn = v => { v = !!v && !!editable; if (B.en !== v) { B.en = v; B.rebake = true; wrap.classList.toggle('ed', v); B.draw(); ui(); } };
-  B.set = ops => { B.ops = (ops || []).slice(); B.redo = []; cps.length = 0; B.rebake = true; B.draw(); ui(); };
-  B.apply = (n, o) => { n = Math.max(0, Math.min(+n || 0, B.ops.length)); if (n < B.baked) B.rebake = true; B.ops.length = n; cut(n); (o || []).forEach(x => B.ops.push(x)); B.draw(); };
-  function mark(i) { B.df = B.df === null ? i : Math.min(B.df, i); if (B.onChange) B.onChange(); }
-  function commit(op) { B.redo = []; B.ops.push(op); mark(B.ops.length - 1); B.draw(); ui(); }
-  B.canUndo = () => B.en && !B.live && B.ops.length > 0;
-  B.canRedo = () => B.en && !B.live && B.redo.length > 0;
-  B.undo = () => { if (!B.canUndo()) return; B.redo.push(B.ops.pop()); cut(B.ops.length); B.rebake = true; mark(B.ops.length); B.draw(); ui(); };
-  B.redoOp = () => { if (!B.canRedo()) return; B.ops.push(B.redo.pop()); mark(B.ops.length - 1); B.draw(); ui(); };
-  B.clear = () => { if (!B.en || B.live || !B.ops.length || tag(B.ops[B.ops.length - 1]) === 'c') return; commit(['c']); };
-  B.setTool = t => { if (t === 'pick' && B.tool !== 'pick') B.prev = B.tool; B.tool = t; ui(); };
-  B.setColor = c => { B.color = c; if (B.tool === 'eraser' || B.tool === 'pick') B.tool = B.tool === 'pick' ? B.prev : 'pen'; ui(); };
-  B.data = () => fitOps(B.ops.slice());
-  if (editable) {
-    let pid = null, raw = null, lx = 0, ly = 0;
-    const pos = e => { const r = cv.getBoundingClientRect(); return { x: Math.max(-20, Math.min(LW + 20, Math.round((e.clientX - r.left) / r.width * LW))), y: Math.max(-20, Math.min(LH + 20, Math.round((e.clientY - r.top) / r.height * LH))) }; };
-    const inside = p => p.x >= 0 && p.y >= 0 && p.x < LW && p.y < LH;
-    function pick(p) {
-      const k = base.width / LW, d = bx.getImageData(Math.min(base.width - 1, Math.floor(p.x * k)), Math.min(base.height - 1, Math.floor(p.y * k)), 1, 1).data;
-      const hex = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
-      const i = COLORS.indexOf(hex);
-      if (i < 0) B.custom = hex;
-      B.tool = B.prev === 'eraser' ? 'pen' : B.prev; B.color = i >= 0 ? i : hex; ui();
-    }
-    /* shift keeps lines at 45 degree steps and shapes square */
-    function snap(l, p, sh) {
-      if (!sh) return p;
-      const dx = p.x - l[3], dy = p.y - l[4];
-      if (l[0] === 'l') {
-        const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4), r = Math.hypot(dx, dy);
-        return { x: Math.round(l[3] + Math.cos(a) * r), y: Math.round(l[4] + Math.sin(a) * r) };
-      }
-      const m = Math.max(Math.abs(dx), Math.abs(dy));
-      return { x: l[3] + (dx < 0 ? -m : m), y: l[4] + (dy < 0 ? -m : m) };
-    }
-    cv.addEventListener('pointerdown', e => {
-      if (!B.en || pid !== null || e.button > 0) return;
-      e.preventDefault();
-      const p = pos(e);
-      if (B.tool === 'pick') { if (inside(p)) pick(p); return; }
-      if (B.tool === 'fill') { if (inside(p)) commit(['f', B.color, p.x, p.y]); return; }
-      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-      pid = e.pointerId; lx = p.x; ly = p.y;
-      if (SHAPES[B.tool]) { B.live = [SHAPES[B.tool], B.color, B.size, p.x, p.y, p.x, p.y]; if (B.solid && B.tool !== 'line') B.live.push(1); }
-      else { raw = [p.x, p.y]; B.live = ['s', B.tool === 'eraser' ? 1 : B.color, B.size, p.x, p.y]; }
-      mark(B.ops.length); B.draw(); ui();
-    });
-    cv.addEventListener('pointermove', e => {
-      if (e.pointerId !== pid || !B.live) return;
-      if (B.live[0] !== 's') {
-        const p = snap(B.live, pos(e), e.shiftKey);
-        if (p.x === B.live[5] && p.y === B.live[6]) return;
-        B.live[5] = p.x; B.live[6] = p.y; mark(B.ops.length); B.draw(); return;
-      }
-      let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null; if (!evs || !evs.length) evs = [e];
-      let moved = false;
-      for (const ev of evs) { const p = pos(ev); if (Math.abs(p.x - lx) + Math.abs(p.y - ly) < 2) continue; raw.push(p.x, p.y); B.live.push(p.x - lx, p.y - ly); lx = p.x; ly = p.y; moved = true; }
-      if (moved) { mark(B.ops.length); B.draw(); }
-    });
-    const up = e => {
-      if (e.pointerId !== pid || !B.live) return;
-      pid = null;
-      const l = B.live; B.live = null;
-      if (l[0] === 's') { commit(enc(rdp(raw, 0.6), l[1], l[2])); return; }
-      if (l[0] !== 'l' && Math.abs(l[5] - l[3]) + Math.abs(l[6] - l[4]) < 2) { mark(B.ops.length); B.draw(); ui(); return; }
-      commit(l);
-    };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
-  }
-  B.draw();
-  return B;
+// --- timer ---
+var T = { left: 0, total: 0, run: false, last: 0, iv: 0 };
+function stopTimer() { T.run = false; clearInterval(T.iv); T.iv = 0; }
+function tick() {
+  if (!T.run) return;
+  var now = Date.now(); T.left = Math.max(0, T.left - (now - T.last) / 1000); T.last = now;
+  if (T.left <= 0) { stopTimer(); beep(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
+  paintTimer();
 }
-/* tool bar; the most recently built one also takes keyboard shortcuts */
-const DrawKeys = { B: null, on: false };
-const TOOL_KEYS = { b: 'pen', p: 'pen', e: 'eraser', g: 'fill', l: 'line', r: 'rect', o: 'ellipse', i: 'pick' };
-function Tools(host, B) {
-  const w = el('div', 'tools');
-  const tg = el('div', 'row'), hg = el('div', 'row'), ag = el('div', 'row'), sg = el('div', 'row'), cg = el('div', 'row'), pg = el('div', 'pal');
-  const tb = (k, fn) => { const s = el('button', 'btn small'); s.type = 'button'; s.textContent = TOOL_NAME[k]; s.onclick = fn; return s; };
-  const tools = {};
-  /* paint tools, then shapes with Filled */
-  ['pen', 'eraser', 'fill', 'pick', 'line', 'rect', 'ellipse'].forEach((k, i) => { tools[k] = tb(k, () => B.setTool(k)); (i < 4 ? tg : hg).appendChild(tools[k]); });
-  const solid = tb('solid', () => { B.solid = !B.solid; if (!SHAPES[B.tool] || B.tool === 'line') B.tool = 'rect'; sync(); });
-  hg.appendChild(solid);
-  const undo = tb('undo', () => B.undo()), redo = tb('redo', () => B.redoOp());
-  add(ag, undo, redo, tb('clear', () => B.clear()));
-  const szs = SZ.map(i => { const s = el('button', 'btn small size'); s.type = 'button'; s.setAttribute('aria-label', 'Size ' + (SZ.indexOf(i) + 1)); const d = el('i'); const px = Math.max(3, Math.min(24, Math.round(SIZES[i] * 0.6 + 2))); d.style.width = d.style.height = px + 'px'; s.appendChild(d); s.onclick = () => { B.size = i; sync(); }; sg.appendChild(s); return s; });
-  const sws = PAL.map(i => { const s = el('button', 'cpk-sw'); s.type = 'button'; s.style.setProperty('--c', COLORS[i]); s.onclick = () => B.setColor(i); pg.appendChild(s); return s; });
-  /* Custom colour (the browser's picker under the words); once one is picked it gets a swatch of its own */
-  const cu = el('label', 'btn small cpk-add'), ci = el('input'), cuSw = el('button', 'cpk-sw');
-  cuSw.type = 'button'; cuSw.hidden = true; cuSw.setAttribute('aria-label', 'Custom colour'); cuSw.onclick = () => { if (B.custom) B.setColor(B.custom); };
-  ci.type = 'color'; ci.value = '#3f51b5'; cu.textContent = 'Custom colour'; cu.appendChild(ci);
-  ci.addEventListener('input', () => { B.custom = ci.value; B.setColor(ci.value); });
-  ci.addEventListener('change', () => { B.custom = ci.value; B.setColor(ci.value); });
-  add(cg, pg, cuSw, cu);
-  function sync() {
-    const t = B.tool, c = B.color;
-    sws.forEach((s, j) => s.classList.toggle('on', PAL[j] === c && t !== 'eraser'));
-    const isCu = typeof c === 'string' && t !== 'eraser';
-    if (B.custom) { cuSw.hidden = false; cuSw.style.setProperty('--c', B.custom); if (ci.value !== B.custom) ci.value = B.custom; }
-    cuSw.classList.toggle('on', isCu);
-    szs.forEach((s, j) => s.classList.toggle('on', SZ[j] === B.size));
-    Object.keys(tools).forEach(k => tools[k].classList.toggle('on', t === k));
-    solid.classList.toggle('on', B.solid);
-    undo.disabled = !B.canUndo(); redo.disabled = !B.canRedo();
-  }
-  B.ui = sync;
-  sync(); add(w, tg, hg, ag, sg, cg); host.appendChild(w);
-  DrawKeys.B = B;
-  if (!DrawKeys.on) {
-    DrawKeys.on = true;
-    document.addEventListener('keydown', e => {
-      const b = DrawKeys.B, t = e.target;
-      if (!b || !b.en || !document.contains(b.el) || !b.el.offsetParent) return;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
-      const k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
-      if (mod && !e.altKey && (k === 'z' || k === 'y')) { e.preventDefault(); if (k === 'y' || e.shiftKey) b.redoOp(); else b.undo(); return; }
-      if (mod || e.altKey) return;
-      if (TOOL_KEYS[k]) { e.preventDefault(); b.setTool(TOOL_KEYS[k]); return; }
-      if (k === 'f') { e.preventDefault(); b.solid = !b.solid; if (b.ui) b.ui(); return; }
-      if (k === '[' || k === ']') { const j = SZ.indexOf(b.size) + (k === ']' ? 1 : -1); if (j >= 0 && j < SZ.length) { b.size = SZ[j]; if (b.ui) b.ui(); } }
-    });
-  }
-  return w;
+var actx = null;
+function beep() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; g.gain.setValueAtTime(0.2, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.8);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.8); } catch (e) {}
 }
-function lum(h) { const [r, g, b] = hexRgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
-
-/* ================= views ================= */
-let viewKey = null, viewUpd = null;
-function view(key, build) {
-  if (key === viewKey) { if (viewUpd) viewUpd(); return; }
-  viewKey = key; viewUpd = null; Tm.exp = null;
-  const m = $('#main'); m.innerHTML = ''; window.scrollTo(0, 0);
-  const r = build(m); if (typeof r === 'function') { viewUpd = r; r(); }
-}
-/* the head: a screen's title, or during a round the stats in its place (no bar, no line: the kit's .head) */
-function hud(items, title) {
-  const h = $('#hud'); h.innerHTML = '';
-  (items || []).forEach(([k, v, id]) => { const s = el('div', 'stat'); add(s, el('div', 'label', k)); const b = el('div', 'big', v); if (id) b.id = id; s.appendChild(b); h.appendChild(s); });
-  h.hidden = !h.children.length;
-  const t = $('#ttl'); t.textContent = title || ''; t.hidden = !title;
-}
-/* a choice: a row of small buttons, the chosen one filled (.on) */
-function segOf(opts, cur, enabled, fn) {
-  const s = el('div', 'row opts');
-  opts.forEach(([k, l]) => { const x = el('button', 'btn small' + (cur === k ? ' on' : ''), l); x.type = 'button'; x.disabled = !enabled; x.onclick = () => fn(k); s.appendChild(x); });
-  return s;
-}
-/* countdown shown in the hud; exp fires once when it runs out */
-const Tm = { dl: () => 0, exp: null };
-setInterval(() => {
-  const d = Tm.dl(), t = $('#tmr');
-  if (!d) { if (t) t.textContent = ''; return; }
-  const s = Math.max(0, Math.ceil((d - Date.now()) / 1000));
-  if (t) { t.textContent = s; t.classList.toggle('warn', s <= 10); }
-  if (Date.now() >= d && Tm.exp) { const f = Tm.exp; Tm.exp = null; f(); }
-}, 200);
-
-/* ================= game data ================= */
-const SPEEDS = { fast: { write: 30, draw: 60, desc: 25 }, normal: { write: 45, draw: 100, desc: 40 }, slow: { write: 75, draw: 160, desc: 60 } };
-const PROMPTS = ['A cat riding a skateboard', 'A snowman at the beach', 'A dragon eating pizza', 'A robot walking a dog', 'A whale in a bathtub', 'A penguin on vacation', 'A haunted lemonade stand', 'An astronaut gardening'];
-const kindOf = r => r === 0 ? 'write' : (r % 2 ? 'draw' : 'desc');
-function prevFor(chain, r, kind) {
-  if (r === 0) return null;
-  const needText = kind === 'draw';
-  for (let i = r - 1; i >= 0; i--) { const e = chain[i]; if (e && !e.skip && (needText ? typeof e.text === 'string' : Array.isArray(e.d))) return e; }
-  return { skip: 1 };
+function fmt(s) { s = Math.ceil(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+function paintTimer() {
+  var el = document.getElementById('tv'); if (!el) return;
+  el.textContent = fmt(T.left); el.classList.toggle('zero', T.left <= 0);
+  var b = document.getElementById('tb'); if (b) b.style.width = (T.total ? (T.left / T.total) * 100 : 0) + '%';
+  var go = document.getElementById('tgo'); if (go) go.textContent = T.run ? 'Pause' : (T.left <= 0 ? 'Restart' : (T.left < T.total ? 'Resume' : 'Start timer'));
 }
 
-/* one task screen: write a prompt, draw the last text, or describe the last drawing */
-function buildTask(m, kind, prev, onDone) {
-  let sent = false;
-  const done = it => { if (sent) return; sent = true; onDone(it); };
-  /* what to do: its word small, then the text it is about */
-  const prompt = (word, text, skip) => add(el('div', 'prompt'), add(el('div', 'grow'), el('div', 'label', word), el('div', 'big' + (skip ? ' skip' : ''), text)));
-  if (kind === 'write') {
-    const w = add(el('div', 'stack write'), el('div', 'label', 'Write'), el('div', 'big', 'Start a story'));
-    const i = inp('', PROMPTS[Math.floor(Math.random() * PROMPTS.length)], 100);
-    const b = btn('Done', 'primary', () => go());
-    const go = () => { const v = i.value.trim(); if (v) done({ text: v }); };
-    onEnter(i, go); i.oninput = () => { b.disabled = !i.value.trim(); }; b.disabled = true;
-    /* typing is the next thing to do, so the text field (never a button) takes the cursor */
-    add(w, add(el('div', 'row'), i, b)); m.appendChild(w); setTimeout(() => { try { i.focus(); } catch (e) {} }, 50);
-    return { get: () => { const v = i.value.trim(); return v ? { text: v } : { skip: 1 }; } };
-  }
-  if (kind === 'draw') {
-    const skip = !prev || prev.skip, t = el('div', 'task'), p = prompt('Draw', skip ? 'Skipped' : prev.text, skip);
-    const B0 = { b: null };
-    p.appendChild(btn('Done', 'primary', () => done({ d: B0.b.data() })));
-    t.appendChild(p); m.appendChild(t);
-    B0.b = Board(t, true); Tools(t, B0.b);
-    return { get: () => ({ d: B0.b.data() }) };
-  }
-  const t = el('div', 'task'); t.appendChild(prompt('Describe', 'What is this?')); m.appendChild(t);
-  const B = Board(t, false);
-  if (prev && Array.isArray(prev.d)) B.set(prev.d); else B.el.appendChild(el('div', 'skipped', 'Skipped'));
-  const row = el('div', 'row guess'), i = inp('', 'Your guess', 100);
-  const b = btn('Done', 'primary', () => go());
-  const go = () => { const v = i.value.trim(); if (v) done({ text: v }); };
-  onEnter(i, go); i.oninput = () => { b.disabled = !i.value.trim(); }; b.disabled = true;
-  add(row, i, b); t.appendChild(row);
-  return { get: () => { const v = i.value.trim(); return v ? { text: v } : { skip: 1 }; } };
+// --- round ---
+function newRound() {
+  var p = pool(), n = S.cfg.n;
+  if (!p.length) { S.err = 'Pick a category'; return false; }
+  var fresh = p.filter(function (o) { return !S.used[o.c + '|' + o.w]; });
+  if (!fresh.length) { S.used = {}; fresh = p; }
+  var pick = fresh[rnd(fresh.length)];
+  S.used[pick.c + '|' + pick.w] = 1;
+  var k = Math.min(S.cfg.imp, maxImp(n));
+  var idx = shuffle(Array.from({ length: n }, function (_, i) { return i; })).slice(0, k);
+  var hint = '';
+  /* a custom word has no category of its own ("Custom" would tell the imposter nothing): its hint is the word after the colon */
+  var cat = pick.c === 'Custom' ? '' : pick.c;
+  if (S.cfg.hint === 'cat') hint = cat || pick.r;
+  else if (S.cfg.hint === 'rel') hint = pick.r || cat;
+  S.round = { word: pick.w, cat: pick.c, hint: hint, imps: idx, cur: 0, seen: false, starter: rnd(n) };
+  S.err = ''; stopTimer(); T.total = T.left = S.cfg.timer;
+  S.screen = 'cover';
+  return true;
 }
 
-function entryEl(e) {
-  /* one turn of a chain: who made it, then what they wrote or drew */
-  const d = el('div', 'item entry');
-  d.appendChild(el('div', 'label', e.name || ''));
-  if (e.kind === 'draw') {
-    if (e.skip || !Array.isArray(e.d)) d.appendChild(add(el('div', 'sk'), el('div', 'skipped', 'Skipped')));
-    else d.appendChild(viewCanvas(e.d));
-  } else d.appendChild(el('div', 'big' + (e.skip ? ' skip' : ''), e.skip ? 'Skipped' : e.text));
-  return d;
-}
-function wrapLines(x, text, maxW) {
-  const words = String(text).split(/\s+/), lines = []; let cur = '';
-  words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
-  if (cur) lines.push(cur); return lines;
-}
-function chainPng(owner, entries) {
-  const W = 880, P = 40, IW = W - 2 * P, IH = IW * 3 / 4;
-  const m = document.createElement('canvas').getContext('2d');
-  m.font = '800 30px Nunito, system-ui, sans-serif';
-  const blocks = entries.map(e => {
-    if (e.kind === 'draw') return { e, h: 34 + IH + 30 };
-    const lines = wrapLines(m, e.skip ? 'Skipped' : e.text, IW); return { e, lines, h: 34 + lines.length * 38 + 30 };
-  });
-  const H = 110 + blocks.reduce((a, b) => a + b.h, 0) + 10;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d');
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#4b9af3'; x.font = '700 38px Fredoka, Nunito, system-ui, sans-serif'; x.textBaseline = 'top'; x.fillText(String(owner), P, 34);
-  let y = 110;
-  blocks.forEach(b => {
-    x.fillStyle = '#767779'; x.font = '800 15px Nunito, system-ui, sans-serif'; x.fillText(String(b.e.name || ''), P, y);
-    y += 34;
-    if (b.e.kind === 'draw') {
-      if (b.e.skip || !Array.isArray(b.e.d)) { x.fillStyle = '#f7f7f7'; x.fillRect(P, y, IW, IH); x.fillStyle = '#afafaf'; x.font = '800 26px Nunito, system-ui, sans-serif'; x.fillText('Skipped', P + IW / 2 - 60, y + IH / 2 - 13); }
-      else x.drawImage(staticCanvas(b.e.d, 1), P, y, IW, IH);
-      x.strokeStyle = '#e4e5e6'; x.lineWidth = 2; x.strokeRect(P - 1, y - 1, IW + 2, IH + 2);
-      y += IH;
-    } else {
-      x.fillStyle = b.e.skip ? '#aeafb0' : '#4a4b4c'; x.font = '800 30px Nunito, system-ui, sans-serif';
-      b.lines.forEach((l, i) => x.fillText(l, P, y + i * 38)); y += b.lines.length * 38;
-    }
-    y += 30;
-  });
-  return c;
-}
-function downloadChain(owner, entries) {
-  try {
-    const c = chainPng(owner, entries), a = document.createElement('a');
-    a.href = c.toDataURL('image/png'); a.download = 'gartic-' + String(owner).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png';
-    document.body.appendChild(a); a.click(); a.remove();
-  } catch (e) {}
-}
-
-/* album: src = { key, n, owner(c), entries(c), ac, ai, ended, ctrl, next(), again(), leave() } */
-const Alb = { view: 0 };
-function scrAlbum(s0) {
-  Alb.src = s0;
-  const chain = s0.ended ? Math.min(Alb.view, s0.n - 1) : s0.ac;
-  view('alb:' + s0.key + ':' + chain + ':' + (s0.ended ? 'e' : 'p'), m => {
-    /* the head names whose album this is; once all are shown, a row of names picks one to look back at */
-    Tm.dl = () => 0; hud([], s0.owner(chain) + "'s album");
-    const w = el('div', 'stack album'); m.appendChild(w);
-    if (s0.ended) {
-      const names = []; for (let c = 0; c < s0.n; c++) names.push([c, s0.owner(c)]);
-      add(w, el('div', 'label', 'Albums'), segOf(names, chain, true, c => { Alb.view = c; s0.rerender(); }));
-    } else w.appendChild(el('div', 'label', 'Album ' + (chain + 1) + ' of ' + s0.n));
-    const feed = el('div', 'list'); w.appendChild(feed);
-    const dock = el('div', 'row dock'); w.appendChild(dock);
-    let shown = 0, dockKey = null;
-    return () => {
-      const src = Alb.src, list = src.entries(chain), upto = src.ended ? src.n : src.ai;
-      while (shown < upto && list[shown]) {
-        const node = entryEl(list[shown]); feed.appendChild(node); shown++;
-        if (!src.ended && shown > 1) setTimeout(() => { try { node.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 30);
-      }
-      const last = src.ac >= src.n - 1 && src.ai >= src.n;
-      const dk = [src.ended, src.ctrl, src.ai >= src.n, last].join();
-      if (dk === dockKey) return; dockKey = dk; dock.innerHTML = '';
-      if (src.ended) {
-        if (src.ctrl) dock.appendChild(btn('Play again', 'primary', () => src.again()));
-        dock.appendChild(btn('Save image', '', () => downloadChain(src.owner(chain), src.entries(chain))));
-        if (src.leave) dock.appendChild(btn('Leave', '', () => src.leave()));
-      } else if (src.ctrl) {
-        dock.appendChild(btn(last ? 'Finish' : (src.ai >= src.n ? 'Next album' : 'Next'), 'primary', () => src.next()));
-      }
-    };
-  });
-}
-
-/* ================= home ================= */
-let MODE = null;
-const Home = { tab: sget('gartic-tab') === 'local' ? 'local' : 'online', err: '', names: null, speed: 'off' };
-const ERRS = { noroom: 'Room not found', full: 'Room full', taken: 'Name taken', wronggame: 'Different game', conn: 'No connection', rate: 'Busy, try again', badtoken: 'Session ended', name: 'Enter a name' };
-function scrHome() {
-  MODE = null; Tm.dl = () => 0; hud([], 'gartic phone');
-  view('home:' + Home.tab, m => {
-    /* a left-aligned stack like a planner page: where to play, then that way's fields */
-    const w = el('div', 'stack start'), p = w;
-    const seg = segOf([['online', 'Online'], ['local', 'One computer']], Home.tab, true, k => { Home.tab = k; Home.err = ''; sset('gartic-tab', k); scrHome(); });
-    seg.classList.replace('opts', 'mode'); w.appendChild(seg);
-    const err = el('div', 'error', Home.err);
-    if (Home.tab === 'online') {
-      const nm = inp('', 'Your name', 16); nm.value = sget('party-name') || '';
-      const cd = inp('code', 'Room code', 4);
-      let busy = false;
-      const need = () => { const n = nm.value.trim(); if (!n) { err.textContent = ERRS.name; nm.focus(); return null; } sset('party-name', n); return n; };
-      const create = () => { const n = need(); if (!n || busy) return; busy = true; err.textContent = '';
-        Room.call('create', { game: GAME, name: n, max: 12 }).then(r => { busy = false; netEnter(r); }, e => { busy = false; err.textContent = ERRS[e.message] || ERRS.conn; }); };
-      const join = () => { const n = need(); if (!n || busy) return; const c = cd.value.trim().toUpperCase(); if (c.length !== 4) { cd.focus(); return; } busy = true; err.textContent = '';
-        Room.call('join', { game: GAME, code: c, name: n }).then(r => { busy = false; netEnter(r); }, e => { busy = false; err.textContent = ERRS[e.message] || ERRS.conn; }); };
-      onEnter(cd, join);
-      add(p, el('div', 'label', 'Name'), nm, el('div', 'label', 'New room'), btn('Create room', 'primary', create),
-        el('div', 'label', 'Join a room'), add(el('div', 'row'), cd, btn('Join', '', join)), err);
-    } else {
-      if (!Home.names) Home.names = ['', '', ''];
-      const list = el('div', 'list');
-      const draw = () => {
-        list.innerHTML = '';
-        Home.names.forEach((v, i) => {
-          const r = el('div', 'row'), x = inp('', 'Player ' + (i + 1), 16); x.value = v;
-          x.oninput = () => { Home.names[i] = x.value; };
-          const rm = btn('Remove', '', null); rm.disabled = Home.names.length <= 3;
-          rm.onclick = () => { if (Home.names.length > 3) { Home.names.splice(i, 1); draw(); } };
-          add(r, x, rm); list.appendChild(r);
-        });
-        addB.disabled = Home.names.length >= 12;
-      };
-      /* a new name is the next thing to type, so its field (never a button) takes the cursor */
-      const addB = btn('Add player', '', () => { if (Home.names.length < 12) { Home.names.push(''); draw(); const ins = list.querySelectorAll('input'); ins[ins.length - 1].focus(); } });
-      const tseg = segOf([['off', 'Off'], ['fast', 'Fast'], ['normal', 'Normal'], ['slow', 'Slow']], Home.speed, true, k => { Home.speed = k; [...tseg.children].forEach((c, j) => c.classList.toggle('on', ['off', 'fast', 'normal', 'slow'][j] === k)); });
-      draw();
-      add(p, el('div', 'label', 'Players'), list, addB, el('div', 'label', 'Timer'), tseg,
-        btn('Start', 'primary', () => localStart(Home.names.map((v, i) => v.trim() || 'Player ' + (i + 1)), Home.speed)));
-    }
-    m.appendChild(w);
-  });
-}
-
-/* ================= one computer ================= */
-let L = null;
-function localHud(t) { const a = [['Round', (Math.min(L.r, L.n - 1) + 1) + '/' + L.n]]; if (t && L.speed !== 'off') a.push(['Time', '', 'tmr']); hud(a); }
-function localStart(names, speed) {
-  MODE = 'local'; L = { key: rid(), names, n: names.length, speed, r: 0, j: 0, chains: names.map(() => []), ac: 0, ai: 1, ended: false };
-  localCover();
-}
-function localCover() {
-  Tm.dl = () => 0;
-  view('lc:' + L.key + ':' + L.r + ':' + L.j, m => {
-    /* the name is the title, so only that player looks; the round is a plain line under it */
-    hud([], 'pass to ' + L.names[L.j]);
-    add(m, add(el('div', 'stack start'), el('div', 'muted', 'Round ' + (L.r + 1) + ' of ' + L.n), btn('Ready', 'primary', localTask)));
-  });
-}
-function localTask() {
-  const r = L.r, j = L.j, n = L.n, c = (j - r + n) % n, kind = kindOf(r);
-  const dl = L.speed === 'off' ? 0 : Date.now() + SPEEDS[L.speed][kind] * 1000;
-  const done = item => {
-    if (!L || L.r !== r || L.j !== j) return;
-    L.chains[c][r] = Object.assign({ name: L.names[j], kind }, item.skip ? { skip: 1 } : item);
-    L.j++; if (L.j >= n) { L.j = 0; L.r++; }
-    if (L.r >= n) { Alb.view = 0; localAlbum(); } else localCover();
-  };
-  view('lt:' + L.key + ':' + r + ':' + j, m => {
-    localHud(true); Tm.dl = () => dl;
-    const T = buildTask(m, kind, prevFor(L.chains[c], r, kind), done);
-    if (dl) Tm.exp = () => done(T.get());
-  });
-}
-function localAlbum() {
-  Tm.dl = () => 0; hud([]);
-  scrAlbum({
-    key: L.key, n: L.n, owner: c => L.names[c], entries: c => L.chains[c], ac: L.ac, ai: L.ai, ended: L.ended, ctrl: true,
-    next: () => { if (L.ai < L.n) L.ai++; else if (L.ac < L.n - 1) { L.ac++; L.ai = 1; } else { L.ended = true; Alb.view = 0; } localAlbum(); },
-    again: () => { const names = L.names.slice(), speed = L.speed; localStart(names, speed); },
-    leave: () => { Home.names = L.names.slice(); Home.tab = 'local'; L = null; scrHome(); },
-    rerender: () => localAlbum()
-  });
-}
-
-/* ================= online ================= */
-const Net = { on: false, code: null, token: null, me: null, hostId: null, players: [], since: 0, pt: 0, off: null, q: Promise.resolve(), busy: 0, snapT: 0, snap: null, roster: '', known: null };
-const C = { st: null, tasks: {}, sent: {}, alb: {}, albG: null, deadline: 0 };
-let H = null;
-const isHost = () => Net.on && Net.hostId === Net.me;
-const present = id => Net.players.some(p => p.id === id);
-function netEnter(r) {
-  Object.assign(Net, { on: true, code: r.code, token: r.token, me: r.playerId, hostId: r.host ? r.playerId : null, players: [], since: 0, off: null, roster: '', known: null });
-  Object.assign(C, { st: null, tasks: {}, sent: {}, alb: {}, albG: null, deadline: 0 });
-  H = null; MODE = 'online'; Alb.view = 0;
-  poll(); render();
-}
-function netLeave(msg) {
-  if (Net.on) Room.call('leave', { code: Net.code, token: Net.token }).catch(() => {});
-  Net.on = false; clearTimeout(Net.pt); H = null; Home.err = msg || ''; Home.tab = 'online'; scrHome();
-}
-function poll() {
-  clearTimeout(Net.pt);
-  if (!Net.on) return;
-  // one poll at a time; a wake while one is out runs another right after it
-  if (Net.polling) { Net.again = true; return; }
-  Net.polling = true; Net.again = false;
-  const code = Net.code;
-  Room.call('poll', { code, token: Net.token, since: Net.since }).then(r => {
-    if (!Net.on || Net.code !== code) return;
-    const evs = r.events || [];
-    Net.players = r.players || []; Net.hostId = hostOf(r);
-    if (r.state && r.state.k === 'st' && (!C.st || r.state.v > C.st.v)) applySt(r.state, { local: true });
-    evs.forEach(e => {
-      if (e.seq <= Net.since) return; Net.since = e.seq;
-      if (e.at) { const a = e.at < 1e11 ? e.at * 1000 : e.at, d = Date.now() - a; if (Net.off === null || d < Net.off) Net.off = d; }
-      try { onEvent(e); } catch (err) { console.error(err); }
-    });
-    onRoster();
-    Net.pt = setTimeout(poll, evs.length >= 200 ? 30 : (document.hidden ? 3000 : 1000));
-  }, e => {
-    if (!Net.on) return;
-    if (e.message === 'noroom' || e.message === 'badtoken') { Net.on = false; netLeave(ERRS.badtoken); return; }
-    Net.pt = setTimeout(poll, e.message === 'rate' ? 2000 : 1500);
-  }).catch(err => console.error(err)).then(() => {
-    Net.polling = false;
-    if (Net.again && Net.on) { clearTimeout(Net.pt); Net.pt = setTimeout(poll, 0); }
-  });
-}
-// the planner page says when something arrived for the room: poll now instead of waiting for the timer
-window.addEventListener('message', e => { const m = e.data; if (m && m.type === 'room-wake' && e.source === parent && Net.on && m.code === Net.code) poll(); });
-function rawSend(data, to, tries) {
-  const a = { code: Net.code, token: Net.token, data }; if (to) a.to = to;
-  return Room.call('send', a).catch(e => {
-    if (Net.on && (tries || 0) < 3 && (e.message === 'rate' || e.message === 'conn')) return new Promise(r => setTimeout(r, e.message === 'rate' ? 2000 : 800)).then(() => rawSend(data, to, (tries || 0) + 1));
-  });
-}
-function netSend(data, to) { Net.busy++; Net.q = Net.q.then(() => rawSend(data, to)).then(() => { Net.busy--; }, () => { Net.busy--; }); }
-function local(d) { onEvent({ from: Net.me, data: d, local: true }); }
-function deliver(to, d) { if (to === Net.me) local(d); else netSend(d, to); }
-function broadcast(d) { local(d); netSend(d); }
-function toHost(d) { if (isHost()) local(d); else if (Net.hostId) netSend(d, Net.hostId); }
-function evTime(e) { if (e.local || !e.at || Net.off === null) return Date.now(); return (e.at < 1e11 ? e.at * 1000 : e.at) + Net.off; }
-
-let rq = 0;
-function dirty() { if (!rq) rq = setTimeout(() => { rq = 0; render(); }, 0); }
-function applySt(d, e) { if (C.st && d.v < C.st.v) return; C.st = d; C.deadline = d.endIn > 0 ? evTime(e) + d.endIn : 0; }
-function onEvent(e) {
-  const d = e.data; if (!d || typeof d !== 'object') return;
-  if (e.from === Net.me && !e.local) return;
-  if (d.k === 'st') applySt(d, e);
-  else if (d.k === 'task') C.tasks[d.g + ':' + d.r] = d;
-  else if (d.k === 'alb') { if (d.g !== C.albG) { C.albG = d.g; C.alb = {}; } (C.alb[d.c] = C.alb[d.c] || [])[d.i] = d.e; }
-  else if (d.k === 'sub') { if (isHost() && H) hostSub(e.from, d); return; }
-  dirty();
-}
-/* the room reports host as a flag on the player list (and as true or false for me); keep the host's id */
-function hostOf(r) {
-  const h = (r.players || []).find(p => p && p.host);
-  if (h) return h.id;
-  if (r.host === true) return Net.me;
-  if (typeof r.host === 'string' && r.host) return r.host;
-  return r.host === false && Net.hostId === Net.me ? null : Net.hostId;
-}
-/* a short message at the bottom when someone leaves the room */
-const Note = { names: [], t: 0 };
-function noteLeft(name) {
-  const n = $('#note'); if (!n || !name) return;
-  Note.names.push(name); if (Note.names.length > 3) Note.names.shift();
-  n.textContent = Note.names.join(', ') + ' left';
-  n.hidden = false;
-  clearTimeout(Note.t); Note.t = setTimeout(() => { n.hidden = true; Note.names = []; }, 4000);
-}
-function rosterDiff() {
-  const ids = Net.players.map(p => p.id);
-  if (Net.known) Net.known.forEach(p => { if (p.id !== Net.me && !ids.includes(p.id)) noteLeft(p.name); });
-  Net.known = Net.players.map(p => ({ id: p.id, name: p.name }));
-}
-function onRoster() {
-  rosterDiff();
-  if (isHost() && !H) hostInit();
-  if (!isHost()) H = null;
-  const k = JSON.stringify(Net.players) + Net.hostId;
-  if (k !== Net.roster) { Net.roster = k; dirty(); }
-}
-
-/* ---------- host (authoritative) ---------- */
-function hostInit() { H = { v: C.st ? C.st.v : 0, g: null, phase: 'lobby', speed: (C.st && C.st.speed) || 'normal' }; pub(); }
-function pub() {
-  H.v++;
-  const s = { k: 'st', v: H.v, g: H.g, phase: H.phase, speed: H.speed };
-  if (H.phase !== 'lobby') Object.assign(s, { pl: H.pl, n: H.n, r: H.r, kind: H.kind, done: Object.keys(H.subs || {}), ac: H.ac, ai: H.ai, endIn: H.phase === 'round' ? Math.max(0, H.dl - Date.now()) : 0 });
-  broadcast(s);
-  Net.snap = s;
-  if (!Net.snapT) Net.snapT = setTimeout(() => { Net.snapT = 0; if (isHost() && Net.snap) Room.call('state', { code: Net.code, token: Net.token, state: Net.snap }).catch(() => {}); }, 1500);
-}
-function hostStart() {
-  if (!H || H.phase !== 'lobby') return;
-  const pl = Net.players.map(p => ({ id: p.id, name: p.name }));
-  if (pl.length < 3) return;
-  Object.assign(H, { g: rid(), pl, n: pl.length, chains: pl.map(() => []), ac: 0, ai: 0 });
-  startRound(0);
-}
-function startRound(r) {
-  Object.assign(H, { phase: 'round', r, kind: kindOf(r), subs: {} });
-  H.dl = Date.now() + SPEEDS[H.speed][H.kind] * 1000;
-  H.pl.forEach((p, j) => {
-    if (!present(p.id)) { H.subs[p.id] = { skip: 1 }; return; }
-    const c = (j - r + H.n) % H.n;
-    deliver(p.id, { k: 'task', g: H.g, r, kind: H.kind, prev: prevFor(H.chains[c], r, H.kind) });
-  });
-  pub();
-}
-function hostSub(from, d) {
-  if (!H || H.phase !== 'round' || d.g !== H.g || d.r !== H.r || H.subs[from] || !H.pl.some(p => p.id === from)) return;
-  let it;
-  if (H.kind === 'draw') it = Array.isArray(d.d) ? { d: d.d } : { skip: 1 };
-  else { const t = String(d.text || '').replace(/\s+/g, ' ').trim().slice(0, 100); it = t ? { text: t } : { skip: 1 }; }
-  H.subs[from] = it; pub();
-}
-function endRound() {
-  const r = H.r, n = H.n;
-  H.pl.forEach((p, j) => { const s = H.subs[p.id]; H.chains[(j - r + n) % n][r] = Object.assign({ name: p.name, kind: H.kind }, s && !s.skip ? s : { skip: 1 }); });
-  if (r + 1 < n) startRound(r + 1);
-  else { Object.assign(H, { phase: 'album', ac: 0, ai: 0 }); albumNext(); }
-}
-function albumNext() {
-  if (!H || H.phase !== 'album') return;
-  if (H.ai < H.n) { broadcast({ k: 'alb', g: H.g, c: H.ac, i: H.ai, e: H.chains[H.ac][H.ai] }); H.ai++; }
-  else if (H.ac < H.n - 1) { H.ac++; H.ai = 0; albumNext(); return; }
-  else H.phase = 'end';
-  pub();
-}
-function hostLobby() { if (!H) return; Object.assign(H, { phase: 'lobby', g: null }); pub(); }
-setInterval(() => {
-  if (!H || !isHost() || H.phase !== 'round') return;
-  const act = H.pl.filter(p => present(p.id));
-  if (act.every(p => H.subs[p.id]) || Date.now() > H.dl + 4000) endRound();
-}, 400);
-
-/* ---------- online screens ---------- */
+/* Setup and Mute sit in the title row (Setup only while a round is on) */
+function put(h) { app.innerHTML = h; }
 function render() {
-  if (MODE !== 'online' || !Net.on) return;
-  const st = C.st;
-  if (!st || st.phase === 'lobby') return scrLobby();
-  const mine = (st.pl || []).some(p => p.id === Net.me);
-  if (st.phase === 'round') {
-    const key = st.g + ':' + st.r;
-    if (!mine) return scrWait('Watching');
-    if (C.sent[key] || (st.done || []).includes(Net.me) || !C.tasks[key]) return scrWait();
-    return scrTask(C.tasks[key]);
-  }
-  if (!C.alb[st.ac] && !(st.phase === 'end')) return scrWait('Watching');
-  scrAlbum({
-    key: st.g, n: st.n, owner: c => (st.pl[c] || {}).name || '', entries: c => C.alb[c] || [], ac: st.ac, ai: st.ai, ended: st.phase === 'end', ctrl: isHost(),
-    next: albumNext, again: hostLobby, leave: () => netLeave(), rerender: () => { viewKey = null; render(); }
-  });
-}
-function roundHud(st) { hud([['Round', (st.r + 1) + '/' + st.n], ['Time', '', 'tmr']]); Tm.dl = () => C.deadline; }
-/* a player: a box with the name, and what they are (Host, You, Done) as plain words at the end */
-function plRow(name, tags, me) {
-  const r = el('div', 'item' + (me ? ' me' : '')); r.appendChild(el('span', 'grow', name));
-  tags.forEach(t => r.appendChild(el('span', 'muted', t)));
-  return r;
-}
-function scrLobby() {
-  Tm.dl = () => 0;
-  view('lobby:' + Net.code, m => {
-    hud([], 'waiting room');
-    const g = el('div', 'split lobby'), a = el('div', 'box'), b = el('div', 'box');
-    const speed = el('div'), acts = el('div', 'row acts'), cnt = el('div', 'label'), list = el('div', 'list');
-    add(a, el('div', 'label', 'Room code'), el('div', 'display', Net.code), el('div', 'label', 'Speed'), speed, acts);
-    add(b, cnt, list); add(g, a, b); m.appendChild(g);
-    const startB = btn('Start', 'primary', () => hostStart()), leaveB = btn('Leave', '', () => netLeave());
-    let sig = null;
-    return () => {
-      const host = isHost(), sp = (C.st && C.st.speed) || 'normal';
-      // every poll calls this: rebuild only when something shown changed, or a click can land on a button that was swapped out mid-press
-      const k = JSON.stringify([host, sp, Net.hostId, Net.me, Net.players.map(p => [p.id, p.name])]);
-      if (k === sig) return; sig = k;
-      speed.innerHTML = '';
-      speed.appendChild(segOf([['fast', 'Fast'], ['normal', 'Normal'], ['slow', 'Slow']], sp, host, k => { if (H) { H.speed = k; pub(); } }));
-      acts.innerHTML = ''; if (host) { startB.disabled = Net.players.length < 3; acts.appendChild(startB); } acts.appendChild(leaveB);
-      cnt.textContent = 'Players ' + Net.players.length;
-      list.innerHTML = '';
-      Net.players.forEach(p => { const t = []; if (p.id === Net.hostId) t.push('Host'); if (p.id === Net.me) t.push('You'); list.appendChild(plRow(p.name, t, p.id === Net.me)); });
-    };
-  });
-}
-function scrWait(title) {
-  const st = C.st;
-  view('wait:' + st.g + ':' + st.phase + ':' + st.r + ':' + (title || ''), m => {
-    roundHud(st);
-    /* who has finished this round: Done as a plain word at the end of each row */
-    const c = el('div', 'stack wait'), list = el('div', 'list');
-    add(c, el('div', 'label', title ? 'Watching this round' : 'Waiting for the others'), list); m.appendChild(c);
-    return () => {
-      const s = C.st; list.innerHTML = '';
-      (s.pl || []).forEach(p => { const off = !present(p.id), t = []; if (p.id === Net.me) t.push('You'); if (off) t.push('Left'); else if ((s.done || []).includes(p.id)) t.push('Done'); const r = plRow(p.name, t, p.id === Net.me); if (off) r.classList.add('off'); list.appendChild(r); });
-    };
-  });
-}
-function scrTask(t) {
-  const key = t.g + ':' + t.r;
-  view('task:' + key, m => {
-    roundHud(C.st);
-    const T = buildTask(m, t.kind, t.prev, item => submit(item));
-    const submit = item => { if (C.sent[key]) return; C.sent[key] = 1; toHost(Object.assign({ k: 'sub', g: t.g, r: t.r }, item.skip ? { skip: 1 } : item)); render(); };
-    Tm.exp = () => submit(T.get());
-  });
+  document.getElementById('tSetup').hidden = S.screen === 'setup' || S.screen === 'reveal';
+  ({ setup: rSetup, cover: rCover, card: rCard, talk: rTalk, reveal: rReveal })[S.screen]();
 }
 
-function quitRoom() { if (Net.on) { Net.on = false; Room.call('leave', { code: Net.code, token: Net.token }).catch(() => {}); } }
-/* the way out is the planner's back arrow: it calls toMenu, which leaves the room first */
-window.toMenu = () => { quitRoom(); try { parent.postMessage({ type: 'games-menu' }, '*'); } catch (e) {} };
-window.addEventListener('pagehide', quitRoom);
-scrHome();
+function rSetup() {
+  var c = S.cfg, n = c.n, h = '', mi = maxImp(n), ci = Math.min(c.imp, mi);
+  h += '<div class="split"><section class="box stack"><h2 class="heading">players</h2><div class="names">';
+  for (var i = 0; i < n; i++) h += '<input class="field" data-nm="' + i + '" maxlength="16" placeholder="Player ' + (i + 1) + '" value="' + esc(c.names[i] || '') + '" aria-label="Player ' + (i + 1) + '">';
+  h += '</div><div class="row"><button class="btn" data-a="n+"' + (n >= 20 ? ' disabled' : '') + '>Add player</button><button class="btn" data-a="n-"' + (n <= 3 ? ' disabled' : '') + '>Remove player</button></div></section>';
+  h += '<section class="box stack"><h2 class="heading">rules</h2><div class="fl"><div class="label">Imposters</div><div class="seg">';
+  for (var k = 1; k <= mi; k++) h += '<button class="btn small' + (k === ci ? ' on' : '') + '" data-imp="' + k + '">' + k + '</button>';
+  h += '</div></div><div class="fl"><div class="label">Imposter hint</div><div class="seg">';
+  [['none', 'None'], ['cat', 'Category'], ['rel', 'Related word']].forEach(function (o) { h += '<button class="btn small' + (c.hint === o[0] ? ' on' : '') + '" data-hint="' + o[0] + '">' + o[1] + '</button>'; });
+  h += '</div></div><div class="fl"><div class="label">Discussion timer</div><div class="seg">';
+  [[0, 'Off'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min'], [480, '8 min']].forEach(function (o) { h += '<button class="btn small' + (c.timer === o[0] ? ' on' : '') + '" data-tm="' + o[0] + '">' + o[1] + '</button>'; });
+  h += '</div></div></section></div>';
+  h += '<section class="box stack section"><div class="head-row"><h2 class="heading">words</h2><div class="row"><button class="btn small" data-a="all">All</button><button class="btn small" data-a="none">None</button></div></div><div class="seg">';
+  CATS.forEach(function (k) { h += '<button class="btn small' + (c.cats[k] ? ' on' : '') + '" data-cat="' + esc(k) + '">' + esc(k) + '</button>'; });
+  h += '<button class="btn small' + (c.useCustom ? ' on' : '') + '" data-a="cust">Custom</button></div>';
+  h += '<textarea class="field" id="cust"' + (c.useCustom ? '' : ' hidden') + ' placeholder="One per line, word:hint" aria-label="Custom words">' + esc(c.custom) + '</textarea></section>';
+  h += '<div class="stack start">' + (S.err ? '<p class="error" id="err">' + esc(S.err) + '</p>' : '') + '<div class="row"><button class="btn primary" data-a="start">Start</button></div></div>';
+  put(h);
+}
+
+function rCover() {
+  var r = S.round, i = r.cur;
+  var h = '<div class="stage"><div class="prog">' + progress() + '</div><div class="label">Pass to</div><div class="display">' + esc(pname(i)) + '</div>';
+  h += '<button class="btn primary wide" data-a="ready">I am ' + esc(pname(i)) + '</button></div>';
+  put(h);
+}
+function progress() { var r = S.round, h = ''; for (var i = 0; i < S.cfg.n; i++) h += '<i class="' + (i < r.cur ? 'd' : '') + '"></i>'; return h; }
+
+function rCard() {
+  var r = S.round, i = r.cur, imp = r.imps.indexOf(i) >= 0;
+  var face = imp
+    ? '<div class="label">You are the</div><div class="display">Imposter</div>' + (r.hint ? '<div class="hint">' + (r.hint === r.cat ? 'Category: ' : 'Hint: ') + esc(r.hint) + '</div>' : '')
+    : '<div class="label">Secret word</div><div class="display">' + esc(r.word) + '</div>';
+  var last = i === S.cfg.n - 1;
+  var h = '<div class="stage"><div class="prog">' + progress() + '</div><div class="big">' + esc(pname(i)) + '</div>';
+  h += '<div class="hold' + (imp ? ' imp' : '') + '" id="hold"><div class="cover"><div class="big">Hold to see your word</div></div><div class="face">' + face + '</div></div>';
+  h += '<button class="btn primary wide" data-a="next"' + (r.seen ? '' : ' disabled') + ' id="nextb">' + (last ? 'Done' : 'Next') + '</button></div>';
+  put(h);
+  var el = document.getElementById('hold');
+  function on(e) { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} el.classList.add('on'); }
+  function off() { if (!el.classList.contains('on')) return; el.classList.remove('on'); r.seen = true; var b = document.getElementById('nextb'); if (b) b.disabled = false; }
+  el.addEventListener('pointerdown', on);
+  ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave'].forEach(function (t) { el.addEventListener(t, off); });
+  el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+}
+
+function rTalk() {
+  var r = S.round, h = '<div class="stage"><div class="label">Starts</div><div class="big">' + esc(pname(r.starter)) + '</div>';
+  if (S.cfg.timer) {
+    h += '<div class="display" id="tv">' + fmt(T.left) + '</div><div class="meter"><i id="tb" style="width:' + (T.total ? T.left / T.total * 100 : 0) + '%"></i></div>';
+    h += '<div class="c2"><button class="btn" data-a="tgo" id="tgo">Start timer</button><button class="btn" data-a="trs">Reset</button></div>';
+  }
+  h += '<button class="btn primary wide" data-a="reveal">Reveal imposter' + (r.imps.length > 1 ? 's' : '') + '</button></div>';
+  put(h); paintTimer();
+}
+
+function rReveal() {
+  var r = S.round, h = '<div class="stage"><div class="label">Imposter' + (r.imps.length > 1 ? 's' : '') + '</div><div class="list imps">';
+  r.imps.slice().sort(function (a, b) { return a - b; }).forEach(function (i) { h += '<div class="item"><span class="big grow">' + esc(pname(i)) + '</span></div>'; });
+  h += '</div><div class="stats"><div class="stat"><span class="label">Word</span><span class="big">' + esc(r.word) + '</span></div><div class="stat"><span class="label">Category</span><span class="big">' + esc(r.cat) + '</span></div></div>';
+  h += '<div class="c2"><button class="btn" data-a="setup">Setup</button><button class="btn primary" data-a="again">Play again</button></div></div>';
+  put(h);
+}
+
+function setN(n) { S.cfg.n = Math.max(3, Math.min(20, n)); S.cfg.imp = Math.min(S.cfg.imp, maxImp(S.cfg.n)); }
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b || b.disabled) return;
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  var a = b.dataset.a, c = S.cfg;
+  if (b.dataset.cat) { if (c.cats[b.dataset.cat]) delete c.cats[b.dataset.cat]; else c.cats[b.dataset.cat] = 1; S.err = ''; save(); b.classList.toggle('on'); return; }
+  if (b.dataset.hint) { c.hint = b.dataset.hint; save(); return rSetup(); }
+  if (b.dataset.imp) { c.imp = Math.min(maxImp(c.n), +b.dataset.imp); save(); return rSetup(); }
+  if (b.dataset.tm !== undefined) { c.timer = +b.dataset.tm; save(); return rSetup(); }
+  switch (a) {
+    case 'n-': setN(c.n - 1); break;
+    case 'n+': setN(c.n + 1); break;
+    case 'i-': c.imp = Math.max(1, Math.min(c.imp, maxImp(c.n)) - 1); break;
+    case 'i+': c.imp = Math.min(maxImp(c.n), c.imp + 1); break;
+    case 'all': CATS.forEach(function (k) { c.cats[k] = 1; }); S.err = ''; break;
+    case 'none': c.cats = {}; c.useCustom = false; break;
+    case 'cust': c.useCustom = !c.useCustom; S.err = ''; break;
+    case 'start':
+      if (c.useCustom && !customWords().length && !Object.keys(c.cats).length) { S.err = 'Add custom words'; break; }
+      if (!newRound()) break;
+      break;
+    case 'ready': S.screen = 'card'; break;
+    case 'next':
+      S.round.seen = false;
+      if (S.round.cur >= c.n - 1) { S.screen = 'talk'; } else { S.round.cur++; S.screen = 'cover'; }
+      break;
+    case 'tgo':
+      if (T.run) { tick(); stopTimer(); }
+      else { if (T.left <= 0) T.left = T.total; T.run = true; T.last = Date.now(); T.iv = setInterval(tick, 250); }
+      return paintTimer();
+    case 'trs': stopTimer(); T.left = T.total; return paintTimer();
+    case 'reveal': stopTimer(); S.screen = 'reveal'; break;
+    case 'again': newRound(); break;
+    case 'setup': stopTimer(); S.screen = 'setup'; break;
+    default: return;
+  }
+  save(); render();
+});
+app.addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.dataset.nm !== undefined) { S.cfg.names[+t.dataset.nm] = t.value; save(); }
+  else if (t.id === 'cust') { S.cfg.custom = t.value; save(); }
+});
+/* the planner's back arrow calls this: back to Tools (the planner sends a tool opened from Tools back there) */
+window.toMenu = function () { stopTimer(); try { parent.postMessage({ type: 'games-menu' }, '*'); } catch (e) {} };
+// space bar also holds the card on keyboards
+document.addEventListener('keydown', function (e) {
+  if (e.code !== 'Space' || S.screen !== 'card' || e.repeat) return;
+  var el = document.getElementById('hold'); if (el) { e.preventDefault(); el.classList.add('on'); }
+});
+document.addEventListener('keyup', function (e) {
+  if (e.code !== 'Space' || S.screen !== 'card') return;
+  var el = document.getElementById('hold'); if (el && el.classList.contains('on')) { el.classList.remove('on'); S.round.seen = true; var b = document.getElementById('nextb'); if (b) b.disabled = false; }
+});
+window.__imp = S;
+render();
+})();
 </script>
 <script>
 /* GameMusic: Lander's synthesized music (Track 2, Holst's Mars and Mercury), engine and note data copied from lander.html */
 var GameMusic = (function () {
   var ac = null, master = null, music = null, noiseBuf = null;
-  var songId = null, game = 'game', opts = {}, want = false, muted = false, touched = false, saved = null, btns = [];
+  /* muted until the player turns music on (owner, 2026-12-16: "games: always have them on mute by default"); a choice they made is kept */
+  var songId = null, game = 'game', opts = {}, want = false, muted = true, touched = false, saved = null, btns = [];
   function now() { return ac.currentTime; }
   function makeNoise() {
     var len = ac.sampleRate * 2, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
@@ -1638,11 +997,11 @@ var GameMusic = (function () {
     if (document.hidden) ac.suspend(); else if (!muted) ac.resume();
   });
   window.addEventListener('pagehide', function () { if (ac) ac.suspend(); });
+  /* words, not icons: the button says what it does (Mute or Unmute), as in Poker */
   function paint() {
     btns.forEach(function (b) {
-      b.textContent = muted ? 'Play music' : 'Mute music';
-      b.setAttribute('aria-pressed', muted ? 'true' : 'false');
-      b.classList.toggle('muted', muted);
+      b.textContent = muted ? 'Unmute' : 'Mute';
+      b.removeAttribute('aria-pressed'); b.removeAttribute('aria-label'); b.removeAttribute('title');
     });
   }
   function lsKey() { return 'gamemusic.' + game + '.muted'; }
@@ -1720,7 +1079,7 @@ var GameMusic = (function () {
     state: function () { return { ctx: ac ? ac.state : 'none', song: songId, playing: !!(ac && tracks[songId] && tracks[songId].on && !tracks[songId].stopAt), step: ac && tracks[songId] ? tracks[songId].step : 0, muted: muted }; }
   };
 })();
-GameMusic.init('epic', { game: 'gartic', button: 'bMusic', key: true }); GameMusic.play();
+GameMusic.init('mars', { game: 'imposter', button: 'bMusic', key: true, pop: 'pop' }); GameMusic.play();
 </script>
 </body>
 </html>
