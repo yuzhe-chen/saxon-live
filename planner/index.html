@@ -2255,6 +2255,52 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
   .rc-cols{--rc-w:96px}
   .rc-col:nth-child(n+4){display:none}
 }
+/* ---------- area: forum (beta) and rewards ---------- */
+/* The Forum (2026-12-16, docs/forum.md): one column across the page's full width, no reading-width caps. Boards and
+   topics are site.css's outlined clickable rows (button.item), laid out here in three columns on a wide screen (name
+   and line, counts, last post) and stacked on a phone; posts are outlined boxes (.box), rows apart, never divider lines.
+   Tokens only. */
+html.no-v-forum [data-v=forum]{display:none!important}
+#v-forum .fm-beta{margin:calc(var(--s3) - var(--s6)) 0 var(--s6)}
+/* forum > board > topic: words in a line that wraps like a sentence (a long topic title runs on under it) */
+#v-forum .fm-crumbs{margin-bottom:var(--s5)}
+#v-forum .fm-crumbs .btn.link{display:inline;font-size:var(--t-body)}
+#v-forum .fm-sep{margin-inline:var(--s2)}
+#v-forum .fm-cur{font-weight:700;color:var(--fg)}
+#v-forum .fm-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr) minmax(0,3fr);align-items:center;column-gap:var(--s5);row-gap:var(--s1)}
+#v-forum .fm-main,#v-forum .fm-last{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
+#v-forum .fm-row .name{color:inherit}
+/* the last post's title: the text colour, two lines at most */
+#v-forum .fm-lt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--fg)}
+#v-forum .fm-row:hover .fm-lt{color:inherit}
+#v-forum .fm-pager{margin-top:var(--s5)}
+#v-forum .fm-pager:empty{display:none}
+/* page numbers are figures alone: no lift (DESIGN.md Optical centring) */
+#v-forum .fm-pager>.btn{padding-top:0}
+#v-forum .fm-post{display:flex;flex-direction:column;gap:var(--s3)}
+#v-forum .fm-ph{gap:var(--s3)}
+#v-forum .fm-x,#v-forum .fm-qx{white-space:pre-wrap;overflow-wrap:anywhere}
+#v-forum .fm-q{display:flex;flex-direction:column;gap:var(--s1);padding-left:var(--s4)}
+#v-forum .fm-qx{color:var(--fg2)}
+#v-forum .fm-acts>.grow{flex:1 1 auto}
+#v-forum .fm-comp{margin-top:var(--s7)}
+#v-forum .fm-body>.fm-comp:first-child{margin-top:0}
+#v-forum textarea.fm-ta{min-height:calc(var(--control) * 3);max-height:60dvh;field-sizing:content}
+#v-forum .fm-err{display:flex;flex-direction:column;gap:var(--s1)}
+#v-forum :is(.fm-cant,.fm-warn){column-gap:var(--s4);row-gap:var(--s3)}
+#v-forum :is(.fm-cant,.fm-warn)>.grow{flex:1 1 16em}
+#v-forum .fm-state{gap:var(--s3)}
+/* a phone: the name and its line across the row, the counts and the last post side by side under it */
+@media (max-width:760px){
+  #v-forum .fm-row{grid-template-columns:auto minmax(0,1fr);align-items:baseline;row-gap:var(--s2)}
+  #v-forum .fm-main{grid-column:1/-1}
+}
+/* Administration's Forum section */
+#roles .fm-arow>.grow{display:flex;flex-direction:column;gap:var(--s1)}
+#roles .fm-admin>.label{margin-top:var(--s3)}
+/* Rewards */
+#v-rewards .rw-link>.field{flex:1 1 16em;min-width:0}
+#v-rewards .rw-tier>.grow{display:flex;flex-direction:column;gap:var(--s1)}
 </style>
 <script>
 /* realtime.js: Saxon Planner's push layer, no dependencies, no external scripts.
@@ -2767,12 +2813,26 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
 <li><b>Notepad</b>, under On this computer, is a private scratch pad kept only in this browser. It is the same Notepad as the Home view.</li>
 <li>A new request or unread message shows as "chat, 2 new" on the Chat tab (or "menu, 2 new" while Chat is in the menu), and an unread chat's name is bold with the word New. Everyone has an avatar, one of 15 faces: the one you chose in Settings, Appearance, or one picked for your username until you choose.</li>
 </ul></div>
+<h3 class="name">Forum</h3>
+<p>The <b>Forum</b> (in beta) has a board for each school subject: Math, Science, English, History and social studies, World languages, AP exams, Clubs and sports, and College and careers.</p>
+<ul>
+<li>Pick a board to see its topics, newest activity first, 25 to a page. Pick a topic to read its posts in order. The line under the title (forum, board, topic) takes you back.</li>
+<li><b>New topic</b> on a board starts one: a title and your post. Under every topic is a box to reply. <b>Reply</b> on a post quotes it in your reply.</li>
+<li>Everyone signed in can read. To post, an account needs its first referral (see Rewards), must be a day old, and needs a display name (Settings, Appearance): posts show display names, never usernames.</li>
+<li>Up to 6 posts an hour, and 2 new topics an hour (6 a day). You can edit or delete your own post for 10 minutes after posting.</li>
+<li>A post can't have swear words, phone numbers, email or street addresses, long numbers like student IDs, someone's full name, or another account's username or display name. The box says what to take out as you type. A first name on its own asks first: Post anyway or Edit.</li>
+<li><b>Report</b> a post that shouldn't be there. A post reported by 3 people is folded as Hidden after reports (Show opens it). An account with 3 folded posts can no longer post.</li>
+<li>The forum checks for new posts while it is open, so a topic fills in as people reply.</li>
+</ul>
+
+<h3 class="name">Rewards</h3>
+<p><b>Rewards</b>, in the menu, has your referral link with Share link (or Copy link) and how many people you've referred. Someone who signs up with your link on a device never used to log in or sign up counts as your referral. 1 referral unlocks posting in the Forum; 25 put your name in the Thanks list.</p>
 
 <h3 class="name">Settings</h3>
 <p>Settings, in Menu at the top right, is a page with a sidebar of categories (the button beside its title hides or shows them):</p>
 <ul>
 <li><b>Classes</b>: <b>Extended view</b> shows dates and details on tasks (this computer remembers it). <b>Full course names</b> shows full names everywhere instead of short ones (AP Calc BC, AP US History). <span class="g-chat"><b>Friends can see my classes</b> lets your friends see your class list and periods from Chat.</span> <b>Classes and colors</b>, Edit opens Your Classes. <b>Schoology calendar</b> holds your iCal link. <span class="g-games"><b>Guest code</b>: paste a code from using the lounge as a guest and press Move to bring that progress into your account. Each code works once.</span></li>
-<li><b>Appearance</b>: <b>Display name</b> is the name people see in Chat instead of your username (up to 24 letters, numbers and spaces; you still log in with your username, and lists of people show your username beside it). <b>Avatar</b> picks the face next to your name in Chat, from 15 faces (until you pick, you have one chosen for your username). <b>Hide pages</b> takes any page out of the top bar, the menu and Home. <b>Edit home</b> opens Home's editor. <b>Footer</b> shows the links at the bottom of each page. <b>Show my name in the Thanks list</b> adds your username to the <a href="#g-thanks" data-docs-go="g-thanks">Thanks</a> list at the end of this guide (off until you turn it on).</li>
+<li><b>Appearance</b>: <b>Display name</b> is the name people see in Chat instead of your username (up to 24 letters, numbers and spaces; you still log in with your username, and lists of people show your username beside it). <b>Avatar</b> picks the face next to your name in Chat, from 15 faces (until you pick, you have one chosen for your username). <b>Hide pages</b> takes any page out of the top bar, the menu and Home. <b>Edit home</b> opens Home's editor. <b>Footer</b> shows the links at the bottom of each page. <b>Show my name in the Thanks list</b> adds your username to the <a href="#g-thanks" data-docs-go="g-thanks">Thanks</a> list at the end of this guide (off until you turn it on; it unlocks with 25 referrals).</li>
 <li><b>Security</b>: a <b>To do</b> list (Add your Schoology link, Set a picture password, Turn on two-step login), then <b>Change password</b> (the old one keeps working for 3 days), <b>Picture password</b> (3 of 12 pictures, in order, that let you reset a forgotten password; 6 wrong tries lock it until you log in with your password), <b>Two-step login</b> (asks for your pictures at every login; needs a picture password first), <b>Sensitive pictures</b>, and <b>Security notices</b>, a list of recent changes to your account.</li>
 </ul>
 <p>Dark mode, in the same menu, switches between light and dark themes. The planner is light until you choose dark, whatever your device uses.</p>
@@ -2845,7 +2905,7 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
 </tbody></table>
 
 <div><h3 class="name">Thanks</h3>
-<p>People who chose to be listed (Settings, Appearance).</p>
+<p>People with 25 referrals who chose to be listed (Settings, Appearance).</p>
 <ul id="g-thanks-list"></ul></div>
 </template>
 
@@ -3274,6 +3334,7 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
       <button type="button" data-mt="games" data-act-games>lounge</button>
       <button type="button" data-v="tasks" hidden>tasks</button>
       <button type="button" data-v="chat">chat</button>
+      <button type="button" data-v="forum">forum</button>
       <div class="drop morewrap" id="morewrap" hidden>
         <button type="button" class="btn small" id="morebtn">more</button>
         <div class="menu right mdd" id="moredd"></div>
@@ -3296,8 +3357,10 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
         <button type="button" class="mtab" data-mt="games" data-act-games>lounge</button>
         <button type="button" class="mtab" data-v="tasks" hidden>tasks</button>
         <button type="button" class="mtab" data-v="chat">chat</button>
+        <button type="button" class="mtab" data-v="forum">forum</button>
         <button type="button" class="mm-row" data-v="news">news</button>
         <button type="button" class="mm-row" data-v="absence">absence</button>
+        <button type="button" class="mm-row" data-v="rewards">rewards</button>
         <button type="button" class="mm-row" data-act-dash hidden><span data-dash-name></span></button>
         <p class="mm-title mm-rule">events</p>
         <button type="button" class="mm-row mm-wide" data-act-recap>members recap</button>
@@ -3323,6 +3386,8 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
 <section class="view" id="v-tasks"></section>
 <section class="view" id="v-absence"></section>
 <section class="view" id="v-news"></section>
+<section class="view" id="v-forum"></section>
+<section class="view" id="v-rewards"></section>
 <section class="view" id="v-tools"></section>
 <section class="view" id="v-clock"></section>
 <section class="view" id="v-scare"></section>
@@ -6550,6 +6615,460 @@ function normalizeCourse(input){
   if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   return SX;
 })();
+
+/* ==========================================================================
+   The Forum (beta), 2026-12-16. The owner: "let's add forums then. similar layout in some kind to dcum, but consistent
+   with our website. (btw specify that it's in beta)". docs/forum.md has the whole feature. Everything the two backends
+   and the page share is here, once: the boards, who may post (SX.forumCan), the post check (SX.forumScan: the page runs
+   it as you type, the backends again with every other account's names and the owner's codewords) and every read and
+   write (SX.forum(io, me, op, args): Code.gs's Forum.gs rpcForum and server.js's forumRequest only give it storage).
+   The referral tiers live here too (SX.REF_TIERS: 1 referral posts in the Forum, 25 put a name in the Thanks list).
+   Only block comments, and never two slashes in a row inside a string (the file header says why).
+   ========================================================================== */
+(function (SX) {
+  'use strict';
+  var F = SX.FORUM = {
+    /* the school the boards belong to: '' is Langley, as SX.cleanSchool has it. Every board record, topic and index is
+       stored under its school, so the multi-school update can give each school its own boards */
+    school: '',
+    page: 25,              /* topics on a board's page, posts on a topic's page */
+    titleMin: 3, titleMax: 120, postMax: 4000,
+    editMs: 10 * 60000,    /* an author can edit or delete their own post for 10 minutes */
+    ageMs: 864e5,          /* an account posts from one day after it signed up */
+    perHour: 6,            /* posts an hour, new topics and replies together */
+    topicsHour: 2, topicsDay: 6,
+    reportsHour: 20,
+    foldAt: 3,             /* reports from different accounts that fold a post into "Hidden after reports" */
+    loseAt: 3,             /* folded posts that take posting away (the owner gives it back in Administration) */
+    keepTopics: 5000,      /* topics a board lists (older ones drop off its list, never deleted) */
+    codesMax: 500
+  };
+  /* the boards: school subjects only (owner: no off-topic or gossip board) */
+  SX.FORUM_BOARDS = [
+    ['math', 'Math', 'Algebra to multivariable, statistics and homework help'],
+    ['science', 'Science', 'Biology, chemistry, physics, earth science and labs'],
+    ['english', 'English', 'Reading, essays, grammar and the books you are assigned'],
+    ['history', 'History and social studies', 'History, government, economics, psychology and geography'],
+    ['languages', 'World languages', 'Spanish, French, Latin, Chinese, German, Korean and more'],
+    ['ap', 'AP exams', 'Studying, practice tests and scores'],
+    ['clubs', 'Clubs and sports', 'Meetings, tryouts, practices and competitions'],
+    ['college', 'College and careers', 'Applications, essays, summer programs, internships and jobs']
+  ];
+  SX.forumBoard = function (id) { for (var i = 0; i < SX.FORUM_BOARDS.length; i++) if (SX.FORUM_BOARDS[i][0] === id) return SX.FORUM_BOARDS[i]; return null; };
+
+  /* ---------- referrals: what each count unlocks (the Rewards page lists these; both backends check them) ---------- */
+  SX.REF_TIERS = [{ k: 'forum', n: 1, what: 'Forum posting' }, { k: 'thanks', n: 25, what: 'Your name in the Thanks list' }];
+  SX.refNeed = function (k) { for (var i = 0; i < SX.REF_TIERS.length; i++) if (SX.REF_TIERS[i].k === k) return SX.REF_TIERS[i].n; return Infinity; };
+  /* exempt: the owner (every tier), an administrator (the Forum's) */
+  SX.refOk = function (k, refs, exempt) { return !!exempt || (Number(refs) || 0) >= SX.refNeed(k); };
+
+  /* ---------- the face an account shows: the one it chose, else one picked from its username (the page's avDef) ---------- */
+  SX.AV_FACES = 15;
+  SX.avDefault = function (name, n) { n = n || SX.AV_FACES; var h = 0; Array.from(String(name || '')).forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) % n; }); return h; };
+  SX.avFace = function (av, name) { var m = /^p(\d{1,2})(?:\.[gsr])?$/.exec(av || ''); return 'p' + (m && +m[1] < SX.AV_FACES ? +m[1] : SX.avDefault(name)); };
+
+  /* ---------- who may post ----------
+     a: {owner, admin, off (posting taken away), refs, created, dn}. '' means yes; else why not, in the order to fix it */
+  SX.forumCan = function (a, now) {
+    if (!a) return 'auth';
+    if (a.owner) return a.dn ? '' : 'nodn';
+    if (a.off) return 'off';
+    if (!SX.refOk('forum', a.refs, a.admin)) return 'refs';
+    if (!a.admin && (now || 0) - (Number(a.created) || 0) < F.ageMs) return 'young';
+    if (!a.dn) return 'nodn';
+    return '';
+  };
+  SX.FORUM_CAN = {
+    refs: 'Posting unlocks with your first referral.',
+    young: 'New accounts can post one day after signing up.',
+    off: 'Posting is off for this account: ' + F.loseAt + ' of its posts were hidden after reports.',
+    nodn: 'Posts show your display name, never your username. Set one in Appearance to post.',
+    auth: 'Log in to post.'
+  };
+  SX.FORUM_ERR = {
+    slow: 'You can post ' + F.perHour + ' times an hour. Try again later.',
+    topics: 'You can start ' + F.topicsHour + ' topics an hour and ' + F.topicsDay + ' a day. Try again later.',
+    reports: 'Too many reports this hour. Try again later.',
+    late: 'Posts can be changed for ' + Math.round(F.editMs / 60000) + ' minutes after posting.',
+    gone: 'That post is gone.',
+    nogo: 'That topic is gone.',
+    own: 'That is your own post.',
+    reported: 'You reported this post already.',
+    empty: 'Write something first.',
+    title: 'Give the topic a title of at least ' + F.titleMin + ' letters.',
+    long: 'That is too long.',
+    board: 'No such board.',
+    owner: 'Only the owner can do that.',
+    code: 'A codeword is 2 to 40 letters, numbers and spaces.',
+    bad: 'Not sent, try again.'
+  };
+  SX.FORUM_WARN = 'This looks like it names someone. Posts about other students get hidden after reports.';
+
+  /* ---------- the post check ----------
+     Blocked: the word filter (SX.checkText, as chat and suggestions), phone numbers, email addresses, street addresses,
+     runs of 6 or more digits (student IDs), another account's username or display name, a first name followed by a last
+     name (the name lists below, any capitals), and the owner's codewords. Warned (Post anyway / Edit): a first name on
+     its own. ctx (the backends only; the page has none of these): {users: [other usernames], dns: [other display names],
+     codes: [codewords], isWord: w -> bool (a dictionary word: a username or display name that is one never blocks)} */
+  /* forum-names-begin (built by tools/forum-names.js; do not edit by hand) */
+  var FM_FIRST = 'michael james david john robert christopher william matthew jennifer joseph daniel joshua jessica thomas richard andrew anthony mary jason brian ryan ashley kevin elizabeth sarah steven charles nicholas jacob mark amanda justin brandon emily jonathan timothy eric melissa stephanie michelle kimberly jeffrey lisa linda tyler paul nicole samantha amy patricia rebecca kenneth benjamin zachary scott susan alexander angela stephen heather rachel karen aaron laura jordan adam lauren kyle samuel megan taylor patrick gregory jose nathan kelly ronald christina hannah donald jeremy alexis gary edward barbara katherine cynthia austin sandra brittany christian amber sean danielle victoria maria andrea kayla deborah nancy george christine madison julie anna tiffany larry donna kathleen dylan shannon sara jamie brenda alyssa bryan erin sharon ethan pamela crystal emma cody courtney olivia peter jesse abigail shawn dennis natalie juan douglas margaret travis catherine carol angel allison keith cameron debra brianna jacqueline jasmine morgan terry gabriel logan raymond kathryn julia jerry jack bradley noah frank alexandra erica leslie vanessa luis carlos diana chad diane teresa caleb tracy denise alex cheryl kristen april tammy grace evan monica lori carolyn derek janet jared dustin alicia nathaniel hunter tina robin dawn todd antonio melanie marcus craig randy luke katie brooke alan ian victor wendy joel phillip isabella casey corey adrian vincent jesus dana isaac henry sophia kaitlyn shane haley theresa roger chelsea valerie elijah holly sydney tara connor devin kristin kelsey lindsey kathy cassandra bruce veronica philip carl trevor leah johnny shelby cindy stacy isaiah danny seth ann lucas destiny lawrence jenna jeffery janice russell miguel martin troy michele mason judith blake carrie paula chloe gerald savannah brett tony caroline erik judy jill rodney katelyn hailey curtis walter paige riley gabrielle joyce jimmy jackson stacey molly billy jeremiah wayne lindsay sabrina shirley willie joe marissa gloria kristina martha anne ricky betty erika wesley mitchell chase bobby cory garrett renee virginia arthur evelyn allen gavin sherry mackenzie derrick julian caitlin mia ava sheila madeline dakota albert rhonda gina audrey alejandro jorge lee bonnie connie ricardo cole heidi miranda dale randall roy louis beverly jane mario suzanne brent ruth manuel brandy oscar bailey steve sierra jaime kim dominic francisco brandi marie lynn dorothy jayden colin mariah marc spencer faith tamara meghan briana autumn jon marilyn colleen helen alexandria jake claire tanya whitney tonya jay rose micheal jean alexa harold charlotte kaylee andre alison melinda edwin carla bethany deanna xavier aidan natasha lillian kara regina ellen katrina calvin ronnie chris breanna joan bryce frederick glenn angelica beth laurie ella devon brittney eduardo jessie makayla kendra grant ana kylie alice avery debbie tanner peggy ralph frances owen barry brendan johnathan jocelyn eddie tristan hayden christy roberto eugene anita clayton lydia landon carmen wanda omar stanley claudia darrell javier diego mike ivan aiden cathy rachael marvin tommy misty elaine desiree hector sebastian joanna wyatt darlene angelina gabriella terri lance jillian adriana zoe leonard edgar gail fernando darren dalton ruben dominique ernest lily rita felicia colton dean gabriela theodore ariel sylvia isabel bridget monique krystal annette joanne amelia preston bianca jade jenny howard vicki harry micah ariana rebekah peyton cheyenne melvin nicolas krista joy ruby levi summer kendall yolanda karla max jackie naomi brady jaden priscilla carter daisy carson francis maya reginald drew sergio candace collin andres jerome yvonne eva rosa toni hope kelli sally ashton parker meredith kaitlin tracey maxwell dillon kerry maureen pedro kristi cesar jonathon maurice addison nichole carly mathew kristy nina raul shaun aubrey jada kristine sofia phyllis marco jodi guadalupe liam melody karina eileen candice trinity andy erick rafael charlene vivian brad annie kristopher kaleb arianna shelly jeanette ray jody tabitha fred earl tyrone damian jeff cassidy brayden esther cristian caitlyn alisha kate armando irene norma clinton payton norman clifford alfred clarence emmanuel warren neil abby jacquelyn darryl abraham kirsten kurt skyler mikayla skylar alec damon josiah vickie mallory hayley daniela josephine michaela marcia kari terrance joann aaliyah nolan brooklyn adrienne marsha alejandra marisa doris cristina julio aimee trenton lucy alvin madelyn leon miriam dwayne sherri cecilia franklin ramon karl alberto sonia ross gwendolyn juanita colby darius kiara marlene maggie rosemary terrence jeanne jaclyn lacey roberta penny bernard don eli becky mckenzie lorraine isabelle robyn ashlee jasmin gage gerardo rene duane cara shelley sonya elena donovan enrique allyson gilbert leroy kennedy sandy camille damien meagan constance jim trent kasey raquel alana glen selena byron giovanni latoya yvette sidney charlie kellie conner janelle israel sue natalia sophie marshall belinda harrison celeste caden leo loretta elise shawna jonah yesenia raven valeria marcos clara nora gordon angie malik arturo cooper esmeralda miles greg geoffrey rick sadie kirk alfredo traci oliver glenda allan ashlyn elias kaden lewis bryant juliana angelo ebony braden joey jazmin tessa lorenzo dallas georgia nevaeh wade lois jordyn jermaine lonnie gianna kelley sheryl alexia josue cassie chance kylee mercedes alissa tom dianne nelson jalen adrianna herbert bill daryl kelvin dominick christie chandler britney sheri bobbie tori vernon roxanne gracie dan mya nikki diamond eleanor harley leonardo mandy leticia trey hanna dwight arlene brock lloyd tim nadia trisha ciara serena iris noel simon ashleigh liliana kyla orlando carolina mindy genesis alma tricia alondra clarissa kent jazmine edith salvador tasha chelsey johnnie gretchen stacie dante asia elisabeth billie nickolas jan ernesto kristie stuart stefanie justine mayra gene kassandra tia brody rickey lynda tatiana kyra pablo roman kenny gustavo felix sam johanna malcolm cedric cierra tyson dianna kerri marisol callie perry marina jimmie zane zachery reagan giselle sasha anastasia leigh guy quentin louise demetrius julianna jamal quinn jana roderick rylee antoinette fabian marjorie rochelle elisa charity katelynn lesley kira zackary christa mckenna donnie shayla emanuel layla delaney terrell geraldine bryson latasha lorena fredrick makenzie carissa keri savanna rachelle saul roland marion floyd lena mariana milton julius brenna clifton jakob kay freddie lana josie branden hillary rudy ben laurel alisa abel ismael ginger frankie shana alaina tania jayla griffin genevieve malachi toby lester brennan deandre jayson dawson justice madeleine june lynne neal loren ayden clyde jaylen stella lane emilio corinne paris teri marianne ted alyson vicky dolores jennie reese chasity santiago myles tiara kimberley fatima katharine ali desmond ivy shanna keegan drake janie dane johnathon noelle pauline clay tracie heath zoey macy tiana kiana arnold angelique carole randi rodolfo kayleigh clint jace marlon brenden shauna francesca patsy taryn darin jarrod guillermo gayle kenya esteban lynette margarita kameron quinton alfonso shelia herman everett haylee kailey tucker aliyah tami cora beau bernadette zachariah graham shari ellie lora gerard maribel antoine julianne jenifer marquis lara lucia larissa mildred lizbeth harvey darnell ramona ericka trina delores felipe alexus kendrick eliza patrice elliott staci elliot edna allie kody tamika bret moises cade betsy jarrett lea camryn myra maryann lilly tammie corbin hugo cheri carlton beatrice katlyn serenity blanca daphne jaiden daniella gladys kyler garry alonzo paola kristian grayson darrin braxton maritza gilberto terence aurora imani keisha lukas marla randolph dave patty janine simone emilee talia rex lamar brianne makenna salvatore cecil india sonja blaine celia luz leanne chester nadine sammy forrest weston arielle rogelio paulette karissa jeannette sheldon julissa conor darla kelsie darian hilary jodie quincy dina nick brendon marian rolando ronda heaven antonia bradford latonya wilson cortney dexter tomas jeannie gregg bob sherrie doreen ramiro hugh dena moses patti stephan reid davis bryanna bridgette rodrigo leila adan sage camila aisha precious jami ingrid tanisha clark janis amaya sheena ezekiel mollie nikolas alina marty leanna lamont bobbi irma kali zackery cherie deja camden yasmin benny nia ron joaquin elisha margie cecelia athena latisha kaylie alanna lauryn reed tabatha aileen susana tristen kai kiera jolene isiah abbey rory wendell hazel marcella candy lillie robbie dora amari araceli mauricio carey sterling eden perla audra cornelius lacy kierra hallie noe derick viviana emilie nathanael blair claude kaitlynn kiley destinee amie annabelle mara shania ashlynn stefan janette leann kayden rocky noemi devan shayna dorian freddy lucille solomon tonia karin carley jaxon joni zion amir helena mikaela damion jonas christi grady francine shea issac keenan kaleigh bertha alayna janae javon elmer ezra bella dewayne keaton leland violet thelma tierra cristal laila will randal cheyanne melisa myron keira maximilian susie katy gillian deana kaylin kassidy brandie bennett clare efrain bernice eliana chantel tiffani donte wallace maura lola kurtis leilani phoebe lyle selina rhiannon madalyn brooklynn mona tyrell pam carina regan casandra paulina elaina deshawn cayden cathleen sawyer florence nicolette kamryn baylee kaila ida lyndsey rosemarie lucinda rashad cary silvia dion conrad kris darcy otis olga ahmad elsa trevon hollie jamar alivia delia lila chanel reynaldo meaghan pat chandra fiona haleigh kiersten duncan vicente lexi lincoln morris marcy vera timmy sienna dulce mickey jadyn skye jarvis angelia humberto mattie ken ethel axel kobe landen hailee jordon kaley beatriz maxine kareem jarred tayler piper aron chelsie annika alton bonita geneva jasper jaqueline jaylin wilma aniyah tyra hudson stewart emely mateo elissa desirae khalil abbie irvin ayanna nayeli jeanine kory leonel reuben scotty virgil earnest emerson juliet silas asher yadira walker thaddeus ira josh bennie elyse bria vance tatum lorie deon jayda alvaro holden delilah osvaldo ciera yasmine rosie tyree jayme kimberlee nathalie davon debora reece pete sherman garret breana carlie jamison tess brittani jarod brenton brice jefferson rocio ignacio demarcus halle malia stevie raphael camron penelope anahi adolfo sarai joselyn terra stephany krystle eve aniya tobias anton luther winston ellis uriel faye itzel tameka lakeisha graciela melina chrystal quintin rusty brooks teddy maddison lesly reyna tianna cyrus lionel jacklyn london edmund jude darrel mckayla susanne devonte pierre devyn markus cadence jeri tommie elvis matt lakisha jameson therese tate emmett baby keely jena ladonna antwan scarlett tatyana kourtney kaiden agustin brynn marley rylan tevin chadwick marcel maranda trudy sonny corina magdalena tamia ashly willard kacie nigel dayna kaylyn kyleigh rylie alessandra sondra junior ashanti santos august sylvester braeden royce mohammad celina vaughn trista harmony rosalie ryder hilda cruz laurence xander brayan deidre greta jaron kade emilia izabella rudolph nataly janessa rena jaquan jerald madisyn micaela brielle bailee korey colten shaina bryon annmarie wendi mohamed ayla marcie dusty ada gwen moriah malinda maricela valarie lizette aden kailee brook doug madyson martina cayla ahmed macie anderson jamel rebeca amos jeannine roosevelt anissa marquise deangelo rigoberto deven rocco van deirdre coleman liza kellen joelle nathanial esperanza breanne aldo christen anika princess karlee janna christin margo shanice willis karli rhett dixie triston eunice susanna valentina darwin gale shantel thalia titus marci miracle katelin shayne liana mohammed monte cari rowan jess jayne chaz aubree terrie mariela kristal bridgett janell kaelyn davion ryleigh tammi archie anya denzel donnell charmaine kailyn macey ervin kolby katina jewel cristopher pierce lourdes mitchel aspen leeann lexie isaias armani savanah abbigail danica maximus ezequiel cullen maddox barrett shyanne leona jaylon delbert curt cori lorrie moshe kelsi ashlie zander estrella carlee alecia juliette karly teagan elsie karlie fernanda carlo damaris jovan phoenix easton juana janel haylie kristofer bart horace declan devante octavio lashonda emiliano jerrod kacey raegan essence octavia darien trace gisselle wilbert montana ari isis davin rosalind lia madilyn adrianne gunnar braydon colette dayton tristin jaelyn sheree renae maegan sade tylor della tyrese chastity racheal rodger nikita tiffanie ayana tamra tamera scot karyn jeffry harriet cortez hubert kirby lyric pearl antony erich coby chaya madelynn ulises jerri kori justina maia dara alysha lacie dashawn mandi kathrine rickie jairo lawanda german samara latrice irving catrina chuck jaimie danna halie asa america kasandra marta velma mikel alexandrea daquan caryn abram nakia deanne waylon marguerite lynnette unknown jazlyn alycia kenzie suzette hans benito lilian jadon lowell heriberto janiya hassan kayley kaylynn monika polly latanya brennen marisela presley deena nestor bernardo mack luca sydnee caiden rosalinda galen catalina kieran jazmyn kirstin ulysses mari lorna nasir bessie lakesha kaci iliana nanette mariam nellie tera gonzalo gino laci ximena deidra demetria marquita alena keon marlena eugenia tisha marques gael jaxson zaria giovanna river willow ainsley kolton jeanie colt louie lou katarina bradly destiney adeline dee kallie nyla infant aleah houston cordell destini amya laverne donny iesha deonte orion hana verna yahir rosanna keven yazmin georgina kianna mekhi denis gena doyle felicity karrie austen alysia joesph deloris muhammad minnie misti rufus jayce talon rosalyn shakira buddy donavan jabari stephon kane josef estevan lizeth zechariah christiana gerry fidel fabiola jamari ally brant kendal monty dewey ernestine kaydence darrius lexus kia alonso raymundo isabela dionne corrine dandre homer cale dillan scottie karley romeo rohan denny marianna amani jaida jimena agnes rico reilly eddy marlin kristyn jamaal luann darion ernie nehemiah julien zoie viola griselda anaya nico kathie noreen aric jaydon skyla dario carroll haven robby marlee dalia chaim liberty saundra jolie alphonso efren dangelo valencia shanda arron laney reggie ibrahim broderick bert layne dayana patience angeline kala aja wilbur maci cali lenora percy greyson carli shyann kerrie daren travon yessenia edmond shonda ansley roxana shaquille jacoby rae gunner andria brittni izaiah ronny mitzi lisette amira mae kadence rodrick felecia elvin boyd misael wilfredo maeve celine tosha litzy christal myrna salma kalyn alesha darrick sharron denver kennedi latosha allyssa holli melany freda dirk cleveland andreas lashawn sammie danette alysa hadley roxanna lilliana trever ivette shellie camilla alberta raheem addyson lauri prince kaela tory garrison phil shelton domingo kole ursula gay cristy kenton elton eboni tyron jeanna kisha jamil jacques jaidyn kaya sandi elbert lesa elle kayli raina johan libby richelle garland judah tre letitia chantal myah gregorio roseann jamila claudette rosanne dayanara aylin jacey augustus kenia dimitri coty lyndsay emery arely shameka annalise mireya brisa remington helene benita katlin cornell flora janiyah jamey braylon miley consuelo reina bronson finn giancarlo shaniya fallon amara michel candi alden maverick jorden gianni krysta quinten ryann coleen domonique alia keshawn paloma glenna justus hattie kenyon annemarie kaylah chantelle abril berenice merle jerod valentin woodrow tana harper ashely shanika gia dominik diann malissa chana aiyana jasmyn rosetta cash deann shaylee nikole brandan aria jett abigayle shelbi porter darby randell aliya estefania alexandro kami jalisa kimora rikki rashawn vince ami kaia shante aracely rubi jed emmalee breann daron draven sharonda stacia kelsea keagan samir zakary denice johnna jessika tristian tanesha tawana danelle hailie jaycee adonis elyssa wilfred brodie gayla alize hal lucero monserrat eliseo karson lissette bryana rayna cathryn kathi aryanna domenic britany annabella jakayla omari marcelo sallie akeem chiquita danial deshaun sydni garth norah chanda maximillian kadin kevon luna estella aubrie shamar shamika shaniqua harlan jeana marquez jaylynn kinsey brycen coy erma dominque georgette salina theron lyla lakeshia reba khadijah tariq gertrude katheryn lula cohen jamarcus dylon brittanie joana felisha kamron bruno henrietta laquita caren taliyah lupe isai tonja jeromy erwin jamarion gideon jessi dona jaylan robbin shelbie rob jamya fannie saniya elvira charla sharlene saige inez cedrick ashli braiden cristobal milo camren sherlyn evangeline dasia asha dontae portia venus seamus vonda kip danika russel tyshawn kaye stone debby adele shanta lenore paxton roslyn lorene sydnie carlene danita judi brionna journey taniya matteo dejuan kortney savana shanon catina francesco cliff breonna madisen mamie lorri farrah kaliyah rod garett alessandro alijah shelli edgardo melba deion keyshawn luciano norris eloise rhoda niko kandice keshia corrie lashanda ollie angelita yaritza kelton joslyn demi aliza samson natalee annabel mellissa marlo nyasia tad maryellen cherry abagail demarco eldon bette yoselin isidro chauncey tamela burton amiya frida kaycee janay kesha kaiya madalynn maryanne giovanny melodie brandyn yareli antwon demario kassie nya kenna torrey antionette keanu kale amiyah jovani edwardo sarina emerald juwan ilene ronan derik kraig hamza bettie brain jair cherish dorothea josefina federico meadow jaylene koby britni emil marybeth evelin carmela darci savion dallin latonia annamarie davonte nash giana alexzander myrtle omarion kennith vito jaeden jaliyah thad tod calista sarahi renita campbell patrica destin ruthie maira xzavier nelda niki jerrica miah belen simeon chyna noelia fay abigale nicky armand iyana dino tatianna kingston jeramy danyelle suzanna luanne jalyn judson bree yuliana ronaldo sincere roselyn nita pamala shalonda suzan garrick nathen errol jaheim ladarius javion dick adriane brandee hank bettye demond shad lanny vikki forest keyon rihanna ned austyn windy khloe marnie frederic luisa unique lucretia ginny katerina kenyatta davina lavonne shannan michell althea miya korbin abdul kalie lon sanaa barney lawson jaren abdullah nikhil starr amina barton darron semaj starla murray tawnya maliyah linwood blaise kandi dereck lorelei elian cindi kian grover makena jase myranda lindy kirstie stefani lainey braedon makaila hakeem roxann kylan kermit leandra geri merry jordy brigitte stan bernadine adrien genaro jerrell taya sharla krystina earnestine isabell tomeka tanika khalid shantell lela janeen aida hali carmelo kandace mariano stephenie gaven talan antione latricia gavyn karol jeremie turner aryana kamari ryker dannie orville lonny jaylyn greggory eryn landyn deron jerrold tawanda edwina justyn keyla eloy rasheed kati karie ward aydan saniyah yasmeen dillion oswaldo lenny jovany aryan kristoffer lina finley claudine anitra dequan tyesha muriel jerad leif ryne mable gus anjelica sanford etta tiera caitlynn amelie darrion elva jenni katlynn chet lyn hiram earlene dolly augustine mellisa loyd thurman areli lilia vanesa jevon lynsey porsha juli blanche whitley marva shon chelsi blaze daisha roscoe jaleel buffy carmine tarah sommer kitty bradyn aditya arjun mai yosef winifred venessa hernan jessy adriel damarion mira jeramie jeremey laron dania dinah brannon branson zariah meghann mindi justen rosario zaire laureen casie ean corinna kristan mikala maxim twila jacquline ina taniyah aleena bambi eliezer carie marylou jasen jenelle malakai maleah mariel barbra brittaney odalys rey kaylen sharyn santino kya jammie johana linsey cassondra jocelyne arleen anabel layton jailyn nola jered valorie galilea maryjane cason jaleesa westley shara fletcher gracelyn sky missy codey syed wiley sunshine lolita francisca dorene jazmyne vickey sariah jaelynn minerva devonta fawn alfreda loraine deondre donta liz hollis charlize jayleen jesica ryland marilynn beverley anais rhianna sunny odell dwain jailene jamir jaylee arabella enzo natalya shasta ora xiomara amarion maryjo luciana sherita siena mina richie tena deric brittny clarice zain darcie russ norbert giovani stormy denisse spenser boston amaris pranav kadeem zavier nyah teressa essie menachem adelaide jovanni jalynn lazaro gaige eula charley shanae ivory shay jerica alyse reanna nettie trena lilah tamiko javonte jedidiah yair brylee sybil cathie jovanny ashtyn siobhan alexys bernie nona cheryle addie cannon delois elliana nathaly karri sherrill treva pattie mabel marietta citlali otto janiah kizzy';
+  var FM_LAST = 'smith johnson williams brown jones garcia miller davis rodriguez martinez hernandez lopez gonzalez wilson anderson thomas taylor moore jackson martin lee perez thompson white harris sanchez clark ramirez lewis robinson walker young allen king wright scott torres nguyen hill flores green adams nelson baker hall rivera campbell mitchell carter roberts gomez phillips evans turner diaz parker cruz edwards collins reyes stewart morris morales murphy cook rogers gutierrez ortiz morgan cooper peterson bailey reed kelly howard ramos kim cox ward richardson watson brooks chavez wood james bennett gray mendoza ruiz hughes price alvarez castillo sanders patel myers ross foster jimenez powell jenkins perry russell sullivan bell coleman butler henderson barnes gonzales fisher vasquez simmons romero jordan patterson alexander hamilton graham reynolds griffin wallace moreno west cole hayes bryant herrera gibson ellis tran medina aguilar stevens murray ford castro marshall owens harrison fernandez mcdonald woods washington kennedy wells vargas henry chen freeman webb tucker guzman burns crawford olson simpson porter hunter gordon mendez silva shaw snyder mason dixon munoz hunt hicks holmes palmer wagner black robertson boyd rose stone salazar fox warren mills meyer rice schmidt garza daniels ferguson nichols stephens soto weaver ryan gardner payne grant dunn kelley spencer hawkins arnold pierce vazquez hansen peters santos hart bradley knight elliott cunningham duncan armstrong hudson carroll lane riley andrews alvarado ray delgado berry perkins hoffman johnston matthews pena richards contreras willis carpenter lawrence sandoval guerrero george chapman rios estrada ortega watkins greene nunez wheeler valdez harper burke larson santiago maldonado morrison franklin carlson austin dominguez carr lawson jacobs obrien lynch singh vega bishop montgomery oliver jensen harvey williamson gilbert dean sims espinoza howell li wong reid hanson le mccoy garrett burton fuller wang weber welch rojas lucas marquez fields park yang banks padilla walsh bowman schultz luna fowler mejia davidson acosta brewer holland juarez newman pearson curtis cortez douglas schneider joseph barrett navarro figueroa keller avila wade molina stanley hopkins campos barnett bates chambers caldwell beck lambert miranda byrd craig ayala lowe frazier powers neal leonard gregory carrillo sutton fleming rhodes shelton schwartz norris jennings watts duran walters cohen mcdaniel moran parks steele vaughn becker holt deleon barker terry hale leon hail benson haynes horton miles lyons pham graves bush thornton wolfe warner cabrera mckinney mann zimmerman dawson lara fletcher page mccarthy robles cervantes solis erickson reeves chang klein salinas fuentes baldwin daniel simon velasquez hardy higgins aguirre lin cummings chandler sharp barber bowen ochoa dennis robbins liu ramsey francis griffith paul blair oconnor cardenas pacheco cross calderon quinn moss swanson chan rivas khan rodgers serrano fitzgerald rosales stevenson christensen manning gill curry mclaughlin harmon mcgee gross doyle garner newton burgess reese walton blake trujillo adkins brady goodman roman webster goodwin fischer huang potter delacruz montoya todd wu hines mullins castaneda malone cannon tate mack sherman hubbard hodges zhang guerra wolf valencia saunders franco rowe gallagher farmer hammond hampton townsend ingram wise gallegos clarke barton schroeder maxwell waters logan camacho strickland norman colon parsons frank harrington glover osborne buchanan casey floyd patton ibarra ball tyler suarez bowers orozco salas cobb gibbs andrade bauer conner moody escobar mcguire lloyd mueller hartman french kramer mcbride pope lindsey velazquez norton mccormick sparks flynn yates hogan marsh macias villanueva zamora pratt stokes owen ballard lang brock villarreal charles drake barrera cain patrick pineda burnett mercado santana shepherd bautista ali shaffer lamb trevino mckenzie hess beil olsen cochran morton nash wilkins petersen briggs shah roth nicholson holloway lozano rangel flowers hoover short arias mora valenzuela bryan meyers weiss underwood bass greer summers houston carson morrow clayton whitaker decker yoder collier zuniga carey wilcox melendez poole roberson larsen conley davenport copeland massey lam huff rocha cameron jefferson hood monroe anthony pittman huynh randall singleton kirk combs mathis christian skinner bradford richard galvan wall boone kirby wilkinson bridges bruce atkinson velez meza roy vincent york hodge villa abbott allison tapia gates chase sosa sweeney farrell wyatt dalton horn barron phelps yu dickerson heath foley atkins mathews bonilla acevedo benitez zavala hensley glenn cisneros harrell shields rubio huffman choi boyer garrison arroyo bond kane hancock callahan dillon cline wiggins grimes arellano melton oneill savage ho beltran pitts parrish ponce rich booth koch golden ware brennan mcdowell marks cantu humphrey baxter sawyer clay tanner hutchinson kaur berg wiley gilmore russo villegas hobbs keith wilkerson ahmed beard mcclain montes mata rosario vang walter henson oneal mosley mcclure beasley stephenson snow huerta preston vance barry johns eaton blackwell dyer prince macdonald solomon guevara stafford english hurst woodard cortes shannon kemp nolan mccullough merritt murillo moon salgado strong kline cordova barajas roach rosas winters jacobson lester knox bullock kerr leach meadows orr davila whitehead pruitt kent conway mckee barr david dejesus marin berger mcintyre blankenship gaines palacios cuevas bartlett durham dorsey mccall odonnell stein browning stout lowery sloan mclean hendricks calhoun sexton chung gentry hull duarte ellison nielsen gillespie buck middleton sellers leblanc esparza hardin bradshaw mcintosh howe livingston frost glass morse knapp herman stark bravo noble spears weeks corona frederick buckley mcfarland hebert enriquez hickman quintero randolph schaefer walls trejo reilly pennington michael conrad giles benjamin crosby fitzpatrick donovan mays mahoney valentine raymond medrano hahn mcmillan bentley felix peck lucero boyle hanna pace rush hurley harding mcconnell bernal nava ayers everett ventura avery pugh mayer bender shepard mcmahon landry sampson moses magana blackburn dunlap gould duffy vaughan herring mckay espinosa rivers farley bernard ashley friedman potts truong costa correa blevins nixon clements fry delarosa benton lugo portillo dougherty crane haley phan villalobos blanchard horne finley quintana lynn esquivel bean dodson mullen xiong hayden cano levy huber richmond moyer lim frye sheppard mccarty avalos booker waller parra woodward jaramillo krueger rasmussen brandt peralta donaldson stuart faulkner maynard galindo coffey estes sanford burch maddox vo oconnell vu andersen spence mcpherson church schmitt stanton leal cherry compton dudley sierra pollard alfaro hester proctor lu hinton novak madden mccann terrell jarvis dickson reyna cantrell mayo branch hendrix rollins rowland whitney duke odom daugherty travis tang archer haas galloway bray nieves petty mcgrath kaufman holden krause baird riggs braun werner quinones saldana mercer hatfield mcneil irwin hooper hays joyce mcknight gamble downs pierre haney forbes saenz davies vera levine mooney rosa riddle key cho kaiser holder bird bonner ferrell cotton dotson mcgowan barlow shea ewing bright becerra lindsay ritter cooley fritz cooke delaney amaya chaney kidd velasco ngo cheng newell frey carney barrios bolton holman tovar cardona dailey merrill cowan slater albert justice osborn carver lancaster goff zapata fulton kang sears lehman byers snider law tan lake lutz costello gay guthrie gallardo workman mcfadden blanco gorman katz kuhn noel valle marino hong springer pickett aguilera witt carrasco donahue kinney donnelly britt craft odell daly winter abraham baez rodrigues wooten hartley ng kendall cleveland crowley pearce dillard wilder lange shoemaker flanagan bruno segura beach castellanos tillman alford finch mcleod mackey dodd emerson minor muniz alston maloney childers mcdermott moser vogel mccabe dang alonso saucedo starr hurtado kirkland hendrickson holley cordero franks guillen welsh ratliff sweet talley whitfield crowe goldstein england pereira ly joyner richter farris tracy bacon han gibbons mayfield hoang elder lau dale camp connolly hewitt cramer goldberg morin sutherland kaplan mcallister byrne osorio cash haines meeks wynn gilliam vigil hickey connor pate zepeda hatcher escobedo arredondo hyde christopher mobley kessler britton ritchie romano oneil tyson bui hilton caballero downing sharpe holcomb rankin godfrey chamberlain fink hollis foreman carranza sharma kern chu knowles madison childs belcher wills womack dye arthur grace baca rutherford sorensen mccray hastings pierson chacon renteria mohamed nicholas kendrick ferreira lockhart boggs pryor doherty sargent kenney tuttle denton magee jamison lyon locke puckett coronado olvera sykes manuel burks chin quiroz hopper mcgill dolan mckenna montano paredes delatorre langley sinclair dwyer shirley muller courtney slaughter polk lemus covington madrigal clemons rosado broussard mcginnis hatch sheehan rutledge corbin dempsey garland carmona bowling burris whitley hamm bland bermudez stinson pike orellana downey varela harden couch dickinson cassidy rucker gabriel herron mcnamara rouse burt battle gustafson herbert dunbar webber boyce dewitt rosenberg simms woodruff brandon romo hutchins kirkpatrick corbett granados rossi goss lott leyva hinojosa gil crabtree grady mcclellan kumar fraser rico bingham soriano sterling fonseca madrid emery singer aragon aquino elmore worley simons quezada ott ocampo aviles nieto ervin gore shafer weston xu plummer michel paz yanez gregg abrams smart beatty serna meier robison swartz seymour gleason vela padgett ackerman heller ziegler vinson eldridge pina schumacher akers roe tomlinson mayes zheng albright burgos swain manley helton song quick leslie stern givens tipton coffman greenwood curran childress fish elkins daley lowry angel solano duong edmonds gomes buckner walden hutchison griggs nix clifton thomson yarbrough mccauley elias jacob meredith mcelroy groves uribe hoskins bowden tatum schafer field bustamante stover teague gunter burrell funk crowder schulz sanderson canales tolbert lund blue kay draper shapiro whalen navarrete gamez swift inman crews kurtz stroud blanton reece liang francisco crow bloom sun tompkins jung nance anaya mckinley olivares newsome thurman helms metcalf goldman schmitz crouch mcmanus arevalo horner conklin holbrook neely hollingsworth clement devine crockett benavides bullard louis steiner coates drew bowles payton chappell amos hagen phipps self larkin poe pritchard masters gunn jeffries dooley pagan mcghee post montalvo zhou prado thao connelly driscoll dubois feldman coker dickey pollock kimball rainey ivey gee butts maher jewell barragan machado rubin reynoso wesley hidalgo cabral samuel lacy gallo egan aldridge swenson swan stratton hinkle butcher ornelas forrest colbert aleman rodriquez arrington goins whaley esposito neff mead casillas lilly biggs yeager godwin sprague rosen quintanilla otto billings connell temple boswell colvin koenig erwin tellez norwood milligan ames purcell ludwig souza huggins amador dunham goode kauffman piper oleary cuellar steward winn gary zhao sewell browne ramey davison clifford stahl ybarra samuels dukes sheridan snell vickers cartwright link blackmon bunch grimm meade silver ojeda geiger dodge kraft lujan babcock winkler painter regan bragg engel valadez carbajal redmond jarrett bolden wolff thorpe hassan hadley healy mcdonough shin grove block peacock ohara hammer feliciano winston betancourt beaver godinez kilgore mcgraw dahl diamond pimentel cornell arreola siegel hankins raines thacker sadler sotelo dugan cote bower miner brantley sheets sherwood pinto doss stiles willard waddell stanford latham zhu irvin matos gagnon carlton tidwell lovell hoyt spivey jean land patino marrero hager ash hagan brito lanier zarate major escamilla otero henley dick voss greenberg finn venegas mcneal metzger coulter beal crump jorgensen maurer kearney cummins ferris milton timmons palma escalante cahill schaffer guidry yee kruse mcmullen hurd castle valdes mcwilliams leung holliday houser bassett thomason sapp tripp galvez eubanks hilliard crocker caruso alonzo barnard metz carlisle hargrove keenan north dasilva ledesma messer westbrook root hackett posey fountain cornelius benoit barnhart rendon hannah pedersen stubbs starks sizemore epps olivas bergeron roper hightower paige urban boucher fontenot washburn farr melvin cullen hu mccollum betts coyle trotter wilhelm blount murdock street lockwood hinson rudolph waiters sepulveda duvall smiley casas doan mcqueen langston sheffield tackett locklear linares polanco marroquin connors trent carmichael toth rushing cody gamboa brewster shipley mena prieto gifford oliva layton gaston goodrich prater burger toledo lovett gipson arce wiseman dobson ledbetter arteaga penn jiang whitman burkett koehler christiansen sheldon pritchett paulson eddy rock roland aranda mccracken hyatt hanley arriaga engle valentin yost langford herndon napier lai reeder mcneill levin landers mims brand delossantos vallejo lima cronin muhammad fitch gupta oliveira mccain medeiros kraus stacy pettit bateman pulido roche tobin zaragoza isaac spaulding keys sylvester nowak weir darling barrientos ogden mcclendon araujo sumner saavedra gillis landis caudill jacobsen overton diehl alarcon hedrick toney cheung darby thorne mansfield kyle dietz smallwood adair gold laird lacey christie pack vidal kiser peoples waite beyer desai banuelos spangler mondragon fair rizzo sands queen ledford allred bledsoe rhoades ricks spicer ordonez chavarria bryson hutton dobbs lay abel keen woody luke mchugh negron cope triplett hathaway salcedo presley ernst haywood putnam najera stapleton batista wilkes lopes richey keyes dill humphries youngblood capps cates covarrubias addison mcrae cao dickens judd barbosa hawley rahman crenshaw lackey varner staley kowalski kincaid moya vogt kimble barraza hay platt fernandes abreu doty crum yi corley flaherty drummond bernstein darnell hwang fong mccord akins bergman delong moreland lorenzo longoria pelletier sneed skaggs alcala munson eason keene paris shearer cerda lo marcus crain cagle bauman crespo calvert corcoran cornejo omalley albrecht mallory cavanaugh jaimes culver begay argueta granger grover michaels champion whittington aldrich heredia denny fagan waldron oakes hanks grossman neumann ashby vernon crowell blum jeffers mccormack mai dumas kenny ceja okeefe shultz cormier bain madsen cavazos burrows busch burroughs schuster bagley montero stringer whitt stallings eckert mcgovern boykin saldivar woodson oakley currie whittaker huddleston hoff staples mireles mohr ambrose bellamy mclain greco zimmer moseley quigley atwood brunson coon mott zambrano dinh hirsch keating chow dutton ferrer flood hooks hobson bustos benedict vandyke troyer ham prescott shaver hoffmann lunsford grayson finney bueno cottrell whitlock bello frias knutson hussain hsu comer hawk hamlin ransom schwab gauthier haskins stovall rooney coe corral barrow torrez dupree eastman crandall nunn almeida hawthorne pendleton naylor gerber schrader burnette maguire doran calloway bartley kohler purvis acuna ulrich chau german schulte conroy hooker thayer gage nevarez jansen alaniz mcnair honeycutt baer rosenthal pickens balderas giordano pappas henning malloy schilling duff carrera burkhart adamson arnett reagan anguiano lincoln tamayo perdue easley hogue orourke rincon abernathy altman huston foote ennis whiting chadwick adler barney ontiveros ring rider joiner goldsmith baum ruffin laughlin rader baron trimble hare russ ahmad parr montanez aaron clinton woodall marcum dowling stoner mattson london adame bynum farias brannon cazares brenner ladd willoughby kinsey dozier hairston holguin shook faust deluca lyles dias felton mcnally schreiber earl berman schaeffer cheek fenton sams saylor robledo espino hauser cleary nugent boudreaux nickerson sorenson rowell coats yoon mast espinal ibrahim dietrich bruner valdivia jernigan schwarz gale chapa prather seals wetzel mock parham stjohn hutson aponte jolly stauffer goodson boston scruggs stoltzfus giron mccloud titus burnham grubbs redding tilley royal busby hillman cornett burr luu mosher coley hayward naranjo henriquez skelton cutler vergara mcgregor kerns goddard lombardo brunner rowley shipman corey craven talbot anders reaves hough iverson monahan beavers julian ceballos leary burk borden nagy chatman dow carlos antonio mckinnon tabor tinsley driver dawkins sauer elizondo vann wray trinh ruff sousa mahan leone bartholomew hinds dowell kellogg horvath whitmore bianco jack pantoja negrete hearn thurston watt roque pyle kitchen guillory chong lemon kearns mohammed purdy lentz falcon flint delgadillo wagoner fajardo briones conn armenta dobbins chester banda urbina mattingly beckman solorzano ruth starkey lind waggoner gannon meek puente bail isaacs brower yazzie strange boles mares wilburn malik priest michaud tejada irving farrar gentile dent douglass lundy fay beebe chavis rea griffiths ireland marion lira schuler unger mojica rudd demarco hummel almanza merchant monroy grubb harman durbin gaytan baumann salter silverman meehan dennison knott perales francois mulligan stclair bliss wakefield kahn barth parnell dove noriega cloud stearns nagel weldon handy lorenz crook loomis laws salmon centeno roark hostetler herrington higginbotham carnes tobias soria limon diggs parish luong resendiz kelsey echols worthington barbour coles fournier starnes randle reardon coughlin vick jacques heim staton garay lawler bowser harms fierro pederson collazo mcmahan hershberger linton ogle mehta mayberry barger alley oswald stoddard mcdonnell shelley newcomb blackman augustine mark creech stump tejeda clemens baughman ryder lombardi weiner mota villasenor breen gant kong kaminski vanhorn lockett elam maier gruber angeles trahan irizarry rapp foss mcclelland kilpatrick daigle burdick weathers gavin winslow whitten deaton seay squires estep arndt satterfield early moua heck fairchild rowan ouellette beam sebastian donohue moeller luther lofton kruger myles humphreys renner alves forrester coy dykes branham grier pfeiffer whipple thibodeaux strauss braswell heaton linder hills hamby callaway ellsworth mathew lovelace valles weller upton andrew estrella tharp parrott christy singletary mateo gunderson coburn minton duenas mackenzie briscoe lawton sarmiento brinkley keener askew storey ferrara chastain harp manzo sherrill medley hacker bonds pruett mccartney hitchcock tierney braden devries crouse dowd suggs pickering adam cheney mesa yancey morrissey weinstein jarrell rector loyd solorio garvin jaime stamper ivy edmondson pool bearden roldan hemphill emmons mcnulty newberry valerio trinidad dowdy guajardo hook aparicio scherer darden joy tirado robb templeton rinehart goetz rhoads bock slack carrier william asher shell layne gilliland alba shank traylor holm tam bales bourgeois carrington jasso ko stockton graf noonan spear pressley felder jameson wahl archuleta nesbitt seaman myrick kwon byler herrmann yoo vitale loera parson marlow jeter tong lyle scales segovia burleson chiu witherspoon barfield fabian bouchard chun markham zeigler ulloa leavitt ely martino lance dubose redd pringle padron damico condon wiles garibay culp santillan westfall willey lassiter willett graff bachman barkley blank croft baltazar salisbury easter burden redman salvador schell devlin woo steen leggett girard su gann lytle nobles bolin fuchs radford foy epstein lipscomb carreon pease regalado oldham belanger alcantar looney kenyon reich epperson aguayo beaty ricketts cheatham lusk mabry millard shen thrasher danielson ebert tubbs gilchrist cardoza andres willingham ragland aiken caron snodgrass gaffney babb denney schofield jauregui main tavares barone trout rees pedraza crisp gillette stock baggett messina killian angulo amato wendt parris hammonds steinberg breaux east mcarthur grey wisniewski pan guardado benavidez garber lazo lerma alcantara houck seitz schubert munguia reddy huntley wing adcock slade matlock longo orlando hein trammell guinn muse clancy caraballo baugh crawley wheatley linn shockley chisholm dong mccurdy bertrand spann preciado cooney berrios zelaya jaeger smalls clevenger durant bollinger armendariz denson mixon geary montiel santamaria mcafee donald foust sisk rockwell ferraro casper cintron overstreet borges concepcion lemons matson brinson shelby ralston altamirano swann alicea broughton oglesby caceres braxton ashton lomeli begum scarborough dewey alfonso duggan nadeau churchill loya ragsdale mace brubaker riggins curley graber mccrary farnsworth herrick oates nunes harley robert talbert hopson waterman gao lantz hamrick cornwell nye reis birch milner slone spurlock tolliver almonte razo masterson porras moulton monk pence hatton rust duckworth frantz oreilly bundy bethea reinhardt sam guo littlejohn carlin kimbrough low stoll landrum champagne forte dyson jett bach streeter christman brink herr falk beverly wylie fallon billingsley stack chowdhury pascual qualls persaud christianson fortner gilman cecil france turpin greenfield mize selby cotter fontaine valladares edgar forman hannon reedy galvin doughty fraley beckwith allan beauchamp viera moffett stuckey brumfield lankford cyr bolanos shanks osullivan delvalle hite arenas tomlin cardwell milam bowie';
+  var FM_LAST_WORD = 'smith brown miller martin lee white clark lewis walker young king wright hill green nelson baker hall carter turner parker collins morris murphy cook morgan cooper bailey reed kelly kim cox ward wood gray price sanders ross foster perry bell butler fisher jordan graham griffin west cole ford henry freeman tucker porter shaw mason hunt palmer black rose stone fox warren rice weaver grant spencer pierce hart knight lane riley ray berry carpenter chapman wheeler harper burke franklin lynch singh bishop gilbert dean li wong burton fuller wang park yang walsh luna fowler wade beck lambert neal becker holt barker terry hale hail bush warner fletcher page chang hardy lin chandler sharp barber blair cross moss khan manning curry gross newton reese blake webster potter cannon tate mack wolf franco farmer wise barton maxwell frank ball moody pope sparks hogan marsh brock drake cain shepherd lamb nash short bass decker lam hood kirk skinner wall vincent york villa chase dalton horn heath garrison bond savage ho rich booth golden baxter sawyer clay tanner beard walter snow barry prince moon strong kent stein sloan hull buck frost glass morse stark bravo noble benjamin valentine peck hanna pace rush bender costa fry crane bean spence church cherry sierra branch duke travis tang archer petty holden gamble vera riddle key cho holder bird cotton bright cheng slater justice carver kang law tan lake gay noel hong craft winter beach finch minor dang sweet bacon han elder dale camp cash chamberlain foreman dye grace hastings chin slaughter hatch garland bowling pike couch burt battle sterling singer smart song quick stern fish angel field funk blue kay swift liang crow bloom sun drew self post gee swan butcher otto temple piper cartwright link bunch silver dodge painter shin grove block peacock hammer beaver diamond jean land ash major dick castle north root fountain urban street rushing eddy rock brand sylvester darling kyle gold pack fair queen lay keen woody luke cope hay lo champion chow flood benedict ham hawk ransom german hooker barney ring rider baron hare shook earl cheek gale mock jolly boston royal talbot driver jack kitchen lemon falcon flint chester ruth bail strange malik priest dent merchant bliss dove cloud handy crook salmon parish alley mark ryder early heck beam hacker ivy pool hook joy slack carrier shell bourgeois ko spear tong scales chun lance blank easter burden woo main trout crisp stock east grey pan wing slade dong mace monk sam low champagne brink stack allan';
+  /* forum-names-end */
+  /* first names that are everyday words too (will, grace, mark, hope, may): never warned on, and before a surname that
+     is also a word ("will young", "grace hill") never blocked; before any other surname ("will nguyen") still blocked */
+  var FM_FIRST_WORD = 'will mark grace hope rose may max bill art ray dean rich frank jack pat sue guy don bob nick rob rod drew grant chance ' +
+    'joy faith dawn amber crystal angel robin autumn summer winter june april august ruby pearl jade ivy lily daisy violet iris hazel holly ' +
+    'heather laurel rosemary ginger candy penny sandy dusty rusty jewel diamond destiny trinity melody harmony miracle precious heaven haven ' +
+    'unique sincere justice liberty patience journey sky river storm stone cliff forest brook reed glen dale lane heath clay cash miles ' +
+    'chase mason hunter tanner porter walker carter parker cooper turner tucker piper sterling baby buddy prince princess king queen duke ' +
+    'earl major royal junior infant unknown german christian jesus sage van gay dick brain cherry willow meadow windy sunny sunshine ivory ' +
+    'cannon colt blaze kitty dolly merry phoenix essence trace garland ward rocky eddy gene lance jean eve noel aurora marina gale gay ' +
+    'paris london america boston dallas austin houston montana virginia georgia carolina dakota indiana florence geneva sydney china india ' +
+    'asia africa israel egypt kenya chelsea camden aspen denver orlando savannah cairo vienna siena milan roman norman';
+  /* people a history, English or science class talks about by their whole name: never blocked */
+  var FM_FAMOUS = 'george washington|john adams|thomas jefferson|james madison|james monroe|quincy adams|andrew jackson|martin van|van buren|' +
+    'henry harrison|john tyler|james polk|zachary taylor|millard fillmore|franklin pierce|james buchanan|abraham lincoln|andrew johnson|' +
+    'ulysses grant|rutherford hayes|james garfield|chester arthur|grover cleveland|benjamin harrison|william mckinley|theodore roosevelt|' +
+    'howard taft|william taft|woodrow wilson|warren harding|calvin coolidge|herbert hoover|franklin roosevelt|delano roosevelt|harry truman|' +
+    'dwight eisenhower|john kennedy|lyndon johnson|richard nixon|gerald ford|jimmy carter|ronald reagan|george bush|bill clinton|' +
+    'barack obama|donald trump|joe biden|kamala harris|alexander hamilton|benjamin franklin|john hancock|samuel adams|patrick henry|' +
+    'paul revere|john marshall|john jay|aaron burr|frederick douglass|harriet tubman|sojourner truth|harriet beecher|beecher stowe|' +
+    'susan anthony|cady stanton|elizabeth stanton|booker washington|martin luther|luther king|rosa parks|thurgood marshall|john brown|' +
+    'robert lee|stonewall jackson|william sherman|jefferson davis|andrew carnegie|john rockefeller|henry ford|thomas edison|graham bell|' +
+    'nikola tesla|albert einstein|isaac newton|charles darwin|marie curie|galileo galilei|johannes kepler|gregor mendel|louis pasteur|' +
+    'rosalind franklin|james watson|francis crick|niels bohr|max planck|ernest rutherford|michael faraday|clerk maxwell|james maxwell|' +
+    'robert hooke|robert boyle|carl sagan|neil armstrong|buzz aldrin|sally ride|john glenn|stephen hawking|richard feynman|ada lovelace|' +
+    'alan turing|charles babbage|bill gates|steve jobs|elon musk|mark zuckerberg|william shakespeare|jane austen|charles dickens|mark twain|' +
+    'emily dickinson|edgar allan|allan poe|edgar poe|walt whitman|harper lee|john steinbeck|scott fitzgerald|ernest hemingway|george orwell|' +
+    'toni morrison|maya angelou|langston hughes|zora neale|neale hurston|arthur miller|tennessee williams|robert frost|david thoreau|' +
+    'henry thoreau|waldo emerson|ralph emerson|nathaniel hawthorne|herman melville|mary shelley|emily bronte|charlotte bronte|' +
+    'virginia woolf|james joyce|oscar wilde|william golding|ray bradbury|kurt vonnegut|jack london|stephen king|john green|rick riordan|' +
+    'suzanne collins|john locke|thomas hobbes|adam smith|karl marx|stuart mill|john mill|jacques rousseau|immanuel kant|david hume|' +
+    'rene descartes|julius caesar|napoleon bonaparte|winston churchill|joseph stalin|vladimir lenin|eleanor roosevelt|anne frank|' +
+    'nelson mandela|christopher columbus|ferdinand magellan|hernan cortes|francisco pizarro|john smith|john rolfe|william penn|' +
+    'roger williams|anne hutchinson|john winthrop|cotton mather|jonathan edwards|meriwether lewis|william clark|henry clay|daniel webster|' +
+    'john calhoun|stephen douglas|dred scott|eli whitney|samuel morse|robert fulton|cyrus mccormick|john deere|horace mann|dorothea dix|' +
+    'lucretia mott|lloyd garrison|william garrison|nat turner|wilkes booth|clara barton|jane addams|jacob riis|upton sinclair|ida tarbell|' +
+    'jennings bryan|eugene debs|marcus garvey|charles lindbergh|amelia earhart|jackie robinson|babe ruth|joseph mccarthy|douglas macarthur|' +
+    'george patton|emmett till|cesar chavez|betty friedan|gloria steinem|sandra day|ruth bader|bader ginsburg|michael jordan|lebron james|' +
+    'taylor swift|james brown|john lennon|paul mccartney|elvis presley|michael jackson|walt disney|andy warhol|pablo picasso|vincent van|' +
+    'claude monet|frida kahlo|leonardo da|ludwig van|wolfgang amadeus|amadeus mozart|johann sebastian|sebastian bach|frederic chopin|' +
+    'jane goodall|rachel carson|george carver|washington carver|benjamin banneker|katherine johnson|mae jemison|dorothy vaughan|' +
+    'pocahontas|sitting bull|crazy horse|chief joseph|john muir|teddy roosevelt|lewis carroll|roald dahl|dr seuss|agatha christie|' +
+    'arthur conan|conan doyle|sherlock holmes|harry potter|hermione granger|ron weasley|atticus finch|scout finch|jay gatsby|daisy buchanan|' +
+    'holden caulfield|hester prynne|romeo montague|juliet capulet|lady macbeth|king lear|huck finn|tom sawyer|elizabeth bennet|mr darcy|' +
+    'jane eyre|victor frankenstein|willy loman|john proctor|abigail williams|tom robinson|boo radley|ponyboy curtis|lennie small|george milton';
+  var NS = null;
+  function nameSets() {
+    if (NS) return NS;
+    var set = function (s, sep) { var o = Object.create(null); s.split(sep || ' ').forEach(function (w) { if (w) o[w] = 1; }); return o; };
+    NS = { f: set(FM_FIRST), fw: set(FM_FIRST_WORD), l: set(FM_LAST), lw: set(FM_LAST_WORD), fam: set(FM_FAMOUS, '|') };
+    return NS;
+  }
+  var HONOR = { mr: 1, mrs: 1, ms: 1, miss: 1, mx: 1, dr: 1, coach: 1, prof: 1, professor: 1, mister: 1, madam: 1, sir: 1, sra: 1, sr: 1, senor: 1, senora: 1, mme: 1, mlle: 1, herr: 1, frau: 1 };
+  var plainWord = function (s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’\-]/g, ''); };
+  /* the words of a text with where they are: letters (accents too), an inner apostrophe or hyphen kept in the word */
+  function wordsAt(text) {
+    var out = [], re = /[A-Za-zÀ-ɏ]+(?:['’\-][A-Za-zÀ-ɏ]+)*/g, m;
+    while ((m = re.exec(text))) out.push({ a: m.index, b: m.index + m[0].length, w: plainWord(m[0]) });
+    return out;
+  }
+  var SUF_ABBR = 'st|rd|ave|av|dr|ln|ct|blvd|pkwy|hwy|cir|ter|terr|pl|sq|trl|cres';
+  var SUF_FULL = 'street|road|avenue|drive|lane|court|boulevard|parkway|highway|circle|terrace|trail|pike';
+  var SUF_SOFT = 'way|place|square|crescent|run|ridge|loop|row|walk|path|point|landing|commons|green|hill|hollow|glen|grove';
+  var RX = {
+    phone: [/(?:\+?1[\s.\-]?)?(?:\(\d{3}\)\s?|\b\d{3}[\s.\-]?)\d{3}[\s.\-]?\d{4}\b/g, /\b\d{3}[\s.\-]\d{4}\b/g],
+    email: [/[a-z0-9._%+\-]+@[a-z0-9\-]+(?:\.[a-z0-9\-]+)*\.[a-z]{2,}/gi,
+      /\b[a-z0-9._%+\-]+\s*(?:\(at\)|\[at\]|\s+at\s+)\s*(?:gmail|yahoo|outlook|hotmail|icloud|aol|proton|protonmail|fcps)\b(?:\s*(?:\.|\(dot\)|\[dot\]|\s+dot\s+)\s*[a-z]{2,4}\b)?/gi],
+    address: [
+      new RegExp('\\b\\d{1,6}\\s+(?:[a-z][a-z\'.]*\\s+){1,3}(?:' + SUF_ABBR + ')\\b\\.?', 'gi'),
+      new RegExp('\\b\\d{3,6}\\s+(?:[a-z][a-z\'.]*\\s+){1,3}(?:' + SUF_FULL + ')\\b', 'gi'),
+      new RegExp('\\b\\d{1,6}\\s+(?:[a-z][a-z\'.]*\\s+){1,3}(?:' + SUF_FULL + '|' + SUF_SOFT + ')(?=\\s*(?:$|[,.;!?\\n]|apt\\b|unit\\b|suite\\b|#|va\\b|virginia\\b|md\\b|maryland\\b|dc\\b|\\d{5}))', 'gi')],
+    digits: [/\d{6,}/g]
+  };
+  var normSpaced = function (s) { return ' ' + plainWord(s).replace(/[^a-z0-9]+/g, ' ').trim() + ' '; };
+  SX.forumScan = function (text, ctx) {
+    text = String(text || ''); ctx = ctx || {};
+    var block = [], warn = [], taken = [];
+    var free = function (a, b) { for (var i = 0; i < taken.length; i++) if (a < taken[i][1] && b > taken[i][0]) return false; return true; };
+    var add = function (k, a, b, t) { if (!free(a, b)) return; taken.push([a, b]); block.push({ k: k, t: t === undefined ? text.slice(a, b).trim() : t, a: a }); };
+    /* the word filter first, then the patterns (an address before a phone number: its house number is digits) */
+    SX.checkText(text).forEach(function (m) { add('words', m.start, m.end); });
+    ['email', 'address', 'phone', 'digits'].forEach(function (k) {
+      RX[k].forEach(function (re) { re.lastIndex = 0; var m; while ((m = re.exec(text))) { add(k, m.index, m.index + m[0].length); if (!m[0].length) re.lastIndex++; } });
+    });
+    /* the owner's codewords: a whole word or phrase, any capitals */
+    var spaced = normSpaced(text);
+    (ctx.codes || []).forEach(function (c) { var n = normSpaced(c); if (n.length > 2 && spaced.indexOf(n) >= 0) block.push({ k: 'code', t: n.trim(), a: -1 }); });
+    /* other accounts' usernames: a word of the text that is one (everyday words and short number names never count) */
+    var S = nameSets(), dictWord = typeof ctx.isWord === 'function' ? ctx.isWord : function () { return false; };
+    /* a dictionary word that is not also a first name ("cool", "pizza"; "grace" and "will" are words first) */
+    var isWord = function (w) { return dictWord(w) && (!S.f[w] || !!S.fw[w]); };
+    if (ctx.users && ctx.users.length) {
+      var users = Object.create(null); ctx.users.forEach(function (u) { if (typeof u === 'string' && u.length >= 3) users[u.toLowerCase()] = 1; });
+      var re = /[^\s,;:!?()"\[\]{}<>]+/g, m;
+      while ((m = re.exec(text))) {
+        var tok = m[0].replace(/^[.\-_']+|[.\-_']+$/g, ''), low = tok.toLowerCase(), at = m.index + m[0].indexOf(tok);
+        if (low.length < 3 || !users[low] || (/^\d+$/.test(low) && low.length < 6) || (/^[a-z]+$/.test(low) && isWord(low))) continue;
+        add('name', at, at + tok.length);
+      }
+    }
+    /* other accounts' display names: the whole name as words (one made only of everyday words never counts) */
+    (ctx.dns || []).forEach(function (d) {
+      var n = normSpaced(d); if (n.length < 5 || spaced.indexOf(n) < 0) return;
+      if (n.trim().split(' ').every(function (w) { return w.length < 3 || /\d/.test(w) || isWord(w); })) return;
+      if (!block.some(function (x) { return x.k === 'name' && normSpaced(x.t) === n; })) block.push({ k: 'name', t: String(d).trim(), a: -1 });
+    });
+    /* names: a first name followed by a last name is blocked; a first name alone is a warning */
+    var W = wordsAt(text), safe = Object.create(null);
+    var gap = function (i) { return /^\s+$/.test(text.slice(W[i - 1].b, W[i].a)); };
+    for (var i = 1; i < W.length; i++) {
+      if (!gap(i)) continue;
+      var w1 = W[i - 1].w, w2 = W[i].w;
+      if (S.fam[w1 + ' ' + w2]) { safe[i - 1] = safe[i] = 1; continue; }
+      if (!S.f[w1] || !S.l[w2]) continue;
+      if (S.lw[w2] && S.fw[w1]) continue;
+      add('full', W[i - 1].a, W[i].b);
+      safe[i - 1] = safe[i] = 1;
+    }
+    for (var j = 0; j < W.length; j++) {
+      var w = W[j].w;
+      if (safe[j] || !S.f[w] || S.fw[w]) continue;
+      if (j && HONOR[W[j - 1].w]) continue;
+      if (!free(W[j].a, W[j].b)) continue;
+      warn.push({ k: 'first', t: text.slice(W[j].a, W[j].b) });
+      break;
+    }
+    block.sort(function (x, y) { return x.a - y.a; });
+    return { block: block, warn: warn };
+  };
+  /* what to change, one plain line each (the first four) */
+  SX.forumWhy = function (block) {
+    var q = function (t) { return '"' + String(t).slice(0, 60) + '"'; };
+    var say = {
+      words: function (t) { return 'Take out ' + q(t) + '.'; },
+      phone: function (t) { return 'Take out the phone number ' + q(t) + '.'; },
+      email: function (t) { return 'Take out the email address ' + q(t) + '.'; },
+      address: function (t) { return 'Take out the street address ' + q(t) + '.'; },
+      digits: function (t) { return 'Take out ' + q(t) + '. Long numbers look like student IDs.'; },
+      name: function (t) { return 'Take out ' + q(t) + '. It is the name of someone on the planner.'; },
+      full: function (t) { return 'Take out ' + q(t) + '. Posts can\'t have full names.'; },
+      code: function (t) { return 'Take out ' + q(t) + '. That word isn\'t allowed here.'; }
+    };
+    return (block || []).slice(0, 4).map(function (x) { return (say[x.k] || say.words)(x.t); });
+  };
+  /* typed text as stored: no control characters but line breaks, at most two blank lines in a row, no spaces at the ends */
+  SX.forumText = function (s, max) {
+    s = typeof s === 'string' ? s.normalize('NFC').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g, '') : '';
+    s = s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    return s.length > max ? null : s;
+  };
+  SX.forumTitle = function (s) { s = SX.forumText(s, F.titleMax * 2); return s === null ? null : s.replace(/\s+/g, ' ').slice(0, F.titleMax + 1); };
+
+  /* ---------- reads and writes ----------
+     io: get(key) -> string or null, put(key, string), now(), rand(n), acct(name) -> {created, refs, by, owner, admin} or
+     null, dns() -> {name: display name}, avs() -> {name: avatar id}, users() -> [usernames], isWord(w), codes() -> [codewords],
+     setCodes([codewords]). Records (one kind, 'forum' in Code.gs, forum.json in server.js; school '' adds nothing to a key):
+       i<@school>       the index: {u, b: {board: {t topics, p posts, l: {id, ti, by, at} the last post}}}
+       b:<board><@sc>   a board: {u, t: [{id, ti, by, c, n posts, la last post at, lb last poster}] newest activity first}
+       t:<topic>        a topic: {id, b, sc, ti, by, c, n, la, lb, u, d (gone)}
+       p:<topic>:<k>    page k of a topic's posts (25 each): {u, p: [{i number, by, n display name then, at, x, q {i, by, x},
+                        e edited at, d deleted, r [reporters], h folded at}]}
+       a:<name>         an account's own: {p [post times, a day], t [topic times], r [report times, an hour], f folded posts,
+                        off (posting taken away at), k {client id: answer} (a resent post lands once)}
+       x<@sc>           folded posts, newest first, for Administration: [{id, at}]
+       x:lost           accounts whose posting was taken away
+     Answers never carry a username: an author is a display name (the one now, else the one when posting) and a face. */
+  SX.FORUM_READS = ['index', 'board', 'topic', 'admin'];
+  var J = function (s) { if (!s) return null; try { return JSON.parse(s); } catch (e) { return null; } };
+  var fail = function (code, why) { var e = new Error('forum ' + code); e.forum = code; if (why) e.why = why; throw e; };
+  var sk = function (sc) { return sc ? '@' + sc : ''; };
+  var postId = function (p) { var m = /^([a-z0-9]{6,16})\.(\d{1,6})$/.exec(String(p || '')); return m ? { t: m[1], i: +m[2], k: Math.floor((+m[2] - 1) / F.page) } : null; };
+  SX.forum = function (io, me, op, o) {
+    o = o && typeof o === 'object' ? o : {};
+    var now = io.now(), sc = F.school, acct = io.acct(me) || {}, st = J(io.get('a:' + me)) || {};
+    var dnm = null, avm = null;
+    var dn = function (n) { if (!dnm) dnm = io.dns() || {}; return typeof dnm[n] === 'string' ? dnm[n] : ''; };
+    var face = function (n) { if (!avm) avm = io.avs() || {}; return SX.avFace(avm[n], n); };
+    var who = function (n, then) { return dn(n) || then || 'Member'; };
+    var can = function () { return SX.forumCan({ owner: !!acct.owner, admin: !!acct.admin, off: !!st.off, refs: acct.refs, created: acct.created, dn: dn(me) }, now); };
+    var meOut = function () { return { can: can(), refs: Number(acct.refs) || 0, owner: !!acct.owner }; };
+    var get = function (k, d) { return J(io.get(k)) || d; };
+    var put = function (k, v) { io.put(k, JSON.stringify(v)); };
+    var view = function (p, tid) {
+      var out = { id: tid + '.' + p.i, n: who(p.by, p.n), f: face(p.by), at: p.at };
+      if (p.d) { out.d = 1; return out; }
+      out.x = p.x; if (p.e) out.e = p.e; if (p.h) out.h = 1;
+      if (p.q) out.q = { n: who(p.q.by, p.q.n), x: p.q.x };
+      if (p.by === me) { out.mine = 1; if (!p.h && now - p.at < F.editMs) out.ed = p.at + F.editMs; }
+      else if ((p.r || []).indexOf(me) >= 0) out.rep = 1;
+      return out;
+    };
+    var row = function (t) { return { id: t.id, ti: t.ti, n: who(t.by, t.bn), r: Math.max(0, (t.n || 1) - 1), la: t.la, ln: who(t.lb, t.ln) }; };
+    var owner = function () { if (!acct.owner) fail('owner'); };
+    /* rates: an account's times, kept a day */
+    var recent = function (a, ms) { return (a || []).filter(function (t) { return t > now - ms; }); };
+    var scanCtx = function () {
+      var m = io.dns() || {}, mine = m[me];
+      return { users: (io.users() || []).filter(function (n) { return n !== me; }), dns: Object.keys(m).filter(function (n) { return n !== me; }).map(function (n) { return m[n]; }).filter(function (d) { return d && d !== mine; }),
+        codes: io.codes() || [], isWord: io.isWord };
+    };
+    var check = function (s) { var r = SX.forumScan(s, scanCtx()); if (r.block.length) fail('blocked', SX.forumWhy(r.block)); };
+    var mayPost = function () { var c = can(); if (c) fail(c); };
+    var keepSt = function () { st.p = recent(st.p, 864e5); st.t = recent(st.t, 864e5); st.r = recent(st.r, 36e5); put('a:' + me, st); };
+    var once = function () { var c = typeof o.cid === 'string' && /^[a-z0-9]{6,24}$/.test(o.cid) ? o.cid : ''; return c && st.k && st.k[c] ? st.k[c] : null; };
+    var remember = function (r) { var c = typeof o.cid === 'string' && /^[a-z0-9]{6,24}$/.test(o.cid) ? o.cid : ''; if (!c) return; st.k = st.k || {}; st.k[c] = r; var ks = Object.keys(st.k); if (ks.length > 12) delete st.k[ks[0]]; };
+    var ixKey = 'i' + sk(sc), bKey = function (b) { return 'b:' + b + sk(sc); };
+
+    if (op === 'index') {
+      var ix = get(ixKey, { b: {} }), v0 = String(ix.u || 0);
+      if (o.v === v0) return { ok: true, same: true, v: v0, me: meOut() };
+      return { ok: true, v: v0, me: meOut(), boards: SX.FORUM_BOARDS.map(function (bd) { var x = ix.b[bd[0]] || {};
+        return { id: bd[0], name: bd[1], desc: bd[2], t: x.t || 0, p: x.p || 0, l: x.l ? { id: x.l.id, ti: x.l.ti, n: who(x.l.by, x.l.n), at: x.l.at } : null }; }) };
+    }
+    if (op === 'board') {
+      var bd = SX.forumBoard(o.b); if (!bd) fail('board');
+      var br = get(bKey(bd[0]), { t: [] }), v1 = String(br.u || 0), pages = Math.max(1, Math.ceil(br.t.length / F.page));
+      var pg = Math.min(pages, Math.max(1, Math.floor(Number(o.pg)) || 1));
+      if (o.v === v1 + '.' + pg) return { ok: true, same: true, v: o.v, me: meOut() };
+      return { ok: true, v: v1 + '.' + pg, me: meOut(), b: bd[0], name: bd[1], desc: bd[2], total: br.t.length, pg: pg, pages: pages,
+        topics: br.t.slice((pg - 1) * F.page, pg * F.page).map(row) };
+    }
+    if (op === 'topic') {
+      var tm = get('t:' + String(o.t || '').slice(0, 16)); if (!tm || tm.d) fail('nogo');
+      var tp = Math.max(1, Math.ceil(tm.n / F.page)), want = o.pg === 'last' ? tp : Math.floor(Number(o.pg)) || 1, tg = Math.min(tp, Math.max(1, want));
+      var page = get('p:' + tm.id + ':' + (tg - 1), { p: [] }), v2 = (tm.u || 0) + '.' + (page.u || 0) + '.' + tg;
+      if (o.v === v2) return { ok: true, same: true, v: v2, me: meOut() };
+      var tb = SX.forumBoard(tm.b) || [tm.b, tm.b];
+      return { ok: true, v: v2, me: meOut(), b: tb[0], bn: tb[1], t: { id: tm.id, ti: tm.ti, n: tm.n, pages: tp }, pg: tg,
+        posts: page.p.map(function (p) { return view(p, tm.id); }) };
+    }
+    if (op === 'admin') {
+      owner();
+      var xs = get('x' + sk(sc), []), lost = get('x:lost', []), memo = {};
+      var acc = function (n) { return memo[n] || (memo[n] = io.acct(n) || {}); };
+      var folded = xs.slice(0, 200).map(function (x) {
+        var pi = postId(x.id); if (!pi) return null;
+        var t = get('t:' + pi.t, null), pgr = get('p:' + pi.t + ':' + pi.k, { p: [] }), p = pgr.p.filter(function (y) { return y.i === pi.i; })[0];
+        if (!p) return null;
+        return { id: x.id, t: pi.t, ti: t ? t.ti : '', x: String(p.x || '').slice(0, 400), by: p.by, dn: dn(p.by), ref: acc(p.by).by || '', at: p.at, h: x.at };
+      }).filter(Boolean);
+      return { ok: true, folded: folded, lost: lost.map(function (n) { var a = get('a:' + n, {}); return { name: n, dn: dn(n), f: a.f || 0, off: !!a.off, ref: acc(n).by || '' }; }).filter(function (x) { return x.off; }),
+        codes: (io.codes() || []).slice() };
+    }
+
+    /* ---------- writes ---------- */
+    if (op === 'new' || op === 'reply') {
+      var again = once(); if (again) return again;
+      mayPost();
+      var body = SX.forumText(o.x, F.postMax); if (body === null) fail('long'); if (!body) fail('empty');
+      st.p = recent(st.p, 864e5); st.t = recent(st.t, 864e5);
+      if (!acct.owner && recent(st.p, 36e5).length >= F.perHour) fail('slow');
+      var ix2 = get(ixKey, { b: {} });
+      if (op === 'new') {
+        var nb = SX.forumBoard(o.b); if (!nb) fail('board');
+        var ti = SX.forumTitle(o.ti); if (ti === null || ti.length > F.titleMax) fail('long'); if (!ti || ti.length < F.titleMin) fail('title');
+        if (!acct.owner && (recent(st.t, 36e5).length >= F.topicsHour || st.t.length >= F.topicsDay)) fail('topics');
+        check(ti + '\n' + body);
+        var tid = io.rand(10).toLowerCase().replace(/[^a-z0-9]/g, '0');
+        var first = { i: 1, by: me, n: dn(me), at: now, x: body };
+        put('p:' + tid + ':0', { u: now, p: [first] });
+        put('t:' + tid, { id: tid, b: nb[0], sc: sc, ti: ti, by: me, bn: dn(me), c: now, n: 1, la: now, lb: me, ln: dn(me), u: now });
+        var nbr = get(bKey(nb[0]), { t: [] });
+        nbr.t.unshift({ id: tid, ti: ti, by: me, bn: dn(me), c: now, n: 1, la: now, lb: me, ln: dn(me) }); nbr.t = nbr.t.slice(0, F.keepTopics); nbr.u = now;
+        put(bKey(nb[0]), nbr);
+        var ib = ix2.b[nb[0]] = ix2.b[nb[0]] || { t: 0, p: 0 }; ib.t++; ib.p++; ib.l = { id: tid, ti: ti, by: me, n: dn(me), at: now }; ix2.u = now;
+        put(ixKey, ix2);
+        st.p.push(now); st.t.push(now);
+        var r1 = { ok: true, t: tid, b: nb[0], post: view(first, tid) }; remember(r1); keepSt();
+        return r1;
+      }
+      var tm2 = get('t:' + String(o.t || '').slice(0, 16)); if (!tm2 || tm2.d) fail('nogo');
+      check(body);
+      var n = tm2.n + 1, k = Math.floor((n - 1) / F.page), pr = get('p:' + tm2.id + ':' + k, { p: [] });
+      var post = { i: n, by: me, n: dn(me), at: now, x: body }, qi = postId(o.q);
+      if (qi && qi.t === tm2.id) {
+        var qp = get('p:' + tm2.id + ':' + qi.k, { p: [] }).p.filter(function (y) { return y.i === qi.i; })[0];
+        if (qp && !qp.d && !qp.h) post.q = { i: qp.i, by: qp.by, n: qp.n || '', x: String(qp.x || '').slice(0, 300) };
+      }
+      pr.p.push(post); pr.u = now; put('p:' + tm2.id + ':' + k, pr);
+      tm2.n = n; tm2.la = now; tm2.lb = me; tm2.ln = dn(me); tm2.u = now; put('t:' + tm2.id, tm2);
+      var rb = get(bKey(tm2.b), { t: [] }), ent = rb.t.filter(function (x) { return x.id === tm2.id; })[0] || { id: tm2.id, ti: tm2.ti, by: tm2.by, bn: tm2.bn, c: tm2.c };
+      rb.t = [ent].concat(rb.t.filter(function (x) { return x.id !== tm2.id; })).slice(0, F.keepTopics);
+      ent.n = n; ent.la = now; ent.lb = me; ent.ln = dn(me); rb.u = now; put(bKey(tm2.b), rb);
+      var ib2 = ix2.b[tm2.b] = ix2.b[tm2.b] || { t: 0, p: 0 }; ib2.p++; ib2.l = { id: tm2.id, ti: tm2.ti, by: me, n: dn(me), at: now }; ix2.u = now; put(ixKey, ix2);
+      st.p.push(now);
+      var r2 = { ok: true, t: tm2.id, pg: k + 1, pages: Math.ceil(n / F.page), post: view(post, tm2.id) }; remember(r2); keepSt();
+      return r2;
+    }
+    if (op === 'edit' || op === 'del') {
+      var pe = postId(o.p); if (!pe) fail('gone');
+      var tm3 = get('t:' + pe.t); if (!tm3 || tm3.d) fail('nogo');
+      var pr3 = get('p:' + pe.t + ':' + pe.k, { p: [] }), p3 = pr3.p.filter(function (y) { return y.i === pe.i; })[0];
+      if (!p3 || p3.d) fail('gone'); if (p3.by !== me) fail('owner'); if (p3.h || now - p3.at >= F.editMs) fail('late');
+      if (op === 'edit') {
+        var x3 = SX.forumText(o.x, F.postMax); if (x3 === null) fail('long'); if (!x3) fail('empty');
+        var ti3 = pe.i === 1 && typeof o.ti === 'string' ? SX.forumTitle(o.ti) : null;
+        if (pe.i === 1 && typeof o.ti === 'string') { if (ti3 === null || ti3.length > F.titleMax) fail('long'); if (ti3.length < F.titleMin) fail('title'); }
+        check((ti3 || '') + '\n' + x3);
+        p3.x = x3; p3.e = now;
+        if (ti3 && ti3 !== tm3.ti) {
+          tm3.ti = ti3;
+          var eb = get(bKey(tm3.b), { t: [] }); eb.t.forEach(function (x) { if (x.id === tm3.id) x.ti = ti3; }); eb.u = now; put(bKey(tm3.b), eb);
+          var ei = get(ixKey, { b: {} }), el = ei.b[tm3.b] && ei.b[tm3.b].l; if (el && el.id === tm3.id) { el.ti = ti3; ei.u = now; put(ixKey, ei); }
+        }
+      } else { p3.d = now; p3.x = ''; delete p3.q; }
+      pr3.u = now; put('p:' + pe.t + ':' + pe.k, pr3);
+      var gone = op === 'del' && pe.i === 1 && tm3.n === 1;
+      if (gone) {
+        tm3.d = now;
+        var db = get(bKey(tm3.b), { t: [] }); db.t = db.t.filter(function (x) { return x.id !== tm3.id; }); db.u = now; put(bKey(tm3.b), db);
+        var di = get(ixKey, { b: {} }), dx = di.b[tm3.b];
+        if (dx) { dx.t = Math.max(0, dx.t - 1); dx.p = Math.max(0, dx.p - 1); var top = db.t[0]; dx.l = top ? { id: top.id, ti: top.ti, by: top.lb, n: top.ln, at: top.la } : null; di.u = now; put(ixKey, di); }
+      }
+      tm3.u = now; put('t:' + tm3.id, tm3);
+      return { ok: true, gone: gone, post: view(p3, pe.t) };
+    }
+    if (op === 'report') {
+      var rp = postId(o.p); if (!rp) fail('gone');
+      if (!acct.owner && now - (Number(acct.created) || 0) < F.ageMs) fail('young');
+      st.r = recent(st.r, 36e5); if (!acct.owner && st.r.length >= F.reportsHour) fail('reports');
+      var tm4 = get('t:' + rp.t); if (!tm4 || tm4.d) fail('nogo');
+      var pr4 = get('p:' + rp.t + ':' + rp.k, { p: [] }), p4 = pr4.p.filter(function (y) { return y.i === rp.i; })[0];
+      if (!p4 || p4.d) fail('gone'); if (p4.by === me) fail('own');
+      p4.r = p4.r || []; if (p4.r.indexOf(me) >= 0) return { ok: true, h: !!p4.h, post: view(p4, rp.t) };
+      p4.r.push(me); st.r.push(now);
+      if (p4.r.length >= F.foldAt && !p4.h) {
+        p4.h = now;
+        var xk = 'x' + sk(sc), fx = get(xk, []); fx.unshift({ id: rp.t + '.' + rp.i, at: now }); put(xk, fx.slice(0, 1000));
+        var au = get('a:' + p4.by, {}); au.f = (au.f || 0) + 1;
+        var aa = io.acct(p4.by) || {};
+        if (au.f >= F.loseAt && !au.off && !aa.owner) { au.off = now; var lost2 = get('x:lost', []).filter(function (x) { return x !== p4.by; }); lost2.unshift(p4.by); put('x:lost', lost2.slice(0, 1000)); }
+        if (p4.by !== me) put('a:' + p4.by, au);
+      }
+      pr4.u = now; put('p:' + rp.t + ':' + rp.k, pr4); tm4.u = now; put('t:' + tm4.id, tm4); keepSt();
+      return { ok: true, h: !!p4.h, post: view(p4, rp.t) };
+    }
+    if (op === 'restore') {
+      owner();
+      var nm = String(o.name || '').toLowerCase(); if (!SX.REF_RE.test(nm)) fail('gone');
+      var ra = get('a:' + nm, {}); ra.off = 0; ra.f = 0; put('a:' + nm, ra);
+      put('x:lost', get('x:lost', []).filter(function (x) { return x !== nm; }));
+      return { ok: true, name: nm };
+    }
+    if (op === 'codeAdd' || op === 'codeDel') {
+      owner();
+      var w = plainWord(String(o.w || '')).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+      var codes = (io.codes() || []).filter(function (c) { return typeof c === 'string'; });
+      if (op === 'codeAdd') { if (w.length < 2 || w.length > 40) fail('code'); if (codes.indexOf(w) < 0) codes.push(w); codes = codes.slice(-F.codesMax); }
+      else codes = codes.filter(function (c) { return c !== w; });
+      io.setCodes(codes);
+      return { ok: true, codes: codes };
+    }
+    fail('bad');
+  };
+})(SX);
 
 </script>
 <script>
@@ -12141,7 +12660,7 @@ function secWarnHTML(){
    still sent by the backends) shows the plain face. Each face is a CSS
    background (.avp0 to .avp14, from the style sheet built below), so a long chat repeats a class, not the picture. */
 const AV_N=(typeof AVATAR_PIC!=='undefined'&&AVATAR_PIC.length)||0;
-const avDef=n=>{let h=0;for(const ch of String(n||''))h=(h*31+ch.charCodeAt(0))%(AV_N||1);return h;};
+const avDef=n=>SX.avDefault(n,AV_N||1);
 const avIdx=(v,n)=>{const m=/^p(\d{1,2})(?:\.[gsr])?$/.exec(v||'');return m&&+m[1]<AV_N?+m[1]:avDef(n);};
 /* a person's avatar: v is their shown id ('' or an old id: their default face) */
 const avPic=(n,v)=>`<span class="ch-av ch-pic avp${avIdx(v,n)}" aria-hidden="true"></span>`;
@@ -12164,7 +12683,7 @@ let chDns={};
 const dname=n=>{if(!n)return n||'';let v=chDns[n];if(v===undefined&&state.user&&n===state.user.name)v=state.user.dn||'';return v||n;};
 const chWho=n=>{const d=dname(n);return esc(d)+(d!==n?` <span class="muted">${esc(n)}</span>`:'');};
 const AP_PAGES=[['courses','Courses'],['calendar','Calendar'],['advisory','To-do'],['assignments','Assignments'],['resources','Resources'],['tools','Tools'],
-  ['tasks','Tasks'],['chat','Chat'],['absence','Absence'],['news','News'],['games','Lounge'],['guide','Guide']];
+  ['tasks','Tasks'],['chat','Chat'],['forum','Forum'],['absence','Absence'],['news','News'],['games','Lounge'],['guide','Guide']];
 const hiddenPages=()=>{const h=new Set((state.settings&&state.settings.hidePages)||[]);if(state.settings&&state.settings.hideChat)h.add('chat');if(SAFE||state.settings&&state.settings.hideGames)h.add('games');return h;};
 const pageHidden=k=>!!state.user&&hiddenPages().has(k);
 /* the 15 faces as picture tiles, the one shown now chosen (with no choice of your own, your default face); shown in
@@ -12190,7 +12709,7 @@ function apOpen(note){
       ${apAvHTML()}</section>
     <section class="stack"><h3 class="name">Hide pages</h3>
       <div class="list grid ap-hide">${pages.map(([k,n])=>`<label class="item"><input type="checkbox" class="hide-cb" data-ap-hide="${k}" ${h.has(k)?'checked':''}><span class="grow">${n}</span></label>`).join('')}</div></section>
-    <div class="list">${setRow('Home',`<button type="button" class="btn small" data-hm-editgo>Edit</button>`)+swRow('Footer','ap-foot',!state.settings.footerOff)+swRow('Show my name in the Thanks list','ap-thanks',!!state.user.thanks)}</div>
+    <div class="list">${setRow('Home',`<button type="button" class="btn small" data-hm-editgo>Edit</button>`)+swRow('Footer','ap-foot',!state.settings.footerOff)+(rwOk('thanks')?swRow('Show my name in the Thanks list','ap-thanks',!!state.user.thanks):setRow('Show my name in the Thanks list','<span class="muted">Unlocks with '+SX.refNeed('thanks')+' referrals</span>'))}</div>
     <p class="error pwx-msg" role="alert">${note?esc(note):''}</p></div>`,true);
 }
 /* display name: Save is on only while the box differs from the saved name. The new name shows at once and the server is
@@ -12297,7 +12816,7 @@ document.addEventListener('change',async e=>{
 });
 /* Choose pages (the Pages widget's button in Edit home): every page that can have a box (News and Absence stay in the
    menu) */
-const hpPages=()=>AP_PAGES.filter(([k])=>k!=='news'&&k!=='absence'&&(k!=='tasks'||(state.user&&state.user.owner)));
+const hpPages=()=>AP_PAGES.filter(([k])=>k!=='news'&&k!=='absence'&&k!=='forum'&&(k!=='tasks'||(state.user&&state.user.owner)));
 /* up to 8 boxes can be ticked: once 8 are, the others are greyed out until one is unticked */
 function hpCap(box){const cbs=[...box.querySelectorAll('[data-ap-hp]')],n=cbs.filter(x=>x.checked).length;
   cbs.forEach(x=>{const off=!x.checked&&n>=HM_MAX;x.disabled=off;x.closest('label').classList.toggle('hp-off',off);});
@@ -12721,7 +13240,7 @@ function render(){
   AP_PAGES.forEach(([k])=>document.documentElement.classList.toggle('no-v-'+k,k!=='games'&&k!=='chat'&&pageHidden(k)));
   /* a view that throws falls back to the calendar instead of leaving the page stuck */
   if(state.view!=='settings')setCleanup();
-  const views={home:renderHome,calendar:renderCalendar,courses:renderCourses,advisory:renderAdvisory,assignments:renderAssignments,resources:renderResources,chat:renderChat,tools:renderTools,tasks:renderTasks,news:renderNews,absence:renderAbsence,clock:renderClock,scare:renderScare,settings:renderSettingsPage,setup:renderSetup};
+  const views={home:renderHome,calendar:renderCalendar,courses:renderCourses,advisory:renderAdvisory,assignments:renderAssignments,resources:renderResources,chat:renderChat,tools:renderTools,tasks:renderTasks,news:renderNews,forum:renderForum,rewards:renderRewards,absence:renderAbsence,clock:renderClock,scare:renderScare,settings:renderSettingsPage,setup:renderSetup};
   try{if(v==='home')renderHome(!wasHome);else views[v]();}catch(err){
     console.error(err);
     if(v==='calendar'||v==='setup'){const s=document.getElementById('v-'+v);if(s){s.innerHTML='<div class="empty">Something went wrong showing this page. Reload to try again.</div>';s._h='';}return;}
@@ -13549,8 +14068,8 @@ function thanksFill(){const ul=document.getElementById('g-thanks-list');if(!ul)r
 const DOCS_GROUPS=[['setting up',['Getting started','Home and the menu','Finding your Schoology link','Your Classes','Schoology import','Green and Gold days']],
   ['planner',['Calendar','Assignments and tasks','Courses','To-do','Absence']],
   ['resources and tools',['Resources','Resource editor','Publishing','Public library','Tools']],
-  ['chat and lounge',['Chat','Lounge']],
-  ['settings and help',['Settings','Suggestions','Tutorial and FAQ','Keyboard shortcuts','Thanks']]];
+  ['chat and lounge',['Chat','Forum','Lounge']],
+  ['settings and help',['Settings','Rewards','Suggestions','Tutorial and FAQ','Keyboard shortcuts','Thanks']]];
 let DOCS=null,docsHist=0,docsFocus=null;
 /* the topics, read once from the template: each h3 starts one, and a wrapper around it (.g-chat, .g-games) stays on it */
 function docsTopics(){
@@ -16137,6 +16656,7 @@ function rolesPaint(msg){
           <label class="row rl-all">Everyone<input type="checkbox" class="toggle" id="rl-sys-all"></label></div>
           <textarea id="rl-sys-text" class="field" maxlength="1000" placeholder="Message" aria-label="Message"></textarea><div class="row"><button class="btn" type="submit">Send</button></div></form>
           <p class="muted rl-sys-msg" role="status"></p></div>`:''}
+        ${typeof fmAdminHTML==='function'?fmAdminHTML():''}
         ${isGameAdmin()?`<div class="section stack g-games"><h3 class="name">Lounge</h3><div class="list">${swRow('Lounge testing mode','rl-gtest',gameTest())}</div></div>`:''}</div>
       <div class="rl-col rl-recent">${rlRecentHTML()}</div>
     </div></div>`;
@@ -18445,6 +18965,8 @@ function navView(t){const v=t.view;
   if(v==='calendar'&&!t.back)state.calView='month';
   if(v!=='settings')try{localStorage.setItem('sx-tab',v);}catch(_){}
   render();
+  /* leaving the Forum from a board or topic takes its step back out */
+  navSync();
   if(v!=='settings'&&v!=='home')icalAuto();
 }
 function navOpen(t){const s=t.sheet;
@@ -18464,7 +18986,7 @@ function navGo(t,o){o=o||{};
   if(!state.user&&(t.view||t.sheet==='games'||t.sheet==='dash'))return;
   /* with no classes yet the pages other than Home, Courses (its Edit classes is the blue button then) and Settings have
      nothing to show */
-  if(t.view&&!COURSES.length&&!['home','settings','courses'].includes(t.view)){if(o.el)needClasses(o.el);return;}
+  if(t.view&&!COURSES.length&&!['home','settings','courses','forum','rewards'].includes(t.view)){if(o.el)needClasses(o.el);return;}
   closeNavMenus();
   closeFaq();
   if(RC.ov)rcClose();
@@ -18486,7 +19008,8 @@ var nav={go:navGo,now:navNow,close:navClose};
    answered here alone (navOwnsPop tells the Guide's and chat mode's listeners to leave it). Until 2026-12-16 only the
    Guide, Terms, Privacy and credits wrote a step, so Back on any other sheet left the planner ---------- */
 var navL=false,navPend=0,navPendT=0,navPopping=false,navPopSafe=0;
-function navLayers(){const mm=document.getElementById('mmenu');return (!!mm&&mm.classList.contains('open'))||navNow().open.some(x=>x!=='guide'&&x!=='legal');}
+/* the Forum's board or topic counts as a layer too, so Back goes topic, board, the boards (fmDeep, fmUp in 23-forum.js) */
+function navLayers(){const mm=document.getElementById('mmenu');return (!!mm&&mm.classList.contains('open'))||navNow().open.some(x=>x!=='guide'&&x!=='legal')||(state.view==='forum'&&fmDeep());}
 function navPop(n){if(!(n>0))return;
   /* steps taken out from under the layer step (the Guide's, closed with the menu open over it) take it out too: it is
      on top of them; navSync pushes a new one for whatever is open once they have landed */
@@ -18511,7 +19034,8 @@ function navStepOut(){const on=id=>{const e=document.getElementById(id);return !
   if(on('sugg'))return closeSugg();
   if(on('desmos'))return closeDesmos();
   /* a tool opened from Tools goes back to Tools, as Desmos does */
-  if(on('games')){const tool=tlBack&&!!document.querySelector('#games .gm-frame,#games .gm-load');closeGames();if(tool)openTools();}
+  if(on('games')){const tool=tlBack&&!!document.querySelector('#games .gm-frame,#games .gm-load');closeGames();if(tool)openTools();return;}
+  if(state.view==='forum'&&fmDeep())fmUp();
 }
 addEventListener('popstate',e=>{
   if(navPopping){navPopping=false;clearTimeout(navPopSafe);navSync();return;}
@@ -18532,6 +19056,345 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented|
 /* ---------- today in history (built by tools/history.js from tools/history/picks.json; do not edit) ---------- */
 /* TIH: one line a day, January 1 to December 31 with February 29 (366), "<year>|<line>", read by tihHTML (07-home.js) */
 const TIH="2005|Jeanna Giese, the first known rabies survivor who did not receive the vaccine, was discharged from Children's Wisconsin.\n2004|The Stardust space probe flew by the comet Wild 2 and collected particle samples from its coma.\n1749|The first issue of Berlingske, Denmark's oldest continually operating newspaper, was published.\n1936|Billboard published its first music hit parade.\n2005|The dwarf planet Eris was discovered by a team using images from the Samuel Oschin telescope at Palomar Observatory.\n1907|Italian educator Maria Montessori opened her first school and day-care centre for working-class children in Rome.\n1610|Through his telescope, Galileo Galilei made the first observation of Jupiter's moons Io, Europa, Ganymede and Callisto.\n1904|Blackstone Library, the first branch of the Chicago Public Library system, was dedicated.\n1992|Radio astronomers announced the discovery of two planets orbiting a pulsar, the first confirmed detection of exoplanets.\n1812|New Orleans, the first steamship on the Mississippi River, arrived at New Orleans to complete its maiden voyage.\n1986|The Gateway Bridge in Brisbane, Australia, opened as the largest prestressed-concrete, single-box bridge in the world.\n2007|Comet McNaught reached perihelion, becoming the brightest comet in over 40 years.\n1969|British rock band Led Zeppelin released their first album, Led Zeppelin, in the United States.\n1900|Giacomo Puccini's opera Tosca premiered at the Teatro Costanzi in Rome.\n2001|The first edit to the internet encyclopedia Wikipedia was made.\n1964|The musical Hello, Dolly! opened on Broadway and went on to win ten Tony Awards, a record that stood for 37 years.\n1773|On James Cook's second voyage, his vessel HMS Resolution became the first vessel to cross the Antarctic Circle.\n1958|Willie O'Ree of the Boston Bruins became the first black Canadian to play in the National Hockey League.\n2007|Using only skis and kites, a four-man team completed a 1,093-mile trek to the Southern Pole of Inaccessibility.\n1968|The Houston Cougars upset the UCLA Bruins in the \"Game of the Century\", ending the Bruins' 47-game winning streak.\n1981|The DeLorean Motor Company completed the first production car of the DMC DeLorean at its factory in Northern Ireland.\n1984|Apple Computer introduced the Macintosh during Super Bowl XVIII with the television commercial \"1984\".\n1993|Mosaic, created by Marc Andreessen and Eric Bina, was released and became the first popular web browser.\n1857|The University of Calcutta was established as the first modern university in the Indian subcontinent.\n2010|Avatar, a science-fiction film directed by James Cameron, became the highest-grossing film of all time.\n1949|The Hale Telescope in California, the largest aperture optical telescope in the world for 28 years, saw first light.\n1785|The University of Georgia, the oldest state-chartered public university in the United States, was founded.\n1958|The Lego Group, a Danish toy company, filed a patent in Denmark for the design of Lego bricks.\n2006|India's Irfan Pathan became the first bowler to take a Test cricket hat-trick in the opening over of a match.\n2013|The Korea Aerospace Research Institute launched Naro-1, South Korea's first launch vehicle to reach Earth orbit.\n1961|Aboard NASA's Mercury-Redstone 2, the chimpanzee Ham became the first hominid to be launched into outer space.\n1884|The first fascicle of the Oxford English Dictionary, a 352-page volume that covered words from A to ant, was published.\n2009|Omid, Iran's first domestically made satellite, was launched from Semnan Space Center.\n1995|In mission STS-63, astronaut Eileen Collins became the first woman to pilot the Space Shuttle.\n1488|Bartolomeu Dias landed in Mossel Bay, the first European known to have sailed around the Cape of Good Hope.\n1909|Belgian chemist Leo Baekeland announced his invention of Bakelite, the world's first synthetic plastic.\n1987|Mary Gaudron became the first woman to be appointed a justice of the High Court of Australia.\n1984|Astronauts Bruce McCandless II and Robert L. Stewart performed the first untethered spacewalk.\n1575|William of Orange founded Leiden University, the oldest university in the Netherlands.\n1996|Researchers in Darmstadt, Germany, first created the chemical element copernicium.\n1962|Roy Lichtenstein's first solo exhibition opened, including Look Mickey, his first use of Ben Day dots.\n1826|London University, later University College London, was founded as the first secular university in England.\n2001|The NASA space probe NEAR Shoemaker touched down on Eros, becoming the first spacecraft to land on an asteroid.\n2012|The first Vega rocket was launched by the European Space Agency from the Guiana Space Centre.\n1961|Lawrencium, the element with atomic number 103, was first synthesized at the Lawrence Radiation Laboratory in Berkeley.\n1823|James McBrien made the first official discovery of gold in Australia at Fish River in New South Wales.\n1961|The DuSable Museum, the first museum dedicated to African American history, culture and art, was chartered.\n1959|Vanguard 2, the first weather satellite, was launched to measure cloud cover distribution.\n1977|NASA's first Space Shuttle, Enterprise, made its first test flight on top of the Shuttle Carrier Aircraft.\n1910|Old Trafford, a football stadium in Greater Manchester, hosted its first match, between Manchester United and Liverpool.\n1872|The Metropolitan Museum of Art, today the largest art museum in the United States, opened in New York.\n1828|The inaugural issue of the Cherokee Phoenix, the first newspaper in a Native American language, was published.\n1997|Scientists at the Roslin Institute in Scotland announced Dolly the sheep, the first mammal cloned from an adult cell.\n1941|Plutonium was first chemically identified by Glenn T. Seaborg and his team at the University of California, Berkeley.\n1607|Italian composer Claudio Monteverdi's L'Orfeo, considered the first fully developed opera, premiered in Mantua.\n1705|George Frideric Handel's opera Nero premiered in Hamburg.\n1606|Dutch explorer Willem Janszoon made the first recorded European landing in Australia.\n1870|The current flag of Japan was first adopted as a civil ensign for Japanese merchant ships.\n1928|Indian physicist C. V. Raman and his colleagues discovered what is now known as Raman scattering.\n1940|Hattie McDaniel became the first African American to win an Oscar, for Best Supporting Actress in Gone with the Wind.\n1869|The Russian chemist Dmitri Mendeleev finished his design of the first periodic table.\n1901|U.S. Steel, the first billion-dollar corporation, was founded by financier J. P. Morgan.\n1875|The first indoor game of ice hockey was played at the Victoria Skating Rink in Montreal.\n1979|The space probe Voyager 1 discovered the rings of Jupiter.\n1981|The ZX81, a pioneering British home computer, was launched and went on to sell more than 1.5 million units.\n1904|The Scottish National Antarctic Expedition, led by William Speirs Bruce, discovered the Antarctic region of Coats Land.\n2009|The Kepler space telescope, designed to discover Earth-like planets orbiting other stars, was launched.\n1910|French aviator Raymonde de Laroche became the first woman to receive a pilot's licence.\n1776|Scottish philosopher Adam Smith published The Wealth of Nations, the first classical treatise on political economy.\n2006|NASA's Mars Reconnaissance Orbiter reached and entered orbit around Mars.\n1851|The first performance of Verdi's Rigoletto took place at La Fenice in Venice.\n1881|Andrew Watson captained Scotland against England, becoming the world's first black international footballer.\n1781|William Herschel discovered the planet Uranus from the garden of his house in Bath, England.\n1931|Alam Ara, the first Indian sound film, premiered at the Majestic Cinema in Bombay.\n1931|Sing-Song Girl Red Peony, one of the first sound films produced in China, was released in Shanghai.\n1819|The Bank for Savings in the City of New-York, the first savings bank in New York City, was incorporated.\n1950|Scientists at Lawrence Berkeley National Laboratory announced the synthesis of the element californium.\n1985|The first episode of Neighbours aired, later becoming the longest-running drama in Australian television history.\n1911|Established by Clara Zetkin, Käte Duncker, and others, International Women's Day was first observed.\n1923|The Arts Club of Chicago opened Pablo Picasso's first solo show in the United States.\n2006|Jack Dorsey sent the first message on the social-media network Twitter.\n1896|Charilaos Vasilakos won the first modern marathon in preparation for the inaugural Summer Olympics.\n2001|The space station Mir was deorbited and broke up over the Pacific Ocean.\n1898|The Winton Motor Carriage Company, one of the first American car companies, sold its first unit.\n1995|American computer programmer Ward Cunningham established the first wiki site, the WikiWikiWeb.\n1484|William Caxton printed the first English translation of Aesop's Fables.\n1850|San Diego, the first European settlement in present-day California, was incorporated as a city.\n1802|German astronomer Heinrich Olbers discovered Pallas, the second asteroid ever identified.\n1974|NASA's Mariner 10 became the first space probe to make a flyby of Mercury.\n1861|British chemist William Crookes published his discovery of thallium using flame spectroscopy.\n1910|Six English towns joined to form a single county borough called Stoke-on-Trent, the first union of its type.\n1976|Steve Jobs and Steve Wozniak founded Apple Computer, Inc.\n1911|The Australian Bureau of Statistics conducted the first national census of the country.\n1984|Aboard Soyuz T-11, Rakesh Sharma became the first Indian to be launched into space.\n1975|Bill Gates and Paul Allen founded Microsoft in Albuquerque, New Mexico.\n1847|Birkenhead Park, generally acknowledged as the world's first publicly funded civic park, opened in Birkenhead, England.\n1926|Varney Air Lines made its first commercial flight, later forming the basis of United Airlines.\n2001|NASA launched 2001 Mars Odyssey, the longest-surviving active spacecraft in orbit around a planet other than Earth.\n2008|On board Soyuz TMA-12, Yi So-yeon became the first Korean astronaut.\n1959|NASA announced the selection of the Mercury Seven, the first astronauts in Project Mercury.\n1925|The Great Gatsby, a novel by American author F. Scott Fitzgerald, was first published by Scribner's.\n1885|Luton Town Football Club was founded in England.\n1980|Canadian athlete Terry Fox began his Marathon of Hope, running with a prosthetic leg to raise funds for cancer research.\n1742|The first performance of the oratorio Messiah by George Frideric Handel took place in Dublin.\n1828|Lexicographer Noah Webster copyrighted the first edition of his dictionary of American English.\n1755|Samuel Johnson's A Dictionary of the English Language was first published.\n1912|American pilot Harriet Quimby became the first woman to fly across the English Channel.\n2014|NASA announced Kepler-186f, the first Earth-sized exoplanet found in the habitable zone of another star.\n1938|Superman made his debut in Action Comics #1, the first true superhero comic book.\n1987|The Simpson family made their first appearance, in the short \"Good Night\" on The Tracey Ullman Show.\n2008|Danica Patrick won the Indy Japan 300, becoming the first woman to win an IndyCar race.\n1960|Brasília, a planned city designed by architect Lúcio Costa, was inaugurated as the new capital of Brazil.\n1500|A fleet commanded by Pedro Álvares Cabral anchored off the coast of present-day Brazil.\n1971|The Rolling Stones released Sticky Fingers, the first album on their own label, Rolling Stones Records.\n1704|The Boston News-Letter, the first continuously published newspaper in British North America, released its first issue.\n1983|The first issue of The Jakarta Post was published in Indonesia.\n1803|Thousands of meteor fragments fell over L'Aigle, France, a milestone in the understanding of meteorites.\n1810|Ludwig van Beethoven composed his Bagatelle No. 25 in A minor, better known as \"Für Elise\".\n1910|Louis Paulhan flew his biplane from London to Manchester to win the world's first long-distance air race.\n1770|James Cook's HMS Endeavour landed at Botany Bay, the first recorded European landing on the east coast of Australia.\n1994|Riverdance was performed for the first time, as the interval act for the Eurovision Song Contest.\n1950|Gwendolyn Brooks became the first African American to receive the Pulitzer Prize for Poetry.\n2008|The Chaitén volcano in Chile began to erupt for the first time since around 1640.\n1913|Raja Harishchandra, the first Indian feature-length film, was released.\n1974|An all-female Japanese team reached the summit of Manaslu, the first women to climb a peak higher than 8,000 metres.\n1904|Pitching for the Boston Americans, Cy Young threw the first perfect game in modern professional baseball.\n1954|English runner Roger Bannister became the first person to run the mile in under four minutes.\n1946|Masaru Ibuka and Akio Morita founded the telecommunications corporation Tokyo Tsushin Kogyo, later renamed Sony.\n1976|The Great American Revolution, a steel roller coaster, opened at Six Flags Magic Mountain in California.\n1761|The inaugural exhibition of the Society of Artists of Great Britain opened at Spring Gardens in London.\n2013|One World Trade Center, the tallest building in the Western Hemisphere, was topped out at 1,776 feet.\n1997|Deep Blue defeated Garry Kasparov to become the first chess computer to win a match against a world champion.\n1941|German engineer Konrad Zuse presented the Z3, the first working programmable, fully automatic computer.\n1995|Alison Hargreaves became the first woman to reach the top of Mount Everest without Sherpas or bottled oxygen.\n1951|The Talyllyn Railway in Wales became the first railway in the world to be run by volunteers.\n1862|Fertilisation of Orchids, a book by Charles Darwin that showed the power of natural selection in detail, was published.\n1975|Japanese climber Junko Tabei became the first woman to reach the summit of Mount Everest.\n1900|The first copies of the children's novel The Wonderful Wizard of Oz by L. Frank Baum were printed.\n1996|Ireland won the Eurovision Song Contest for the seventh time, then the most wins of any country.\n1743|Jean-Pierre Christin published a thermometer design on the centigrade scale, with water melting at 0 and boiling at 100.\n1875|Seventeen countries signed the Metre Convention to coordinate the development of the metric system.\n1927|Charles Lindbergh completed the first solo non-stop transatlantic flight, from New York to Paris.\n1897|The first Blackwall Tunnel under the River Thames opened in London.\n1974|The Airbus A300, the first twin-engined wide-body airliner, went into service with Air France.\n1683|Oxford University's Ashmolean Museum, the world's first university museum, opened.\n2012|SpaceX's Dragon became the first commercial spacecraft to berth with the International Space Station.\n1888|The Diary of a Nobody by George and Weedon Grossmith first appeared in serial form in Punch.\n1963|Bob Dylan released The Freewheelin' Bob Dylan, his first album to include many original songs.\n1892|Scottish-American preservationist John Muir founded the environmental organization Sierra Club in California.\n1953|The mountaineers Edmund Hillary and Tenzing Norgay became the first people to reach the summit of Mount Everest.\n2020|Crew Dragon Demo-2 became the first commercial mission to the International Space Station.\n1468|Cardinal Bessarion announced his gift of 746 Greek and Latin books to Venice, forming the Biblioteca Marciana.\n1974|Henry Heimlich introduced abdominal thrusts, now known as the Heimlich maneuver, to treat choking.\n1953|Queen Elizabeth II was crowned at Westminster Abbey in London.\n1950|Maurice Herzog and Louis Lachenal became the first climbers to reach the top of a peak higher than 8,000 metres.\n1784|Élisabeth Thible became the first woman to fly in an untethered hot air balloon.\n1897|A law in Japan began protecting structures and artifacts designated as National Treasures.\n1912|The largest volcanic eruption of the 20th century began, forming the volcano Novarupta in the Alaska Peninsula.\n1810|Journalist Mariano Moreno published Argentina's first newspaper, the Gazeta de Buenos-Ayres.\n1949|Nineteen Eighty-Four, a dystopian novel by the English writer George Orwell, was published.\n1928|Charles Kingsford Smith and his crew landed the Southern Cross in Brisbane, completing the first transpacific flight.\n1782|King Rama I moved into the Grand Palace in Bangkok, the royal residence of Siam and Thailand ever since.\n1509|Catherine of Aragon married King Henry VIII of England, becoming the first of his six wives.\n1981|Raiders of the Lost Ark, the first film in the Indiana Jones franchise, was released.\n1983|Pioneer 10 passed the orbit of Neptune, the first human-made object to leave the region of the major planets.\n1822|Charles Babbage proposed a difference engine, an automatic mechanical calculator, to the Royal Astronomical Society.\n1921|Bessie Coleman became the first Black person to earn an international pilot's license.\n2012|Liu Yang, a member of the Shenzhou 9 crew, became the first Chinese woman in space.\n1579|Explorer Francis Drake landed in a region of present-day California and named it New Albion.\n1983|Aboard Space Shuttle Challenger, astronaut Sally Ride became the first American woman and third one overall in space.\n1846|The first officially recorded baseball game using modern rules was played in Hoboken, New Jersey.\n1975|Steven Spielberg's film Jaws was released.\n1948|The Manchester Baby, the world's first stored-program computer, ran its first program.\n1911|King George V and Queen Mary were crowned at Westminster Abbey in London.\n1926|The College Board administered the first Scholastic Aptitude Test, a standardized test for college admissions.\n2010|John Isner defeated Nicolas Mahut at Wimbledon, ending the longest match in tennis history after 11 hours and 5 minutes.\n1967|An estimated 400 million people watched Our World, the first live international satellite television production.\n1997|J. K. Rowling's Harry Potter and the Philosopher's Stone, the first Harry Potter book, was released.\n2018|The Japanese space probe Hayabusa2 arrived at the asteroid Ryugu to collect samples for return to Earth.\n1911|The Nakhla meteorite, the first meteorite to suggest signs of water processes on Mars, fell to Earth in Egypt.\n1995|Atlantis became the first U.S. Space Shuttle to dock with the Russian space station Mir.\n1894|Tower Bridge, a combined bascule and suspension bridge over the River Thames in London, was inaugurated.\n1935|The first Grant Park Music Festival was held in Chicago's Grant Park.\n1998|Harry Potter and the Chamber of Secrets, the second Harry Potter novel by J. K. Rowling, was published.\n1973|David Bowie retired his stage persona Ziggy Stardust in a surprise announcement on the last day of a tour.\n1837|The Grand Junction Railway, the world's first long-distance railway with steam traction, opened in England.\n1954|Elvis Presley recorded his first single, \"That's All Right\", at Sun Records in Memphis, Tennessee.\n1940|The Story Bridge in Brisbane, the longest cantilever bridge in Australia, was opened.\n1983|After writing a letter to Soviet premier Yuri Andropov, schoolgirl Samantha Smith visited the Soviet Union as his guest.\n2021|Head of a Bear sold at auction in London for a total of £8.8 million, a record for a drawing by Leonardo da Vinci.\n1877|The inaugural Wimbledon Championship, the world's oldest tennis tournament, began in London.\n1913|Furnace Creek, California, reached 134 °F, the highest air temperature ever recorded on Earth.\n1960|To Kill a Mockingbird, a novel by Harper Lee, was published.\n1962|The Rolling Stones played their first concert, at the Marquee Club in London.\n1930|The first FIFA World Cup was opened in Uruguay.\n1902|An expedition led by Peruvian explorer and farmer Agustín Lizárraga discovered the Incan city of Machu Picchu.\n1983|Sega's first home video game console, the SG-1000, was released in Japan.\n1994|Fragments of Comet Shoemaker-Levy 9 began colliding with the planet Jupiter.\n1992|The Manchester Metrolink, the first modern street-running light-rail system in the United Kingdom, opened.\n1976|At the Montreal Olympics, Nadia Comăneci became the first gymnast to score a perfect 10.\n1843|SS Great Britain, the first ocean-going ship with an iron hull and a screw propeller, was launched in Bristol.\n1976|The Viking 1 lander became the first spacecraft to successfully land on Mars and perform its mission.\n2007|Harry Potter and the Deathly Hallows was released and sold 15 million copies in 24 hours, the fastest-selling book ever.\n1817|Windham William Sadler made the first successful aerial crossing of the Irish Sea, which he accomplished by balloon.\n1927|Wilfred Rhodes of England and Yorkshire became the only person to play in 1,000 first-class cricket matches.\n1948|Australia set a Test cricket world record for the highest successful run-chase, against England.\n1976|The orbiting spacecraft Viking 1 took a photograph of an apparent face on Mars in a classic example of pareidolia.\n1887|L. L. Zamenhof published Unua Libro, the first publication to describe Esperanto, a constructed international language.\n1949|The world's first commercial jet airliner to reach production, the de Havilland Comet, had its maiden flight.\n2001|Ian Thorpe became the first swimmer to win six gold medals at a single world championship.\n1818|Augustin-Jean Fresnel submitted a memoir on the diffraction of light, strongly supporting the wave theory of light.\n1966|England won the FIFA World Cup, beating West Germany 4-2 after extra time in the final in London.\n1954|A team of Italian climbers became the first to reach the summit of K2, the world's second-highest mountain.\n1911|Harriet Quimby became the first woman to earn an Aero Club of America aviator certificate.\n1986|The animated film Castle in the Sky, the first from Studio Ghibli, was released.\n1997|The Sky Tower, then the tallest free-standing structure in the Southern Hemisphere, opened in Auckland, New Zealand.\n1830|American surveyor James Thompson produced the first plat of Chicago for the Illinois and Michigan Canal Commissioners.\n1888|Bertha Benz made the first long-distance automobile trip, driving 106 km from Mannheim to Pforzheim in Germany.\n1991|Tim Berners-Lee posted a public invitation to work on a system of linked hypertext documents, the World Wide Web.\n1850|The first section of the Great Northern Railway opened between London and Peterborough.\n1929|The German airship Graf Zeppelin departed Lakehurst, New Jersey, on a flight to circumnavigate the world.\n1944|The United States Forest Service authorized the use of Smokey Bear as its mascot to replace Bambi.\n1793|The Louvre in Paris, today the world's most-visited museum, opened with an exhibition of 537 paintings.\n1929|The first Bud Billiken Parade, the oldest and largest African-American parade in the United States, was held in Chicago.\n1990|Paleontologist Sue Hendrickson found one of the most complete Tyrannosaurus rex skeletons, nicknamed Sue.\n1876|Das Rheingold opened the first performance of Richard Wagner's Ring cycle at the first Bayreuth Festival.\n1888|One of the first recordings of music was played in London to introduce Thomas Edison's phonograph.\n1977|The Big Ear radio telescope received a strong, apparently extraterrestrial radio signal, known as the Wow! signal.\n1896|George Carmack, Skookum Jim Mason and others found gold near Dawson City, Canada, setting off the Klondike Gold Rush.\n1959|Miles Davis released Kind of Blue, one of the best-selling and most acclaimed jazz recordings of all time.\n1877|American astronomer Asaph Hall discovered Phobos, the larger of Mars's two moons, six days after discovering Deimos.\n1897|The Bersey Electric Cab entered service as the first electric taxi in London.\n1909|Pluto was photographed for the first time, at Yerkes Observatory in Wisconsin, 21 years before it was discovered.\n1789|The national colours of Italy first appeared on a tricolour cockade in Genoa.\n2006|Grigori Perelman was awarded the Fields Medal for his proof of the Poincaré conjecture but refused to accept it.\n1898|The Southern Cross Expedition, the first British venture of the Heroic Age of Antarctic Exploration, departed London.\n1456|The oldest known version of the Gutenberg Bible, the first major book produced on a printing press, was completed.\n2012|The NASA space probe Voyager 1 became the first man-made object to enter interstellar space.\n1955|Pather Panchali, the first film in Satyajit Ray's Apu Trilogy, was released and went on to win many awards.\n1955|The first edition of the Guinness Book of Records was published.\n1993|The spacecraft Galileo flew by the asteroid 243 Ida, taking photographs that revealed the first known asteroid moon.\n1885|Gottlieb Daimler patented the world's first internal-combustion motorcycle, the Reitwagen.\n1984|Discovery, the third orbiter of NASA's Space Shuttle program, lifted off on its first voyage.\n1969|Bob Dylan played his first gig in three years on the final day of the Isle of Wight Festival.\n1952|Ernest Hemingway's novel The Old Man and the Sea, which later won the Pulitzer Prize for Fiction, was first published.\n1912|Arthur Rose Eldred became the first person to attain the rank of Eagle Scout in the Boy Scouts of America.\n1901|At the Royal Exhibition Building in Melbourne, the flag of Australia flew for the first time.\n1934|Evelyn Waugh's novel A Handful of Dust was first published in full.\n1977|NASA launched the space probe Voyager 1, now the farthest spacecraft from Earth, from Cape Canaveral.\n1916|The first self-service grocery store, Piggly Wiggly, was founded in Memphis, Tennessee.\n1822|Pedro I declared the independence of Brazil from Portugal.\n1966|The science fiction show Star Trek premiered in the United States with \"The Man Trap\".\n1999|The first banknotes of the Portrait Series of the Singapore dollar were introduced.\n1960|Running barefoot in the Rome Olympics marathon, Abebe Bikila became the first sub-Saharan African Olympic champion.\n1995|Mir EO-19, the first crew launched to the space station Mir on a Space Shuttle, returned to Earth after about 75 days.\n1992|Aboard Space Shuttle Endeavour, American Mae Jemison became the first Black woman to travel to space.\n1985|Super Mario Bros., one of the best-selling video games in history, was first released in Japan.\n2015|Physicists of the LIGO and Virgo projects first observed gravitational waves.\n1954|Billy Wilder filmed the scene in The Seven Year Itch of Marilyn Monroe in a white dress over a subway grate.\n1844|Felix Mendelssohn completed the score of his Violin Concerto, his final concerto.\n1962|NASA announced the Next Nine, a group of astronauts selected to work toward landing on the moon.\n1870|Nathaniel P. Langford watched a geyser in Wyoming erupting at regular intervals and named it Old Faithful.\n1970|The first Glastonbury Festival was held at Michael Eavis's farm in Glastonbury, England.\n1906|The ocean liner RMS Mauretania, the largest and fastest ship in the world at the time, was launched in England.\n1999|The first chapter of Naruto, later one of the best-selling manga series, was published.\n1869|Das Rheingold, the first of the four operas in Richard Wagner's Ring cycle, was first performed in Munich.\n2002|The first version of the web browser Firefox was released by the Mozilla Organization.\n1975|Dougal Haston and Doug Scott became the first people to reach the top of Mount Everest by climbing one of its faces.\n1977|About 4,200 people took part in the first modern Chicago Marathon.\n2008|Swiss pilot and inventor Yves Rossy flew a wingpack powered by jet engines across the English Channel.\n1825|The Stockton and Darlington Railway, the first public railway in the world to use steam locomotives, opened.\n1963|Roy Lichtenstein's Whaam!, now considered one of his most important works, debuted at an exhibition in New York City.\n1991|The Disney animated film Beauty and the Beast premiered, still unfinished, at the New York Film Festival.\n1939|NBC broadcast the first televised American football game, between the Fordham Rams and the Waynesburg Yellow Jackets.\n1891|Stanford University, founded by Leland Stanford and his wife Jane in Palo Alto, California, admitted its first students.\n1913|The Shubert Theatre opened on Broadway with a production of Hamlet.\n1991|Nadine Gordimer became the first South African to win the Nobel Prize in Literature.\n1876|Texas A&M University opened as the first public institution of higher education in the U.S. state.\n1962|Dr. No, the first James Bond film, was released.\n1995|Astronomers Michel Mayor and Didier Queloz reported the first known exoplanet orbiting a main-sequence star.\n1916|Georgia Tech defeated Cumberland University 222-0 in the most lopsided college football game in American history.\n1956|Pitcher Don Larsen threw the only perfect game in World Series history.\n1676|Antonie van Leeuwenhoek wrote a letter to the Royal Society describing \"animalcules\".\n1846|English astronomer William Lassell discovered Triton, the largest moon of Neptune.\n1984|Astronaut Kathryn D. Sullivan became the first American woman to perform a space walk.\n1799|Jeanne Geneviève Garnerin became the first woman to make a parachute descent, falling 900 metres from a balloon.\n1773|French astronomer Charles Messier discovered the Whirlpool Galaxy, about 31 million light-years away.\n1926|The first book featuring English author A. A. Milne's fictional bear Winnie-the-Pooh was published.\n1932|Air India, the flag carrier airline of India, began operations under the name Tata Airlines.\n1950|C. S. Lewis's The Lion, the Witch and the Wardrobe, the first Narnia novel, was published.\n1860|The Open Championship, the oldest of golf's four major championships, was first played, in Scotland.\n1963|The first cat in space, later known as Félicette, launched aboard a French Véronique rocket.\n2017|Astronomer Robert Weryk discovered ʻOumuamua, the first known interstellar object passing through the Solar System.\n1969|Stanford Linear Accelerator Center results showed protons were made of smaller particles, the first evidence of quarks.\n1858|Jacques Offenbach's Orpheus in the Underworld, featuring the music most associated with the can-can, premiered in Paris.\n1964|The first volume of Ian Fleming's children's novel Chitty-Chitty-Bang-Bang was published posthumously.\n1934|Jeannette Piccard piloted a balloon to 57,579 feet, becoming the first woman to fly in the stratosphere.\n1931|The George Washington Bridge, connecting Manhattan to Fort Lee, New Jersey, was dedicated.\n1616|Dutch explorer Dirk Hartog left a plate in Shark Bay, the oldest known artefact of European exploration in Australia.\n1863|The Football Association, the world's first governing body of association football, was founded in London.\n1904|The first underground segment of the New York City Subway opened, connecting New York City Hall with Harlem.\n1971|Prospero, the first British satellite launched on a British rocket, lifted off from Woomera, South Australia.\n2013|The first phase of the Marmaray project opened with an undersea rail tunnel across the Bosphorus strait.\n1960|Michael Woodruff performed the first successful kidney transplant in the United Kingdom, in Edinburgh.\n2005|The discovery of Pluto's moons Nix and Hydra, from Hubble Space Telescope photographs, was announced.\n1921|Frances Kyle and Averil Deverell became the first female barristers in Ireland or Great Britain.\n2000|Expedition 1 became the first crew to live aboard the International Space Station.\n1954|The first film featuring the giant monster Godzilla was released nationwide in Japan.\n1890|The City and South London Railway, the first deep-level underground railway in the world, opened.\n2013|The Indian Space Research Organisation launched the Mars Orbiter Mission, India's first interplanetary probe.\n1856|George Eliot submitted the first story of Scenes of Clerical Life for publication.\n1934|The first specimens of the tufted jay to be scientifically described were collected in Mexico.\n1971|The English rock group Led Zeppelin released their fourth album, which became one of the best-selling albums worldwide.\n1985|At age 22, Garry Kasparov became the youngest World Chess Champion yet by defeating Anatoly Karpov.\n1969|The first episode of the children's television series Sesame Street was broadcast in the United States.\n1926|The plan for the United States Numbered Highway System was approved.\n2014|The European Space Agency's lander Philae became the first spacecraft to land on a comet.\n1940|Walt Disney's Fantasia, the first commercial film shown with stereophonic sound, premiered in New York City.\n1851|Moby-Dick, a novel by American writer Herman Melville, was first published in the United States.\n1859|Sponsored by Greek businessman Evangelos Zappas, the first modern revival of the Olympic Games took place in Athens.\n1959|The Sound of Music, a musical by Rodgers and Hammerstein, opened on Broadway.\n1989|Walt Disney Pictures released The Little Mermaid, beginning the Disney Renaissance.\n1865|\"The Celebrated Jumping Frog of Calaveras County\" was published, Mark Twain's first great success.\n1991|Mexican singer Luis Miguel released the album Romance, which led to a revival of interest in bolero music.\n1985|Windows 1.0, the first version of Microsoft Windows available to the public, was released.\n1961|La Ronde, the first revolving restaurant in the United States, was inaugurated.\n1995|Toy Story, the first feature film made entirely with computer-generated imagery, was released in the United States.\n1963|The first episode of Doctor Who, the world's longest-running science fiction television show, was broadcast.\n1859|Charles Darwin's On the Origin of Species was first published and sold out its first print run on the first day.\n1901|Gustav Mahler's Symphony No. 4 premiered in Munich.\n1965|Astérix, the first French satellite, was launched into orbit by a Diamant rocket.\n2001|Astronomers detected sodium in the atmosphere of the planet HD 209458 b, the first exoplanet atmosphere measured.\n1967|Jocelyn Bell Burnell spotted a \"bit of scruff\" in radio telescope data, which proved to be the first known pulsar.\n1961|Aboard Mercury-Atlas 5, Enos became the first chimpanzee to orbit Earth.\n1979|The Wall, a rock opera and concept album by the English band Pink Floyd, was first released.\n1958|The musical Flower Drum Song by Rodgers and Hammerstein premiered on Broadway.\n1927|The Ford Motor Company introduced the second version of the Model A, its first new model in 18 years.\n1968|Elvis Presley's first television special and first live performance in seven years was broadcast by NBC.\n1909|The first Grey Cup, the championship game of the Canadian Football League, was held in Toronto.\n1958|Britain's first motorway, the Preston Bypass, opened to the public.\n1967|Adrian Kantrowitz and his team performed the world's first pediatric heart transplant, in New York City.\n2015|The Japanese space probe Akatsuki entered orbit around Venus, five years after its first attempt failed.\n1660|Margaret Hughes appeared professionally on the English stage, thought to be the first woman to do so.\n1882|The first edition of the magazine Argosy was published under the title The Golden Argosy as a children's weekly.\n1911|Calbraith Perry Rodgers completed the first transcontinental flight across the United States.\n1886|The London-based football club Arsenal, then known as Dial Square, played their first match on the Isle of Dogs.\n1388|Maria of Enghien sold the lordship of Argos and Nauplia to the Republic of Venice.\n2013|Beyoncé released her fifth studio album without any prior announcement or promotion.\n1911|Norwegian explorer Roald Amundsen and his team became the first people to reach the South Pole.\n1871|Sixteen-year-old Ella Stewart sent the first telegraphed message from Arizona Territory.\n1893|Antonín Dvořák's New World Symphony premiered at Carnegie Hall in New York City.\n1790|The Aztec sun stone, now a modern symbol of Mexican culture, was excavated in the main square of Mexico City.\n1958|The United States launched SCORE, the world's first communications satellite.\n1843|Charles Dickens's A Christmas Carol, about the miser Ebenezer Scrooge, was published.\n1940|The superhero Captain America made his first published appearance in the comic book Captain America Comics #1.\n1934|Lieutenant Kijé, the first film composition by Sergei Prokofiev, premiered.\n1937|The Lincoln Tunnel, connecting New York City to Weehawken, New Jersey, opened.\n1815|Jane Austen's novel Emma was first published, the last novel released during her lifetime.\n1968|Apollo 8, with Jim Lovell, William Anders and Frank Borman, became the first human spaceflight to orbit the Moon.\n1990|Tim Berners-Lee introduced WorldWideWeb, the world's first web browser.\n1871|Thespis, the first comic opera by Gilbert and Sullivan, premiered at the Gaiety Theatre in London.\n1932|New York City's Radio City Music Hall opened with the world's largest auditorium at the time.\n1612|Galileo Galilei became the first person to observe Neptune, though he mistook it for a fixed star.\n1959|Richard Feynman gave his talk \"There's Plenty of Room at the Bottom\" at Caltech, anticipating nanotechnology.\n1940|The Arroyo Seco Parkway, one of the first freeways in the U.S., connecting Los Angeles and Pasadena, was dedicated.\n1961|RTÉ, Ireland's first television network, began broadcasting.";
+/* ---------- the Forum (beta), 2026-12-16 (owner: "let's add forums then. similar layout in some kind to dcum, but consistent with our website") ----------
+   docs/forum.md. The rules are shared.js's: SX.forum answers on both backends, and SX.forumScan runs here too, so a post
+   the server would refuse says what to change while it is typed. One view (#v-forum) shows three screens: the boards,
+   a board's topics, a topic's posts, under a breadcrumb row. Where you are is FM.pos and changes only through fmNav (the
+   one place navigation is written). Every list is keyed (fmKeyed): a check that brings changes redraws only the rows that
+   changed, and one that brings nothing (the server answers "same") draws nothing. Posting, replying, editing, deleting
+   and reporting show done at once; the server's answer lands in the background and a refusal puts things back with the
+   reason. The open screen is checked every 20 s while it is in view (longer after failures), never while hidden. */
+const FM={pos:{b:'',t:'',pg:1,compose:false},data:{},me:null,at:{},poll:0,fails:0,shown:new Set(),edit:null,del:null,quote:null,
+  warn:'',pend:[],edT:0,err:{},drafts:{}};
+const FM_POLL=20000;
+const fmKey=p=>p.t?'t:'+p.t+':'+p.pg:p.b?'b:'+p.b+':'+p.pg:'i';
+/* the backend: rpcForum on Apps Script and the web build, /api/forum on the local server */
+const fmApi=body=>GS?gsRun('rpcForum',body):apiRaw('/api/forum',{method:'POST',body:JSON.stringify(body)});
+const fmCid=()=>Math.random().toString(36).slice(2,12).padEnd(10,'0');
+const fmMine=()=>({n:dname(me())||me(),f:SX.avFace(state.user&&state.user.av,me())});
+/* what a refusal says: the post check's lines, else the reason's sentence */
+function fmWhy(r){if(r&&Array.isArray(r.why)&&r.why.length)return r.why;const e=r&&r.error;return [SX.FORUM_ERR[e]||SX.FORUM_CAN[e]||SX.FORUM_ERR.bad];}
+/* a time, never stale on a screen that is not redrawn: Today, Yesterday or the date, with the time */
+function fmWhen(t){if(!t)return '';const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),dd=Math.round((day(n)-day(d))/864e5);
+  const tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s(?=[AP]M$)/i,'\u00a0');
+  return (dd===0?'Today':dd===1?'Yesterday':d.toLocaleDateString([],{month:'short',day:'numeric',...(d.getFullYear()!==n.getFullYear()?{year:'numeric'}:{})}))+', '+tm;}
+/* a post's words: escaped, line breaks kept by the stylesheet, web addresses as links that open a new tab */
+function fmText(x){return esc(x).replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"&]/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer nofollow">${u}</a>`);}
+const fmN=(n,one,many)=>n+' '+(n===1?one:many);
+
+/* ---------- navigation: the one function that moves inside the Forum (the planner's history steps hook in here) ---------- */
+function fmNav(pos){
+  /* a half-written post stays with its topic or board (render would otherwise carry the box's text to the next screen) */
+  const f=document.querySelector('#v-forum .fm-comp');
+  if(f){const ti=f.querySelector('#fm-ti'),ta=f.querySelector('#fm-x');FM.drafts[f.dataset.ctx]={ti:ti?ti.value:'',x:ta?ta.value:''};if(ti)ti.value='';if(ta)ta.value='';}
+  FM.pos=Object.assign({b:'',t:'',pg:1,compose:false},pos||{});FM.edit=null;FM.del=null;FM.warn='';
+  if(!FM.pos.t)FM.quote=null;
+  const w=document.querySelector('.wrap');if(w)w.scrollTop=0;
+  if(state.view!=='forum'){navGo('forum');return;}
+  render();
+  /* the history: a board or topic is a step (21-nav.js navLayers), taken back out at the boards */
+  navSync();
+}
+/* deeper than the boards: Back (navStepOut) goes up one level: a topic or a board's composer to the board, a board to the boards */
+function fmDeep(){return !!(FM.pos.b||FM.pos.t||FM.pos.compose);}
+function fmUp(){fmNav(FM.pos.t||FM.pos.compose?{b:FM.pos.b}:{});}
+
+/* ---------- loading ---------- */
+async function fmLoad(){
+  const pos=FM.pos,key=fmKey(pos);if(/^t:tmp/.test(key))return;
+  if(!FM.data[key]){const c=pcGet('fm:'+key);if(c&&c.d)FM.data[key]=c.d;}
+  const have=FM.data[key],body=pos.t?{op:'topic',t:pos.t,pg:pos.pg}:pos.b?{op:'board',b:pos.b,pg:pos.pg}:{op:'index'};
+  if(have&&have.v)body.v=have.v;
+  FM.at[key]=Date.now();
+  let r=null;try{r=await fmApi(body);}catch(_){r=null;}
+  if(fmKey(FM.pos)!==key){fmArm();return;}
+  let moved=false;
+  if(!r||r.error){
+    FM.fails++;
+    if(r&&(r.error==='nogo'||r.error==='board')){FM.err[key]=r.error;moved=true;}
+    else if(!have){FM.err[key]='load';moved=true;}
+  }else{
+    FM.fails=0;if(FM.err[key]){delete FM.err[key];moved=true;}
+    if(r.me&&!pcSame(r.me,FM.me)){FM.me=r.me;moved=true;}
+    if(!r.same){FM.data[key]=r;pcPut('fm:'+key,r);moved=true;}
+  }
+  if(moved&&state.view==='forum')fmPaint();
+  fmArm();
+}
+/* the next check: only while the Forum is on screen and the tab is in view; failures wait longer, up to 2 minutes */
+function fmArm(){clearTimeout(FM.poll);FM.poll=0;
+  if(state.view!=='forum'||!state.user||document.hidden)return;
+  FM.poll=setTimeout(()=>{FM.poll=0;if(state.view==='forum'&&!document.hidden)fmLoad();},Math.min(120000,FM_POLL*Math.pow(2,FM.fails)));}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||state.view!=='forum'||!state.user)return;
+  if(Date.now()-(FM.at[fmKey(FM.pos)]||0)>FM_POLL)fmLoad();else fmArm();});
+
+/* ---------- drawing ---------- */
+/* keyed rows: items [{k, h}] in order; a row whose HTML is unchanged is left alone */
+function fmKeyed(box,items){
+  const have=new Map();[...box.children].forEach(c=>{if(c.dataset.k!=null&&!have.has(c.dataset.k))have.set(c.dataset.k,c);else c.remove();});
+  const make=h=>{const t=document.createElement('template');t.innerHTML=h.trim();const n=t.content.firstElementChild;n._h=h;return n;};
+  let prev=null;
+  for(const it of items){let el=have.get(it.k);
+    if(el){have.delete(it.k);if(el._h!==it.h){const n=make(it.h);el.replaceWith(n);el=n;}}else el=make(it.h);
+    const want=prev?prev.nextElementSibling:box.firstElementChild;if(el!==want)box.insertBefore(el,want);prev=el;}
+  have.forEach(el=>el.remove());
+}
+const fmSet=(el,h)=>{if(el&&el._h!==h){el._h=h;el.innerHTML=h;}};
+function renderForum(){
+  const el=document.getElementById('v-forum');if(!el||!state.user)return;
+  if(!el.querySelector(':scope>.fm'))el.innerHTML=`<div class="fm"><div class="head fm-head"><h1 class="title">forum (beta)</h1><span class="fm-tools"></span></div>
+    <p class="muted fm-beta">The forum is in beta, so its boards and rules may still change.</p>
+    <nav class="fm-crumbs" aria-label="Where you are"></nav><div class="fm-body"></div></div>`;
+  fmPaint();
+  const key=fmKey(FM.pos);if(!FM.data[key]||Date.now()-(FM.at[key]||0)>FM_POLL)fmLoad();else fmArm();
+}
+function fmPaint(){
+  const root=document.querySelector('#v-forum>.fm');if(!root)return;
+  const pos=FM.pos,key=fmKey(pos),d=FM.data[key]||(()=>{const c=pcGet('fm:'+key);return c&&c.d;})(),bd=SX.forumBoard(pos.b);
+  if(d&&!FM.data[key])FM.data[key]=d;
+  const mode=pos.t?'topic':pos.b?(pos.compose?'new':'board'):'index';
+  /* the title row: New topic on a board */
+  fmSet(root.querySelector('.fm-tools'),mode==='board'?'<button type="button" class="btn primary" data-fm="new">New topic</button>':'');
+  /* forum > board > topic */
+  const sep='<span class="muted fm-sep" aria-hidden="true">&gt;</span>',ln=(a,t)=>`<button type="button" class="btn link" ${a}>${esc(t)}</button>`,cur=t=>`<span class="fm-cur" aria-current="page">${esc(t)}</span>`;
+  const bname=(d&&(d.bn||d.name))||(bd&&bd[1])||'';
+  const crumbs=mode==='index'?'':[ln('data-fm-go="i"','forum'),mode==='board'?cur(bname):ln(`data-fm-go="b" data-b="${esc(pos.b)}"`,bname),
+    mode==='topic'?cur(d&&d.t?d.t.ti:''):mode==='new'?cur('New topic'):''].filter(Boolean).join(sep);
+  const cr=root.querySelector('.fm-crumbs');fmSet(cr,crumbs);if(cr.hidden!==!crumbs)cr.hidden=!crumbs;
+  const body=root.querySelector('.fm-body'),sig=mode+'|'+key;
+  if(body.dataset.m!==sig){body.dataset.m=sig;body.innerHTML=mode==='index'?'<div class="list fm-list"></div>':mode==='board'?'<div class="list fm-list"></div><div class="row fm-pager"></div>':
+    mode==='topic'?'<div class="list fm-posts"></div><div class="row fm-pager"></div>'+fmCompHTML('reply','r:'+pos.t):fmCompHTML('new','n:'+pos.b);FM.warn='';}
+  const err=FM.err[key];
+  const state0=!d?(err?`<div class="row fm-state"><p class="error">${err==='nogo'?'That topic is gone.':err==='board'?'No such board.':'Could not load the forum'}</p>${err==='load'?'<button type="button" class="btn small" data-fm="retry">Try again</button>':''}</div>`:ldHTML()):'';
+  if(mode==='index')fmKeyed(body.querySelector('.fm-list'),state0?[{k:'_s',h:state0}]:d.boards.map(b=>({k:b.id,h:fmBoardRow(b)})));
+  else if(mode==='board'){
+    fmKeyed(body.querySelector('.fm-list'),state0?[{k:'_s',h:state0}]:d.topics.length?d.topics.map(t=>({k:t.id,h:fmTopicRow(t)})):[{k:'_e',h:'<p class="empty">No topics yet</p>'}]);
+    fmSet(body.querySelector('.fm-pager'),d?fmPager(d.pg,d.pages):'');}
+  else if(mode==='topic'){
+    const posts=state0?[{k:'_s',h:state0}]:d.posts.concat(d.pg===d.t.pages?FM.pend.filter(p=>p.t===pos.t):[]).map(p=>({k:p.id,h:fmPostHTML(p)}));
+    fmKeyed(body.querySelector('.fm-posts'),posts);
+    fmSet(body.querySelector('.fm-pager'),d&&d.t?fmPager(d.pg,d.t.pages):'');
+    fmEdArm(d);}
+  if(mode==='topic'||mode==='new')fmCompSync(body.querySelector('.fm-comp'),mode,mode==='topic'&&(!d||!!d.tmp||!!err));
+}
+function fmBoardRow(b){
+  return `<button type="button" class="item fm-row" data-k="${esc(b.id)}" data-fm-b="${esc(b.id)}"><span class="fm-main"><span class="name">${esc(b.name)}</span><span class="muted">${esc(b.desc)}</span></span>
+    <span class="muted fm-stat">${fmN(b.t,'topic','topics')}, ${fmN(b.p,'post','posts')}</span>
+    <span class="fm-last">${b.l?`<span class="fm-lt">${esc(b.l.ti)}</span><span class="muted">${esc(b.l.n)}, ${fmWhen(b.l.at)}</span>`:'<span class="muted">No posts yet</span>'}</span></button>`;
+}
+function fmTopicRow(t){
+  return `<button type="button" class="item fm-row" data-k="${esc(t.id)}" data-fm-t="${esc(t.id)}"><span class="fm-main"><span class="name">${esc(t.ti)}</span><span class="muted">by ${esc(t.n)}</span></span>
+    <span class="muted fm-stat">${fmN(t.r,'reply','replies')}</span>
+    <span class="fm-last"><span class="muted">Last post by ${esc(t.ln)}, ${fmWhen(t.la)}</span></span></button>`;
+}
+/* pages: every number up to 7, else the first, the last and the two around this one */
+function fmPager(pg,pages){
+  if(!(pages>1))return '';
+  const want=new Set([1,pages,pg-1,pg,pg+1].filter(n=>n>=1&&n<=pages));if(pages<=7)for(let i=1;i<=pages;i++)want.add(i);
+  const list=[...want].sort((a,b)=>a-b);let out='',last=0;
+  for(const n of list){if(n>last+1)out+='<span class="muted" aria-hidden="true">...</span>';
+    out+=`<button type="button" class="btn small${n===pg?' on':''}" data-fm-pg="${n}"${n===pg?' aria-current="page"':''} aria-label="Page ${n}">${n}</button>`;last=n;}
+  return out;
+}
+function fmPostHTML(p){
+  const ed=FM.edit&&FM.edit.id===p.id,fold=p.h&&!FM.shown.has(p.id),now=Date.now();
+  const head=`<div class="row fm-ph">${avPic('',p.f)}<span class="name">${esc(p.n)}</span><span class="muted">${fmWhen(p.at)}${p.e&&!p.d?', edited':''}</span></div>`;
+  let body='',acts='';
+  if(p.d)body='<p class="muted">Deleted by the author</p>';
+  else if(fold)body='<div class="row fm-fold"><span class="muted">Hidden after reports</span><button type="button" class="btn small" data-fm="show">Show</button></div>';
+  else if(ed){const first=/\.1$/.test(p.id);
+    body=`<form class="stack fm-edit" autocomplete="off">${first?`<label class="label" for="fm-eti">Title</label><input type="text" class="field" id="fm-eti" maxlength="${SX.FORUM.titleMax}" value="${esc(FM.edit.ti0||'')}">`:''}
+      <label class="label" for="fm-ex">Post</label><textarea class="field fm-ta" id="fm-ex" maxlength="${SX.FORUM.postMax}">${esc(FM.edit.x0)}</textarea>
+      <div class="error fm-err" role="alert"${FM.edit.err?'':' hidden'}>${(FM.edit.err||[]).map(l=>`<p>${esc(l)}</p>`).join('')}</div>
+      <div class="row"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-fm="uncancel">Cancel</button></div></form>`;}
+  else body=(p.q?`<div class="fm-q"><p class="muted">${esc(p.q.n)} wrote:</p><p class="fm-qx">${fmText(p.q.x)}</p></div>`:'')+`<div class="fm-x">${fmText(p.x)}</div>`;
+  if(!p.d&&!ed&&!fold&&!p.pend){
+    if(FM.del===p.id)acts=`<div class="row fm-acts"><span class="grow">Delete this post?</span><button type="button" class="btn small danger" data-fm="delgo">Delete</button><button type="button" class="btn small" data-fm="delno">Keep</button></div>`;
+    else{const b=(a,t,x)=>`<button type="button" class="btn small" data-fm="${a}"${x||''}>${t}</button>`;
+      acts=`<div class="row fm-acts">${b('reply','Reply')}${p.mine?(p.ed>now?b('edit','Edit')+b('del','Delete'):''):p.rep?b('report','Reported',' disabled'):b('report','Report')}</div>`;}}
+  return `<article class="box fm-post" data-k="${esc(p.id)}">${head}${body}${acts}</article>`;
+}
+/* the edit and delete buttons go when a post's 10 minutes are up: one timer for the soonest, only while the topic shows */
+function fmEdArm(d){clearTimeout(FM.edT);if(!d||!d.posts)return;const now=Date.now(),next=d.posts.filter(p=>p.mine&&p.ed>now).map(p=>p.ed).sort((a,b)=>a-b)[0];
+  if(next)FM.edT=setTimeout(()=>{if(state.view==='forum'&&FM.pos.t)fmPaint();},next-now+50);}
+
+/* ---------- the composer (a reply under a topic, or a new topic) ---------- */
+function fmCompHTML(kind,ctx){
+  const nw=kind==='new',dr=FM.drafts[ctx]||{};
+  return `<form class="stack fm-comp" data-kind="${kind}" data-ctx="${esc(ctx)}" autocomplete="off">
+    <div class="band row fm-cant" hidden><p class="grow"></p><span class="fm-cantb"></span></div>
+    <div class="stack fm-fields">${nw?`<label class="label" for="fm-ti">Title</label><input type="text" class="field" id="fm-ti" maxlength="${SX.FORUM.titleMax}" autocomplete="off" value="${esc(dr.ti||'')}">`:''}
+      <label class="label" for="fm-x">${nw?'Post':'Reply'}</label>
+      <div class="row fm-quoting" hidden><span class="muted grow"></span><button type="button" class="btn small" data-fm="unquote">Remove quote</button></div>
+      <textarea class="field fm-ta" id="fm-x" maxlength="${SX.FORUM.postMax}">${esc(dr.x||'')}</textarea>
+      <div class="error fm-err" role="alert" hidden></div>
+      <div class="band row fm-warn" hidden><p class="grow">${esc(SX.FORUM_WARN)}</p><span class="row"><button type="button" class="btn" data-fm="warnedit">Edit</button><button type="button" class="btn primary" data-fm="warngo">Post anyway</button></span></div>
+      <div class="row fm-go"><button type="submit" class="btn primary" disabled>${nw?'Post topic':'Post reply'}</button>${nw?'<button type="button" class="btn" data-fm="cancel">Cancel</button>':''}</div></div></form>`;
+}
+/* the composer's state, written only where it changed: who may post, the quote, the warning and the check's lines */
+function fmCompSync(f,mode,hide){
+  if(!f)return;if(f.hidden!==hide)f.hidden=hide;if(hide)return;
+  const c=FM.me?FM.me.can:'',cant=f.querySelector('.fm-cant'),fields=f.querySelector('.fm-fields');
+  if(cant.hidden!==!c)cant.hidden=!c;if(fields.hidden!==!!c)fields.hidden=!!c;
+  if(c){fmSet(cant.querySelector('p'),esc(SX.FORUM_CAN[c]||''));
+    fmSet(cant.querySelector('.fm-cantb'),c==='refs'?'<button type="button" class="btn" data-fm="rewards">Get your link</button>':c==='nodn'?'<button type="button" class="btn" data-fm="appearance">Set a display name</button>':'');}
+  const q=f.querySelector('.fm-quoting'),qo=mode==='topic'&&FM.quote;if(q.hidden!==!qo)q.hidden=!qo;if(qo)fmSet(q.querySelector('span'),'Quoting '+esc(FM.quote.n));
+  fmCheck(f);
+}
+/* the live check: blocked words say what to change at once and keep Post off; the warning shows only on Post */
+function fmCheck(f){
+  const ti=f.querySelector('#fm-ti'),ta=f.querySelector('#fm-x'),go=f.querySelector('.fm-go [type=submit]'),er=f.querySelector('.fm-err'),wn=f.querySelector('.fm-warn');
+  const t=(ti?ti.value+'\n':'')+ta.value,r=SX.forumScan(t),lines=r.block.length?SX.forumWhy(r.block):(FM.sendErr||[]);
+  fmSet(er,lines.map(l=>`<p>${esc(l)}</p>`).join(''));if(er.hidden!==!lines.length)er.hidden=!lines.length;
+  const empty=!ta.value.trim()||(ti&&ti.value.trim().length<SX.FORUM.titleMin);
+  if(go.disabled!==(empty||!!r.block.length))go.disabled=empty||!!r.block.length;
+  const w=!!FM.warn;if(wn.hidden!==!w)wn.hidden=!w;const gr=f.querySelector('.fm-go');if(gr.hidden!==w)gr.hidden=w;
+  return r;
+}
+let fmCheckT=0;
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('#v-forum .fm-comp');if(!f)return;
+  FM.sendErr=null;if(FM.warn){FM.warn='';}clearTimeout(fmCheckT);fmCheckT=setTimeout(()=>fmCheck(f),150);});
+
+/* sending: a reply shows at the end of the topic at once (a stand-in with the account's own name and face), a new topic
+   opens at once; the server's answer swaps in, a refusal brings the text back into the box with the reason */
+async function fmSend(f,anyway){
+  const kind=f.dataset.kind,ti=f.querySelector('#fm-ti'),ta=f.querySelector('#fm-x'),x=ta.value,title=ti?ti.value:'';
+  const r0=fmCheck(f);if(r0.block.length||!x.trim())return;
+  if(r0.warn.length&&!anyway){FM.warn=r0.warn[0].t;fmCheck(f);return;}
+  FM.warn='';FM.sendErr=null;const cid=fmCid(),mine=fmMine(),pos=FM.pos,ctx=f.dataset.ctx;
+  ta.value='';if(ti)ti.value='';delete FM.drafts[ctx];
+  if(kind==='reply'){
+    const d=FM.data[fmKey(pos)],q=FM.quote,tmp={id:'tmp'+cid,t:pos.t,n:mine.n,f:mine.f,at:Date.now(),x:x.trim(),q:q?{n:q.n,x:q.x}:null,mine:1,pend:1};
+    FM.pend.push(tmp);FM.quote=null;fmPaint();
+    if(d&&d.t&&d.pg!==d.t.pages)fmNav({b:pos.b,t:pos.t,pg:d.t.pages});
+    let r=null;try{r=await fmApi({op:'reply',t:pos.t,x,q:q?q.id:'',cid});}catch(_){r=null;}
+    FM.pend=FM.pend.filter(p=>p!==tmp);
+    if(!r||r.error){FM.sendErr=fmWhy(r);if(FM.pos.t===pos.t){const t2=document.getElementById('fm-x');if(t2&&!t2.value)t2.value=x;FM.quote=q;}else FM.drafts[ctx]={x};fmPaint();return;}
+    const k2='t:'+pos.t+':'+r.pg,d2=FM.data[k2];
+    if(d2&&d2.posts&&!d2.posts.some(p=>p.id===r.post.id)){d2.posts.push(r.post);d2.t.n=Math.max(d2.t.n,d2.posts.length+(r.pg-1)*SX.FORUM.page);d2.t.pages=r.pages;d2.v='';}
+    if(FM.pos.t===pos.t&&FM.pos.pg!==r.pg)fmNav({b:pos.b,t:pos.t,pg:r.pg});else{fmPaint();fmLoad();}
+    return;
+  }
+  /* a new topic: open it at once */
+  const tid='tmp'+cid,bd=SX.forumBoard(pos.b),post={id:tid+'.1',n:mine.n,f:mine.f,at:Date.now(),x:x.trim(),mine:1,pend:1};
+  FM.data['t:'+tid+':1']={tmp:1,b:pos.b,bn:bd?bd[1]:'',t:{id:tid,ti:title.trim(),n:1,pages:1},pg:1,posts:[post]};
+  fmNav({b:pos.b,t:tid,pg:1});
+  let r=null;try{r=await fmApi({op:'new',b:pos.b,ti:title,x,cid});}catch(_){r=null;}
+  delete FM.data['t:'+tid+':1'];
+  if(!r||r.error){
+    FM.drafts[ctx]={ti:title,x};
+    if(FM.pos.t===tid){fmNav({b:pos.b,compose:true});FM.sendErr=fmWhy(r);const f2=document.querySelector('#v-forum .fm-comp');if(f2)fmCheck(f2);}
+    else failToast(fmWhy(r)[0]);
+    return;}
+  FM.data['t:'+r.t+':1']={b:pos.b,bn:bd?bd[1]:'',t:{id:r.t,ti:title.trim(),n:1,pages:1},pg:1,posts:[r.post],v:''};
+  delete FM.data['b:'+pos.b+':1'];delete FM.data.i;
+  if(FM.pos.t===tid)fmNav({b:pos.b,t:r.t,pg:1});
+}
+document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('#v-forum form');if(!f)return;e.preventDefault();
+  if(f.classList.contains('fm-comp')){if(!(FM.me&&FM.me.can))fmSend(f,false);}else if(f.classList.contains('fm-edit'))fmEditSave(f);});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!(e.ctrlKey||e.metaKey))return;const f=e.target.closest&&e.target.closest('#v-forum form');if(!f)return;
+  e.preventDefault();f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});
+
+/* the post a button belongs to, from the shown copy */
+function fmPost(id){const d=FM.data[fmKey(FM.pos)];return d&&d.posts?d.posts.find(p=>p.id===id):null;}
+/* a change to one post in the shown copy, drawn at once; back(): the copy before it */
+function fmPatch(id,fn){const p=fmPost(id);if(!p)return ()=>{};const was=Object.assign({},p);fn(p);fmPaint();return ()=>{Object.keys(p).forEach(k=>delete p[k]);Object.assign(p,was);fmPaint();};}
+async function fmEditSave(f){
+  const id=FM.edit&&FM.edit.id;if(!id)return;const ta=f.querySelector('#fm-ex'),ti=f.querySelector('#fm-eti'),x=ta.value,title=ti?ti.value:null;
+  const r0=SX.forumScan((title?title+'\n':'')+x);
+  if(r0.block.length||!x.trim()){FM.edit=Object.assign({},FM.edit,{x0:x,ti0:title,err:r0.block.length?SX.forumWhy(r0.block):[SX.FORUM_ERR.empty]});fmPaint();return;}
+  const d=FM.data[fmKey(FM.pos)],oldTi=d&&d.t?d.t.ti:'';FM.edit=null;
+  const back=fmPatch(id,p=>{p.x=x.trim();p.e=Date.now();});if(title!==null&&d&&d.t)d.t.ti=title.trim();fmPaint();
+  let r=null;try{r=await fmApi({op:'edit',p:id,x,...(title!==null?{ti:title}:{})});}catch(_){r=null;}
+  if(!r||r.error){back();if(d&&d.t)d.t.ti=oldTi;FM.edit={id,x0:x,ti0:title,err:fmWhy(r)};fmPaint();return;}
+  fmPatch(id,p=>Object.assign(p,r.post));fmLoad();
+}
+document.addEventListener('click',e=>{
+  const v=e.target.closest&&e.target.closest('#v-forum');if(!v)return;
+  const t=e.target.closest('[data-fm],[data-fm-b],[data-fm-t],[data-fm-go],[data-fm-pg]');if(!t)return;
+  if(t.dataset.fmB){fmNav({b:t.dataset.fmB});return;}
+  if(t.dataset.fmT){fmNav({b:FM.pos.b,t:t.dataset.fmT});return;}
+  if(t.dataset.fmGo){fmNav(t.dataset.fmGo==='b'?{b:t.dataset.b}:{});return;}
+  if(t.dataset.fmPg){fmNav(Object.assign({},FM.pos,{pg:+t.dataset.fmPg}));return;}
+  const a=t.dataset.fm,art=t.closest('.fm-post'),id=art&&art.dataset.k,p=id&&fmPost(id);
+  if(a==='retry'){delete FM.err[fmKey(FM.pos)];fmPaint();fmLoad();}
+  else if(a==='new'){FM.sendErr=null;fmNav({b:FM.pos.b,compose:true});}
+  else if(a==='cancel')fmNav({b:FM.pos.b});
+  else if(a==='rewards')navGo('rewards');
+  else if(a==='appearance')goSettings('appearance');
+  else if(a==='unquote'){FM.quote=null;fmPaint();}
+  else if(a==='warnedit'){FM.warn='';const f=t.closest('.fm-comp');fmCheck(f);const ta=f.querySelector('#fm-x');if(ta)ta.focus();}
+  else if(a==='warngo')fmSend(t.closest('.fm-comp'),true);
+  else if(a==='show'&&id){FM.shown.add(id);fmPaint();}
+  else if(a==='reply'&&p){
+    if(!p.h&&!p.d)FM.quote={id:p.id,n:p.n,x:String(p.x||'').slice(0,300)};fmPaint();
+    const f=document.querySelector('#v-forum .fm-comp');if(!f)return;f.scrollIntoView({block:'center',behavior:'smooth'});
+    const ta=f.querySelector('#fm-x');if(ta&&!f.querySelector('.fm-fields').hidden)ta.focus({preventScroll:true});}
+  else if(a==='edit'&&p){const d=FM.data[fmKey(FM.pos)];FM.edit={id:p.id,x0:p.x,ti0:/\.1$/.test(p.id)&&d&&d.t?d.t.ti:''};FM.del=null;fmPaint();
+    const ta=document.getElementById('fm-ex');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}}
+  else if(a==='uncancel'){FM.edit=null;fmPaint();}
+  else if(a==='del'&&p){FM.del=p.id;fmPaint();}
+  else if(a==='delno'){FM.del=null;fmPaint();}
+  else if(a==='delgo'&&p){FM.del=null;const back=fmPatch(id,q=>{q.d=Date.now();q.x='';});
+    fmApi({op:'del',p:id}).then(r=>{if(!r||r.error){back();failToast(fmWhy(r)[0]);return;}
+      if(r.gone){delete FM.data['b:'+FM.pos.b+':1'];delete FM.data.i;if(FM.pos.t===id.split('.')[0])fmNav({b:FM.pos.b});}else fmLoad();},()=>{back();failToast(SX.FORUM_ERR.bad);});}
+  else if(a==='report'&&p&&!p.rep){const back=fmPatch(id,q=>{q.rep=1;});
+    fmApi({op:'report',p:id}).then(r=>{if(!r||r.error){back();failToast(fmWhy(r)[0]);return;}fmPatch(id,q=>Object.assign(q,r.post));},()=>{back();failToast(SX.FORUM_ERR.bad);});}
+});
+
+/* ---------- Administration's Forum section (the owner only): folded posts with the account behind each and who
+   referred it, Restore posting, and the codewords. Drawn into rolesPaint's left column from its last copy ---------- */
+const FMA={d:null,t:0,busy:false,msg:''};
+function fmAdminHTML(){
+  if(!state.user||!state.user.owner)return '';
+  if(!FMA.busy&&Date.now()-FMA.t>60000)fmAdminLoad();
+  const d=FMA.d,row=(main,sub,btn)=>`<div class="item fm-arow"><span class="grow"><span>${main}</span>${sub?`<span class="muted fm-asub">${sub}</span>`:''}</span>${btn||''}</div>`;
+  const body=!d?ldHTML():d.error?`<div class="row"><p class="error">Could not load the forum</p><button type="button" class="btn small" data-fma="retry">Try again</button></div>`:
+    `<h4 class="label">Hidden after reports</h4><div class="list">${d.folded.length?d.folded.map(x=>row(`${esc(x.by)}${x.dn?` <span class="muted">${esc(x.dn)}</span>`:''}`,
+      `${esc(x.x.slice(0,140))}</span><span class="muted fm-asub">In &ldquo;${esc(x.ti)}&rdquo;${x.ref?`. Referred by ${esc(x.ref)}`:''}`)).join(''):'<p class="muted">None</p>'}</div>
+    <h4 class="label">Posting taken away</h4><div class="list">${d.lost.length?d.lost.map(x=>row(`${esc(x.name)}${x.dn?` <span class="muted">${esc(x.dn)}</span>`:''}`,
+      `${fmN(x.f,'post','posts')} hidden${x.ref?`. Referred by ${esc(x.ref)}`:''}`,`<button type="button" class="btn small" data-fma="restore" data-n="${esc(x.name)}">Restore posting</button>`)).join(''):'<p class="muted">None</p>'}</div>
+    <h4 class="label">Codewords</h4><div class="list">${d.codes.length?d.codes.map(w=>row(esc(w),'',`<button type="button" class="btn small" data-fma="codedel" data-w="${esc(w)}">Remove</button>`)).join(''):'<p class="muted">None</p>'}</div>
+    <form class="row rl-add fm-acode" autocomplete="off"><input type="text" class="field" id="fma-code" placeholder="Codeword" maxlength="40" spellcheck="false" aria-label="Codeword"><button class="btn" type="submit">Add codeword</button></form>
+    <p class="muted fma-msg" role="status">${esc(FMA.msg)}</p>`;
+  return `<div class="section stack fm-admin"><h3 class="name">Forum</h3>${body}</div>`;
+}
+function fmAdminRedraw(){const s=document.querySelector('#roles .fm-admin');if(s){const t=document.createElement('template');t.innerHTML=fmAdminHTML().trim();s.replaceWith(t.content.firstElementChild);}}
+async function fmAdminLoad(){FMA.busy=true;let r=null;try{r=await fmApi({op:'admin'});}catch(_){r=null;}FMA.busy=false;FMA.t=Date.now();
+  const nd=r&&r.ok?r:(FMA.d&&!FMA.d.error?FMA.d:{error:1});if(!pcSame(nd,FMA.d)){FMA.d=nd;fmAdminRedraw();}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#roles [data-fma]');if(!b||!FMA.d)return;const a=b.dataset.fma;
+  if(a==='retry'){FMA.d=null;FMA.t=0;fmAdminRedraw();return;}
+  const was=FMA.d,op=a==='restore'?{op:'restore',name:b.dataset.n}:{op:'codeDel',w:b.dataset.w};
+  FMA.d=Object.assign({},was,a==='restore'?{lost:was.lost.filter(x=>x.name!==b.dataset.n)}:{codes:was.codes.filter(w=>w!==b.dataset.w)});FMA.msg='';fmAdminRedraw();
+  fmApi(op).then(r=>{if(!r||r.error){FMA.d=was;FMA.msg='Not saved, try again';fmAdminRedraw();}},()=>{FMA.d=was;FMA.msg='Not saved, try again';fmAdminRedraw();});});
+document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('#roles .fm-acode');if(!f||!FMA.d)return;e.preventDefault();
+  const i=f.querySelector('#fma-code'),w=i.value.trim().toLowerCase();if(!w)return;const was=FMA.d;
+  FMA.d=Object.assign({},was,{codes:was.codes.includes(w)?was.codes:was.codes.concat([w])});FMA.msg='';fmAdminRedraw();
+  fmApi({op:'codeAdd',w}).then(r=>{if(!r||r.error){FMA.d=was;FMA.msg=(r&&SX.FORUM_ERR[r.error])||'Not saved, try again';fmAdminRedraw();const j=document.getElementById('fma-code');if(j&&!j.value)j.value=w;return;}
+    FMA.d=Object.assign({},FMA.d,{codes:r.codes});fmAdminRedraw();},()=>{FMA.d=was;FMA.msg='Not saved, try again';fmAdminRedraw();});});
+/* ---------- Rewards (back 2026-12-16 with the Forum): your referral link, how many people you have referred, and what each count unlocks ----------
+   The tiers are shared.js's SX.REF_TIERS (1 referral: Forum posting; 25: your name in the Thanks list), which both backends
+   check too. A referral counts when someone signs up with your link on a device never used for an account (README,
+   Auth). Profile cards come later (owner): not listed yet. A page in the menu (#v-rewards), drawn from state.user,
+   which every data load refreshes, so it asks the server nothing itself. */
+/* the link: the front door with ?ref=<your code> (the code is the username; atoll passes ?ref= on to the planner, which keeps it for the sign-up) */
+const refLink=()=>state.user?'https:'+SLASH2+HM_URL+'/?ref='+encodeURIComponent(state.user.refCode||state.user.name):'';
+/* a tier reached: the owner has every one, an administrator the Forum's */
+function rwOk(k){const u=state.user;return !!u&&SX.refOk(k,u.referred,!!u.owner||(k==='forum'&&isAdminUser()));}
+function renderRewards(){
+  const el=document.getElementById('v-rewards');if(!el||!state.user)return;
+  const u=state.user,n=Number(u.referred)||0;
+  const tier=t=>{const got=rwOk(t.k);
+    return `<div class="item rw-tier"><span class="grow"><span class="name">${esc(t.what)}</span><span class="muted">${fmN(t.n,'referral','referrals')}</span></span><span class="muted rw-st">${got?'Unlocked':`${Math.min(n,t.n)} of ${t.n}`}</span></div>`;};
+  paintView(el,`<div class="rw"><div class="head"><h1 class="title">rewards</h1></div>
+    <div class="section stack"><label class="label" for="rw-link">Your referral link</label>
+      <div class="row rw-link"><input type="text" class="field" id="rw-link" readonly value="${esc(refLink())}"><button type="button" class="btn" data-rw-share aria-live="polite">${SHARE_OK?'Share link':'Copy link'}</button></div>
+      <p class="muted">Your code is <b>${esc(u.refCode||u.name)}</b>. Someone who signs up with it on a device never used to log in or sign up counts as your referral.</p>
+      <p class="rw-n">You have referred ${fmN(n,'person','people')}.</p></div>
+    <div class="section stack"><h2 class="heading">tiers</h2><div class="list rw-tiers">${SX.REF_TIERS.map(tier).join('')}</div></div></div>`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-rewards [data-rw-share]');if(!b)return;
+  sxShare({title:'Saxon Planner',url:refLink()},b);});
 </script>
 </body>
 </html>
