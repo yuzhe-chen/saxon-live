@@ -116,8 +116,9 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><!--/sx-kit-->
-<meta charset="utf-8"><!--sx-ob--><style>html,body{overscroll-behavior:none}*{overscroll-behavior-x:none}[data-ob]{overscroll-behavior-y:none!important}</style><script>/* game-ready: the planner keeps its loading screen over this game until the saved data it asked for has arrived and been
-   applied. Each save request holds it (SXR.hold); once nothing is held after the page has parsed, the game posts game-ready */
+<meta charset="utf-8"><!--sx-ob--><style>html,body{overscroll-behavior:none}*{overscroll-behavior-x:none}[data-ob]{overscroll-behavior-y:none!important}</style><script>/* no bounce and no scroll chaining: a box that really overflows stops dead at its ends */(function(){function ob(e){for(var el=e.target;el&&el.nodeType===1;el=el.parentElement){var o=getComputedStyle(el).overflowY;if(o!=="auto"&&o!=="scroll")continue;var on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute("data-ob")){if(on)el.setAttribute("data-ob","");else el.removeAttribute("data-ob");}}}["pointerover","wheel","touchstart"].forEach(function(t){addEventListener(t,ob,{capture:true,passive:true});});})();</script><!--/sx-ob--><!--sx-ready--><script>/* game-ready: the planner keeps its loading screen over this game until the saved data it asked for has arrived and been
+   applied. Each save request holds it (SXR.hold); once nothing is held after the page has parsed, the game posts game-ready.
+   One source, tools/cards/shared/game-ready.js, written into each game by tools/cards/game-kit.js (the game id in go() is filled in per game) */
 (function () {
   if (window.SXR) return;
   var n = 0, armed = false, sent = false, keys = {};
@@ -136,7 +137,7 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   function arm() { setTimeout(function () { armed = true; go(); }, 0); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
 })();
-</script><script>/* no bounce and no scroll chaining: a box that really overflows stops dead at its ends */(function(){function ob(e){for(var el=e.target;el&&el.nodeType===1;el=el.parentElement){var o=getComputedStyle(el).overflowY;if(o!=="auto"&&o!=="scroll")continue;var on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute("data-ob")){if(on)el.setAttribute("data-ob","");else el.removeAttribute("data-ob");}}}["pointerover","wheel","touchstart"].forEach(function(t){addEventListener(t,ob,{capture:true,passive:true});});})();</script>
+</script><!--/sx-ready-->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>noillirk</title>
 <style>
@@ -269,7 +270,6 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .bad, .bad:focus { border-color: var(--red); background: color-mix(in srgb, var(--red) 10%, var(--bg)); }
   .msg { min-height: 22px; margin-top: var(--s2); font: 700 var(--t-small)/1.4 var(--text); color: var(--red); overflow-wrap: anywhere; }
   .msg.ok { color: var(--fg2); }
-  .hint { margin-top: var(--s1); font: 600 var(--t-small)/1.4 var(--text); color: var(--fg2); }
   /* the verdict on one answer */
   .fb { margin-top: var(--s5); display: flex; flex-direction: column; gap: var(--s4); }
   .fb .top2 { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
@@ -294,8 +294,6 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   :is(.rare, .keys) span:has(> .dot.t6) { color: var(--tt6); }
   /* a missed prompt is not an error: plain muted words */
   .rare span:has(> .dot.t0) { color: var(--fg2); }
-  .acts { display: flex; gap: var(--s3); margin-top: var(--s4); flex-wrap: wrap; }
-  .acts .btn { flex: 1 1 auto; }
   .rbtns { display: flex; gap: var(--s3); flex-wrap: wrap; }
   .rbtns .btn.primary { flex: 1 1 200px; }
 
@@ -381,13 +379,7 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .passed { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: center; font: 600 var(--t-small)/1.35 var(--text); color: var(--fg2); }
   .passed b { color: var(--accent-fg); font-weight: 800; }
   .sonar .sm.gold { outline: 3px solid var(--kgold); outline-offset: 2px; border-radius: 50%; }
-  .bands { margin-top: var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
   .dmap { display: flex; flex-direction: column; gap: var(--s3); }
-  .bd2 { display: grid; grid-template-columns: 150px 80px minmax(0, 1fr); gap: var(--s3); align-items: center; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--soft); }
-  .bd2 .pill { justify-self: start; }
-  .bd2 .rg { font: 700 var(--t-small)/1 var(--text); color: var(--fg2); font-variant-numeric: tabular-nums; }
-  .bd2 .vt { font: 600 var(--t-small)/1.3 var(--text); color: var(--fg2); }
-  .bd2.on { background: var(--accent-soft); } .bd2.on .vt, .bd2.on .rg { color: var(--fg); }
   .dmap .lh { display: flex; justify-content: space-between; }
   /* the depth map: a column of boxes, the passed ones marked in blue, yours in gold */
   .dl { display: flex; flex-direction: column; gap: 2px; border-radius: var(--r-sm); overflow: hidden; }
@@ -411,7 +403,6 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   @media (hover: hover) { .cd:not(.off):not(.on):hover { border-color: var(--line-hi); } }
   .keys { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font: 700 var(--t-small)/1.3 var(--text); color: var(--fg2); }
   .keys span { display: inline-flex; align-items: center; gap: var(--s2); }
-  .emo { font-size: var(--t-small); white-space: nowrap; }
   .setl { display: flex; flex-direction: column; gap: var(--s3); }
   .setl .item > div:first-child { flex: 1; min-width: 0; }
 
@@ -448,7 +439,7 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
   .mp .log { margin-top: var(--s4); }
   .flush { margin: 0; }
   /* colorblind mode: brighter text, Okabe-Ito tier colours */
-  body.cb { --fg2: #3f4a50; --faint: #6b767c; --text-dim: var(--fg2); --text-faint: var(--faint);
+  body.cb { --fg2: #3f4a50; --faint: #6b767c;
     --tt1: #6f6f6f; --tt2: #b0548a; --tt3: #007a59; --tt4: #0072b2; --tt5: #b34f00; --tt6: #7a7000; }
   :root[data-theme="dark"] body.cb { --fg2: #c9d6dd; --faint: #9fb0b8; --tt1: #bdbdbd; --tt2: #e6a3c8; --tt3: #2fd3a5; --tt4: #56b4e9; --tt5: #ff8c3a; --tt6: #f0e442; }
   body.cb .t1b, body.cb .dot.t1 { background: #6f6f6f !important; } body.cb .t2b, body.cb .dot.t2 { background: #cc79a7 !important; }
@@ -469,7 +460,6 @@ border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font:700 var(--t-
     .ans .btn { padding: 0 var(--s4); }
     .sonar .sl em { display: none; }
     .tiers > div { grid-template-columns: minmax(0, 1fr) auto; } .tiers .bl { grid-column: 1 / -1; grid-row: 2; }
-    .bd2 { grid-template-columns: 1fr auto; } .bd2 .vt { grid-column: 1 / -1; }
     .br { grid-template-columns: 22px minmax(0, 1fr) auto 64px; } .br .dots { display: none; }
     .pfish, .pfish .pic { width: 64px; height: 64px; }
     .cg { gap: var(--s1); } .cd b { font-size: var(--t-small); } .cd span { display: none; }
