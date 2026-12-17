@@ -693,8 +693,6 @@ html.splash-on #splash .bar{visibility:visible}
 #sxenter.book .bk-book{width:96px;height:96px;overflow:visible}
 html.sx-hold body>:not(#sxenter){visibility:hidden}
 /* the loading book (01-start.js bookFlip), flat: the cover opens, two pages turn over and back, the cover closes */
-.bk-book rect[fill^="url"]:not(.bk-cov>rect){display:none}
-.bk-book .bk-cov>rect:first-child{fill:var(--pri)}
 .bk-book .bk-all{animation:bkshift 5s cubic-bezier(.5,0,.4,1) infinite}
 .bk-book :is(.bk-cov,.bk-page){transform-origin:48px 48px}
 .bk-book .bk-cov{animation:bkcov 5s cubic-bezier(.5,0,.4,1) infinite}
@@ -814,7 +812,7 @@ html.ob-on #v-setup.on{min-height:100%;display:flex;flex-direction:column}
 .ob-steps{justify-content:center;gap:var(--s5)}
 .ob-bar-in{flex-wrap:nowrap;max-width:var(--shell);margin:0 auto}
 .ob-sp,.ob-n{flex:1}
-.ob-bar [data-ob=back].off{visibility:hidden}
+.ob-bar [data-obn=back].off{visibility:hidden}
 .ob-bar .dim{opacity:.5}
 .ob-main{flex:1;position:relative;width:100%;max-width:var(--shell);margin:0 auto;padding:var(--top) var(--gut)}
 .ob-tour{display:flex;flex-direction:column;justify-content:center;overflow:hidden}
@@ -1243,7 +1241,7 @@ html.hm-dragging .wrap{overflow-anchor:none}
    phone's list): the old planner's solid dark grey box (--ev-bg) in white words (--ev-fg), the small size, bold, never
    a shaded tile (round 6, "bodhi day would appear in a solid dark grayish"). Its box is a compact task box's size (the
    same padding, line height and corner, the 2px edge in its own grey), so lines and boxes stack evenly */
-.evline,.evline.btn.link{display:block;align-self:stretch;padding:var(--s1) var(--s2);border:2px solid var(--ev-bg);border-radius:var(--r-xs);
+.evline{display:block;align-self:stretch;padding:var(--s1) var(--s2);border:2px solid var(--ev-bg);border-radius:var(--r-xs);
   background:var(--ev-bg);font-size:var(--t-small);font-weight:700;line-height:1.3;color:var(--ev-fg);text-align:left;white-space:normal}
 /* a month day (grid cell or phone row) shows at most three things, each cut at two lines with an ellipsis (round 6,
    "max of 2 lines per item", "max 3 per day"; monthDayHTML): the whole text is its hover hint and the opened week
@@ -1270,7 +1268,7 @@ html.hm-dragging .wrap{overflow-anchor:none}
 #v-calendar :is(.ttl:not(.editing),.ttl.editing>div:first-child,.mtask .bt,.evline){font-weight:inherit}
 .mrow .mtask{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:var(--s2)}
 /* your own events and study sessions open when clicked: a hovered one underlines in the text colour */
-.evline.btn.link:hover{border-color:var(--ev-hi);background:var(--ev-hi);color:var(--ev-fg);text-decoration:none}
+button.evline:hover{border-color:var(--ev-hi);background:var(--ev-hi);color:var(--ev-fg);text-decoration:none}
 
 /* the week: five days side by side in the calendar card, one height, each topped by its weekday and date on the shaded
    header row (as the month's weekday row: --soft, the card's 2px line under it) */
@@ -1478,7 +1476,7 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 @media (max-width:700px){
   .tl-side{position:fixed;top:0;bottom:0;left:0;z-index:95;width:min(290px,84vw);padding:var(--s5);overflow-y:auto;background:var(--bg)}
   .tl-side .tl-x{display:inline-flex}
-  .tl-scrim{display:block;position:fixed;inset:0;z-index:94;background:var(--scrim)}
+  .tl-scrim{display:block;z-index:94}
 }
 
 /* table formatter: unit boxes sit over their columns (placed by tlFitUnits); the preview is a white page as in Docs */
@@ -1604,7 +1602,7 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
    content sits --s4 in (--chpad; the conversation --s5 at the sides on a wide screen), its messages scrolling and the
    composer at the bottom */
 .chp{--chp:var(--s4);display:grid;grid-template-columns:calc(var(--s7) * 7) minmax(0,1fr);gap:var(--chp);height:100dvh;min-height:calc(var(--s7) * 8);padding:var(--chp)}
-.chs,.chm{--chpad:var(--s4);display:flex;flex-direction:column;min-height:0;border:2px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.chs,.chm{--chpad:var(--s4);display:flex;flex-direction:column;min-height:0}
 .chs{padding:var(--chpad) var(--chpad) 0}
 /* the conversation box is the stacking context its background photo sits at the bottom of (.ch-bgpic, z-index -1), so
    nothing in it needs a position of its own to stay over the photo (Info stays absolute) */
@@ -1655,7 +1653,7 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
    not one button, so its edge is --line, not the clickable rows' --edge), its name on the chat names' edge (the edge and
    the padding make the chat rows' --s4) */
 .ch-reqb{margin-bottom:var(--s4)}
-.ch-reqb>.ch-req{padding:calc(var(--s3) - 2px) calc(var(--s4) - 2px);border:2px solid var(--line);border-radius:var(--r-sm);background:var(--bg)}
+.ch-reqb>.ch-req{padding:calc(var(--s3) - 2px) calc(var(--s4) - 2px);border-radius:var(--r-sm)}
 /* a line saying there is nothing (No chats yet, No friends yet): its words and a button beside them, the buttons going
    under the line when there is no room */
 :is(.ch-none,.ch-pick0)>.grow{flex:1 0 auto;max-width:100%}
@@ -1736,7 +1734,7 @@ button.ch-who{cursor:pointer}
 /* a card in a message (a shared assignment, a study session, Catch me up): an outlined box with the bubbles' edge and
    corners, the same padding on every side (the edge inside it), its parts (what it is and its title, the details, who
    is going, the buttons) one gap apart. A study session's countdown takes no room while it has nothing to say */
-.ch-x{flex:0 1 auto;min-width:0;max-width:calc(var(--s7) * 9);padding:calc(var(--s4) - 2px);border:2px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.ch-x{flex:0 1 auto;min-width:0;max-width:calc(var(--s7) * 9);padding:calc(var(--s4) - 2px)}
 .ch-x>.ss-lw:empty{display:none}
 /* a cancelled study session: the planner's disabled look, its words faint on the card's opaque ground (owner,
    2026-12-16: faded things are opaque grey, never see-through) */
@@ -1842,7 +1840,7 @@ button.ch-who{cursor:pointer}
 .opp-list{--min:calc(var(--s7) * 7)}
 /* each task an outlined box: the .box edge on the page's ground. Its buttons (Star, Archive, links) were grey-filled; they
    are the site's outlined buttons now (owner, batch 7: "every currently clickable & gray shaded thing instead outlined") */
-.opp-card{flex-direction:column;align-items:stretch;gap:var(--s2);min-width:0;padding:var(--s4);border:2px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.opp-card{flex-direction:column;align-items:stretch;gap:var(--s2);min-width:0;padding:var(--s4)}
 .opp-card p{margin:0}
 /* the name and where it comes from at the box's full width, Star and Archive under them (round 6, "star and archive
    buttons below the name and description") */
@@ -1952,13 +1950,14 @@ button.ch-who{cursor:pointer}
 /* the way back to the games on a home-built game: the small arrow on the left edge, the same as the embeds' own (the
    one icon besides the logo, the one players know). It floats over the game's left edge on every screen, as it always
    did (a strip beside it showed as a band of the page's colour next to the game), and fades while the player is idle
-   (html.gm-idle) */
+   (html.gm-idle) once the game shows: while a loading screen (.gm-load, before it) is up it stays, so a load can always
+   be left */
 #games .gm-side{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:6;width:24px;height:46px;border:0;
   border-radius:0 var(--r-xs) var(--r-xs) 0;padding:0;background:var(--shade);color:var(--on-accent);cursor:pointer;
   display:flex;align-items:center;justify-content:center;opacity:.7;transition:opacity .5s}
 #games .gm-side:hover{opacity:1}
 #games .gm-side svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s}
+html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:none;transition:opacity 1s}
 
 /* popups: the game warning sits above the games page and the bar; the guest code shows in full, breaking anywhere */
 #gm-warn{z-index:3000}
@@ -2058,11 +2057,11 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 .db-body{display:flex;flex-direction:column;gap:var(--s6)}
 .db-kpis{--min:160px;gap:var(--s4)}
 @media (min-width:1101px){.db-kpis{grid-template-columns:repeat(var(--k),minmax(0,1fr))}}
-.db-k{display:flex;flex-direction:column;gap:var(--s1);padding:calc(var(--s4) - 2px);border:2px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.db-k{display:flex;flex-direction:column;gap:var(--s1);padding:calc(var(--s4) - 2px)}
 .db-kv{font:700 var(--t-box)/1.1 var(--display);letter-spacing:-.02em;color:var(--fg)}
 .db-kl{font-weight:700;line-height:1.3;color:var(--fg)}
 /* a chart: its name with its note close under it, then the chart 16px below */
-.db-card{display:flex;flex-direction:column;gap:var(--s4);padding:calc(var(--s5) - 2px);border:2px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.db-card{display:flex;flex-direction:column;gap:var(--s4);padding:calc(var(--s5) - 2px)}
 .db-ch{display:flex;flex-direction:column;gap:var(--s1)}
 .db-sc{display:flex;flex-direction:column}
 .db-pr{display:grid;grid-template-columns:minmax(80px,1.4fr) repeat(4,minmax(64px,96px));gap:var(--s3)}
@@ -2193,7 +2192,7 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 .rc-stage.tight .rc-list{gap:var(--s1)}
 .rc-stage.two .rc-list{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:var(--s6)}
 .rc-spot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.rc-card{width:min(440px,100%);display:grid;grid-template-columns:auto 1fr;gap:var(--s4);align-items:center;padding:var(--s5);border:2px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.rc-card{width:min(440px,100%);display:grid;grid-template-columns:auto 1fr;gap:var(--s4);align-items:center}
 .rc-cth{grid-column:1/-1;width:160px;height:160px;border-radius:var(--r);object-fit:cover}
 .rc-stage.short .rc-cth{width:96px;height:96px}
 .rc-stage.tiny .rc-cth{display:none}
@@ -2800,8 +2799,7 @@ html.gm-idle #games .gm-side{opacity:0;pointer-events:none;transition:opacity 1s
 <tr class="g-chat"><td data-label="Keys"><kbd>Enter</kbd></td><td data-label="Where">Chat message box</td><td data-label="What it does">Sends (<kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line)</td></tr>
 <tr><td data-label="Keys"><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Enter</kbd></td><td data-label="Where">Suggestions</td><td data-label="What it does">Sends</td></tr>
 <tr><td data-label="Keys"><kbd>Enter</kbd></td><td data-label="Where">GPA Calculator class name</td><td data-label="What it does">Moves to the next class, or adds one</td></tr>
-
-<tr><td data-label="Keys"><kbd>Esc</kbd></td><td data-label="Where">Menus, pop-ups, Desmos, the Clock, this guide</td><td data-label="What it does">Closes them</td></tr>
+<tr><td data-label="Keys"><kbd>Esc</kbd></td><td data-label="Where">Menus, pop-ups, the lounge, Tools, Desmos, the Clock, this guide</td><td data-label="What it does">Closes them</td></tr>
 <tr><td data-label="Keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td data-label="Where">Your Classes table</td><td data-label="What it does">Moves between rows, and between name and period at the edge of the text</td></tr>
 <tr><td data-label="Keys"><kbd>Enter</kbd></td><td data-label="Where">Schoology link box on Your Classes</td><td data-label="What it does">Imports</td></tr>
 </tbody></table>
@@ -4752,10 +4750,9 @@ function normalizeCourse(input){
     if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
     return keyMap(v, 60, function (k, x) { return /^[\w:|.-]{1,80}$/.test(k) && k !== 'constructor' && k !== '__proto__' && typeof x === 'string' && /^(blue|green|pink|purple|p:[a-z]{2,12}(-g[1-9])?)$/.test(x); });
   };
-  /* every setting the page may save, each checked; anything else is dropped. Kept only for older cached pages (the
-     page no longer reads or sends them): advisoryCourse (the Advisory picker, gone 2026-12-13), dynRes, unlockSeen,
-     quickGames, clockStyle and usedPages (2026-12-16). homeView and homeChosen are read only to work out Home's widgets
-     until the first edit */
+  /* every setting the page may save, each checked; anything else is dropped (an older cached page may still send
+     advisoryCourse, dynRes, unlockSeen, quickGames, clockStyle or usedPages: dropped since 2026-12-16). homeView and
+     homeChosen are read only to work out Home's widgets until the first edit */
   SX.cleanSettings = function (s) {
     s = s && typeof s === 'object' ? s : {};
     var str = SX.cleanStr;
@@ -4767,8 +4764,8 @@ function normalizeCourse(input){
     var ical = str(s.ical, 600);
     return { colors: keyMap(s.colors, 40, function (k, v) { return CID.test(k) && HEX.test(v); }),
       periods: keyMap(s.periods, 40, function (k, v) { var p = Number(v); return CID.test(k) && p >= 1 && p <= 8 && p === Math.floor(p); }, Number),
-      advisoryCourse: str(s.advisoryCourse, 16), courses: courses, coursesSet: true, fullNames: !!s.fullNames, hideGames: !!s.hideGames,
-      unlockSeen: !!s.unlockSeen, hideChat: !!s.hideChat, faqNew: !!s.faqNew,
+      courses: courses, coursesSet: true, fullNames: !!s.fullNames, hideGames: !!s.hideGames,
+      hideChat: !!s.hideChat, faqNew: !!s.faqNew,
       oppStar: strList(s.oppStar, /^[a-z0-9-]{1,60}$/, 300), oppArch: strList(s.oppArch, /^[a-z0-9-]{1,60}$/, 300), gamesIntro: !!s.gamesIntro,
       hidePages: strList(s.hidePages, /^[a-z]{3,12}$/, 16), gameStar: strList(s.gameStar, /^[a-z0-9-]{1,40}$/, 60),
       /* early or regular release days, the newest 60 */
@@ -4776,8 +4773,7 @@ function normalizeCourse(input){
         .sort().slice(-60).reduce(function (o, d) { o[d] = s.rel[d]; return o; }, {}),
       lunch: SX.cleanLunch(s.lunch), school: SX.cleanSchool(s.school), rotFlip: !!s.rotFlip,
       gpa: SX.cleanGpa(s.gpa), gpaYear: SX.cleanGpaYear(s.gpaYear), gpaByYear: !!s.gpaByYear,
-      quickGames: strList(s.quickGames, /^[a-z0-9-]{1,30}$/, 5),
-      seenTips: strList(s.seenTips, /^[a-z]{3,12}$/, 20), usedPages: strList(s.usedPages, /^[a-z]{3,12}$/, 20),
+      seenTips: strList(s.seenTips, /^[a-z]{3,12}$/, 20),
       focusMode: !!s.focusMode, pageFade: !!s.pageFade,
       pageGrads: keyMap(s.pageGrads, 20, function (k, v) { return /^[a-z]{1,16}$/.test(k) && typeof v === 'string' && (/^#[0-9a-f]{6}(,#[0-9a-f]{6})?$/i.test(v) || /^~[a-z]{1,16}$/.test(v)); }, function (v) { return v.toLowerCase(); }),
       noteCols: strList(s.noteCols, HEX, 12), footerOff: !!s.footerOff, decoOn: !!s.decoOn, sensPics: !!s.sensPics, sensGames: !!s.sensGames, sensTools: !!s.sensTools,
@@ -4795,11 +4791,9 @@ function normalizeCourse(input){
         return o;
       }) : null,
       chatBg: SX.cleanChatBg(s.chatBg),
-      clockStyle: ['classic', 'night', 'mint', 'rose'].indexOf(s.clockStyle) >= 0 ? s.clockStyle : 'classic',
       /* Home quick links (up to 8 {n, u}, web addresses only); null until the player edits them, so Home shows the defaults */
       quickLinks: Array.isArray(s.quickLinks) ? s.quickLinks.slice(0, 8).map(function (x) { return x && typeof x === 'object' ? { n: str(x.n, 24), u: str(x.u, 600) } : null; })
         .filter(function (x) { return x && x.n && /^https?:\/\/[^\s"'<>]+$/i.test(x.u); }) : null,
-      dynRes: !!s.dynRes,
       /* friends may see this account's class list (SX.classShare) */
       shareClasses: !!s.shareClasses,
       classChats: s.classChats !== false,
@@ -4831,7 +4825,7 @@ function normalizeCourse(input){
     if (!c.courses.length && (prev.courses || []).length) {
       c.courses = prev.courses;
       ['colors', 'periods', 'lunch'].forEach(function (x) { if (prev[x] && !Object.keys(c[x] || {}).length) c[x] = prev[x]; });
-      ['advisoryCourse', 'ical'].forEach(function (x) { if (prev[x] && !c[x]) c[x] = prev[x]; });
+      if (prev.ical && !c.ical) c.ical = prev.ical;
       if ((prev.gpa || []).length && !(c.gpa || []).length) c.gpa = prev.gpa;
     }
     if (!('homeWidgets' in sent)) c.homeWidgets = prev.homeWidgets == null ? null : prev.homeWidgets;
@@ -4931,62 +4925,6 @@ function normalizeCourse(input){
     d.settings.colors[id] = SX.PALETTE.filter(function (x) { return taken.indexOf(x) < 0; })[0] || SX.PALETTE[courses.length % SX.PALETTE.length];
     return c;
   }
-  /* one-time owner fix (2026-12-13, the period 4 Advisory rule went away and Advisory became an ordinary class): a
-     Langley account (no other school) with exactly 7 classes besides Advisory and none in period 4 gets Advisory in
-     period 4. An Advisory class with no period (a Schoology import) takes period 4; otherwise a new class "Advisory"
-     is added with the next unused colour and the id advis (made unique; never adv, which the old Courses Advisory card
-     uses). A saved Courses order gets the id after the period 2 class (else where the old adv card sat, else at the
-     end). An account with any class in period 4, or an Advisory class in another period, is never touched, so a second
-     run changes nothing. An account with no class in any period is skipped (it keeps its list layout on Courses), and
-     only a class that is the Advisory period itself counts as Advisory here (Advisory Board Leadership is a class).
-     Changes d in place; returns null when nothing applies, else what changed. Code.gs advisoryP4_ (FixClasses.gs) runs
-     it over every account and keeps a list of the accounts it changed, so a student who later removes or moves
-     Advisory never gets it back. */
-  SX.advisoryP4 = function (d) {
-    var st = d && d.settings;
-    if (!st || typeof st !== 'object' || SX.cleanSchool(st.school)) return null;
-    var courses = Array.isArray(st.courses) ? st.courses.filter(function (c) { return c && c.id && c.name; }) : [];
-    var periods = st.periods && typeof st.periods === 'object' ? st.periods : {};
-    var per = function (c) { return Number(periods[c.id]) || 0; };
-    /* only a class that is the Advisory period itself (Advisory, Saxon Time, Homeroom), not one with the word in it
-       (Advisory Board Leadership is a real class and counts as one of the 7) */
-    var isAdv = function (c) { return /^(adv|advis[oe]ry|saxon time|homeroom|home room)( class| period| block| time)?$/.test(ckey(c.name)); };
-    var adv = courses.filter(isAdv), real = courses.filter(function (c) { return !isAdv(c); });
-    if (real.length !== 7 || courses.some(function (c) { return per(c) === 4; })) return null;
-    /* an account that set no periods at all keeps its list layout: it gains no period 4 class */
-    if (!real.some(function (c) { return per(c) >= 1 && per(c) <= 8; })) return null;
-    if (adv.some(function (c) { return per(c); }) || courses.length >= SX.MAX_CLASSES) return null;
-    var before = courses.slice().sort(function (a, b) { return (per(a) || 99) - (per(b) || 99); })
-      .map(function (c) { return (per(c) ? 'P' + per(c) : 'no period') + ' ' + c.name; });
-    var out = { before: before }, c = adv[0];
-    st.periods = periods;
-    if (c) { periods[c.id] = 4; out.change = 'period 4 for ' + c.name; out.id = c.id; }
-    else {
-      var id = 'advis', i = 2, ids = {};
-      (st.courses || []).forEach(function (x) { if (x && x.id) ids[x.id] = 1; });
-      Object.keys(periods).concat(Object.keys(st.colors || {})).forEach(function (k) { ids[k] = 1; });
-      while (ids[id]) id = 'advis' + (i++);
-      var n = normalizeCourse('Advisory');
-      c = { id: id, name: 'Advisory', abbr: n.abbr || 'ADVIS', raw: 'Advisory', keys: ['advisory'] };
-      st.courses = (st.courses || []).concat([c]);
-      SX.keyCourses([c]);
-      periods[id] = 4;
-      st.colors = st.colors && typeof st.colors === 'object' ? st.colors : {};
-      var taken = courses.map(function (x) { return String(st.colors[x.id] || '').toLowerCase(); });
-      st.colors[id] = SX.PALETTE.filter(function (x) { return taken.indexOf(x) < 0; })[0] || SX.PALETTE[courses.length % SX.PALETTE.length];
-      out.change = 'add Advisory in period 4 (' + id + ', ' + st.colors[id] + ')'; out.id = id;
-    }
-    var o = Array.isArray(st.courseOrder) ? st.courseOrder.filter(function (x) { return x !== c.id; }) : [];
-    if (o.length) {
-      var p2 = courses.filter(function (x) { return per(x) === 2; })[0], at = p2 ? o.indexOf(p2.id) : -1;
-      if (at >= 0) o.splice(at + 1, 0, c.id);
-      else if (o.indexOf('adv') >= 0) o.splice(o.indexOf('adv'), 0, c.id);
-      else o.push(c.id);
-      st.courseOrder = o.slice(0, 20);
-      out.order = true;
-    }
-    return out;
-  };
   var key3 = function (course, date, title) { return [course, date, title].join('|'); };
   /* Schoology feeds carry no course name: an assignment is routed by its text. Besides the class names themselves
      (courseScore), each subject has a few telltale words, used only for a class of that subject the user has. */
@@ -5529,11 +5467,6 @@ function normalizeCourse(input){
     r.mod = 'pending'; r.modBy = '';
     return { ok: true, pending: true, words: c.words };
   };
-  /* ---------- the library is open to everyone, with no wait between downloads (the owner removed the one-a-day
-     cooldown on 2026-12-07; LIB_COOLDOWN and libWait stay so every caller keeps working and always gets 0) ---------- */
-  SX.LIB_COOLDOWN = 0;
-  SX.ownPublished = function (all, me) { return all.filter(function (r) { return r.owner === me && SX.published(r); }).length; };
-  SX.libWait = function () { return 0; };
   /* old ProfeGPT and Interpres addresses (their Apps Script copies, the jsDelivr open.svg pages, the tinyurl
      short links and the github.io sites) point at the current site; the path after the address is kept.
      to: {profegpt: 'https:...', interpres: 'https:...'} with no slash at the end */
@@ -6642,23 +6575,18 @@ let artN=0;const artSrc=k=>{const n=++artN;return ART[k].replace(/(id="|url\(#)(
 /* the loading book, drawn as one object: everything turns on the same spine (x 48). The cover opens, two pages turn and
    stay on the left, they turn back, and the cover closes. The cover is drawn twice (above the pages while it moves on the
    right, below them while it lies open on the left) so it never cuts through a page */
-let bkN=0;
 const BK_LINES=(x,c)=>[[28,24],[35,19],[42,24],[49,16],[56,22],[63,18]].map(([y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="3" rx="1.5" fill="${c}"/>`).join('');
-const BK_PAGE=(n,g)=>`<g class="bk-page bk-p${n}"><rect x="50" y="21" width="40" height="54" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="1.2"/><rect x="50" y="21" width="9" height="54" fill="url(#${g}s)"/>${BK_LINES(58,'#E5E5E5')}</g>`;
-const BK_COVER=(k,g)=>`<g class="bk-cov ${k}"><rect x="48" y="18" width="46" height="60" rx="6" fill="url(#${g}c)"/><rect x="48" y="18" width="46" height="60" rx="6" class="bk-inside" fill="#1688C2"/>`+
+const BK_PAGE=n=>`<g class="bk-page bk-p${n}"><rect x="50" y="21" width="40" height="54" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="1.2"/>${BK_LINES(58,'#E5E5E5')}</g>`;
+const BK_COVER=k=>`<g class="bk-cov ${k}"><rect x="48" y="18" width="46" height="60" rx="6" style="fill:var(--pri)"/><rect x="48" y="18" width="46" height="60" rx="6" class="bk-inside" fill="#1688C2"/>`+
   `<rect x="48" y="18" width="7" height="60" rx="3" fill="#1899D6"/>`+
   `<g class="bk-front"><rect x="60" y="31" width="26" height="15" rx="4" fill="#FFFFFF"/><rect x="64" y="35.5" width="18" height="3" rx="1.5" fill="#1CB0F6"/><rect x="64" y="40.5" width="11" height="3" rx="1.5" fill="#1CB0F6"/></g></g>`;
-/* id: a fixed gradient id for loaders (04-planner-views.js), so a redraw that compares HTML sees the same string; the
-   flat CSS hides or recolours every gradient fill, so a repeated id draws the same */
-const bookFlip=(c,id)=>{const g=id||'bk'+(++bkN);
-  return `<svg class="art bk-book${c?' '+c:''}" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs>`+
-  `<linearGradient id="${g}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cc0fa"/><stop offset="1" stop-color="#1499d8"/></linearGradient>`+
-  `<linearGradient id="${g}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`+
+/* flat (no gradients, no ids), so every copy is the same string and a redraw that compares HTML sees no change */
+const bookFlip=c=>`<svg class="art bk-book${c?' '+c:''}" viewBox="0 0 96 96" aria-hidden="true" focusable="false">`+
   `<g transform="rotate(-10 48 48)"><g class="bk-all">`+
   `<rect x="49" y="21" width="46" height="60" rx="6" fill="#0f7fb6" opacity=".55"/><rect x="48" y="18" width="46" height="60" rx="6" fill="#1899D6"/>`+
-  `<rect x="50" y="21" width="40" height="54" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="1.2"/><rect x="50" y="21" width="9" height="54" fill="url(#${g}s)"/>${BK_LINES(58,'#E5E5E5')}`+
+  `<rect x="50" y="21" width="40" height="54" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="1.2"/>${BK_LINES(58,'#E5E5E5')}`+
   `<path d="M80 78h7v11l-3.5-3-3.5 3z" fill="#FF4B4B"/>`+
-  BK_COVER('bk-under',g)+BK_PAGE(1,g)+BK_PAGE(2,g)+BK_COVER('bk-over',g)+`</g></g></svg>`;};
+  BK_COVER('bk-under')+BK_PAGE(1)+BK_PAGE(2)+BK_COVER('bk-over')+`</g></g></svg>`;
 const art=(k,c)=>ART[k]?`<svg class="art${c?' '+c:''}" viewBox="0 0 96 96" aria-hidden="true" focusable="false">${artSrc(k)}</svg>`:'';
 /* every [data-art] placeholder in static markup gets its drawing */
 function artFill(r){(r||document).querySelectorAll('[data-art]').forEach(e=>{if(!e.firstElementChild)e.innerHTML=art(e.dataset.art);});}
@@ -6891,8 +6819,9 @@ const pickAbbr=c=>!c?'':(normalizeCourse(c.name).abbr||c.abbr||'');
 /* a class's colour as --c on an element (site.css .cls; the name itself stays in the text colour): only a plain hex, so
    nothing else reaches a style attribute */
 const clsStyle=id=>{let c='';try{c=color(id);}catch(_){}return /^#[0-9a-f]{3,8}$/i.test(c||'')?` style="--c:${c}"`:'';};
-/* a class name in its colour (.cls, rule Y: the name itself stays in the text colour); extra: more classes for the span */
-const clsHTML=(id,name,extra)=>`<span class="cls${extra?' '+extra:''}"${clsStyle(id)}>${esc(name)}</span>`;
+/* a class name in its colour (.cls, rule Y: the name itself stays in the text colour); extra: more classes for the span.
+   No id (a class that isn't one of yours, as in a shared chat card): the plain name */
+const clsHTML=(id,name,extra)=>id?`<span class="cls${extra?' '+extra:''}"${clsStyle(id)}>${esc(name)}</span>`:esc(name);
 /* a picker row: the class's short name in plain text (.pk holds the words fitPickers may shorten) */
 const pickItem=c=>`${clsStyle(c.id).trim()} data-abbr="${esc(pickAbbr(c))}" title="${esc(c.name)}"><span class="cls pk">${esc(sname(c))}</span>`;
 function fitPickers(){
@@ -7600,10 +7529,10 @@ function applyData(d){
     /* each chat's background (09-chat.js): the server's copy when it has one, otherwise this device's (chBgAll) */
     if(st.chatBg&&typeof st.chatBg==='object'&&!Array.isArray(st.chatBg))state.settings.chatBg={...st.chatBg};
     state.settings.homeRes=Array.isArray(st.homeRes)?st.homeRes.slice(0,12):[];
-    /* Home's widgets (07-home.js): null until changed in Edit home, then the list; homeView, homeChosen and dynRes are
-       kept only for older cached pages (homeView decides the widgets until the first change) */
+    /* Home's widgets (07-home.js): null until changed in Edit home, then the list; homeView and homeChosen are kept
+       for an account that never edited Home (homeView decides the widgets until the first change) */
     state.settings.homeWidgets=hmwClean(st.homeWidgets);
-    state.settings.quickLinks=Array.isArray(st.quickLinks)?st.quickLinks.filter(x=>x&&typeof x==='object').map(x=>({n:String(x.n||''),u:String(x.u||'')})).slice(0,8):null;state.settings.dynRes=!!st.dynRes;
+    state.settings.quickLinks=Array.isArray(st.quickLinks)?st.quickLinks.filter(x=>x&&typeof x==='object').map(x=>({n:String(x.n||''),u:String(x.u||'')})).slice(0,8):null;
     /* page tours already seen, and one-off keys such as recap and asgphoto (tipsAdd, 07-home.js) */
     state.settings.seenTips=Array.isArray(st.seenTips)?st.seenTips.filter(x=>typeof x==='string'):[];
     /* a Home list saved before the assignments lost their photo gets its Picture once (hmwMigrate, 07-home.js) */
@@ -7718,7 +7647,7 @@ async function removeTask(id){try{await api('/api/task/'+encodeURIComponent(id),
 function chClassChatsSoon(){setTimeout(()=>{try{chatSchedule(0);}catch(_){}},1500);}
 async function saveSettings(){if(!settingsLoaded)return;SX.scrubCourses(COURSES);try{await api('/api/settings',{method:'POST',body:JSON.stringify({colors:state.settings.colors,periods:state.settings.periods,shareClasses:!!state.settings.shareClasses,classChats:state.settings.classChats!==false,
   seenTips:state.settings.seenTips||[],
-  lastGame:state.settings.lastGame||'',courses:COURSES,ical:state.settings.ical||'',fullNames:!!state.settings.fullNames,focusMode:!!state.settings.focusMode,pageFade:!!state.settings.pageFade,decoOn:!!state.settings.decoOn,sensPics:!!state.settings.sensPics,sensGames:!!state.settings.sensGames,sensTools:!!state.settings.sensTools,footerOff:!!state.settings.footerOff,pageGrads:state.settings.pageGrads||{},noteCols:state.settings.noteCols||[],pageColors:state.settings.pageColors||{},courseOrder:state.settings.courseOrder||[],homeView:state.settings.homeView||'mixed',homeChosen:!!state.settings.homeChosen,homePages:state.settings.homePages||[],homeRes:state.settings.homeRes||[],homeWidgets:Array.isArray(state.settings.homeWidgets)?state.settings.homeWidgets:null,quickLinks:Array.isArray(state.settings.quickLinks)?state.settings.quickLinks:null,dynRes:!!state.settings.dynRes,hideGames:!!state.settings.hideGames,hideChat:!!state.settings.hideChat,faqNew:!!state.settings.faqNew,oppStar:state.settings.oppStar||[],oppArch:state.settings.oppArch||[],gamesIntro:!!state.settings.gamesIntro,hidePages:state.settings.hidePages||[],rel:state.settings.rel||{},lunch:state.settings.lunch||{},school:state.settings.school||'',rotFlip:!!state.settings.rotFlip,gpa:SX.cleanGpa(state.settings.gpa),gpaYear:SX.cleanGpaYear(state.settings.gpaYear),gpaByYear:!!state.settings.gpaByYear,...(state.settings.chatBg&&typeof state.settings.chatBg==='object'?{chatBg:state.settings.chatBg}:{})})});}catch(e){console.warn('save failed',e);}}
+  lastGame:state.settings.lastGame||'',courses:COURSES,ical:state.settings.ical||'',fullNames:!!state.settings.fullNames,focusMode:!!state.settings.focusMode,pageFade:!!state.settings.pageFade,decoOn:!!state.settings.decoOn,sensPics:!!state.settings.sensPics,sensGames:!!state.settings.sensGames,sensTools:!!state.settings.sensTools,footerOff:!!state.settings.footerOff,pageGrads:state.settings.pageGrads||{},noteCols:state.settings.noteCols||[],pageColors:state.settings.pageColors||{},courseOrder:state.settings.courseOrder||[],homeView:state.settings.homeView||'mixed',homeChosen:!!state.settings.homeChosen,homePages:state.settings.homePages||[],homeRes:state.settings.homeRes||[],homeWidgets:Array.isArray(state.settings.homeWidgets)?state.settings.homeWidgets:null,quickLinks:Array.isArray(state.settings.quickLinks)?state.settings.quickLinks:null,hideGames:!!state.settings.hideGames,hideChat:!!state.settings.hideChat,faqNew:!!state.settings.faqNew,oppStar:state.settings.oppStar||[],oppArch:state.settings.oppArch||[],gamesIntro:!!state.settings.gamesIntro,hidePages:state.settings.hidePages||[],rel:state.settings.rel||{},lunch:state.settings.lunch||{},school:state.settings.school||'',rotFlip:!!state.settings.rotFlip,gpa:SX.cleanGpa(state.settings.gpa),gpaYear:SX.cleanGpaYear(state.settings.gpaYear),gpaByYear:!!state.settings.gpaByYear,...(state.settings.chatBg&&typeof state.settings.chatBg==='object'?{chatBg:state.settings.chatBg}:{})})});}catch(e){console.warn('save failed',e);}}
 async function saveNote(n){if(STALE.has(n))return;try{await api('/api/advisory',{method:'POST',body:JSON.stringify(n)});}catch(e){console.warn('save failed',e);}}
 /* in-class assignments a week past their date, and sticky notes a week old, are removed by themselves. A note's age
    counts from its last edit, and a note dated today or later stays until its date has passed */
@@ -8088,7 +8017,7 @@ function placeBandHTML(k,noMain,cls){let src='',gal=[],pl='';
     src?`<img class="photo place-main"${photoAttrs(k,src)} data-hi="${k}" alt="" decoding="async">`:''}${gal.map((u,i)=>`<img class="photo"${photoAttrs(k+'-g'+(i+1),u,1)} data-hi="${k}-g${i+1}" alt="" decoding="async">`).join('')
   }</div></section>`;}
 /* credits (the footer's credits): one page listing every photo by place, its title linking to the source, and the Chess
-   thumbnail's. Close, Escape and the browser's back gesture close it */
+   thumbnail's. Close, Escape and the browser's back gesture close it (its history step: 21-nav.js navSync) */
 /* the page a place belongs to (its heading takes that page's pastel); the Chess thumbnail's credit is listed as "games" */
 function pcPage(place){let m={};try{m=PHOTO_PLACE||{};}catch(_){}return Object.keys(m).find(k=>m[k]===place)||place;}
 function photoCreditsOpen(){if(document.getElementById('pcred'))return;let cr=[];try{cr=PHOTO_CREDITS||[];}catch(_){}
@@ -8101,20 +8030,17 @@ function photoCreditsOpen(){if(document.getElementById('pcred'))return;let cr=[]
         esc([String(c.license||'').includes(c.author)?'':c.author,c.license,c.note].filter(Boolean).join(', '))}</div></div></div>`).join('')}</div></section>`).join('');
   document.body.appendChild(d);
   /* like the Guide and Suggestions, no page word is lit while it is open */
-  document.querySelectorAll('#tabs button[data-v].on').forEach(b=>b.classList.remove('on'));if(typeof menuMark==='function')menuMark();
-  try{history.pushState({pcred:1},'');}catch(_){}}
-function photoCreditsClose(popped){const d=document.getElementById('pcred');if(!d)return;d.remove();if(typeof pgTabs==='function')pgTabs();if(typeof menuMark==='function')menuMark();
-  if(!popped)try{if(history.state&&history.state.pcred)history.back();}catch(_){}}
+  document.querySelectorAll('#tabs button[data-v].on').forEach(b=>b.classList.remove('on'));if(typeof menuMark==='function')menuMark();}
+function photoCreditsClose(){const d=document.getElementById('pcred');if(!d)return;d.remove();if(typeof pgTabs==='function')pgTabs();if(typeof menuMark==='function')menuMark();}
 /* the footer's credits opens the page over whatever is showing */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-photo-credits],[data-pcred-x]');if(!t)return;
   if(t.hasAttribute('data-pcred-x')){photoCreditsClose();return;}
   if(t.closest('#mmenu')&&typeof closeNavMenus==='function')closeNavMenus();photoCreditsOpen();});
-/* the bar's page words, wordmark, Settings and the menu's page and help rows close it through nav.go (21-nav.js, which also
-   takes its history step back out); the rows that don't go through it yet (Log out) close it here */
+/* the bar's page words, wordmark, Settings and the menu's page and help rows close it through nav.go (21-nav.js); the
+   rows that don't go through it yet (Log out) close it here */
 document.addEventListener('click',e=>{if(!document.getElementById('pcred')||!e.target.closest)return;
-  if(e.target.closest('header.topbar :is([data-gear],[data-act])'))photoCreditsClose(true);},true);
+  if(e.target.closest('header.topbar :is([data-gear],[data-act])'))photoCreditsClose();},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('pcred')){e.preventDefault();e.stopImmediatePropagation();photoCreditsClose();}},true);
-window.addEventListener('popstate',()=>{if(document.getElementById('pcred'))photoCreditsClose(true);});
 function renderCalendar(){
   const v=state.calView,body=v==='today'?todayHTML():v==='week'?weekHTML():monthHTML();
   paintView(document.getElementById('v-calendar'),body+nextMonthDrop()+placeBandHTML('calendar')+(state.qaDay?qaHTML():''));
@@ -8151,7 +8077,7 @@ function ssMine(){
 /* in a day or week column, or a month cell: a link that opens the Sessions list */
 function ssOnList(ds,month){
   return ssMine().filter(s=>String(s.start).slice(0,10)===ds).map(s=>{const t=ssClock(ssStart(s))+' '+(s.title||'Study session');
-    return `<button class="btn link evline ss-ev" data-act="ssopen" data-sid="${esc(s.sid)}" title="${month?esc('Study session: '+t):'Study session'}">${esc(month?t:'Study: '+t)}</button>`;});}
+    return `<button class="evline ss-ev" data-act="ssopen" data-sid="${esc(s.sid)}" title="${month?esc('Study session: '+t):'Study session'}">${esc(month?t:'Study: '+t)}</button>`;});}
 function ssOnHTML(ds,month){return ssOnList(ds,month).join('');}
 const ssWith=s=>{const u=me(),g=Object.keys(s.r||{}).filter(n=>n!==u&&s.r[n]==='yes');return g.length?'with '+g.slice(0,3).join(', ')+(g.length>3?' and '+(g.length-3)+' more':''):(s.conv?'in '+s.conv:'');};
 function ssRowHTML(s,hl){const a=ssStart(s);
@@ -8236,7 +8162,7 @@ function ssTick(){
 /* a day's events: your own (a link to School events), study sessions, then the school calendar's. In the month each
    line is cut at two lines, so its full text is the hover hint there */
 function dayEventsList(ds,month){
-  return eventsUserOn(ds).map(ev=>`<button class="btn link evline uev" data-act="evgo"${ev.aid?` data-nid="${esc(ev.aid)}"`:''} title="${month?esc(uevLabel(ev)):ev.aid?'Open To-do':'Open School events'}">${esc(uevLabel(ev))}</button>`).concat(
+  return eventsUserOn(ds).map(ev=>`<button class="evline uev" data-act="evgo"${ev.aid?` data-nid="${esc(ev.aid)}"`:''} title="${month?esc(uevLabel(ev)):ev.aid?'Open To-do':'Open School events'}">${esc(uevLabel(ev))}</button>`).concat(
     ssOnList(ds,month),eventsOn(ds).map(e=>`<p class="evline${e[2]==='hol'?' hol':' muted'}${e[2]==='obs'?' obs':''}"${month?` title="${esc(e[1])}"`:''}>${esc(e[1])}</p>`));}
 function dayEventsHTML(ds,month){return dayEventsList(ds,month).join('');}
 /* a month day (the grid's cell, the phone's row) shows at most three things, events and assignments together, each at
@@ -8521,7 +8447,7 @@ const CHEER={none:['You’re all caught up.','There’s nothing due right now, s
   todo:['Your list is clear. Add a note when something comes up.','There’s nothing on your list right now.','Your to-do list is empty.']};
 const cheerDay=()=>{const d=new Date();return d.getFullYear()*400+d.getMonth()*32+d.getDate();};
 function cheer(k){const a=CHEER[k]||CHEER.none;return esc(a[(cheerDay()+(k||'').length*7)%a.length]);}
-const TIPS=['Tip: press H to hide the lounge instantly.','Tip: drag an assignment onto another day to move it.','Tip: press Ctrl+Z to bring back the last assignment you crossed off.',
+const TIPS=['Tip: drag an assignment onto another day to move it.','Tip: press Ctrl+Z to bring back the last assignment you crossed off.',
   'Tip: Focus mode shows one class at a time on Courses.',
   'Tip: in-class assignments and old notes clear themselves after a week.','Tip: the Clock tool counts down to the end of class.'];
 const loadTip=()=>Math.random()<0.6?TIPS[Math.floor(Math.random()*TIPS.length)]:'loading data';
@@ -8853,7 +8779,7 @@ const myItemHTML=r=>resActRowHTML(`data-act="myopen" data-id="${esc(r.id)}"`,esc
 /* foreground waits: the book turning its pages with three dots under it, one status for screen readers.
    resRunHTML a page or a popup's body, ldHTML inside a box, widget, pane or list, ldLine(t) in a line of text */
 /* (functions, not consts: the boot loader may call them before this part has run) */
-function ldParts(t){return bookFlip('','bkld')+t+'<i class="ld-dots" aria-hidden="true"><i></i><i></i><i></i></i>';}
+function ldParts(t){return bookFlip()+t+'<i class="ld-dots" aria-hidden="true"><i></i><i></i><i></i></i>';}
 function resRunHTML(){return `<div class="ld" role="status">${ldParts('<span class="vh">Loading</span>')}</div>`;}
 function ldHTML(){return `<div class="ld sm" role="status">${ldParts('<span class="vh">Loading</span>')}</div>`;}
 function ldLine(t){return `<span class="ld line" role="status">${ldParts(t?`<span>${esc(t)}</span>`:'<span class="vh">Loading</span>')}</span>`;}
@@ -9652,7 +9578,7 @@ async function resyncAll(){
   await loadResources(true);
 }
 
-/* ---------- settings dropdown (colors only; periods come from Schoology) ---------- */
+/* ---------- settings rows, the FAQ, Absence, events and the bar's menu ---------- */
 /* (the Classes section of the Settings page) */
 /* one settings row (.item.setrow), on the page's ground with no box (batch 8, "just because you CAN put something in a
    box doesn't mean it has to go in a box"; site.css leaves .setrow out of the outlined clickable rows): the name on the
@@ -10129,7 +10055,7 @@ document.addEventListener('click',async e=>{
     const h=el.dataset.nid?document.querySelector('#v-advisory .note[data-aid="'+CSS.escape(el.dataset.nid)+'"]'):document.getElementById('ev-sec');
     if(h)h.scrollIntoView({block:'start',behavior:'smooth'});return;}
   if(act==='faqclose'){closeFaq();return;}
-  if(act==='faqguide'){closeFaq();openDocs();return;}
+  if(act==='faqguide'){navGo('guide');return;}
   if(act==='restab'){state.resTab=Number(el.dataset.i)||0;render();return;}
   if(act==='faqread'){state.settings.faqNew=false;closeFaq();render();saveSettings();return;}
   if(act==='logout'){pending('logout','[data-act="logout"]',logOut);return;}
@@ -10745,7 +10671,7 @@ function tlSideList(){
   return out.length?out.join(''):'<p class="muted">Nothing yet</p>';
 }
 function tlSideHTML(){const on=tlSideShown();
-  return `<nav class="stack tl-side" id="tl-side" aria-label="Class resources"${on?'':' hidden'}><div class="row"><span class="label">Class resources</span><button type="button" class="btn small tl-x" data-tlside>Close</button></div><div id="tl-slist" class="stack">${tlSideList()}</div></nav><div class="tl-scrim" data-tlside aria-hidden="true"${on&&oppPhone()?'':' hidden'}></div>`;}
+  return `<nav class="stack tl-side" id="tl-side" aria-label="Class resources"${on?'':' hidden'}><div class="row"><span class="label">Class resources</span><button type="button" class="btn small tl-x" data-tlside>Close</button></div><div id="tl-slist" class="stack">${tlSideList()}</div></nav><div class="scrim tl-scrim" data-tlside aria-hidden="true"${on&&oppPhone()?'':' hidden'}></div>`;}
 function tlSide(on){
   if(oppPhone())tlSideM=on;else{tlSideOn=on;try{localStorage.setItem('sx-tlside',on?'1':'0');}catch(_){}}
   const s=document.getElementById('tl-side'),sc=document.querySelector('.tl-scrim'),b=document.querySelector('.tl-sidebtn');
@@ -11404,8 +11330,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const hmSec=(id,title,side,body,cls)=>`<section class="${cls||''}" aria-labelledby="${id}"><div class="head"><h2 class="heading" id="${id}">${title}</h2>${side||''}</div>${body}</section>`;
 /* the Chats widget: each chat is the Chat page's conversation row (name, last message, time, New when unread); a failed
    load says so with Try again, as Chat does */
+/* until Chat's lists are in, a loader (or Could not load); chatPoll (09-chat.js) redraws Home when they arrive or the check fails */
 function hmChatsHTML(){const st=CH&&CH.state;
-  if(!st)setTimeout(()=>{if(state.view==='home')renderHome();},1200);
   const row=c=>`<button type="button" class="ch-row item${c.unread?' unread':''}" data-hm-chat="${esc(c.id)}"><span class="grow ch-cv"><span class="name nm">${esc(c.title)}</span><span class="muted pv">${esc(c.preview)}</span></span><span class="ch-rt"><span class="muted ch-tm">${c.last?esc(chTime(c.last)):''}</span>${c.unread?'<span class="ch-unw">New</span>':''}</span></button>`;
   return hmSec('hm-chh','chats','',!st?(CH&&CH.fails?'<div class="row"><p class="error">Could not load your chats</p><button type="button" class="btn small" data-hm-chreload>Try again</button></div>':ldHTML())
     :st.convs.length?`<div class="list ch-list">${st.convs.map(row).join('')}</div>`:'<p class="empty">No chats yet</p>');}
@@ -12267,10 +12193,8 @@ document.addEventListener('change',e=>{
   render();saveSettings();
 });
 /* (Appearance's page colours, gradients, Fade and Decorations are gone with the one-palette design: the saved
-   pageColors, pageGrads, pageFade and decoOn settings are kept untouched. PC_SW, the old page colours, is no longer offered anywhere (classes use PALETTE, round 6) and is kept until the owner says it can go;
-   apGpClose stays for the pickers' script) */
+   pageColors, pageGrads, pageFade and decoOn settings are kept untouched. PC_SW, the old page colours, is no longer offered anywhere (classes use PALETTE, round 6) and is kept until the owner says it can go) */
 const PC_SW=['#4b9af3','#ff4b4b','#ff9600','#e5a400','#58cc02','#00b8a9','#5b6cff','#a560f0','#ff5fa2'];
-function apGpClose(){}
 /* the footer: the signature on the left ("saxon planner by yc" over the address, as ProfeGPT's "profe por yc"; batch 7),
    then tutorial, faq, terms, privacy and credits on the right, under every page and on the Lounge, Tools, Suggestions and
    Guide pages (Appearance: footerOff hides it everywhere but Home). Jumpscare, the Clock, Chat and Your Classes fill the
@@ -12514,10 +12438,8 @@ function setView(v){state.view=v;try{localStorage.setItem('sx-tab',v);}catch(_){
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-home-go]');
   if(c){const v=c.dataset.homeGo;
-    /* Games opens the games screen over the page (it isn't a tab) */
-    if(v==='games'){openGames();return;}
-    if(v==='tools'){openTools();return;}
-    if(v==='guide'){openDocs();return;}
+    /* Games, Tools and the Guide open over the page (not tabs), through nav.go like every way there */
+    if(v==='games'||v==='tools'||v==='guide'){navGo(v);return;}
     if(state.user&&!COURSES.length&&v!=='courses'){needClasses(c);return;}
     setView(v);if(v==='calendar')state.calView='month';
     render();return;}
@@ -12797,8 +12719,7 @@ function render(){
    see-through so the wheel still reaches the page */
 function scrollOb(e){for(let el=e.target;el&&el.nodeType===1;el=el.parentElement){const o=getComputedStyle(el).overflowY;
   if(o!=='auto'&&o!=='scroll')continue;
-  /* the Schoology link guide on Your Classes hands the scroll on to the page at its ends */
-  const on=el.scrollHeight>el.clientHeight+2&&!el.classList.contains('su-how');if(on!==el.hasAttribute('data-ob'))el.toggleAttribute('data-ob',on);}}
+  const on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute('data-ob'))el.toggleAttribute('data-ob',on);}}
 ['pointerover','wheel','touchstart'].forEach(t=>addEventListener(t,scrollOb,{capture:true,passive:true}));
 /* ---------- opening splash: log in or sign up; a saved session goes straight in ---------- */
 let splashShow=null,splashLeave=null,splashMode=null;
@@ -13375,8 +13296,8 @@ function obShell(ph,main,bar){
   return `<div class="ob"><div class="ob-top"><ol class="row ob-steps" aria-label="Setup">${steps}</ol></div>${main}<div class="ob-bar"><div class="row ob-bar-in">${bar}</div></div></div>`;
 }
 function obBar(back,skip,next,dim){
-  return `<button type="button" class="btn${back?'':' off'}" data-ob="back"${back?'':' tabindex="-1" aria-hidden="true"'}>Back</button><span class="ob-sp"></span>`+
-    (skip?`<button type="button" class="btn" data-ob="skip">${skip}</button>`:'')+(next?`<button type="button" class="btn primary${dim?' dim':''}" data-ob="next">${next}</button>`:'');
+  return `<button type="button" class="btn${back?'':' off'}" data-obn="back"${back?'':' tabindex="-1" aria-hidden="true"'}>Back</button><span class="ob-sp"></span>`+
+    (skip?`<button type="button" class="btn" data-obn="skip">${skip}</button>`:'')+(next?`<button type="button" class="btn primary${dim?' dim':''}" data-obn="next">${next}</button>`:'');
 }
 var obLast=()=>OB.i>=OB_TOUR.length-1;
 function obTourHTML(){const s=OB_TOUR[OB.i];OB.sc=s.sc;
@@ -13410,7 +13331,7 @@ function obGo(ph,i){
   {const nt=document.getElementById('needtip');if(nt)nt.classList.remove('on');}
   /* the next tour step on the same stage only moves the spotlight */
   if(was==='tour'&&ph==='tour'&&OB.sc===OB_TOUR[OB.i].sc&&document.querySelector('#v-setup .ob-tour')){
-    const b=document.querySelector('#v-setup [data-ob="back"]'),n=document.querySelector('#v-setup [data-ob="next"]');
+    const b=document.querySelector('#v-setup [data-obn="back"]'),n=document.querySelector('#v-setup [data-obn="next"]');
     if(b){b.classList.toggle('off',OB.i===0);if(OB.i)b.removeAttribute('tabindex'),b.removeAttribute('aria-hidden');else b.setAttribute('tabindex','-1'),b.setAttribute('aria-hidden','true');}
     if(n)n.textContent=obLast()?'Add classes':'Next';obStep(false);return;}
   if(ph!=='tour')obSpotOff();
@@ -13439,8 +13360,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   const s=OB_TOUR[OB.i];if(!s||!s.tap||OB.wide)return;t.classList.add('done');const i=OB.i;
   setTimeout(()=>{if(state.suPhase==='tour'&&OB.i===i)obGo('tour',i+1);},650);});
 /* the shell's buttons */
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-setup [data-ob]');if(!b||!state.user)return;
-  const a=b.dataset.ob,ph=state.suPhase;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-setup [data-obn]');if(!b||!state.user)return;
+  const a=b.dataset.obn,ph=state.suPhase;
   if(ph==='tour'){
     if(a==='back'){if(OB.i>0)obGo('tour',OB.i-1);return;}
     if(a==='skip'){firstStep({e:'tut',how:'skip',i:OB.i+1,n:OB_TOUR.length+2,at:OB_TOUR[OB.i].t});obGo('classes');return;}
@@ -13455,7 +13376,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 });
 /* Next on Your Classes looks ready once a class is typed */
 document.addEventListener('input',e=>{if(state.suPhase!=='classes'||!e.target.closest||!e.target.closest('#v-setup .su-row'))return;
-  const n=document.querySelector('#v-setup [data-ob="next"]'),ok=obHasClass();if(n)n.classList.toggle('dim',!ok);
+  const n=document.querySelector('#v-setup [data-obn="next"]'),ok=obHasClass();if(n)n.classList.toggle('dim',!ok);
   const nt=document.getElementById('needtip');if(ok&&nt){nt.classList.remove('on');clearTimeout(needT);}});
 /* a pasted Schoology link imports at once */
 document.addEventListener('input',e=>{if(e.target.id!=='su-ical'||state.suPhase!=='link')return;
@@ -13654,17 +13575,17 @@ function openLegal(kind){
   if(was){d.scrollTop=0;docsPush({sxDocs:'legal'},true);return;}
   docsShow();docsPush({sxDocs:'legal'});
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(!b||!/^(terms|privacy)$/.test(b.dataset.legal))return;e.preventDefault();e.stopPropagation();openLegal(b.dataset.legal);},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(!b||!/^(terms|privacy)$/.test(b.dataset.legal))return;e.preventDefault();e.stopPropagation();navGo(b.dataset.legal);},true);
 /* closing by hand also takes the page's steps back out of the history (their popstate finds the page closed) */
 function closeDocs(fromPop){
   const d=document.getElementById('docs');if(d.hidden)return;d.hidden=true;
-  if(!fromPop&&docsHist>0){const n=docsHist;docsHist=0;try{history.go(-n);}catch(_){}}
+  if(!fromPop&&docsHist>0){const n=docsHist;docsHist=0;navPop(n);}
   docsHist=0;
   document.documentElement.classList.remove('docs-open');if(typeof pgTabs==='function')pgTabs();
   if(docsFocus&&docsFocus.isConnected&&docsFocus.matches&&docsFocus.matches('input:not([type=checkbox]):not([type=button]),textarea'))docsFocus.focus({preventScroll:true});docsFocus=null;
 }
 addEventListener('popstate',e=>{
-  const d=document.getElementById('docs');if(d.hidden)return;
+  const d=document.getElementById('docs');if(d.hidden||navOwnsPop())return;
   const s=e.state||{};
   if(d.dataset.kind==='guide'&&s.sxDocs==='topic'){docsHist=2;docsTopic(s.id);}
   else if(d.dataset.kind==='guide'&&s.sxDocs==='list'){docsHist=1;docsList();}
@@ -13889,7 +13810,7 @@ async function chatPoll(){
   if(document.hidden){CH.hidMiss=true;return;}
   /* one at a time; a check asked for meanwhile runs as soon as this one is back */
   if(CH.inflight){CH.again=true;return;}
-  CH.inflight=true;CH.again=false;
+  CH.inflight=true;CH.again=false;const had=!!CH.state;
   try{
     /* the open conversation's messages are fetched on the chat page, and also whenever the list already shows it is ahead of them */
     const cur=!CH.pane&&CH.cur&&!chTmp(CH.cur)?CH.cur:null,id=cur&&(onPage||chBehind(cur))?cur:null,c=id&&chC(id);
@@ -13923,6 +13844,9 @@ async function chatPoll(){
     else CH.fails=(CH.fails||0)+1;
   }catch(e){CH.fails=(CH.fails||0)+1;}
   CH.inflight=false;
+  /* Home's Chats widget shows a loader until the lists first arrive, or Could not load if this check failed: redraw it
+     then (renderHome writes only what changed) */
+  if(!had&&(CH.state||CH.fails)&&state.view==='home')renderHome();
   /* a check that failed or timed out waits longer each time (4 s, 8 s, 16 s ... up to 2 minutes, a little random so
      many pages don't return together) and does not rerun at once: retrying fast while the server struggles makes it worse */
   if(CH.fails){CH.again=false;chatSchedule(Math.max(Math.min(120000,4000*Math.pow(2,CH.fails-1))*(0.75+Math.random()*0.5),gap(CH.quiet||0)));return;}
@@ -14136,8 +14060,6 @@ function chDayLabel(t){
 const chXCourse=x=>{if(!x||!x.courseKey||!SX.courseKey)return null;const c=COURSES.find(c=>SX.courseKey(c.name)===x.courseKey);return c?c.id:null;};
 const chXHave=x=>{const cid=chXCourse(x);return !!cid&&state.tasks.some(t=>t.course===cid&&t.title===x.title&&(t.date||'')===(x.date||''));};
 const chXSess=x=>CH.sess[x.sid]||null;
-/* a class name in its colour when it is one of your classes (the colour is data, so a custom property) */
-const chCls=(name,cid)=>cid?`<span class="cls" style="--c:${esc(color(cid))}">${esc(name)}</span>`:esc(name);
 const chWhen=v=>{if(!v)return '';const d=new Date(v.length===10?v+'T00:00:00':v);if(isNaN(d))return v;
   return d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})+(v.length>10?', '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'');};
 const CH_RSVP=[['yes','Going'],['maybe','Maybe'],['no','Can\'t']];
@@ -14146,17 +14068,17 @@ function chXHTML(m){
   /* the card's top: what it is, its title, then one line of details (left out when empty) */
   const top=(kind,title,meta)=>`<div><div class="muted">${esc(kind)}</div><div class="name ch-xt">${esc(title)}</div>${meta?`<div class="muted">${meta}</div>`:''}</div>`;
   if(x.t==='task'){const have=chXHave(x),cid=chXCourse(x);
-    return `<div class="ch-x stack">${top(x.kind==='exam'?'Test':'Assignment',x.title||m.text,[x.course?chCls(x.course,cid):'',x.date?esc('Due '+chWhen(x.date)):''].filter(Boolean).join(', '))}${x.details?`<div class="ch-xd">${esc(x.details)}</div>`:''}`+
+    return `<div class="box ch-x stack">${top(x.kind==='exam'?'Test':'Assignment',x.title||m.text,[x.course?clsHTML(cid,x.course):'',x.date?esc('Due '+chWhen(x.date)):''].filter(Boolean).join(', '))}${x.details?`<div class="ch-xd">${esc(x.details)}</div>`:''}`+
       `<div class="row">${have?'<span class="muted">In your planner</span>':cid?`<button type="button" class="btn small" data-ch="xadd" data-k="${k}">Add to my planner</button>`:'<span class="muted">Not one of your classes</span>'}</div></div>`;}
   if(x.t==='study'){const qk=x.sid||m.k,ss=!x.sid&&m.pend?{by:me(),r:{[me()]:m.qv||'yes'},cancelled:!!m.qx}:chXSess(x),r=(ss&&ss.r)||{},mine=r[me()]||'',gone=ss&&ss.cancelled;
     const cnt=CH_RSVP.map(([v,l])=>{const n=Object.keys(r).filter(u=>r[u]===v).length;return n?n+' '+(v==='yes'?'going':v==='maybe'?'maybe':'can\'t'):'';}).filter(Boolean).join(', ');
-    return `<div class="ch-x stack${gone?' gone':''}">${top('Study session'+(gone?', cancelled':''),x.title||m.text,[line([chWhen(x.start)+(x.end?' to '+(x.end.slice(0,10)===String(x.start).slice(0,10)?new Date(x.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):chWhen(x.end)):''),x.place]),x.course?chCls(x.course,chXCourse(x)):''].filter(Boolean).join(', '))}`+
+    return `<div class="box ch-x stack${gone?' gone':''}">${top('Study session'+(gone?', cancelled':''),x.title||m.text,[line([chWhen(x.start)+(x.end?' to '+(x.end.slice(0,10)===String(x.start).slice(0,10)?new Date(x.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):chWhen(x.end)):''),x.place]),x.course?clsHTML(chXCourse(x),x.course):''].filter(Boolean).join(', '))}`+
       `${x.note?`<div class="ch-xd">${esc(x.note)}</div>`:''}${cnt?`<div class="muted">${esc(cnt)}</div>`:''}${gone?'':ssLeftBox(ssStart(x),ssEnd(x))}`+
       (gone||m.fail||(!x.sid&&!m.pend)?'':`<div class="row">${CH_RSVP.map(([v,l])=>`<button type="button" class="btn small${mine===v?' on':''}" data-ch="rsvp" data-k="${k}" data-v="${v}" aria-pressed="${mine===v}">${l}</button>`).join('')}`+
         ((ss?ss.by:m.from)===me()?(CH.confirm==='us:'+qk?`<button type="button" class="btn small danger" data-ch="unstudy" data-k="${k}">Cancel it for everyone</button><button type="button" class="btn small" data-ch="unstudyno">Keep it</button>`
           :`<button type="button" class="btn small" data-ch="askunstudy" data-k="${k}">Cancel session</button>`):'')+'</div>')+'</div>';}
   if(x.t==='catchup'){const n=cuSent(m),cid=chXCourse(x);
-    return `<div class="ch-x stack"><div><div class="muted">Catch me up</div><div class="name ch-xt">${x.course?chCls(x.course,cid):esc(m.text)}</div><div class="muted">${esc(chWhen(x.date))}</div></div>`+
+    return `<div class="box ch-x stack"><div><div class="muted">Catch me up</div><div class="name ch-xt">${x.course?clsHTML(cid,x.course):esc(m.text)}</div><div class="muted">${esc(chWhen(x.date))}</div></div>`+
       (m.fail?'':`<div class="row">${m.from===me()?`<span class="muted">${n?n+' sent':'Asked'}</span>`
         :cid?(n?`<span class="muted">${n} sent</span>`:'')+`<button type="button" class="btn small" data-ch="cusend" data-k="${k}">${n?'Send more':'Send assignments'}</button>`
         :'<span class="muted">Not one of your classes</span>'}</div>`)+'</div>';}
@@ -14284,14 +14206,13 @@ function chModeOut(){let to=CH_FROM.includes(CH.from)?CH.from:'home';
   navGo({view:to,back:true});}
 addEventListener('popstate',e=>{
   if(CH.popSkip){CH.popSkip=false;return;}
+  /* a page laid over chat mode (Suggestions, from the Inbox) has a step of its own (21-nav.js navSync): Back closes it
+     and stays in chat */
+  if(navOwnsPop())return;
   const s=e.state||{};
   /* a phone with a chat open: Back is the list (the chat's own step, chConvStep) */
   if(CH.mode&&s.sxch&&!s.cv&&chPhone()&&(CH.cur||CH.pane)){chToList();chSave();chatPaint();return;}
-  /* a page laid over chat mode (Suggestions, from the Inbox) has no step of its own: Back closes it and stays in chat,
-     taking chat mode's step again (an unsent suggestion asks first, as Close does) */
-  if(CH.mode&&!s.sxch&&pgOpenNow()){if(!document.getElementById('sugg').hidden)closeSugg();else pgCloseAll('');
-    try{history.pushState({sxch:1},'');}catch(_){}}
-  else if(CH.mode&&!s.sxch){CH.popping=true;try{chModeOut();}finally{CH.popping=false;}}
+  if(CH.mode&&!s.sxch){CH.popping=true;try{chModeOut();}finally{CH.popping=false;}}
   /* Forward, back onto chat's step */
   else if(!CH.mode&&s.sxch&&state.user&&!pgOpenNow())navGo('chat');
 });
@@ -14333,7 +14254,7 @@ function oppCard(o){
   const urg=past?'past':d!==null&&d<=14?'soon':d!==null&&d<=45?'near':'';
   const kv=(k,v)=>v?`<p class="opp-kv"><span class="opp-k">${k}</span> ${esc(v)}</p>`:'';
   const links=(o.links||[]).filter(l=>/^https:/.test(l.url||'')).map(l=>`<a class="btn small" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||'Link')}</a>`).join('');
-  return `<article class="item opp-card${past?' is-past':''}${st?' starred':''}">
+  return `<article class="item box opp-card${past?' is-past':''}${st?' starred':''}">
     <div class="opp-top"><div class="name">${esc(o.name)}</div><div class="muted opp-from">${esc([o.org,o.category,o.field].filter(Boolean).join(', '))}</div></div>
     <div class="row opp-acts"><button type="button" class="btn small opp-star${st?' on':''}" data-act="oppstar" data-id="${esc(o.id)}" aria-pressed="${st}">Star</button>
       <button type="button" class="btn small" data-act="opparch" data-id="${esc(o.id)}">${ar?'Unarchive':'Archive'}</button></div>
@@ -14428,7 +14349,7 @@ function renderChat(){
      ("make open chats show only in the sidebar"). Chat mode (2026-12-13, 09-chat.js chModeSync): the list is a sidebar box the
      window's height with Back to planner alone on the first row and the three sharing the second; the chat's own Dark
      and Light are in Info (owner, 2026-12-16); no place band, no footer */
-  if(!v.querySelector('.chp'))v.innerHTML=`<div class="chp"><aside class="chs" id="ch-side">
+  if(!v.querySelector('.chp'))v.innerHTML=`<div class="chp"><aside class="box chs" id="ch-side">
       <div class="row ch-hd1"><button type="button" class="btn small ch-hb" data-ch="planner">Back to planner</button></div>
       <div class="row ch-hd3">
         <button type="button" class="btn small ch-hb ch-new" data-ch="newgroup">New chat</button>
@@ -14436,7 +14357,7 @@ function renderChat(){
         <button type="button" class="btn small ch-hb" data-ch="pad">Notepad</button></div>
       <div class="list ch-reqb" hidden></div>
       <div class="ch-scroll no-scrollbar"><div class="ch-ld"></div><div class="list ch-list"></div><p class="lead ch-none" hidden>No chats yet</p><div class="row ch-lderr" hidden><p class="error">Could not load your chats</p><button type="button" class="btn small" data-ch="reload">Try again</button></div></div>
-    </aside><section class="chm">
+    </aside><section class="box chm">
       <div class="ch-hd ch-mh"></div>
       <div class="ch-msw"><div class="ch-scroll no-scrollbar ch-ms"><div class="ch-oldbox"></div><div class="ch-msgs"></div><div class="muted ch-seen" hidden></div><div class="muted ch-typing" role="status" hidden></div></div></div>
       <div class="error ch-err ch-merr" hidden></div>
@@ -14580,7 +14501,7 @@ function chSidePaint(p){
   if(ld.firstChild)ld.textContent='';
   /* friend requests: a small banner, only while there are some */
   const rb=side.querySelector('.ch-reqb');rb.hidden=!st.incoming.length;
-  chKeyed(rb,st.incoming.map(n=>({k:n,h:`<div class="item ch-req"><div class="grow"><div class="name">${chWho(n)}</div><div class="muted">Friend request</div></div><button type="button" class="btn small" data-ch="accept" data-n="${esc(n)}">Accept</button><button type="button" class="btn small" data-ch="decline" data-n="${esc(n)}">Decline</button></div>`})));
+  chKeyed(rb,st.incoming.map(n=>({k:n,h:`<div class="item box ch-req"><div class="grow"><div class="name">${chWho(n)}</div><div class="muted">Friend request</div></div><button type="button" class="btn small" data-ch="accept" data-n="${esc(n)}">Accept</button><button type="button" class="btn small" data-ch="decline" data-n="${esc(n)}">Decline</button></div>`})));
   chKeyed(side.querySelector('.ch-list'),st.convs.map(c=>({k:c.id,h:chRowHTML(c)})));
   side.querySelector('.ch-none').hidden=st.convs.length>0;
   side.querySelector('[data-ch="people"]').classList.toggle('on',CH.pane==='people');
@@ -15044,7 +14965,7 @@ function cuAsk(cid,ds){
   const cs=(Array.isArray(cid)?cid:[cid]).map(courseById).filter(Boolean);if(!cs.length||!cuOk())return;
   ds=ds||cuDay(cs[0].id);if(!ds)return;
   const keys=cs.map(c=>SX.courseKey(c.name));
-  const {o,close}=chPopup('Catch me up',cuHead(cs.map(c=>chCls(cname(c),c.id)).join(', '),ds)+'<div class="list ch-pick"></div>');
+  const {o,close}=chPopup('Catch me up',cuHead(cs.map(c=>clsHTML(c.id,cname(c))).join(', '),ds)+'<div class="list ch-pick"></div>');
   /* friends in the class first (from their shared classes) */
   let done=false;
   const paint=()=>{const pk=o.querySelector('.ch-pick');if(!pk)return;const st=CH.state;
@@ -15063,7 +14984,7 @@ function cuSend(id,m){
   const lo=addDays(x.date,-7),hi=addDays(x.date,14),wk=addDays(x.date,7);
   const list=state.tasks.filter(t=>t.course===cid&&t.date&&t.date>=lo&&t.date<=hi&&t.kind!=='absent').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const rows=list.map((t,i)=>`<label class="item ch-row"><input type="checkbox" value="${esc(t.id)}"${t.date>=x.date&&t.date<=wk&&i<20?' checked':''}><span class="grow">${esc(t.title)}</span><span class="muted cu-d">${esc(fmtShort(t.date))}</span></label>`).join('');
-  const {o,close}=chPopup('Send assignments',cuHead(chCls(cname(c),c.id),x.date)+`<div class="list ch-pick">${rows||'<div class="muted ch-none">Nothing around that day</div>'}</div>`+
+  const {o,close}=chPopup('Send assignments',cuHead(clsHTML(c.id,cname(c)),x.date)+`<div class="list ch-pick">${rows||'<div class="muted ch-none">Nothing around that day</div>'}</div>`+
     (rows?'<div class="row end ch-popft"><button type="button" class="btn primary" data-cu-go>Send</button></div>':''));
   /* at most 10 at once (the chat allows 20 messages a minute) */
   const sync=()=>{const n=o.querySelectorAll('.ch-pick input:checked').length,g=o.querySelector('[data-cu-go]');
@@ -15470,7 +15391,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"233fecf886","tinyfishing":"0a083e0f59","krillion":"1bdd0d5cbf","voteout":"4a58669611","getaway":"db9469a169","tag":"9d6ea560e7","crossyroad":"a8b6fc1fd5","drivemad":"1579ff34a3","gladihoppers":"dc462f33a2","monkeymart":"5a24ee8b7f","ovo":"1a50f82e53","stickmanhook":"d34243cacb","paperio":"a3ab0e1aa3","smashkarts":"8b3ee86b74","yohoho":"17aa41b321","basketballrandom":"9891336ffe","houseofhazards":"61bd629777","snake":"08430c0168","torahrunner":"1629357fde","knessetcombat":"c6c85d526b","doom":"7e3fabc646","papaspizzeria":"d145b9c562","papasburgeria":"fe5af2fa0a","papaswingeria":"d7587c3a2d","papastacomia":"3b6ad1b58f","papaspancakeria":"b94349740a","pakistanrunner":"0c14a10a23","departed":"f0ca10740e","retrobowl":"70cea6f065","subwaysurfers":"e019a8ba8b","tunnelrush":"d1ca6df8ea","driftboss":"3b77a41460","fnae":"8f2d3f1202","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"c806a7c106","retrobowlcollege":"754ab22048","powerlineio":"40d91822bf","janissarybattles":"8bf6066f33","tag2":"fece934254","cookieclicker":"c494a560ff","idlebreakout":"c76a2953b0","farflung":"2337c65f71","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"2e87b7eeff","extraplot":"40ed89be61","ngon":"134cdc080e","spacestationidle":"227a442360","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"a2eeac3bc2","adarkroom":"b999ffe7bd","funkin":"e52068fe07","noillirk":"7873cc1fdb","hextris":"750e37779c","blockdrop":"735a595605","pegbounce":"607c465d1f","knightclash":"178cc46362","luckydig":"9c894b21a6","beatlanes":"6f52b7f781","reelrogue":"744f9af4f7","crowdguess":"c634a6e059","blockhop":"3b4c0f5f14","edelweiss":"b42ec1c658","wordl":"fa8a193ff8","rhythmism":"f7e9e7f25c","g2048":"fb27afec8a","jsracer":"61624076b2","clumsy":"6abc88714e","animalarena":"7d0dfa8209","bitplanes":"d1d69ebd5b","chessformer":"9f73db876f","diredecks":"575c13a201","drifthunters":"f536a44633","duckduckclicker":"ad08592bde","gobble":"0378c94133","golforbit":"4b885d25ac","gunspin":"4effa722c0","helpnobrake":"fec4cf41b7","leveldevil":"5436da5a36","motox3m":"76ccfc5dff","motox3m2":"5f4fbb0e5b","scritchyscratchy":"bb89ad2125","shadowtrick":"c30ea6d3ed","soccerbros":"e26e071f8d","vexx3m":"5aafa03538","webdashers":"13b9ae80a8","webecomewhatwebehold":"a00d538533","tycoon":"5b6b65f03a","territorial":"56b3edba49","bigtowertinysquare2":"b4a9252084","brickgame":"5b78ca79c8","wordbomb":"9b7d31884b","narrowone":"4af5c130f1","datingkillmulator":"10f81ed9d2","impossiblequiz":"6e04a1679b"};
+const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"233fecf886","tinyfishing":"0a083e0f59","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"db9469a169","tag":"9d6ea560e7","crossyroad":"a8b6fc1fd5","drivemad":"1579ff34a3","gladihoppers":"dc462f33a2","monkeymart":"5a24ee8b7f","ovo":"1a50f82e53","stickmanhook":"d34243cacb","paperio":"a3ab0e1aa3","smashkarts":"8b3ee86b74","yohoho":"17aa41b321","basketballrandom":"9891336ffe","houseofhazards":"61bd629777","snake":"08430c0168","torahrunner":"1629357fde","knessetcombat":"c6c85d526b","doom":"7e3fabc646","papaspizzeria":"d145b9c562","papasburgeria":"fe5af2fa0a","papaswingeria":"d7587c3a2d","papastacomia":"3b6ad1b58f","papaspancakeria":"b94349740a","pakistanrunner":"0c14a10a23","departed":"f0ca10740e","retrobowl":"70cea6f065","subwaysurfers":"e019a8ba8b","tunnelrush":"d1ca6df8ea","driftboss":"3b77a41460","fnae":"8f2d3f1202","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"c806a7c106","retrobowlcollege":"754ab22048","powerlineio":"40d91822bf","janissarybattles":"8bf6066f33","tag2":"fece934254","cookieclicker":"c494a560ff","idlebreakout":"c76a2953b0","farflung":"2337c65f71","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"2e87b7eeff","extraplot":"40ed89be61","ngon":"134cdc080e","spacestationidle":"227a442360","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"a2eeac3bc2","adarkroom":"b999ffe7bd","funkin":"e52068fe07","noillirk":"7873cc1fdb","hextris":"750e37779c","blockdrop":"735a595605","edelweiss":"b42ec1c658","wordl":"fa8a193ff8","rhythmism":"f7e9e7f25c","g2048":"fb27afec8a","jsracer":"61624076b2","clumsy":"6abc88714e","animalarena":"7d0dfa8209","bitplanes":"d1d69ebd5b","chessformer":"9f73db876f","diredecks":"575c13a201","drifthunters":"f536a44633","duckduckclicker":"ad08592bde","gobble":"0378c94133","golforbit":"4b885d25ac","gunspin":"4effa722c0","helpnobrake":"fec4cf41b7","leveldevil":"5436da5a36","motox3m":"76ccfc5dff","motox3m2":"5f4fbb0e5b","scritchyscratchy":"bb89ad2125","shadowtrick":"c30ea6d3ed","soccerbros":"e26e071f8d","vexx3m":"5aafa03538","webdashers":"13b9ae80a8","webecomewhatwebehold":"a00d538533","tycoon":"5b6b65f03a","territorial":"56b3edba49","bigtowertinysquare2":"b4a9252084","brickgame":"5b78ca79c8","wordbomb":"9b7d31884b","narrowone":"4af5c130f1","datingkillmulator":"10f81ed9d2","impossiblequiz":"6e04a1679b"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -15759,10 +15680,10 @@ function dashPaint(){
   const dlt=(cur,prev,tail)=>{if(!prev&&!cur)return '';const c=prev?Math.round((cur-prev)/prev*100):100,cls=c>0?'up':c<0?'down':'';
     return `<span class="muted db-dl ${cls}">${c>0?'Up '+c+'%':c<0?'Down '+(-c)+'%':'Level'} ${esc(tail)}</span>`;};
   /* a number box: the figure, what it counts, then a short note about it and the change on the week before */
-  const kpi=(v,l,o)=>{o=o||{};return `<div class="db-k"><span class="db-kv">${esc(String(v))}</span><span class="db-kl">${esc(l)}</span>${o.s?`<span class="muted">${esc(o.s)}</span>`:''}${o.d||''}</div>`;};
+  const kpi=(v,l,o)=>{o=o||{};return `<div class="box db-k"><span class="db-kv">${esc(String(v))}</span><span class="db-kl">${esc(l)}</span>${o.s?`<span class="muted">${esc(o.s)}</span>`:''}${o.d||''}</div>`;};
   /* the number boxes fill one row when they fit (six make two rows of three, so no box is left on its own) */
   const kpis=a=>`<div class="grid db-kpis" style="--k:${a.length===6?3:Math.min(5,a.length)}">${a.join('')}</div>`;
-  const card=(title,cap,body)=>`<div class="db-card"><div class="db-ch"><h3 class="name">${esc(title)}</h3>${cap?`<p class="muted">${cap}</p>`:''}</div>${body}</div>`;
+  const card=(title,cap,body)=>`<div class="box db-card"><div class="db-ch"><h3 class="name">${esc(title)}</h3>${cap?`<p class="muted">${cap}</p>`:''}</div>${body}</div>`;
   const none=t=>`<p class="muted">${esc(t||'Nothing yet')}</p>`;
   const nice=m=>{const p=Math.pow(10,Math.floor(Math.log10(m))),f=m/p;return (f<=1?1:f<=2?2:f<=4?4:f<=5?5:10)*p;};
   /* columns: the tallest is darker; the value shows over every column when there are few, otherwise over the tallest */
@@ -16244,8 +16165,7 @@ function gamesIntro(g){
   /* a popup over the picker (.gm-intro: the tours wait while it is open); nothing in it is focused, Esc or a click outside closes it */
   const d=document.createElement('div');d.className='scrim qov gm-intro';
   d.innerHTML=`<div class="popup" role="dialog" aria-modal="true" aria-labelledby="gm-intro-h"><div class="head"><h2 class="heading" id="gm-intro-h">lounge</h2></div>
-    <div class="stack"><p>Press H at any time to hide the lounge and go straight back to the planner.</p>
-    <p>Inside a title, the arrow on the left edge returns here.</p>
+    <div class="stack"><p>Inside a title, the arrow on the left edge returns here.</p>
     <div class="row end"><button class="btn primary" data-gi-ok>Got it</button></div></div></div>`;
   g.appendChild(d);
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done();}};
@@ -16419,6 +16339,9 @@ function pgTabs(v){
 /* home-built games share the embeds' way out: a small arrow on the left edge. It uses the game's own exit, so the game
    leaves its room and stops its timers as it does from its own menu */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gm-side]');if(!b)return;e.preventDefault();
+  /* still loading (or the load failed): the load is dropped (the frame goes with the page drawn over it, and the
+     fetch that is still out finds a newer page, playGame's _t0) and it goes back to where the game was opened from */
+  if(document.querySelector('#games .gm-load:not(.done)')){const g=document.getElementById('games');g._t0=0;if(tlBack)openTools();else if(gmDirect)closeGames();else openGames();return;}
   const f=document.querySelector('#games .gm-frame');let w=null,d=null;try{w=f.contentWindow;d=f.contentDocument;}catch(_){}
   try{if(w&&typeof w.toMenu==='function'){w.toMenu();return;}}catch(_){}
   const el=d&&(d.querySelector('#brand')||d.querySelector('.brand .title')||d.querySelector('.brand'));
@@ -16523,15 +16446,14 @@ function gmPlaySync(){
     if(m.load||passKey&&long)loadData();else if(m.render)render();});
 }
 new MutationObserver(gmPlaySync).observe(document.getElementById('games'),{attributes:true,attributeFilter:['hidden'],childList:true});
-const gamesKey=e=>{const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||'')))return;
-  if((e.key==='h'||e.key==='H')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!document.getElementById('games').hidden){e.preventDefault();closeGames();if(state.user)goHome();}};
-document.addEventListener('keydown',gamesKey);
 /* the loading screen stays over a game until its saved data is in. Games that post game-ready (their own game-ready
    helper) are shown on that message; embeds restore their save before any game code runs, so they show once every
    save request has been answered and the game has its files (gmFilled); anything else shows when the frame has loaded. Safety: 8 s after the frame loads it
    shows anyway, but only once every save request it made has been answered */
 function gmReveal(f){const st=f&&f._gr;if(!st||st.shown)return;const g=document.getElementById('games');
   if(!g||g.querySelector('.gm-frame')!==f)return;gmLearn(f);st.shown=true;clearTimeout(st.t8);clearTimeout(st.t20);
+  /* an embed has its own way out: the planner's arrow was there only for the loading screen */
+  const ea=g.querySelector('.gm-side.gm-emb');if(ea)ea.remove();
   const l0=g.querySelector('.gm-load'),wait=l0&&l0.classList.contains('tr-intro')?Math.max(0,(l0._at||0)+3700-Date.now()):0;
   setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=g.querySelector('.gm-load');if(l){l.classList.add('done');setTimeout(()=>l.remove(),l.classList.contains('tr-intro')?900:300);}})),wait);}
 function gmCheck(f){const st=f&&f._gr;if(!st||st.shown||!st.loaded)return;
@@ -16647,14 +16569,16 @@ function playGame(id,sure){if(SAFE)return;
   gamePrefetchSave(id);try{localStorage.setItem('sx-glast',id);}catch(_){}
   /* a loading screen covers the frame until the game has started: the game's screenshot, its name, the progress bar
      (.gm-bar, filled by gmPaint) and what is happening (.gm-lsub, from gmStage). The games in NV_INTRO (Nicholi's and
-     the Saxon Planner Originals) open on their titles instead (trIntro) */
+     the Saxon Planner Originals) open on their titles instead (trIntro). The back arrow (.gm-side) is over it for every
+     game, so a load can always be left (owner, 2026-12-16); an embed's goes when the game shows (gmReveal), as the
+     embed has its own */
   g.innerHTML=(NV_INTRO[id]?trIntroHtml(id):`<div class="gm-load"><div class="stack gm-lbox">${thumbImg(id,'photo')}<h1 class="title gm-lname">${esc(gm?gm.name:id)}</h1>`+
     `<div class="gm-bar"><i></i></div><p class="muted gm-lsub">${working(GM_SAY.wrap)}</p>`+
     (LONG_GAMES.has(id)?'<p class="gm-lnote">This one takes a while to load the first time.</p>':'')+`</div></div>`)+`
-    ${gm&&!gm.labels.includes('Embed')?'<button type="button" class="gm-side" data-gm-side aria-label="'+(tlBack?'Tools':'Lounge')+'" title="'+(tlBack?'Tools':'Lounge')+'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>':''}<iframe class="gm-frame" allow="fullscreen; gamepad; autoplay" title="${esc(id)}"></iframe>`;
+    <button type="button" class="gm-side${gm&&gm.labels.includes('Embed')?' gm-emb':''}" data-gm-side aria-label="${tlBack?'Tools':'Lounge'}" title="${tlBack?'Tools':'Lounge'}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><iframe class="gm-frame" allow="fullscreen; gamepad; autoplay" title="${esc(id)}"></iframe>`;
   if(NV_INTRO[id])trIntro(g,id);
-  loadGame(id).then(src=>{const f=g.querySelector('.gm-frame');if(!f)return;
-    f.addEventListener('load',()=>{const st=f._gr;st.loaded=true;gmStage(f,'frame');st.t8=setTimeout(()=>{st.late=true;if(st.mode==='load'&&!st.asked)gmReveal(f);else gmCheck(f);},8000);st.t20=setTimeout(()=>{if(!st.asked&&(st.mode!=='embed'||(st.stage||0)<GM_STAGES.file2))gmReveal(f);},20000);gmCheck(f);try{watchErrors(f.contentWindow,'game:'+id);f.contentWindow.document.addEventListener('keydown',gamesKey);frameMenus(f);f.contentWindow.focus();}catch(e){reportErr('game-load',e&&e.stack||e);}},{once:true});
+  loadGame(id).then(src=>{const f=g.querySelector('.gm-frame');if(!f||g._t0!==t0)return;
+    f.addEventListener('load',()=>{const st=f._gr;st.loaded=true;gmStage(f,'frame');st.t8=setTimeout(()=>{st.late=true;if(st.mode==='load'&&!st.asked)gmReveal(f);else gmCheck(f);},8000);st.t20=setTimeout(()=>{if(!st.asked&&(st.mode!=='embed'||(st.stage||0)<GM_STAGES.file2))gmReveal(f);},20000);gmCheck(f);try{watchErrors(f.contentWindow,'game:'+id);frameMenus(f);f.contentWindow.focus();}catch(e){reportErr('game-load',e&&e.stack||e);}},{once:true});
     /* testing mode: window.SX_TEST tells the game to start maxed out and not save (lander also gets its TEST_MODE: J skips to the next body) */
     /* scrolling inside a game never carries on into the planner or the frame around it */
     const OVS='<style>html,body{overscroll-behavior:none}</style><script>(function(){var L=window.__sxAC=[];["AudioContext","webkitAudioContext"].forEach(function(k){var A=window[k];if(typeof A!="function"||typeof Proxy!="function")return;'+
@@ -17387,7 +17311,6 @@ const MENUS=[
   {open:()=>!!document.querySelector('.tk-cls.open'),keep:['.tk-cls','.cn-pick'],close:()=>document.querySelectorAll('.tk-cls.open').forEach(m=>m.classList.remove('open'))},
   {open:()=>{const m=document.querySelector('#games .gm-fmenu');return !!(m&&!m.hidden);},keep:['.gm-fmenu','[data-act-gfilter]'],close:()=>gmMenu(false)},
   {open:()=>!!document.querySelector('.cpk-pop'),keep:['.cpk-pop','[data-cpk]'],close:()=>cpkClose()},
-  {open:()=>!!document.querySelector('.ap-gpop'),keep:['.ap-gpop','[data-ap-gp]'],close:()=>apGpClose()},
   {open:()=>!!state.qaDDOpen,keep:['.cdd'],close:()=>{state.qaDDOpen=false;return 1;}},
   {open:()=>!!state.libPick,keep:['.lib-imp'],close:()=>{state.libPick=null;return 1;}},
   {open:()=>!!state.libFOpen,keep:['.lib-fw','.lib-chip'],close:()=>{state.libFOpen=false;return 1;}},
@@ -17549,7 +17472,7 @@ const rcFillHTML=(v,max,from0)=>`<span class="rc-bar"><span class="rc-fill${from
 const rcListHTML=s=>{const max=s.rows[0].v;
   return `<h2 class="heading rc-t">${esc(s.title)}</h2><div class="rc-stage"><ol class="rc-list${s.thumbs?' th':''}">${s.rows.map(r=>
     `<li${r.rank===1?' class="top"':''}><span class="muted rc-rk">${r.rank}</span>${s.thumbs?thumbImg(r.x,'rc-th')||'<img class="rc-th" alt="">':''}<span class="rc-nm">${esc(r.k)}</span><span class="muted rc-ct">${rcNf(r.v)}</span>${rcFillHTML(r.v,max)}</li>`).join('')}</ol>
-    <div class="rc-spot"><div class="rc-card" hidden></div></div></div>`;};
+    <div class="rc-spot"><div class="box rc-card" hidden></div></div></div>`;};
 const rcCardHTML=(s,r,max)=>`${s.thumbs&&r.x?thumbImg(r.x,'rc-cth'):''}<span class="title rc-badge">${r.rank}</span><span class="heading rc-cnm">${esc(r.k)}</span>
   <div class="rc-cbar">${rcFillHTML(r.v,max,true)}<span class="title rc-cct">0</span></div>`;
 const rcThanksHTML=()=>`<div class="stack rc-ty"><div class="title rc-big">Thank you</div><p class="name rc-ty1">for getting Saxon Planner to 500 members.</p>
@@ -17747,8 +17670,9 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[
    Listening rooms: the host opens a room (a letters code from rpcRoom, which carries only the signaling) and each
    listener gets a WebRTC connection straight from the host: the host's player goes through WebAudio into a
    MediaStreamDestination whose audio track is added to the connection, and a data channel carries the title, position
-   and play/pause, so listeners hear and see exactly what the host plays. Without a peer connection (no TURN, so school
-   networks often block it) the room says it can't connect on this network. ---------- */
+   and play/pause, so listeners hear and see exactly what the host plays (the rooms helper, avRoom, which Watch shares).
+   Without a peer connection (no TURN, so school networks often block it) the room says it can't connect on this
+   network. ---------- */
 /* rpcRoom opens rooms only for the ids in ROOM_GAMES (Code.gs and server.js): listening and watch rooms are 'music'
    rooms, their signals tagged mu (Music) or wt (Watch) */
 const MU_GAME='music';
@@ -17822,7 +17746,7 @@ async function muRemove(id){
   if(MU.cur===id){muEl.pause();muEl.removeAttribute('src');muEl.load();MU.cur=null;muMediaMeta();}
   const u=MU.urls.get(id);if(u){URL.revokeObjectURL(u);MU.urls.delete(id);}
   MU.songs=MU.songs.filter(x=>x!==s);MU.lists.forEach(l=>l.ids=l.ids.filter(i=>i!==id));
-  muSaveMeta();muPaintAll();muRoomSend();
+  muSaveMeta();muPaintAll();muRoom.send();
   try{await muTx('songs','readwrite',st=>st.delete(id));}catch(_){}}
 
 /* ---------- playback ---------- */
@@ -17843,30 +17767,30 @@ async function muPlay(id){
   if(MU.cur&&MU.cur!==id)MU.hist.push(MU.cur);
   MU.cur=id;muPaintAll();
   if(!await muSrc(id))return;
-  muEl.currentTime=0;await muStart();muSaveMeta();muMediaMeta();muRoomSend();}
+  muEl.currentTime=0;await muStart();muSaveMeta();muMediaMeta();muRoom.send();}
 async function muStart(){if(MU.ac&&MU.ac.state==='suspended')try{await MU.ac.resume();}catch(_){}
   try{await muEl.play();}catch(_){}muPaintAll();}
 function muToggle(){
   if(MU.room&&!MU.room.host){if(muRemote.paused)muRemote.play().catch(()=>{});else muRemote.pause();muPaintAll();return;}
   if(!MU.cur){const q=muQueue();if(q.length)muPlay(MU.shuffle?q[Math.floor(Math.random()*q.length)]:q[0]);return;}
   if(muEl.paused)muStart();else{muEl.pause();muPaintAll();}
-  muRoomSend();}
+  muRoom.send();}
 function muNext(auto){
   if(MU.room&&!MU.room.host)return;
   const q=muQueue();if(!q.length)return;
-  if(auto&&MU.repeat==='one'&&MU.cur){muEl.currentTime=0;muStart();muRoomSend();return;}
+  if(auto&&MU.repeat==='one'&&MU.cur){muEl.currentTime=0;muStart();muRoom.send();return;}
   let i=q.indexOf(MU.cur),n;
   if(MU.shuffle&&q.length>1){do n=q[Math.floor(Math.random()*q.length)];while(n===MU.cur);}
   else if(i+1<q.length)n=q[i+1];
   else if(!auto||MU.repeat==='all')n=q[0];
-  if(n)muPlay(n);else{muEl.pause();muEl.currentTime=0;muPaintAll();muRoomSend();}}
+  if(n)muPlay(n);else{muEl.pause();muEl.currentTime=0;muPaintAll();muRoom.send();}}
 function muPrev(){
   if(MU.room&&!MU.room.host)return;
-  if(muEl.currentTime>3||!MU.cur){muEl.currentTime=0;muPaintAll();muRoomSend();return;}
+  if(muEl.currentTime>3||!MU.cur){muEl.currentTime=0;muPaintAll();muRoom.send();return;}
   /* back in the history: muPlay puts the song left on it, so that goes again (Previous never makes a Next) */
   const h=MU.hist.pop();if(h&&muSong(h)){muPlay(h);MU.hist.pop();return;}
   const q=muQueue(),i=q.indexOf(MU.cur);muPlay(q[(i-1+q.length)%q.length]);MU.hist.pop();}
-function muSeek(t){if(MU.room&&!MU.room.host)return;if(!MU.cur||!isFinite(t))return;muEl.currentTime=Math.max(0,t);muPaintAll();muRoomSend();}
+function muSeek(t){if(MU.room&&!MU.room.host)return;if(!MU.cur||!isFinite(t))return;muEl.currentTime=Math.max(0,t);muPaintAll();muRoom.send();}
 function muVolApply(){if(MU.gain){MU.gain.gain.value=MU.vol;muEl.volume=1;}else muEl.volume=MU.vol;muRemote.volume=MU.vol;}
 function muVol(v){MU.vol=Math.max(0,Math.min(1,+v||0));muVolApply();muSaveMeta();}
 function muSetShuffle(){MU.shuffle=!MU.shuffle;muSaveMeta();muPaintAll();}
@@ -17902,10 +17826,102 @@ function muNow(){
   return {title:s?s.title:'',dur:s?(isFinite(muEl.duration)&&muEl.duration>0?muEl.duration:s.dur):0,pos:muEl.currentTime||0,playing:!!s&&!muEl.paused};}
 const muFmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 
-/* ---------- listening rooms ---------- */
-const MU_RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
-const MU_NOCONN='This room can\'t connect on this network. Try again at home or on another network.';
-function muUser(){const u=state.user||{};return String(u.name||u.first||'Listener').slice(0,20);}
+/* ---------- rooms (Music's listening rooms and Watch's watch rooms: this one helper, both use it) ----------
+   The host opens a room (a letters code from rpcRoom under MU_GAME, which carries only the signaling, each kind's
+   messages under its own tag) and gets one WebRTC connection per guest, straight from the host, with a data channel
+   for what is playing (sent on every change and every o.gap ms). A guest who can't connect in 25 s, a connection that
+   fails, a room that closes and a host who leaves all end the guest's room with a line saying why.
+   o: S (MU or WT: its room, busy and err), tag ('mu' or 'wt', also the data channel's label), max (guests), gap,
+   paint and paintAll, prep() (before a room opens: what the host's room keeps, such as Music's stream, or {err}),
+   guest (a guest's room starts with these), joined() (a guest's own player stops), left() (a guest's remote player
+   stops), peer(pc, p, room) (the host's tracks for one connection), opened() (a connection's channel opened), track(pc) (a
+   guest's ontrack), np(v, r) (a guest gets what is playing), now() (what the host sends) */
+const AV_RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const AV_NOCONN='This room can\'t connect on this network. Try again at home or on another network.';
+function avUser(){const u=state.user||{};return String(u.name||u.first||'Listener').slice(0,20);}
+function avGather(pc,ms){return new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();
+  const t=setTimeout(ok,ms);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);ok();}});});}
+function avRoom(o){
+  const S=o.S,R={};
+  const sig=(to,d)=>{const r=S.room;if(!r)return;return roomCall('send',{code:r.code,token:r.token,to,data:{[o.tag]:d}});};
+  const shut=msg=>{R.leave(true);S.err=msg;o.paintAll();};
+  R.open=async()=>{
+    if(S.room||!muAllowed())return;
+    const x=o.prep();if(x.err){S.err=x.err;o.paintAll();return;}
+    S.err='';S.busy='Opening a room';o.paintAll();
+    const r=await roomCall('create',{game:MU_GAME,name:avUser(),max:o.max});
+    S.busy='';
+    if(!r||!r.ok){S.err='The room didn\'t open. Try again in a moment.';o.paintAll();return;}
+    S.room=Object.assign({host:true,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],t:0},x);
+    o.paintAll();poll(S.room);S.room.t=setInterval(()=>R.send(),o.gap);};
+  R.join=async code=>{
+    code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'');
+    if(S.room||!muAllowed())return;
+    if(code.length<4){S.err='Type the room\'s letters.';o.paintAll();return;}
+    if(typeof RTCPeerConnection!=='function'){S.err=AV_NOCONN;o.paintAll();return;}
+    S.err='';S.busy='Joining '+code;o.paintAll();
+    const r=await roomCall('join',{game:MU_GAME,code,name:avUser()});
+    if(!r||!r.ok){S.busy='';const e=r&&r.error;S.err=e==='noroom'||e==='wronggame'?'No room has that code.':e==='full'?'That room is full.':'Couldn\'t join. Try again in a moment.';o.paintAll();return;}
+    o.joined();
+    const room=S.room=Object.assign({host:false,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],pc:null,ok:false,t:0},o.guest);
+    S.busy='Connecting to '+room.code;o.paintAll();poll(room);
+    /* no connection in 25 s: this network blocks it */
+    room.t=setTimeout(()=>{if(S.room===room&&!room.ok)shut(AV_NOCONN);},25000);};
+  R.leave=quiet=>{
+    const r=S.room;if(!r)return;S.room=null;S.busy='';
+    clearInterval(r.t);clearTimeout(r.t);
+    r.peers.forEach(p=>{try{p.pc.close();}catch(_){}});if(r.pc)try{r.pc.close();}catch(_){}
+    o.left();
+    roomCall('leave',{code:r.code,token:r.token});
+    if(!quiet)S.err='';o.paintAll();};
+  /* host: what is playing to every open guest (or one) */
+  R.send=only=>{const r=S.room;if(!r||!r.host)return;const txt=JSON.stringify(Object.assign({t:'np'},o.now()));
+    r.peers.forEach((p,id)=>{if(p.open&&(!only||only===id))try{p.dc.send(txt);}catch(_){}});};
+  R.count=()=>{const r=S.room;if(!r||!r.host)return 0;let n=0;r.peers.forEach(p=>{if(p.open)n++;});return n;};
+  async function poll(r){
+    while(S.room===r){
+      const x=await roomCall('poll',{code:r.code,token:r.token,since:r.since,wait:6000});
+      if(S.room!==r)return;
+      if(!x||!x.ok){if(x&&(x.error==='noroom'||x.error==='badtoken'))return shut('The room has closed.');
+        await new Promise(ok=>setTimeout(ok,1500));continue;}
+      const v=x.result;r.since=v.seq;r.players=v.players||[];
+      for(const e of v.events||[])if(e.from!==r.me&&e.data&&typeof e.data[o.tag]==='object')await signal(r,e.from,e.data[o.tag]);
+      if(r.host)peers(r);
+      else if(!r.players.some(p=>p.host&&p.id!==r.me)&&r.ok)return shut('The host closed the room.');
+      o.paint();
+      if(!(v.events||[]).length)await new Promise(ok=>setTimeout(ok,400));}}
+  /* host: one connection per guest; a guest who left is closed */
+  function peers(r){
+    const ids=new Set(r.players.filter(p=>p.id!==r.me).map(p=>p.id));
+    r.peers.forEach((p,id)=>{if(!ids.has(id)){try{p.pc.close();}catch(_){}r.peers.delete(id);}});
+    ids.forEach(id=>{const p=r.peers.get(id);if(!p||(p.failed&&Date.now()>p.retry))offer(r,id);});}
+  async function offer(r,id){
+    const old=r.peers.get(id);if(old)try{old.pc.close();}catch(_){}
+    const pc=new RTCPeerConnection(AV_RTC),p={pc,dc:null,open:false,failed:false,retry:0};o.peer(pc,p,r);r.peers.set(id,p);
+    const dc=p.dc=pc.createDataChannel(o.tag,{ordered:true});
+    dc.onopen=()=>{p.open=true;o.opened();R.send(id);o.paint();};
+    dc.onclose=()=>{p.open=false;o.paint();};
+    pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'){p.failed=true;p.open=false;p.retry=Date.now()+60000;o.paint();}});
+    try{await pc.setLocalDescription(await pc.createOffer());await avGather(pc,1500);
+      if(S.room!==r||r.peers.get(id)!==p)return;sig(id,{k:'offer',sdp:pc.localDescription.sdp});}
+    catch(_){p.failed=true;p.retry=Date.now()+60000;}}
+  async function signal(r,from,d){
+    if(r.host){const p=r.peers.get(from);
+      if(d.k==='answer'&&p&&p.pc.signalingState==='have-local-offer'&&typeof d.sdp==='string')try{await p.pc.setRemoteDescription({type:'answer',sdp:d.sdp});}catch(_){}
+      else if(d.k==='no'&&p){p.failed=true;p.retry=Date.now()+60000;}
+      return;}
+    if(d.k!=='offer'||typeof d.sdp!=='string')return;
+    if(r.pc)try{r.pc.close();}catch(_){}
+    const pc=r.pc=new RTCPeerConnection(AV_RTC);
+    pc.ontrack=o.track(pc);
+    pc.ondatachannel=e=>{const dc=e.channel;
+      dc.onopen=()=>{r.ok=true;clearTimeout(r.t);S.busy='';o.paintAll();};
+      dc.onmessage=m=>{let v;try{v=JSON.parse(m.data);}catch(_){return;}if(v&&v.t==='np')o.np(v,r);};};
+    pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'&&S.room===r)shut(AV_NOCONN);});
+    try{await pc.setRemoteDescription({type:'offer',sdp:d.sdp});await pc.setLocalDescription(await pc.createAnswer());await avGather(pc,1500);
+      if(S.room===r)sig(from,{k:'answer',sdp:pc.localDescription.sdp});}
+    catch(_){sig(from,{k:'no'});}}
+  return R;}
 /* the host's player goes through WebAudio once a room opens: speakers through a gain (the volume) and, at full level,
    into a stream that every listener's connection carries. The element can only be wired once, so it stays wired */
 function muStream(){
@@ -17914,91 +17930,15 @@ function muStream(){
     MU.src.connect(MU.gain);MU.gain.connect(MU.ac.destination);MU.src.connect(MU.dest);muVolApply();}
   if(MU.ac.state==='suspended')MU.ac.resume().catch(()=>{});
   return MU.dest.stream;}
-function muGather(pc,ms){return new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();
-  const t=setTimeout(ok,ms);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);ok();}});});}
-function muSig(to,d){const r=MU.room;if(!r)return;return roomCall('send',{code:r.code,token:r.token,to,data:{mu:d}});}
-async function muRoomOpen(){
-  if(MU.room||!muAllowed())return;
-  MU.err='';MU.busy='Opening a room';muPaintAll();
-  let stream;try{if(typeof RTCPeerConnection!=='function')throw 0;stream=muStream();}catch(_){MU.busy='';MU.err=MU_NOCONN;muPaintAll();return;}
-  const r=await roomCall('create',{game:MU_GAME,name:muUser(),max:16});
-  MU.busy='';
-  if(!r||!r.ok){MU.err='The room didn\'t open. Try again in a moment.';muPaintAll();return;}
-  MU.room={host:true,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],stream,t:0};
-  muPaintAll();muPoll(MU.room);
-  MU.room.t=setInterval(()=>muRoomSend(),2000);}
-async function muRoomJoin(code){
-  code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'');
-  if(MU.room||!muAllowed())return;
-  if(code.length<4){MU.err='Type the room\'s letters.';muPaintAll();return;}
-  if(typeof RTCPeerConnection!=='function'){MU.err=MU_NOCONN;muPaintAll();return;}
-  MU.err='';MU.busy='Joining '+code;muPaintAll();
-  const r=await roomCall('join',{game:MU_GAME,code,name:muUser()});
-  if(!r||!r.ok){MU.busy='';const e=r&&r.error;MU.err=e==='noroom'||e==='wronggame'?'No room has that code.':e==='full'?'That room is full.':'Couldn\'t join. Try again in a moment.';muPaintAll();return;}
-  muEl.pause();
-  const room=MU.room={host:false,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],np:null,pc:null,ok:false,t:0};
-  MU.busy='Connecting to '+room.code;muPaintAll();muPoll(room);
-  /* no connection in 25 s: this network blocks it */
-  room.t=setTimeout(()=>{if(MU.room===room&&!room.ok){muRoomLeave(true);MU.err=MU_NOCONN;muPaintAll();}},25000);}
-function muRoomLeave(quiet){
-  const r=MU.room;if(!r)return;MU.room=null;MU.busy='';
-  clearInterval(r.t);clearTimeout(r.t);
-  r.peers.forEach(p=>{try{p.pc.close();}catch(_){}});if(r.pc)try{r.pc.close();}catch(_){}
-  muRemote.pause();muRemote.srcObject=null;
-  roomCall('leave',{code:r.code,token:r.token});
-  if(!quiet)MU.err='';muMediaMeta();muPaintAll();}
-async function muPoll(r){
-  while(MU.room===r){
-    const x=await roomCall('poll',{code:r.code,token:r.token,since:r.since,wait:6000});
-    if(MU.room!==r)return;
-    if(!x||!x.ok){if(x&&(x.error==='noroom'||x.error==='badtoken')){muRoomLeave(true);MU.err='The room has closed.';muPaintAll();return;}
-      await new Promise(ok=>setTimeout(ok,1500));continue;}
-    const v=x.result;r.since=v.seq;r.players=v.players||[];
-    for(const e of v.events||[])if(e.from!==r.me&&e.data&&typeof e.data.mu==='object')await muSignal(r,e.from,e.data.mu);
-    if(r.host)muPeers(r);
-    else if(!r.players.some(p=>p.host&&p.id!==r.me)&&r.ok){muRoomLeave(true);MU.err='The host closed the room.';muPaintAll();return;}
-    muPaint();
-    if(!(v.events||[]).length)await new Promise(ok=>setTimeout(ok,400));}}
-/* host: one connection per listener; a listener who left is closed */
-function muPeers(r){
-  const ids=new Set(r.players.filter(p=>p.id!==r.me).map(p=>p.id));
-  r.peers.forEach((p,id)=>{if(!ids.has(id)){try{p.pc.close();}catch(_){}r.peers.delete(id);}});
-  ids.forEach(id=>{const p=r.peers.get(id);if(!p||(p.failed&&Date.now()>p.retry))muOffer(r,id);});}
-async function muOffer(r,id){
-  const old=r.peers.get(id);if(old)try{old.pc.close();}catch(_){}
-  const pc=new RTCPeerConnection(MU_RTC),p={pc,dc:null,open:false,failed:false,retry:0};r.peers.set(id,p);
-  r.stream.getAudioTracks().forEach(t=>pc.addTrack(t,r.stream));
-  const dc=p.dc=pc.createDataChannel('mu',{ordered:true});
-  dc.onopen=()=>{p.open=true;muRoomSend(id);muPaint();};
-  dc.onclose=()=>{p.open=false;muPaint();};
-  pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'){p.failed=true;p.open=false;p.retry=Date.now()+60000;muPaint();}});
-  try{await pc.setLocalDescription(await pc.createOffer());await muGather(pc,1500);
-    if(MU.room!==r||r.peers.get(id)!==p)return;muSig(id,{k:'offer',sdp:pc.localDescription.sdp});}
-  catch(_){p.failed=true;p.retry=Date.now()+60000;}}
-async function muSignal(r,from,d){
-  if(r.host){const p=r.peers.get(from);
-    if(d.k==='answer'&&p&&p.pc.signalingState==='have-local-offer'&&typeof d.sdp==='string')try{await p.pc.setRemoteDescription({type:'answer',sdp:d.sdp});}catch(_){}
-    else if(d.k==='no'&&p){p.failed=true;p.retry=Date.now()+60000;}
-    return;}
-  if(d.k!=='offer'||typeof d.sdp!=='string')return;
-  if(r.pc)try{r.pc.close();}catch(_){}
-  const pc=r.pc=new RTCPeerConnection(MU_RTC);
-  pc.ontrack=e=>{muRemote.srcObject=e.streams[0]||new MediaStream([e.track]);muRemote.play().catch(()=>{});};
-  pc.ondatachannel=e=>{const dc=e.channel;
-    dc.onopen=()=>{r.ok=true;clearTimeout(r.t);MU.busy='';muPaintAll();};
-    dc.onmessage=m=>{let v;try{v=JSON.parse(m.data);}catch(_){return;}
-      if(v&&v.t==='np'){const was=r.np&&r.np.title;r.np={title:String(v.title||'').slice(0,120),dur:+v.dur||0,pos:+v.pos||0,playing:!!v.playing,at:Date.now()};
-        if(was!==r.np.title)muMediaMeta();muPaint();}};};
-  pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'&&MU.room===r){muRoomLeave(true);MU.err=MU_NOCONN;muPaintAll();}});
-  try{await pc.setRemoteDescription({type:'offer',sdp:d.sdp});await pc.setLocalDescription(await pc.createAnswer());await muGather(pc,1500);
-    if(MU.room===r)muSig(from,{k:'answer',sdp:pc.localDescription.sdp});}
-  catch(_){muSig(from,{k:'no'});}}
-/* host: what is playing goes to every open listener (or one) on every change and every 2 s */
-function muRoomSend(only){
-  const r=MU.room;if(!r||!r.host)return;
-  const n=muNow(),txt=JSON.stringify({t:'np',title:n.title,dur:n.dur,pos:n.pos,playing:n.playing});
-  r.peers.forEach((p,id)=>{if(p.open&&(!only||only===id))try{p.dc.send(txt);}catch(_){}});}
-const muListeners=()=>{const r=MU.room;if(!r||!r.host)return 0;let n=0;r.peers.forEach(p=>{if(p.open)n++;});return n;};
+/* listening rooms: the host's stream's audio track on every connection; the title, position and play/pause on the channel */
+const muRoom=avRoom({S:MU,tag:'mu',max:16,gap:2000,paint:()=>muPaint(),paintAll:()=>muPaintAll(),
+  prep:()=>{try{if(typeof RTCPeerConnection!=='function')throw 0;return {stream:muStream()};}catch(_){return {err:AV_NOCONN};}},
+  guest:{np:null},joined:()=>muEl.pause(),left:()=>{muRemote.pause();muRemote.srcObject=null;muMediaMeta();},
+  peer:(pc,p,r)=>r.stream.getAudioTracks().forEach(t=>pc.addTrack(t,r.stream)),opened:()=>{},
+  track:()=>e=>{muRemote.srcObject=e.streams[0]||new MediaStream([e.track]);muRemote.play().catch(()=>{});},
+  np:(v,r)=>{const was=r.np&&r.np.title;r.np={title:String(v.title||'').slice(0,120),dur:+v.dur||0,pos:+v.pos||0,playing:!!v.playing,at:Date.now()};
+    if(was!==r.np.title)muMediaMeta();muPaint();},
+  now:()=>{const n=muNow();return {title:n.title,dur:n.dur,pos:n.pos,playing:n.playing};}});
 
 /* ---------- drawing ---------- */
 /* controls are words, never icons */
@@ -18022,7 +17962,7 @@ function muPlayerHTML(){
     <div class="stack mu-room" id="mu-room">${muRoomHTML()}</div></div>`;}
 function muRoomHTML(){
   const r=MU.room;
-  if(r&&r.host){const n=muListeners(),w=r.players.length-1;
+  if(r&&r.host){const n=muRoom.count(),w=r.players.length-1;
     return `<div class="row mu-rhead"><span class="label">Listening room</span><span class="name mu-code">${esc(r.code)}</span></div>
       <p class="muted">${n?`${n} listening`:w>0?working('Connecting to '+(w>1?w+' listeners':'a listener')):'No one yet'}</p>
       <div class="row"><button type="button" class="btn small" data-mu="leave">Close room</button></div>`;}
@@ -18115,14 +18055,14 @@ document.addEventListener('click',e=>{
   const k=t.dataset.mu;
   if(k==='toggle')muToggle();else if(k==='next')muNext();else if(k==='prev')muPrev();
   else if(k==='shuffle')muSetShuffle();else if(k==='repeat')muSetRepeat();
-  else if(k==='open')muRoomOpen();else if(k==='leave')muRoomLeave();
-  else if(k==='join'){const i=document.getElementById('mu-code');muRoomJoin(i&&i.value);}
+  else if(k==='open')muRoom.open();else if(k==='leave')muRoom.leave();
+  else if(k==='join'){const i=document.getElementById('mu-code');muRoom.join(i&&i.value);}
   else if(k==='add'){const f=document.getElementById('mu-file');if(f)f.click();}
   else if(k==='dellist')muListDelete(MU.view);
   else if(k==='openpage'){closeNavMenus();muOpenPage();}
 });
 document.addEventListener('submit',e=>{if(!e.target.matches('[data-mu-newl]'))return;e.preventDefault();const i=document.getElementById('mu-newl');muListNew(i&&i.value);});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mu-code'){e.preventDefault();muRoomJoin(e.target.value);}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mu-code'){e.preventDefault();muRoom.join(e.target.value);}});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='mu-q'){MU.q=t.value;muPaint();}
   else if(t.id==='mu-vol')muVol(t.value);
@@ -18141,7 +18081,7 @@ document.addEventListener('dragend',()=>{muDragI=null;document.querySelectorAll(
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#mu-drop');if(!d)return;e.preventDefault();d.classList.remove('dropping');
   if(e.dataTransfer.files&&e.dataTransfer.files.length){muAdd(e.dataTransfer.files);return;}
   const r=e.target.closest('.mu-row');if(muDragI!=null&&r)muListMove(MU.view,muDragI,+r.dataset.i);muDragI=null;});
-window.addEventListener('pagehide',()=>{if(MU.room)muRoomLeave(true);});
+window.addEventListener('pagehide',()=>{if(MU.room)muRoom.leave(true);});
 /* the saved song and settings come back with the page, ready in the top bar */
 muLoad();
 /* ---------- Watch (a Tools tab, same rank as Music): a feed of videos the user adds from their own device, one clip per
@@ -18202,13 +18142,12 @@ function wtSetCur(id){
   document.querySelectorAll('#wt-feed .wt-clip').forEach(el=>{const v=el.querySelector('video');
     if(el.dataset.id===id){v.play().catch(()=>{});}else v.pause();});
   wtNear().then(()=>{const v=wtVid();if(v){v.play().catch(()=>{});wtTracks();}});
-  wtRoomSend();}
+  wtRoom.send();}
 const wtVid=()=>{const el=document.querySelector(`#wt-feed .wt-clip[data-id="${WT.cur}"]`);return el&&el.querySelector('video');};
 const wtTitle=()=>{const c=WT.clips.find(x=>x.id===WT.cur);return c?c.title:'';};
 
-/* ---------- watch rooms ---------- */
-const WT_NOCONN='This room can\'t connect on this network. Try again at home or on another network.';
-function wtSig(to,d){const r=WT.room;if(!r)return;return roomCall('send',{code:r.code,token:r.token,to,data:{wt:d}});}
+/* ---------- watch rooms (the rooms helper, avRoom in 19-music.js): a sendonly video and audio transceiver per viewer,
+   the clip in view's tracks swapped in (wtTracks); the channel carries the clip's title ---------- */
 const wtCanHost=()=>typeof RTCPeerConnection==='function'&&!!(HTMLMediaElement.prototype.captureStream||HTMLMediaElement.prototype.mozCaptureStream);
 function wtCapture(v){try{return v.captureStream?v.captureStream():v.mozCaptureStream();}catch(_){return null;}}
 /* host: put the clip in view's tracks into every connection (a capture keeps its tracks once the clip has loaded) */
@@ -18218,89 +18157,18 @@ function wtTracks(){
   const vt=s&&s.getVideoTracks()[0]||null,at=s&&s.getAudioTracks()[0]||null;
   if(v&&s&&!vt&&!v._wtRetry){v._wtRetry=1;v.addEventListener('playing',()=>{v._wtRetry=0;wtTracks();},{once:true});}
   r.peers.forEach(p=>{try{p.vs.replaceTrack(vt);p.as.replaceTrack(at);}catch(_){}});}
-async function wtRoomOpen(){
-  if(WT.room||!muAllowed())return;
-  if(!wtCanHost()){WT.err='This browser can\'t share video. Open the room from Chrome, Edge or Firefox.';wtPaintAll();return;}
-  WT.err='';WT.busy='Opening a room';wtPaintAll();
-  const r=await roomCall('create',{game:MU_GAME,name:muUser(),max:12});
-  WT.busy='';
-  if(!r||!r.ok){WT.err='The room didn\'t open. Try again in a moment.';wtPaintAll();return;}
-  WT.room={host:true,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],t:0};
-  wtPaintAll();wtPoll(WT.room);WT.room.t=setInterval(()=>wtRoomSend(),3000);}
-async function wtRoomJoin(code){
-  code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'');
-  if(WT.room||!muAllowed())return;
-  if(code.length<4){WT.err='Type the room\'s letters.';wtPaintAll();return;}
-  if(typeof RTCPeerConnection!=='function'){WT.err=WT_NOCONN;wtPaintAll();return;}
-  WT.err='';WT.busy='Joining '+code;wtPaintAll();
-  const r=await roomCall('join',{game:MU_GAME,code,name:muUser()});
-  if(!r||!r.ok){WT.busy='';const e=r&&r.error;WT.err=e==='noroom'||e==='wronggame'?'No room has that code.':e==='full'?'That room is full.':'Couldn\'t join. Try again in a moment.';wtPaintAll();return;}
-  document.querySelectorAll('#wt-feed video').forEach(v=>v.pause());
-  const room=WT.room={host:false,code:r.result.code,token:r.result.token,me:r.result.playerId,since:0,peers:new Map(),players:[],pc:null,ok:false,title:'',t:0};
-  WT.busy='Connecting to '+room.code;wtPaintAll();wtPoll(room);
-  room.t=setTimeout(()=>{if(WT.room===room&&!room.ok){wtRoomLeave(true);WT.err=WT_NOCONN;wtPaintAll();}},25000);}
-function wtRoomLeave(quiet){
-  const r=WT.room;if(!r)return;WT.room=null;WT.busy='';
-  clearInterval(r.t);clearTimeout(r.t);
-  r.peers.forEach(p=>{try{p.pc.close();}catch(_){}});if(r.pc)try{r.pc.close();}catch(_){}
-  wtRemote.pause();wtRemote.srcObject=null;
-  roomCall('leave',{code:r.code,token:r.token});
-  if(!quiet)WT.err='';wtPaintAll();}
-async function wtPoll(r){
-  while(WT.room===r){
-    const x=await roomCall('poll',{code:r.code,token:r.token,since:r.since,wait:6000});
-    if(WT.room!==r)return;
-    if(!x||!x.ok){if(x&&(x.error==='noroom'||x.error==='badtoken')){wtRoomLeave(true);WT.err='The room has closed.';wtPaintAll();return;}
-      await new Promise(ok=>setTimeout(ok,1500));continue;}
-    const v=x.result;r.since=v.seq;r.players=v.players||[];
-    for(const e of v.events||[])if(e.from!==r.me&&e.data&&typeof e.data.wt==='object')await wtSignal(r,e.from,e.data.wt);
-    if(r.host)wtPeers(r);
-    else if(!r.players.some(p=>p.host&&p.id!==r.me)&&r.ok){wtRoomLeave(true);WT.err='The host closed the room.';wtPaintAll();return;}
-    wtPaint();
-    if(!(v.events||[]).length)await new Promise(ok=>setTimeout(ok,400));}}
-function wtPeers(r){
-  const ids=new Set(r.players.filter(p=>p.id!==r.me).map(p=>p.id));
-  r.peers.forEach((p,id)=>{if(!ids.has(id)){try{p.pc.close();}catch(_){}r.peers.delete(id);}});
-  ids.forEach(id=>{const p=r.peers.get(id);if(!p||(p.failed&&Date.now()>p.retry))wtOffer(r,id);});}
-async function wtOffer(r,id){
-  const old=r.peers.get(id);if(old)try{old.pc.close();}catch(_){}
-  const pc=new RTCPeerConnection(MU_RTC);
-  const p={pc,dc:null,open:false,failed:false,retry:0,
-    vs:pc.addTransceiver('video',{direction:'sendonly'}).sender,as:pc.addTransceiver('audio',{direction:'sendonly'}).sender};
-  r.peers.set(id,p);
-  const dc=p.dc=pc.createDataChannel('wt',{ordered:true});
-  dc.onopen=()=>{p.open=true;wtTracks();wtRoomSend(id);wtPaint();};
-  dc.onclose=()=>{p.open=false;wtPaint();};
-  pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'){p.failed=true;p.open=false;p.retry=Date.now()+60000;wtPaint();}});
-  try{await pc.setLocalDescription(await pc.createOffer());await muGather(pc,1500);
-    if(WT.room!==r||r.peers.get(id)!==p)return;wtSig(id,{k:'offer',sdp:pc.localDescription.sdp});}
-  catch(_){p.failed=true;p.retry=Date.now()+60000;}}
-async function wtSignal(r,from,d){
-  if(r.host){const p=r.peers.get(from);
-    if(d.k==='answer'&&p&&p.pc.signalingState==='have-local-offer'&&typeof d.sdp==='string')try{await p.pc.setRemoteDescription({type:'answer',sdp:d.sdp});}catch(_){}
-    else if(d.k==='no'&&p){p.failed=true;p.retry=Date.now()+60000;}
-    return;}
-  if(d.k!=='offer'||typeof d.sdp!=='string')return;
-  if(r.pc)try{r.pc.close();}catch(_){}
-  const pc=r.pc=new RTCPeerConnection(MU_RTC),ms=new MediaStream();
-  pc.ontrack=e=>{ms.addTrack(e.track);wtRemote.srcObject=ms;wtRemote.play().catch(()=>{});};
-  pc.ondatachannel=e=>{const dc=e.channel;
-    dc.onopen=()=>{r.ok=true;clearTimeout(r.t);WT.busy='';wtPaintAll();};
-    dc.onmessage=m=>{let v;try{v=JSON.parse(m.data);}catch(_){return;}
-      if(v&&v.t==='np'){r.title=String(v.title||'').slice(0,120);wtPaint();}};};
-  pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'&&WT.room===r){wtRoomLeave(true);WT.err=WT_NOCONN;wtPaintAll();}});
-  try{await pc.setRemoteDescription({type:'offer',sdp:d.sdp});await pc.setLocalDescription(await pc.createAnswer());await muGather(pc,1500);
-    if(WT.room===r)wtSig(from,{k:'answer',sdp:pc.localDescription.sdp});}
-  catch(_){wtSig(from,{k:'no'});}}
-function wtRoomSend(only){
-  const r=WT.room;if(!r||!r.host)return;const txt=JSON.stringify({t:'np',title:wtTitle()});
-  r.peers.forEach((p,id)=>{if(p.open&&(!only||only===id))try{p.dc.send(txt);}catch(_){}});}
-const wtViewers=()=>{const r=WT.room;if(!r||!r.host)return 0;let n=0;r.peers.forEach(p=>{if(p.open)n++;});return n;};
+const wtRoom=avRoom({S:WT,tag:'wt',max:12,gap:3000,paint:()=>wtPaint(),paintAll:()=>wtPaintAll(),
+  prep:()=>wtCanHost()?{}:{err:'This browser can\'t share video. Open the room from Chrome, Edge or Firefox.'},
+  guest:{title:''},joined:()=>document.querySelectorAll('#wt-feed video').forEach(v=>v.pause()),left:()=>{wtRemote.pause();wtRemote.srcObject=null;},
+  peer:(pc,p)=>{p.vs=pc.addTransceiver('video',{direction:'sendonly'}).sender;p.as=pc.addTransceiver('audio',{direction:'sendonly'}).sender;},opened:()=>wtTracks(),
+  track:()=>{const ms=new MediaStream();return e=>{ms.addTrack(e.track);wtRemote.srcObject=ms;wtRemote.play().catch(()=>{});};},
+  np:(v,r)=>{r.title=String(v.title||'').slice(0,120);wtPaint();},
+  now:()=>({title:wtTitle()})});
 
 /* ---------- drawing ---------- */
 function wtRoomHTML(){
   const r=WT.room;
-  if(r&&r.host){const n=wtViewers();
+  if(r&&r.host){const n=wtRoom.count();
     return `<span class="label">Watch room</span><span class="name mu-code">${esc(r.code)}</span><span class="muted">${n?n+' watching':'No one yet'}</span>
       <button type="button" class="btn small" data-wt="leave">Close room</button>`;}
   if(r)return `<span class="label">Watch room</span><span class="name mu-code">${esc(r.code)}</span><button type="button" class="btn small" data-wt="leave">Leave room</button>`;
@@ -18351,9 +18219,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.wtRm){wtRemove(t.dataset.wtRm);return;}
   const k=t.dataset.wt;
   if(k==='add'){const f=document.getElementById('wt-file');if(f)f.click();}
-  else if(k==='open')wtRoomOpen();else if(k==='leave')wtRoomLeave();
-  else if(k==='join'){const i=document.getElementById('wt-code');wtRoomJoin(i&&i.value);}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wt-code'){e.preventDefault();wtRoomJoin(e.target.value);}});
+  else if(k==='open')wtRoom.open();else if(k==='leave')wtRoom.leave();
+  else if(k==='join'){const i=document.getElementById('wt-code');wtRoom.join(i&&i.value);}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wt-code'){e.preventDefault();wtRoom.join(e.target.value);}});
 document.addEventListener('change',e=>{if(e.target.id==='wt-file'){wtAdd(e.target.files);e.target.value='';}});
 /* leaving the Watch page stops the feed (a room keeps going): a check every second, only while a feed video plays (it
    starts with the first one that plays and stops once none does) */
@@ -18363,7 +18231,7 @@ document.addEventListener('play',e=>{if(wtStopT||!e.target.closest||!e.target.cl
     const vs=[...document.querySelectorAll('#wt-feed video')].filter(v=>!v.paused);
     if(!on&&!host)vs.forEach(v=>v.pause());
     if(!vs.length||(!on&&!host)){clearInterval(wtStopT);wtStopT=0;}},1000);},true);
-window.addEventListener('pagehide',()=>{if(WT.room)wtRoomLeave(true);});
+window.addEventListener('pagehide',()=>{if(WT.room)wtRoom.leave(true);});
 /* ---------- navigation: one way to go anywhere (round 6, CH) ----------
    "while in the guide, clicking settings opens nothing... pages going over one another": every sheet used to keep its own
    list of the buttons that should close it, and each new button (the menu's Settings row) had to be added to all of them.
@@ -18375,9 +18243,9 @@ window.addEventListener('pagehide',()=>{if(WT.room)wtRoomLeave(true);});
    'absence'), {view:'settings',cat}, or a sheet ('games', 'tools', 'dash', 'sugg', 'guide', 'terms', 'privacy', 'credits').
    Callers: the bar's words and Games, the wordmark (goHome), the menu's Settings (goSettings), Dashboard, Suggestions and
    Guide rows, and the footer on a sheet. Function declarations, so earlier parts can call them.
-   Check: node tools/nav-matrix.mjs (every layer x every way out, at 1280 and 390). Next steps of the plan (one history
-   writer, one Escape, data-go markup): docs/home-and-account.md 3.2 ---------- */
-const NAV_SHEETS=['guide','terms','privacy','credits','games','tools','dash','sugg'],NAV_HIST=['guide','terms','privacy','credits'];
+   Check: node tools/nav-matrix.mjs (every layer x every way out, at 1280 and 390). The history: navSync below. Next step
+   of the plan (data-go markup): docs/home-and-account.md 3.2 ---------- */
+const NAV_SHEETS=['guide','terms','privacy','credits','games','tools','dash','sugg'],NAV_HIST=['guide','terms','privacy'];
 /* what is showing: the view and every open layer (read from the page) */
 function navNow(){
   const on=id=>{const e=document.getElementById(id);return !!e&&!e.hidden&&e.parentElement===document.body;},d=document.getElementById('docs'),g=document.getElementById('games'),open=[];
@@ -18389,17 +18257,16 @@ function navNow(){
   if(RC.ov)open.push('recap');
   return {view:state.setup?'setup':state.view,cat:state.setCat||null,open};
 }
-/* closes every sheet but keep (a sheet that swaps its own content: the Guide to Terms, Suggestions' toggle); says whether
-   that queued a step back in the history (the Guide's and credits' own steps) */
+/* closes every sheet but keep (a sheet that swaps its own content: the Guide to Terms, Suggestions' toggle) */
 function navClose(keep){
-  let popped=false;const d=document.getElementById('docs');
-  if(d&&!d.hidden&&!['guide','terms','privacy'].includes(keep)){if(docsHist>0)popped=true;closeDocs();}
-  if(document.getElementById('pcred')&&keep!=='credits'){try{if(history.state&&history.state.pcred)popped=true;}catch(_){}photoCreditsClose();}
+  const d=document.getElementById('docs');
+  if(d&&!d.hidden&&!['guide','terms','privacy'].includes(keep))closeDocs();
+  if(document.getElementById('pcred')&&keep!=='credits')photoCreditsClose();
   pgCloseAll(keep==='sugg'?'sugg':'');
-  return popped;
 }
-/* the Guide, Terms, Privacy and credits write a history step: after a close that queued a step back they wait for it to
-   land, or its popstate would close them again (this listener is added after theirs, so it runs last) */
+/* the Guide, Terms and Privacy and chat mode write a history step of their own: after a close that queued a step back
+   they wait for it to land, or its popstate would close them again (this listener is added after the others, so it runs
+   last) */
 function navAfterPop(fn){let done=false,tm=0;const run=()=>{if(done)return;done=true;removeEventListener('popstate',run);clearTimeout(tm);fn();};
   addEventListener('popstate',run);tm=setTimeout(run,600);}
 function navView(t){const v=t.view;
@@ -18433,12 +18300,67 @@ function navGo(t,o){o=o||{};
   closeNavMenus();
   closeFaq();
   if(RC.ov)rcClose();
-  const popped=navClose(t.sheet||'');
-  /* chat mode takes a history step of its own (09-chat.js chModeSync): it waits for a queued step back to land too, or
-     that step would take chat mode's away and Back would leave it at once */
-  if(popped&&(NAV_HIST.includes(t.sheet)||t.view==='chat'))navAfterPop(()=>navOpen(t));else navOpen(t);
+  navClose(t.sheet||'');
+  /* a target with a step of its own (the Guide, Terms, Privacy; chat mode, 09-chat.js chModeSync) opens once the steps
+     just taken back out have landed, or theirs would go first and be taken out with them (Back would leave it at once).
+     Anything else opens now; its layer step waits by itself (navSync) */
+  if(NAV_HIST.includes(t.sheet)||t.view==='chat'){navSync();if(navPopping){navAfterPop(()=>navOpen(t));return;}}
+  navOpen(t);
 }
 var nav={go:navGo,now:navNow,close:navClose};
+/* ---------- the history (2026-12-16; the plan's "one history writer"). Everything laid over the page that has no steps
+   of its own (Games, Tools, Desmos, Suggestions, Administration, the Dashboard, credits, the FAQ, the members recap and
+   the open menu) shares one step: the first to open pushes it, it stays while any of them is open, and the last to close
+   takes it back out (navSync, run after every change to them, however they closed). Back off that step closes the top
+   one only (navStepOut); one still open under it gets a step of its own again, so Back on Desmos opened from Tools shows
+   Tools. Escape does the same on Games and Tools, the two with no Escape of their own. Every step taken back out, the
+   Guide's included (closeDocs), goes through navPop: one history.go for all of them, and the popstate it brings is
+   answered here alone (navOwnsPop tells the Guide's and chat mode's listeners to leave it). Until 2026-12-16 only the
+   Guide, Terms, Privacy and credits wrote a step, so Back on any other sheet left the planner ---------- */
+var navL=false,navPend=0,navPendT=0,navPopping=false,navPopSafe=0;
+function navLayers(){const mm=document.getElementById('mmenu');return (!!mm&&mm.classList.contains('open'))||navNow().open.some(x=>x!=='guide'&&x!=='legal');}
+function navPop(n){if(!(n>0))return;
+  /* steps taken out from under the layer step (the Guide's, closed with the menu open over it) take it out too: it is
+     on top of them; navSync pushes a new one for whatever is open once they have landed */
+  if(navL){navL=false;n++;}
+  navPend+=n;navPopping=true;clearTimeout(navPopSafe);
+  if(!navPendT)navPendT=setTimeout(()=>{const k=navPend;navPend=0;navPendT=0;
+    /* a step that never comes back (no history to go to) must not hold every later step back */
+    navPopSafe=setTimeout(()=>{if(navPopping){navPopping=false;navSync();}},800);
+    try{history.go(-k);}catch(_){navPopping=false;}},0);}
+function navSync(){const want=navLayers();
+  if(!want&&navL){navL=false;navPop(1);}
+  else if(want&&!navL&&!navPopping){try{history.pushState({sxl:1},'');navL=true;}catch(_){}}}
+/* this popstate is the layers' (a step navPop took out, or Back off the layer step): other listeners leave it alone */
+function navOwnsPop(){return navPopping||navL;}
+function navStepOut(){const on=id=>{const e=document.getElementById(id);return !!e&&!e.hidden&&e.parentElement===document.body;};
+  if(document.getElementById('mmenu').classList.contains('open'))return closeNavMenus();
+  if(RC.ov)return rcClose();
+  if(document.getElementById('faq'))return closeFaq();
+  if(document.getElementById('pcred'))return photoCreditsClose();
+  if(on('roles'))return closeRoles();
+  if(on('dash'))return closeDash();
+  if(on('sugg'))return closeSugg();
+  if(on('desmos'))return closeDesmos();
+  /* a tool opened from Tools goes back to Tools, as Desmos does */
+  if(on('games')){const tool=tlBack&&!!document.querySelector('#games .gm-frame,#games .gm-load');closeGames();if(tool)openTools();}
+}
+addEventListener('popstate',e=>{
+  if(navPopping){navPopping=false;clearTimeout(navPopSafe);navSync();return;}
+  if(navL&&!(e.state&&e.state.sxl)){navL=false;navStepOut();navSync();}
+});
+{const mo=new MutationObserver(navSync);mo.observe(document.body,{childList:true});
+  ['games','sugg','roles','dash','desmos'].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']});});
+  mo.observe(document.getElementById('mmenu'),{attributes:true,attributeFilter:['class']});
+  /* a reload keeps the step the page had; nothing is open now, so it goes */
+  try{if(history.state&&history.state.sxl)navPop(1);}catch(_){}}
+/* Escape on Games and Tools: one step out, unless a menu was open when it was pressed (Escape closes that alone) or a
+   popup is over them; the menus' own listener runs first, so what was open is read before any listener runs */
+var navEscMenu=false;
+addEventListener('keydown',e=>{if(e.key==='Escape')navEscMenu=document.getElementById('mmenu').classList.contains('open')||MENUS.some(m=>m.open());},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||navEscMenu)return;
+  const o=navNow().open;if(o.length!==1||(o[0]!=='games'&&o[0]!=='tools')||document.querySelector('.qov,.scrim:not([hidden]),#meme'))return;
+  navStepOut();});
 /* ---------- today in history (built by tools/history.js from tools/history/picks.json; do not edit) ---------- */
 /* TIH: one line a day, January 1 to December 31 with February 29 (366), "<year>|<line>", read by tihHTML (07-home.js) */
 const TIH="2005|Jeanna Giese, the first known rabies survivor who did not receive the vaccine, was discharged from Children's Wisconsin.\n2004|The Stardust space probe flew by the comet Wild 2 and collected particle samples from its coma.\n1749|The first issue of Berlingske, Denmark's oldest continually operating newspaper, was published.\n1936|Billboard published its first music hit parade.\n2005|The dwarf planet Eris was discovered by a team using images from the Samuel Oschin telescope at Palomar Observatory.\n1907|Italian educator Maria Montessori opened her first school and day-care centre for working-class children in Rome.\n1610|Through his telescope, Galileo Galilei made the first observation of Jupiter's moons Io, Europa, Ganymede and Callisto.\n1904|Blackstone Library, the first branch of the Chicago Public Library system, was dedicated.\n1992|Radio astronomers announced the discovery of two planets orbiting a pulsar, the first confirmed detection of exoplanets.\n1812|New Orleans, the first steamship on the Mississippi River, arrived at New Orleans to complete its maiden voyage.\n1986|The Gateway Bridge in Brisbane, Australia, opened as the largest prestressed-concrete, single-box bridge in the world.\n2007|Comet McNaught reached perihelion, becoming the brightest comet in over 40 years.\n1969|British rock band Led Zeppelin released their first album, Led Zeppelin, in the United States.\n1900|Giacomo Puccini's opera Tosca premiered at the Teatro Costanzi in Rome.\n2001|The first edit to the internet encyclopedia Wikipedia was made.\n1964|The musical Hello, Dolly! opened on Broadway and went on to win ten Tony Awards, a record that stood for 37 years.\n1773|On James Cook's second voyage, his vessel HMS Resolution became the first vessel to cross the Antarctic Circle.\n1958|Willie O'Ree of the Boston Bruins became the first black Canadian to play in the National Hockey League.\n2007|Using only skis and kites, a four-man team completed a 1,093-mile trek to the Southern Pole of Inaccessibility.\n1968|The Houston Cougars upset the UCLA Bruins in the \"Game of the Century\", ending the Bruins' 47-game winning streak.\n1981|The DeLorean Motor Company completed the first production car of the DMC DeLorean at its factory in Northern Ireland.\n1984|Apple Computer introduced the Macintosh during Super Bowl XVIII with the television commercial \"1984\".\n1993|Mosaic, created by Marc Andreessen and Eric Bina, was released and became the first popular web browser.\n1857|The University of Calcutta was established as the first modern university in the Indian subcontinent.\n2010|Avatar, a science-fiction film directed by James Cameron, became the highest-grossing film of all time.\n1949|The Hale Telescope in California, the largest aperture optical telescope in the world for 28 years, saw first light.\n1785|The University of Georgia, the oldest state-chartered public university in the United States, was founded.\n1958|The Lego Group, a Danish toy company, filed a patent in Denmark for the design of Lego bricks.\n2006|India's Irfan Pathan became the first bowler to take a Test cricket hat-trick in the opening over of a match.\n2013|The Korea Aerospace Research Institute launched Naro-1, South Korea's first launch vehicle to reach Earth orbit.\n1961|Aboard NASA's Mercury-Redstone 2, the chimpanzee Ham became the first hominid to be launched into outer space.\n1884|The first fascicle of the Oxford English Dictionary, a 352-page volume that covered words from A to ant, was published.\n2009|Omid, Iran's first domestically made satellite, was launched from Semnan Space Center.\n1995|In mission STS-63, astronaut Eileen Collins became the first woman to pilot the Space Shuttle.\n1488|Bartolomeu Dias landed in Mossel Bay, the first European known to have sailed around the Cape of Good Hope.\n1909|Belgian chemist Leo Baekeland announced his invention of Bakelite, the world's first synthetic plastic.\n1987|Mary Gaudron became the first woman to be appointed a justice of the High Court of Australia.\n1984|Astronauts Bruce McCandless II and Robert L. Stewart performed the first untethered spacewalk.\n1575|William of Orange founded Leiden University, the oldest university in the Netherlands.\n1996|Researchers in Darmstadt, Germany, first created the chemical element copernicium.\n1962|Roy Lichtenstein's first solo exhibition opened, including Look Mickey, his first use of Ben Day dots.\n1826|London University, later University College London, was founded as the first secular university in England.\n2001|The NASA space probe NEAR Shoemaker touched down on Eros, becoming the first spacecraft to land on an asteroid.\n2012|The first Vega rocket was launched by the European Space Agency from the Guiana Space Centre.\n1961|Lawrencium, the element with atomic number 103, was first synthesized at the Lawrence Radiation Laboratory in Berkeley.\n1823|James McBrien made the first official discovery of gold in Australia at Fish River in New South Wales.\n1961|The DuSable Museum, the first museum dedicated to African American history, culture and art, was chartered.\n1959|Vanguard 2, the first weather satellite, was launched to measure cloud cover distribution.\n1977|NASA's first Space Shuttle, Enterprise, made its first test flight on top of the Shuttle Carrier Aircraft.\n1910|Old Trafford, a football stadium in Greater Manchester, hosted its first match, between Manchester United and Liverpool.\n1872|The Metropolitan Museum of Art, today the largest art museum in the United States, opened in New York.\n1828|The inaugural issue of the Cherokee Phoenix, the first newspaper in a Native American language, was published.\n1997|Scientists at the Roslin Institute in Scotland announced Dolly the sheep, the first mammal cloned from an adult cell.\n1941|Plutonium was first chemically identified by Glenn T. Seaborg and his team at the University of California, Berkeley.\n1607|Italian composer Claudio Monteverdi's L'Orfeo, considered the first fully developed opera, premiered in Mantua.\n1705|George Frideric Handel's opera Nero premiered in Hamburg.\n1606|Dutch explorer Willem Janszoon made the first recorded European landing in Australia.\n1870|The current flag of Japan was first adopted as a civil ensign for Japanese merchant ships.\n1928|Indian physicist C. V. Raman and his colleagues discovered what is now known as Raman scattering.\n1940|Hattie McDaniel became the first African American to win an Oscar, for Best Supporting Actress in Gone with the Wind.\n1869|The Russian chemist Dmitri Mendeleev finished his design of the first periodic table.\n1901|U.S. Steel, the first billion-dollar corporation, was founded by financier J. P. Morgan.\n1875|The first indoor game of ice hockey was played at the Victoria Skating Rink in Montreal.\n1979|The space probe Voyager 1 discovered the rings of Jupiter.\n1981|The ZX81, a pioneering British home computer, was launched and went on to sell more than 1.5 million units.\n1904|The Scottish National Antarctic Expedition, led by William Speirs Bruce, discovered the Antarctic region of Coats Land.\n2009|The Kepler space telescope, designed to discover Earth-like planets orbiting other stars, was launched.\n1910|French aviator Raymonde de Laroche became the first woman to receive a pilot's licence.\n1776|Scottish philosopher Adam Smith published The Wealth of Nations, the first classical treatise on political economy.\n2006|NASA's Mars Reconnaissance Orbiter reached and entered orbit around Mars.\n1851|The first performance of Verdi's Rigoletto took place at La Fenice in Venice.\n1881|Andrew Watson captained Scotland against England, becoming the world's first black international footballer.\n1781|William Herschel discovered the planet Uranus from the garden of his house in Bath, England.\n1931|Alam Ara, the first Indian sound film, premiered at the Majestic Cinema in Bombay.\n1931|Sing-Song Girl Red Peony, one of the first sound films produced in China, was released in Shanghai.\n1819|The Bank for Savings in the City of New-York, the first savings bank in New York City, was incorporated.\n1950|Scientists at Lawrence Berkeley National Laboratory announced the synthesis of the element californium.\n1985|The first episode of Neighbours aired, later becoming the longest-running drama in Australian television history.\n1911|Established by Clara Zetkin, Käte Duncker, and others, International Women's Day was first observed.\n1923|The Arts Club of Chicago opened Pablo Picasso's first solo show in the United States.\n2006|Jack Dorsey sent the first message on the social-media network Twitter.\n1896|Charilaos Vasilakos won the first modern marathon in preparation for the inaugural Summer Olympics.\n2001|The space station Mir was deorbited and broke up over the Pacific Ocean.\n1898|The Winton Motor Carriage Company, one of the first American car companies, sold its first unit.\n1995|American computer programmer Ward Cunningham established the first wiki site, the WikiWikiWeb.\n1484|William Caxton printed the first English translation of Aesop's Fables.\n1850|San Diego, the first European settlement in present-day California, was incorporated as a city.\n1802|German astronomer Heinrich Olbers discovered Pallas, the second asteroid ever identified.\n1974|NASA's Mariner 10 became the first space probe to make a flyby of Mercury.\n1861|British chemist William Crookes published his discovery of thallium using flame spectroscopy.\n1910|Six English towns joined to form a single county borough called Stoke-on-Trent, the first union of its type.\n1976|Steve Jobs and Steve Wozniak founded Apple Computer, Inc.\n1911|The Australian Bureau of Statistics conducted the first national census of the country.\n1984|Aboard Soyuz T-11, Rakesh Sharma became the first Indian to be launched into space.\n1975|Bill Gates and Paul Allen founded Microsoft in Albuquerque, New Mexico.\n1847|Birkenhead Park, generally acknowledged as the world's first publicly funded civic park, opened in Birkenhead, England.\n1926|Varney Air Lines made its first commercial flight, later forming the basis of United Airlines.\n2001|NASA launched 2001 Mars Odyssey, the longest-surviving active spacecraft in orbit around a planet other than Earth.\n2008|On board Soyuz TMA-12, Yi So-yeon became the first Korean astronaut.\n1959|NASA announced the selection of the Mercury Seven, the first astronauts in Project Mercury.\n1925|The Great Gatsby, a novel by American author F. Scott Fitzgerald, was first published by Scribner's.\n1885|Luton Town Football Club was founded in England.\n1980|Canadian athlete Terry Fox began his Marathon of Hope, running with a prosthetic leg to raise funds for cancer research.\n1742|The first performance of the oratorio Messiah by George Frideric Handel took place in Dublin.\n1828|Lexicographer Noah Webster copyrighted the first edition of his dictionary of American English.\n1755|Samuel Johnson's A Dictionary of the English Language was first published.\n1912|American pilot Harriet Quimby became the first woman to fly across the English Channel.\n2014|NASA announced Kepler-186f, the first Earth-sized exoplanet found in the habitable zone of another star.\n1938|Superman made his debut in Action Comics #1, the first true superhero comic book.\n1987|The Simpson family made their first appearance, in the short \"Good Night\" on The Tracey Ullman Show.\n2008|Danica Patrick won the Indy Japan 300, becoming the first woman to win an IndyCar race.\n1960|Brasília, a planned city designed by architect Lúcio Costa, was inaugurated as the new capital of Brazil.\n1500|A fleet commanded by Pedro Álvares Cabral anchored off the coast of present-day Brazil.\n1971|The Rolling Stones released Sticky Fingers, the first album on their own label, Rolling Stones Records.\n1704|The Boston News-Letter, the first continuously published newspaper in British North America, released its first issue.\n1983|The first issue of The Jakarta Post was published in Indonesia.\n1803|Thousands of meteor fragments fell over L'Aigle, France, a milestone in the understanding of meteorites.\n1810|Ludwig van Beethoven composed his Bagatelle No. 25 in A minor, better known as \"Für Elise\".\n1910|Louis Paulhan flew his biplane from London to Manchester to win the world's first long-distance air race.\n1770|James Cook's HMS Endeavour landed at Botany Bay, the first recorded European landing on the east coast of Australia.\n1994|Riverdance was performed for the first time, as the interval act for the Eurovision Song Contest.\n1950|Gwendolyn Brooks became the first African American to receive the Pulitzer Prize for Poetry.\n2008|The Chaitén volcano in Chile began to erupt for the first time since around 1640.\n1913|Raja Harishchandra, the first Indian feature-length film, was released.\n1974|An all-female Japanese team reached the summit of Manaslu, the first women to climb a peak higher than 8,000 metres.\n1904|Pitching for the Boston Americans, Cy Young threw the first perfect game in modern professional baseball.\n1954|English runner Roger Bannister became the first person to run the mile in under four minutes.\n1946|Masaru Ibuka and Akio Morita founded the telecommunications corporation Tokyo Tsushin Kogyo, later renamed Sony.\n1976|The Great American Revolution, a steel roller coaster, opened at Six Flags Magic Mountain in California.\n1761|The inaugural exhibition of the Society of Artists of Great Britain opened at Spring Gardens in London.\n2013|One World Trade Center, the tallest building in the Western Hemisphere, was topped out at 1,776 feet.\n1997|Deep Blue defeated Garry Kasparov to become the first chess computer to win a match against a world champion.\n1941|German engineer Konrad Zuse presented the Z3, the first working programmable, fully automatic computer.\n1995|Alison Hargreaves became the first woman to reach the top of Mount Everest without Sherpas or bottled oxygen.\n1951|The Talyllyn Railway in Wales became the first railway in the world to be run by volunteers.\n1862|Fertilisation of Orchids, a book by Charles Darwin that showed the power of natural selection in detail, was published.\n1975|Japanese climber Junko Tabei became the first woman to reach the summit of Mount Everest.\n1900|The first copies of the children's novel The Wonderful Wizard of Oz by L. Frank Baum were printed.\n1996|Ireland won the Eurovision Song Contest for the seventh time, then the most wins of any country.\n1743|Jean-Pierre Christin published a thermometer design on the centigrade scale, with water melting at 0 and boiling at 100.\n1875|Seventeen countries signed the Metre Convention to coordinate the development of the metric system.\n1927|Charles Lindbergh completed the first solo non-stop transatlantic flight, from New York to Paris.\n1897|The first Blackwall Tunnel under the River Thames opened in London.\n1974|The Airbus A300, the first twin-engined wide-body airliner, went into service with Air France.\n1683|Oxford University's Ashmolean Museum, the world's first university museum, opened.\n2012|SpaceX's Dragon became the first commercial spacecraft to berth with the International Space Station.\n1888|The Diary of a Nobody by George and Weedon Grossmith first appeared in serial form in Punch.\n1963|Bob Dylan released The Freewheelin' Bob Dylan, his first album to include many original songs.\n1892|Scottish-American preservationist John Muir founded the environmental organization Sierra Club in California.\n1953|The mountaineers Edmund Hillary and Tenzing Norgay became the first people to reach the summit of Mount Everest.\n2020|Crew Dragon Demo-2 became the first commercial mission to the International Space Station.\n1468|Cardinal Bessarion announced his gift of 746 Greek and Latin books to Venice, forming the Biblioteca Marciana.\n1974|Henry Heimlich introduced abdominal thrusts, now known as the Heimlich maneuver, to treat choking.\n1953|Queen Elizabeth II was crowned at Westminster Abbey in London.\n1950|Maurice Herzog and Louis Lachenal became the first climbers to reach the top of a peak higher than 8,000 metres.\n1784|Élisabeth Thible became the first woman to fly in an untethered hot air balloon.\n1897|A law in Japan began protecting structures and artifacts designated as National Treasures.\n1912|The largest volcanic eruption of the 20th century began, forming the volcano Novarupta in the Alaska Peninsula.\n1810|Journalist Mariano Moreno published Argentina's first newspaper, the Gazeta de Buenos-Ayres.\n1949|Nineteen Eighty-Four, a dystopian novel by the English writer George Orwell, was published.\n1928|Charles Kingsford Smith and his crew landed the Southern Cross in Brisbane, completing the first transpacific flight.\n1782|King Rama I moved into the Grand Palace in Bangkok, the royal residence of Siam and Thailand ever since.\n1509|Catherine of Aragon married King Henry VIII of England, becoming the first of his six wives.\n1981|Raiders of the Lost Ark, the first film in the Indiana Jones franchise, was released.\n1983|Pioneer 10 passed the orbit of Neptune, the first human-made object to leave the region of the major planets.\n1822|Charles Babbage proposed a difference engine, an automatic mechanical calculator, to the Royal Astronomical Society.\n1921|Bessie Coleman became the first Black person to earn an international pilot's license.\n2012|Liu Yang, a member of the Shenzhou 9 crew, became the first Chinese woman in space.\n1579|Explorer Francis Drake landed in a region of present-day California and named it New Albion.\n1983|Aboard Space Shuttle Challenger, astronaut Sally Ride became the first American woman and third one overall in space.\n1846|The first officially recorded baseball game using modern rules was played in Hoboken, New Jersey.\n1975|Steven Spielberg's film Jaws was released.\n1948|The Manchester Baby, the world's first stored-program computer, ran its first program.\n1911|King George V and Queen Mary were crowned at Westminster Abbey in London.\n1926|The College Board administered the first Scholastic Aptitude Test, a standardized test for college admissions.\n2010|John Isner defeated Nicolas Mahut at Wimbledon, ending the longest match in tennis history after 11 hours and 5 minutes.\n1967|An estimated 400 million people watched Our World, the first live international satellite television production.\n1997|J. K. Rowling's Harry Potter and the Philosopher's Stone, the first Harry Potter book, was released.\n2018|The Japanese space probe Hayabusa2 arrived at the asteroid Ryugu to collect samples for return to Earth.\n1911|The Nakhla meteorite, the first meteorite to suggest signs of water processes on Mars, fell to Earth in Egypt.\n1995|Atlantis became the first U.S. Space Shuttle to dock with the Russian space station Mir.\n1894|Tower Bridge, a combined bascule and suspension bridge over the River Thames in London, was inaugurated.\n1935|The first Grant Park Music Festival was held in Chicago's Grant Park.\n1998|Harry Potter and the Chamber of Secrets, the second Harry Potter novel by J. K. Rowling, was published.\n1973|David Bowie retired his stage persona Ziggy Stardust in a surprise announcement on the last day of a tour.\n1837|The Grand Junction Railway, the world's first long-distance railway with steam traction, opened in England.\n1954|Elvis Presley recorded his first single, \"That's All Right\", at Sun Records in Memphis, Tennessee.\n1940|The Story Bridge in Brisbane, the longest cantilever bridge in Australia, was opened.\n1983|After writing a letter to Soviet premier Yuri Andropov, schoolgirl Samantha Smith visited the Soviet Union as his guest.\n2021|Head of a Bear sold at auction in London for a total of £8.8 million, a record for a drawing by Leonardo da Vinci.\n1877|The inaugural Wimbledon Championship, the world's oldest tennis tournament, began in London.\n1913|Furnace Creek, California, reached 134 °F, the highest air temperature ever recorded on Earth.\n1960|To Kill a Mockingbird, a novel by Harper Lee, was published.\n1962|The Rolling Stones played their first concert, at the Marquee Club in London.\n1930|The first FIFA World Cup was opened in Uruguay.\n1902|An expedition led by Peruvian explorer and farmer Agustín Lizárraga discovered the Incan city of Machu Picchu.\n1983|Sega's first home video game console, the SG-1000, was released in Japan.\n1994|Fragments of Comet Shoemaker-Levy 9 began colliding with the planet Jupiter.\n1992|The Manchester Metrolink, the first modern street-running light-rail system in the United Kingdom, opened.\n1976|At the Montreal Olympics, Nadia Comăneci became the first gymnast to score a perfect 10.\n1843|SS Great Britain, the first ocean-going ship with an iron hull and a screw propeller, was launched in Bristol.\n1976|The Viking 1 lander became the first spacecraft to successfully land on Mars and perform its mission.\n2007|Harry Potter and the Deathly Hallows was released and sold 15 million copies in 24 hours, the fastest-selling book ever.\n1817|Windham William Sadler made the first successful aerial crossing of the Irish Sea, which he accomplished by balloon.\n1927|Wilfred Rhodes of England and Yorkshire became the only person to play in 1,000 first-class cricket matches.\n1948|Australia set a Test cricket world record for the highest successful run-chase, against England.\n1976|The orbiting spacecraft Viking 1 took a photograph of an apparent face on Mars in a classic example of pareidolia.\n1887|L. L. Zamenhof published Unua Libro, the first publication to describe Esperanto, a constructed international language.\n1949|The world's first commercial jet airliner to reach production, the de Havilland Comet, had its maiden flight.\n2001|Ian Thorpe became the first swimmer to win six gold medals at a single world championship.\n1818|Augustin-Jean Fresnel submitted a memoir on the diffraction of light, strongly supporting the wave theory of light.\n1966|England won the FIFA World Cup, beating West Germany 4-2 after extra time in the final in London.\n1954|A team of Italian climbers became the first to reach the summit of K2, the world's second-highest mountain.\n1911|Harriet Quimby became the first woman to earn an Aero Club of America aviator certificate.\n1986|The animated film Castle in the Sky, the first from Studio Ghibli, was released.\n1997|The Sky Tower, then the tallest free-standing structure in the Southern Hemisphere, opened in Auckland, New Zealand.\n1830|American surveyor James Thompson produced the first plat of Chicago for the Illinois and Michigan Canal Commissioners.\n1888|Bertha Benz made the first long-distance automobile trip, driving 106 km from Mannheim to Pforzheim in Germany.\n1991|Tim Berners-Lee posted a public invitation to work on a system of linked hypertext documents, the World Wide Web.\n1850|The first section of the Great Northern Railway opened between London and Peterborough.\n1929|The German airship Graf Zeppelin departed Lakehurst, New Jersey, on a flight to circumnavigate the world.\n1944|The United States Forest Service authorized the use of Smokey Bear as its mascot to replace Bambi.\n1793|The Louvre in Paris, today the world's most-visited museum, opened with an exhibition of 537 paintings.\n1929|The first Bud Billiken Parade, the oldest and largest African-American parade in the United States, was held in Chicago.\n1990|Paleontologist Sue Hendrickson found one of the most complete Tyrannosaurus rex skeletons, nicknamed Sue.\n1876|Das Rheingold opened the first performance of Richard Wagner's Ring cycle at the first Bayreuth Festival.\n1888|One of the first recordings of music was played in London to introduce Thomas Edison's phonograph.\n1977|The Big Ear radio telescope received a strong, apparently extraterrestrial radio signal, known as the Wow! signal.\n1896|George Carmack, Skookum Jim Mason and others found gold near Dawson City, Canada, setting off the Klondike Gold Rush.\n1959|Miles Davis released Kind of Blue, one of the best-selling and most acclaimed jazz recordings of all time.\n1877|American astronomer Asaph Hall discovered Phobos, the larger of Mars's two moons, six days after discovering Deimos.\n1897|The Bersey Electric Cab entered service as the first electric taxi in London.\n1909|Pluto was photographed for the first time, at Yerkes Observatory in Wisconsin, 21 years before it was discovered.\n1789|The national colours of Italy first appeared on a tricolour cockade in Genoa.\n2006|Grigori Perelman was awarded the Fields Medal for his proof of the Poincaré conjecture but refused to accept it.\n1898|The Southern Cross Expedition, the first British venture of the Heroic Age of Antarctic Exploration, departed London.\n1456|The oldest known version of the Gutenberg Bible, the first major book produced on a printing press, was completed.\n2012|The NASA space probe Voyager 1 became the first man-made object to enter interstellar space.\n1955|Pather Panchali, the first film in Satyajit Ray's Apu Trilogy, was released and went on to win many awards.\n1955|The first edition of the Guinness Book of Records was published.\n1993|The spacecraft Galileo flew by the asteroid 243 Ida, taking photographs that revealed the first known asteroid moon.\n1885|Gottlieb Daimler patented the world's first internal-combustion motorcycle, the Reitwagen.\n1984|Discovery, the third orbiter of NASA's Space Shuttle program, lifted off on its first voyage.\n1969|Bob Dylan played his first gig in three years on the final day of the Isle of Wight Festival.\n1952|Ernest Hemingway's novel The Old Man and the Sea, which later won the Pulitzer Prize for Fiction, was first published.\n1912|Arthur Rose Eldred became the first person to attain the rank of Eagle Scout in the Boy Scouts of America.\n1901|At the Royal Exhibition Building in Melbourne, the flag of Australia flew for the first time.\n1934|Evelyn Waugh's novel A Handful of Dust was first published in full.\n1977|NASA launched the space probe Voyager 1, now the farthest spacecraft from Earth, from Cape Canaveral.\n1916|The first self-service grocery store, Piggly Wiggly, was founded in Memphis, Tennessee.\n1822|Pedro I declared the independence of Brazil from Portugal.\n1966|The science fiction show Star Trek premiered in the United States with \"The Man Trap\".\n1999|The first banknotes of the Portrait Series of the Singapore dollar were introduced.\n1960|Running barefoot in the Rome Olympics marathon, Abebe Bikila became the first sub-Saharan African Olympic champion.\n1995|Mir EO-19, the first crew launched to the space station Mir on a Space Shuttle, returned to Earth after about 75 days.\n1992|Aboard Space Shuttle Endeavour, American Mae Jemison became the first Black woman to travel to space.\n1985|Super Mario Bros., one of the best-selling video games in history, was first released in Japan.\n2015|Physicists of the LIGO and Virgo projects first observed gravitational waves.\n1954|Billy Wilder filmed the scene in The Seven Year Itch of Marilyn Monroe in a white dress over a subway grate.\n1844|Felix Mendelssohn completed the score of his Violin Concerto, his final concerto.\n1962|NASA announced the Next Nine, a group of astronauts selected to work toward landing on the moon.\n1870|Nathaniel P. Langford watched a geyser in Wyoming erupting at regular intervals and named it Old Faithful.\n1970|The first Glastonbury Festival was held at Michael Eavis's farm in Glastonbury, England.\n1906|The ocean liner RMS Mauretania, the largest and fastest ship in the world at the time, was launched in England.\n1999|The first chapter of Naruto, later one of the best-selling manga series, was published.\n1869|Das Rheingold, the first of the four operas in Richard Wagner's Ring cycle, was first performed in Munich.\n2002|The first version of the web browser Firefox was released by the Mozilla Organization.\n1975|Dougal Haston and Doug Scott became the first people to reach the top of Mount Everest by climbing one of its faces.\n1977|About 4,200 people took part in the first modern Chicago Marathon.\n2008|Swiss pilot and inventor Yves Rossy flew a wingpack powered by jet engines across the English Channel.\n1825|The Stockton and Darlington Railway, the first public railway in the world to use steam locomotives, opened.\n1963|Roy Lichtenstein's Whaam!, now considered one of his most important works, debuted at an exhibition in New York City.\n1991|The Disney animated film Beauty and the Beast premiered, still unfinished, at the New York Film Festival.\n1939|NBC broadcast the first televised American football game, between the Fordham Rams and the Waynesburg Yellow Jackets.\n1891|Stanford University, founded by Leland Stanford and his wife Jane in Palo Alto, California, admitted its first students.\n1913|The Shubert Theatre opened on Broadway with a production of Hamlet.\n1991|Nadine Gordimer became the first South African to win the Nobel Prize in Literature.\n1876|Texas A&M University opened as the first public institution of higher education in the U.S. state.\n1962|Dr. No, the first James Bond film, was released.\n1995|Astronomers Michel Mayor and Didier Queloz reported the first known exoplanet orbiting a main-sequence star.\n1916|Georgia Tech defeated Cumberland University 222-0 in the most lopsided college football game in American history.\n1956|Pitcher Don Larsen threw the only perfect game in World Series history.\n1676|Antonie van Leeuwenhoek wrote a letter to the Royal Society describing \"animalcules\".\n1846|English astronomer William Lassell discovered Triton, the largest moon of Neptune.\n1984|Astronaut Kathryn D. Sullivan became the first American woman to perform a space walk.\n1799|Jeanne Geneviève Garnerin became the first woman to make a parachute descent, falling 900 metres from a balloon.\n1773|French astronomer Charles Messier discovered the Whirlpool Galaxy, about 31 million light-years away.\n1926|The first book featuring English author A. A. Milne's fictional bear Winnie-the-Pooh was published.\n1932|Air India, the flag carrier airline of India, began operations under the name Tata Airlines.\n1950|C. S. Lewis's The Lion, the Witch and the Wardrobe, the first Narnia novel, was published.\n1860|The Open Championship, the oldest of golf's four major championships, was first played, in Scotland.\n1963|The first cat in space, later known as Félicette, launched aboard a French Véronique rocket.\n2017|Astronomer Robert Weryk discovered ʻOumuamua, the first known interstellar object passing through the Solar System.\n1969|Stanford Linear Accelerator Center results showed protons were made of smaller particles, the first evidence of quarks.\n1858|Jacques Offenbach's Orpheus in the Underworld, featuring the music most associated with the can-can, premiered in Paris.\n1964|The first volume of Ian Fleming's children's novel Chitty-Chitty-Bang-Bang was published posthumously.\n1934|Jeannette Piccard piloted a balloon to 57,579 feet, becoming the first woman to fly in the stratosphere.\n1931|The George Washington Bridge, connecting Manhattan to Fort Lee, New Jersey, was dedicated.\n1616|Dutch explorer Dirk Hartog left a plate in Shark Bay, the oldest known artefact of European exploration in Australia.\n1863|The Football Association, the world's first governing body of association football, was founded in London.\n1904|The first underground segment of the New York City Subway opened, connecting New York City Hall with Harlem.\n1971|Prospero, the first British satellite launched on a British rocket, lifted off from Woomera, South Australia.\n2013|The first phase of the Marmaray project opened with an undersea rail tunnel across the Bosphorus strait.\n1960|Michael Woodruff performed the first successful kidney transplant in the United Kingdom, in Edinburgh.\n2005|The discovery of Pluto's moons Nix and Hydra, from Hubble Space Telescope photographs, was announced.\n1921|Frances Kyle and Averil Deverell became the first female barristers in Ireland or Great Britain.\n2000|Expedition 1 became the first crew to live aboard the International Space Station.\n1954|The first film featuring the giant monster Godzilla was released nationwide in Japan.\n1890|The City and South London Railway, the first deep-level underground railway in the world, opened.\n2013|The Indian Space Research Organisation launched the Mars Orbiter Mission, India's first interplanetary probe.\n1856|George Eliot submitted the first story of Scenes of Clerical Life for publication.\n1934|The first specimens of the tufted jay to be scientifically described were collected in Mexico.\n1971|The English rock group Led Zeppelin released their fourth album, which became one of the best-selling albums worldwide.\n1985|At age 22, Garry Kasparov became the youngest World Chess Champion yet by defeating Anatoly Karpov.\n1969|The first episode of the children's television series Sesame Street was broadcast in the United States.\n1926|The plan for the United States Numbered Highway System was approved.\n2014|The European Space Agency's lander Philae became the first spacecraft to land on a comet.\n1940|Walt Disney's Fantasia, the first commercial film shown with stereophonic sound, premiered in New York City.\n1851|Moby-Dick, a novel by American writer Herman Melville, was first published in the United States.\n1859|Sponsored by Greek businessman Evangelos Zappas, the first modern revival of the Olympic Games took place in Athens.\n1959|The Sound of Music, a musical by Rodgers and Hammerstein, opened on Broadway.\n1989|Walt Disney Pictures released The Little Mermaid, beginning the Disney Renaissance.\n1865|\"The Celebrated Jumping Frog of Calaveras County\" was published, Mark Twain's first great success.\n1991|Mexican singer Luis Miguel released the album Romance, which led to a revival of interest in bolero music.\n1985|Windows 1.0, the first version of Microsoft Windows available to the public, was released.\n1961|La Ronde, the first revolving restaurant in the United States, was inaugurated.\n1995|Toy Story, the first feature film made entirely with computer-generated imagery, was released in the United States.\n1963|The first episode of Doctor Who, the world's longest-running science fiction television show, was broadcast.\n1859|Charles Darwin's On the Origin of Species was first published and sold out its first print run on the first day.\n1901|Gustav Mahler's Symphony No. 4 premiered in Munich.\n1965|Astérix, the first French satellite, was launched into orbit by a Diamant rocket.\n2001|Astronomers detected sodium in the atmosphere of the planet HD 209458 b, the first exoplanet atmosphere measured.\n1967|Jocelyn Bell Burnell spotted a \"bit of scruff\" in radio telescope data, which proved to be the first known pulsar.\n1961|Aboard Mercury-Atlas 5, Enos became the first chimpanzee to orbit Earth.\n1979|The Wall, a rock opera and concept album by the English band Pink Floyd, was first released.\n1958|The musical Flower Drum Song by Rodgers and Hammerstein premiered on Broadway.\n1927|The Ford Motor Company introduced the second version of the Model A, its first new model in 18 years.\n1968|Elvis Presley's first television special and first live performance in seven years was broadcast by NBC.\n1909|The first Grey Cup, the championship game of the Canadian Football League, was held in Toronto.\n1958|Britain's first motorway, the Preston Bypass, opened to the public.\n1967|Adrian Kantrowitz and his team performed the world's first pediatric heart transplant, in New York City.\n2015|The Japanese space probe Akatsuki entered orbit around Venus, five years after its first attempt failed.\n1660|Margaret Hughes appeared professionally on the English stage, thought to be the first woman to do so.\n1882|The first edition of the magazine Argosy was published under the title The Golden Argosy as a children's weekly.\n1911|Calbraith Perry Rodgers completed the first transcontinental flight across the United States.\n1886|The London-based football club Arsenal, then known as Dial Square, played their first match on the Isle of Dogs.\n1388|Maria of Enghien sold the lordship of Argos and Nauplia to the Republic of Venice.\n2013|Beyoncé released her fifth studio album without any prior announcement or promotion.\n1911|Norwegian explorer Roald Amundsen and his team became the first people to reach the South Pole.\n1871|Sixteen-year-old Ella Stewart sent the first telegraphed message from Arizona Territory.\n1893|Antonín Dvořák's New World Symphony premiered at Carnegie Hall in New York City.\n1790|The Aztec sun stone, now a modern symbol of Mexican culture, was excavated in the main square of Mexico City.\n1958|The United States launched SCORE, the world's first communications satellite.\n1843|Charles Dickens's A Christmas Carol, about the miser Ebenezer Scrooge, was published.\n1940|The superhero Captain America made his first published appearance in the comic book Captain America Comics #1.\n1934|Lieutenant Kijé, the first film composition by Sergei Prokofiev, premiered.\n1937|The Lincoln Tunnel, connecting New York City to Weehawken, New Jersey, opened.\n1815|Jane Austen's novel Emma was first published, the last novel released during her lifetime.\n1968|Apollo 8, with Jim Lovell, William Anders and Frank Borman, became the first human spaceflight to orbit the Moon.\n1990|Tim Berners-Lee introduced WorldWideWeb, the world's first web browser.\n1871|Thespis, the first comic opera by Gilbert and Sullivan, premiered at the Gaiety Theatre in London.\n1932|New York City's Radio City Music Hall opened with the world's largest auditorium at the time.\n1612|Galileo Galilei became the first person to observe Neptune, though he mistook it for a fixed star.\n1959|Richard Feynman gave his talk \"There's Plenty of Room at the Bottom\" at Caltech, anticipating nanotechnology.\n1940|The Arroyo Seco Parkway, one of the first freeways in the U.S., connecting Los Angeles and Pasadena, was dedicated.\n1961|RTÉ, Ireland's first television network, began broadcasting.";
