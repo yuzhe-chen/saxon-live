@@ -1,0 +1,10 @@
+{
+  "sites": [
+    "https://saxon-planner.web.app/",
+    "https://bayou.web.app/"
+  ],
+  "land": {
+    "atoll": "atoil.web.app",
+    "saxonplanner": "saxonplanner.web.app"
+  }
+}

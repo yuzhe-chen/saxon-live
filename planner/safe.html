@@ -2050,6 +2050,10 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
 
 /* full-screen pages (site.css places #sugg, #roles, #dash): content width */
 :is(#sugg,#roles,#dash)>.docs-in{max-width:var(--shell);margin:0 auto}
+/* landing domains (the owner's front-door control): on a narrow screen the row's buttons wrap below the address, so the
+   address stays whole instead of breaking mid-word */
+#roles .rl-doors .item{flex-wrap:wrap;row-gap:var(--s2)}
+#roles .rl-doors .item>.grow{flex:1 0 auto;min-width:0;overflow-wrap:normal;word-break:normal}
 #sugg-t{min-height:180px}
 .rla-ov{top:var(--rla-top,0)}
 .popup.rla-box{width:min(880px,100%)}
@@ -2309,6 +2313,11 @@ html.no-v-forum [data-v=forum]{display:none!important}
 #v-forum .fm-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr) minmax(0,3fr);align-items:center;column-gap:var(--s5);row-gap:var(--s1)}
 #v-forum .fm-main,#v-forum .fm-last{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
 #v-forum .fm-row .name{color:inherit}
+/* a thread's name reads like a chat conversation name, not like a person (owner, 2026-12-18: "post names on forum
+   should be styled in the same style as chat group names"): the same font and size as .name (the display face at body
+   size) but weight 500, as area-chat.css gives .ch-row .nm. The topic rows' titles and the boards' last-post titles
+   carry .nm here; the sidebar's Latest posts already do, through .ch-row. The author display names stay the bold .name. */
+#v-forum .fm-row .name.nm{font-weight:500}
 /* the last post's title: the text colour, two lines at most */
 #v-forum .fm-lt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--fg)}
 #v-forum .fm-row:hover .fm-lt{color:inherit}
@@ -4886,6 +4895,32 @@ function normalizeCourse(input){
   };
   /* the student's school: '' is Langley High School (the planner's built-in schedule), else an id from schools-compact.json */
   SX.cleanSchool = function (v) { v = String(v || '').trim().toLowerCase(); return /^[a-z0-9-]{3,60}$/.test(v) && v !== 'fcps-langley-hs' ? v : ''; };
+
+  /* ---------- landing-domain control (planner/doors.json on saxon-live, read by the front doors; the owner edits it in
+     Administration, tools/doors.js publishes it). Two knobs:
+       sites  the ordered planner addresses atoll's Open button tries (replaces its baked SITES order), each an own app host
+       land   for each hop pair (atoll<->atoil, saxonplanner<->saxonpianner), which of the pair the chain settles on
+     Every value is checked against the project's own Firebase hosts only (DOORS_APP_HOSTS / DOORS_PAIRS), so the panel can
+     never point students at a domain the owner does not own; anything else falls back to the baked default. cleanDoors
+     always returns a valid config, so a stored or sent value is safe to serve as is. ---------- */
+  SX.DOORS_APP_HOSTS = ['saxon-planner.web.app', 'bayou.web.app', 'saxonplanner.web.app', 'lectern.web.app'];
+  SX.DOORS_PAIRS = { atoll: ['atoil.web.app', 'atoll.web.app'], saxonplanner: ['saxonplanner.web.app', 'saxonpianner.web.app'] };
+  SX.DOORS_DEFAULT = { sites: ['https://saxon-planner.web.app/', 'https://bayou.web.app/'], land: { atoll: 'atoil.web.app', saxonplanner: 'saxonplanner.web.app' } };
+  SX.cleanDoors = function (d) {
+    d = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+    var def = SX.DOORS_DEFAULT, host = function (u) { return String(u || '').trim().toLowerCase().replace(/^https:\/\//, '').replace(/\/$/, ''); };
+    var seen = {}, ord = [];
+    (Array.isArray(d.sites) ? d.sites : []).forEach(function (u) {
+      var h = host(u); if (SX.DOORS_APP_HOSTS.indexOf(h) < 0 || seen[h]) return; seen[h] = 1; ord.push('https://' + h + '/');
+    });
+    if (!ord.length) ord = def.sites.slice();
+    var land = {};
+    Object.keys(SX.DOORS_PAIRS).forEach(function (p) {
+      var v = d.land && typeof d.land === 'object' ? host(d.land[p]) : '';
+      land[p] = SX.DOORS_PAIRS[p].indexOf(v) >= 0 ? v : def.land[p];
+    });
+    return { sites: ord.slice(0, 6), land: land };
+  };
 
   /* ---------- a settings save: what the backends keep (Code.gs rpcSaveSettings and server.js /api/settings) ---------- */
   SX.cleanStr = function (v, n) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n) : ''; };
@@ -13300,7 +13335,7 @@ const dnNow=()=>state.user?(state.user.dn===undefined?(chDns[state.user.name]||'
 const dnClean=SX.dnClean,dnCheck=raw=>state.user?SX.dnPick(raw,state.user.name,()=>false):{error:'dnchars'};
 /* the open conversation drawn again (its keyed rows compare their HTML): after your display name or face changed */
 function chRedrawMsgs(){if(state.view!=='chat')return;render();}
-function dnSet(v){if(!state.user)return;state.user.dn=v;if(v)chDns[state.user.name]=v;else delete chDns[state.user.name];chRedrawMsgs();}
+function dnSet(v){if(!state.user)return;state.user.dn=v;if(v)chDns[state.user.name]=v;else delete chDns[state.user.name];chRedrawMsgs();if(typeof fmDnChanged==='function')fmDnChanged();}
 function dnMsg(t){const m=document.querySelector('#pwx .ap-dn-msg');if(m)m.textContent=t||'';}
 async function dnSave(){
   const i=document.getElementById('ap-dn'),b=document.querySelector('#pwx [data-ap-dn]');if(!i||!state.user)return;
@@ -16602,7 +16637,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"21dd364536","tinyfishing":"c84a031c15","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"5224e039ce","tag":"59c249675e","crossyroad":"6796a1d8ee","drivemad":"5307863a2b","gladihoppers":"aa4213cbc7","monkeymart":"ac0aec7174","ovo":"c4d566eddb","stickmanhook":"f8688b04bd","paperio":"22334ca748","smashkarts":"77b4e331a6","yohoho":"4125b7e33a","basketballrandom":"a22cc8eff4","houseofhazards":"a4b3b678c9","snake":"032b892f10","torahrunner":"dc4e05b960","knessetcombat":"3de8535be0","doom":"dadcb838b6","papaspizzeria":"eabb9e08cd","papasburgeria":"5f8f0158b2","papaswingeria":"4071c09bdf","papastacomia":"2ac559bb2d","papaspancakeria":"01b85d850f","pakistanrunner":"a7274d6ac4","departed":"f0ca10740e","retrobowl":"32de12e017","subwaysurfers":"2321a74d4d","tunnelrush":"0112e848a7","driftboss":"d167d222bd","fnae":"51d9cccacc","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"00b7b64e34","retrobowlcollege":"e8877dbc54","powerlineio":"18f08c19fb","janissarybattles":"44eeefe99e","tag2":"0799fa3b2c","cookieclicker":"f4ab107947","idlebreakout":"9954faea62","farflung":"f8feef4ce5","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"0d361347fb","extraplot":"40ed89be61","ngon":"5756ab3279","spacestationidle":"cbc77f90ac","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"ecf642a2de","adarkroom":"54095a4246","funkin":"2d3c56c257","noillirk":"7873cc1fdb","hextris":"6803217086","blockdrop":"90a59e499e","edelweiss":"08b6805cb3","wordl":"298e6404cf","rhythmism":"d4be2b9523","g2048":"b0329b0de5","jsracer":"1d9441bdc2","clumsy":"37e7fa1767","animalarena":"38e1a9059f","bitplanes":"66c4317749","chessformer":"1c877e4e14","diredecks":"f05b845e0e","drifthunters":"16bfe94692","duckduckclicker":"e0dbc5a066","gobble":"4646d965f8","golforbit":"a2c350c751","gunspin":"b6d820f3bf","helpnobrake":"2b608ee171","leveldevil":"7d5c169438","motox3m":"a240afea83","motox3m2":"d82e5fde15","scritchyscratchy":"5cf80fb754","shadowtrick":"80dca4467d","soccerbros":"dc0b6be517","vexx3m":"4f66953ae5","webdashers":"d969c4bca5","webecomewhatwebehold":"d0d843a48e","tycoon":"5b6b65f03a","territorial":"c6f0b17c82","bigtowertinysquare2":"13da16017d","brickgame":"35eb84bfe6","wordbomb":"c4ea36563d","narrowone":"4733a394da","datingkillmulator":"22fcc11d1e","impossiblequiz":"97b325f89e"};
+const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"21dd364536","tinyfishing":"c84a031c15","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"5224e039ce","tag":"59c249675e","crossyroad":"6796a1d8ee","drivemad":"5307863a2b","gladihoppers":"aa4213cbc7","monkeymart":"ac0aec7174","ovo":"c4d566eddb","stickmanhook":"f8688b04bd","paperio":"22334ca748","smashkarts":"77b4e331a6","yohoho":"4125b7e33a","basketballrandom":"a22cc8eff4","houseofhazards":"a4b3b678c9","snake":"032b892f10","torahrunner":"dc4e05b960","knessetcombat":"3de8535be0","doom":"dadcb838b6","papaspizzeria":"eabb9e08cd","papasburgeria":"5f8f0158b2","papaswingeria":"4071c09bdf","papastacomia":"2ac559bb2d","papaspancakeria":"01b85d850f","pakistanrunner":"a7274d6ac4","departed":"f0ca10740e","retrobowl":"32de12e017","subwaysurfers":"2321a74d4d","tunnelrush":"0112e848a7","driftboss":"d167d222bd","fnae":"51d9cccacc","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"00b7b64e34","retrobowlcollege":"e8877dbc54","powerlineio":"18f08c19fb","janissarybattles":"44eeefe99e","tag2":"0799fa3b2c","cookieclicker":"f4ab107947","idlebreakout":"9954faea62","farflung":"f8feef4ce5","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"0d361347fb","extraplot":"40ed89be61","ngon":"5756ab3279","spacestationidle":"cbc77f90ac","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"ecf642a2de","adarkroom":"54095a4246","funkin":"2d3c56c257","noillirk":"7873cc1fdb","hextris":"6803217086","blockdrop":"90a59e499e","edelweiss":"08b6805cb3","wordl":"298e6404cf","rhythmism":"d4be2b9523","g2048":"b0329b0de5","jsracer":"1d9441bdc2","clumsy":"37e7fa1767","animalarena":"38e1a9059f","bitplanes":"66c4317749","chessformer":"1c877e4e14","diredecks":"f05b845e0e","drifthunters":"16bfe94692","duckduckclicker":"e0dbc5a066","gobble":"4646d965f8","golforbit":"a2c350c751","gunspin":"b6d820f3bf","helpnobrake":"2b608ee171","leveldevil":"7d5c169438","motox3m":"a240afea83","motox3m2":"d82e5fde15","scritchyscratchy":"5cf80fb754","shadowtrick":"80dca4467d","soccerbros":"35c1e3807c","vexx3m":"4f66953ae5","webdashers":"d969c4bca5","webecomewhatwebehold":"d0d843a48e","tycoon":"5b6b65f03a","territorial":"c6f0b17c82","bigtowertinysquare2":"13da16017d","brickgame":"35eb84bfe6","wordbomb":"c4ea36563d","narrowone":"4733a394da","datingkillmulator":"22fcc11d1e","impossiblequiz":"97b325f89e"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -17155,6 +17190,7 @@ function rolesPaint(msg,only){
     ed&&(RL.flagged||[]).length?{k:'flag',h:grp('Flagged usernames',RL.flagged.map(n=>row(n,'',`<button type="button" class="btn small rl-banb" data-rl-ban="${esc(n)}">Ban</button>`)).join(''),'')}:null,
     Array.isArray(RL.conv)?{k:'conv',h:grp('Convenience access',RL.conv.map(n=>row(n,'',rm('data-rl-convx',n))).join(''),'Nobody yet',{note:'Only these accounts (and you) can log in by typing saxon-planner.web.app directly. Everyone can still use it through atoll.web.app.',after:add('rl-convf','rl-convname','Allow')+'<p class="muted rl-convmsg rl-msg" role="status"></p>'})}:null,
     Array.isArray(RL.gas)?{k:'gas',h:grp('Google Script access',RL.gas.map(n=>row(n,'',rm('data-rl-gasx',n))).join(''),'Nobody yet',{note:'Only these accounts (and you) can log in or sign up on the Google Script address. Everyone else sees Account not found.',after:add('rl-gasf','rl-gasname','Allow')+'<p class="muted rl-gasmsg rl-msg" role="status"></p>'})}:null,
+    RL.doors&&state.user&&state.user.owner?{k:'doors',h:rlDoorsHTML()}:null,
     isAdminUser()?{k:'msg',h:`<div class="section stack"><h3 class="name">Message</h3><form class="box stack rl-sys" autocomplete="off"><div class="row rl-sys-to"><input type="text" class="field" id="rl-sys-to" placeholder="Username" maxlength="24" spellcheck="false" aria-label="To">
           <label class="row rl-all">Everyone<input type="checkbox" class="toggle" id="rl-sys-all"></label></div>
           <textarea id="rl-sys-text" class="field" maxlength="1000" placeholder="Message" aria-label="Message"></textarea><div class="row"><button class="btn" type="submit">Send</button></div></form>
@@ -17205,6 +17241,43 @@ async function rolesGas(name,remove){
   if(r&&r.ok){RL=r;rolesPaint();return;}
   RL=was;rolesPaint();const m=document.querySelector('#roles .rl-gasmsg');if(m)m.textContent=r&&r.error==='nouser'?'No account named '+name:'Couldn\u2019t change it';
 }
+/* the front doors' live config (planner/doors.json, served by jsDelivr; tools/doors.js publishes it): the order the
+   Open button tries the planner addresses, and which of each hop pair the chain settles on. The owner edits it here; the
+   backend checks every value against the project's own Firebase hosts (SX.cleanDoors), so a door can never be pointed at
+   a domain the owner does not own. Only the owner sees this (RL.doors is null for everyone else). */
+const DOOR_HOSTS=['saxon-planner.web.app','bayou.web.app','saxonplanner.web.app','lectern.web.app'];
+const DOOR_PAIRS=[['atoll','Front door',['atoll.web.app','atoil.web.app']],['saxonplanner','Old address',['saxonplanner.web.app','saxonpianner.web.app']]];
+const doorHost=u=>String(u||'').replace(/^https:\/\//,'').replace(/\/$/,'');
+function rlDoorsHTML(){
+  const d=RL.doors||{sites:[],land:{}},sites=Array.isArray(d.sites)?d.sites:[],land=d.land||{};
+  const last=sites.length-1;
+  const siteRows=sites.map((u,i)=>`<div class="item rl-box"><span class="grow">${esc(doorHost(u))}</span>`
+    +`<button type="button" class="btn small" data-rl-doorup="${i}"${i===0?' disabled':''}>Move up</button>`
+    +`<button type="button" class="btn small" data-rl-doordn="${i}"${i===last?' disabled':''}>Move down</button>`
+    +`<button type="button" class="btn small" data-rl-doorrm="${i}"${sites.length<2?' disabled':''}>Remove</button></div>`).join('');
+  const have=sites.map(doorHost),left=DOOR_HOSTS.filter(h=>have.indexOf(h)<0);
+  const addForm=left.length?`<form class="row rl-dooradd" autocomplete="off"><select class="field" id="rl-doorsel" aria-label="Address to add">`
+    +left.map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join('')+`</select><button class="btn" type="submit">Add</button></form>`:'';
+  const landRows=DOOR_PAIRS.map(([id,label,members])=>{
+    const cur=land[id]||members[0];
+    const btns=members.map(m=>`<button type="button" class="btn small${cur===m?' on':''}" data-rl-doorland="${id}:${m}" aria-pressed="${cur===m}">${esc(m)}</button>`).join('');
+    return `<div class="item rl-box"><span class="grow">${esc(label)} settles on</span>${btns}</div>`;
+  }).join('');
+  return `<div class="section stack rl-doors"><h3 class="name">landing domains</h3>`
+    +`<p class="muted">Which of your own addresses the Open button tries, in order, and which domain each front-door chain settles on. Only your own sites are allowed.</p>`
+    +`<div class="list">${siteRows}</div>${addForm}`
+    +`<div class="list rl-doorland">${landRows}</div>`
+    +`<p class="muted rl-doorsmsg rl-msg" role="status"></p></div>`;
+}
+/* a change shows at once and goes back if the server says no; the server returns the config as it stored it (checked and
+   normalised), so the panel always ends on exactly what the doors will read */
+async function rolesDoors(next){
+  const was=RL;if(RL){RL=Object.assign({},RL,{doors:next});rolesPaint();}
+  let r=null;try{r=await api('/api/roles',{method:'POST',body:JSON.stringify({op:'doorsSet',doors:next})});}catch(_){r={error:'conn'};}
+  if(r&&r.ok){RL=r;pcPut('roles',{RL});rolesPaint();return;}
+  RL=was;rolesPaint();const m=document.querySelector('#roles .rl-doorsmsg');if(m)m.textContent='Couldn\u2019t save';
+}
+function rlDoorsNow(){const d=(RL&&RL.doors)||{sites:[],land:{}};return{sites:(d.sites||[]).slice(),land:Object.assign({},d.land)};}
 /* the owner's emergency valve: Lock rooms on or off for everyone with no referral and no exception (the server refuses their rooms) */
 async function rolesMpAll(on){
   const was=RL;if(RL){RL=Object.assign({},RL,{mpLock:on});rolesPaint();}
@@ -17236,7 +17309,15 @@ document.addEventListener('click',e=>{
   if(b.dataset.rlConvx){rolesConv(b.dataset.rlConvx,true);return;}
   if(b.dataset.rlBan){rolesBan(b.dataset.rlBan,false);return;}
   if(b.dataset.rlUnban){rolesBan(b.dataset.rlUnban,true);return;}
+  if(b.dataset.rlDoorup!==undefined){const n=rlDoorsNow(),i=+b.dataset.rlDoorup;if(i>0){const t=n.sites[i-1];n.sites[i-1]=n.sites[i];n.sites[i]=t;rolesDoors(n);}return;}
+  if(b.dataset.rlDoordn!==undefined){const n=rlDoorsNow(),i=+b.dataset.rlDoordn;if(i<n.sites.length-1){const t=n.sites[i+1];n.sites[i+1]=n.sites[i];n.sites[i]=t;rolesDoors(n);}return;}
+  if(b.dataset.rlDoorrm!==undefined){const n=rlDoorsNow(),i=+b.dataset.rlDoorrm;if(n.sites.length>1){n.sites.splice(i,1);rolesDoors(n);}return;}
+  if(b.dataset.rlDoorland){const m=b.dataset.rlDoorland.split(':'),n=rlDoorsNow();if(m.length===2&&n.land[m[0]]!==m[1]){n.land[m[0]]=m[1];rolesDoors(n);}return;}
 });
+/* add an address to the Open button's order (only ones not already there, from the project's own hosts) */
+document.addEventListener('submit',e=>{if(!e.target.closest('#roles .rl-dooradd'))return;e.preventDefault();
+  const sel=document.getElementById('rl-doorsel'),h=sel&&sel.value;if(!h)return;const n=rlDoorsNow();
+  if(n.sites.map(doorHost).indexOf(h)<0){n.sites.push('https://'+h+'/');rolesDoors(n);}});
 /* a message from the site into one account's inbox, or everyone's */
 document.addEventListener('submit',async e=>{const f=e.target.closest('#roles .rl-sys');if(!f)return;e.preventDefault();
   const to=document.getElementById('rl-sys-to'),all=document.getElementById('rl-sys-all'),tx=document.getElementById('rl-sys-text'),m=f.parentElement.querySelector('.rl-sys-msg');
@@ -19766,15 +19847,32 @@ function fmArm(){clearTimeout(FM.poll);FM.poll=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden||state.view!=='forum'||!state.user)return;
   if(Date.now()-(FM.at[fmKey(FM.pos)]||0)>FM_POLL)fmLoad();else fmArm();});
 /* in the background, so nothing in the Forum has to load (owner, 2026-12-17: "make forums stuff load in the background,
-   basically preload as much stuff as possible to avoid loading"): soon after sign-in, in idle time, the boards with the
-   latest posts (once per account per visit, unless the Forum is hidden); once they are in, the first page of each board
-   with topics and the topics of the first latest posts, one at a time, each only when its copy is older than a check.
-   The copies are kept (fmKeep), so the next visit draws them at once too */
+   basically preload as much stuff as possible to avoid loading"): as soon as the account and its settings are in (right
+   after sign-in, in the first idle slot, not after a long timer), the boards with the latest posts (once per account per
+   visit, unless the Forum is hidden); once they are in, the first page of each board with topics and the topics of the
+   first latest posts, one at a time, each only when its copy is older than a check. The copies are kept (fmKeep), so the
+   next visit draws them at once too */
 const fmIdleRun=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,1200);
 function fmIdle(){
-  if(!state.user||pageHidden('forum')||FM.pf===FM.u)return;FM.pf=FM.u;
-  setTimeout(()=>fmIdleRun(()=>{if(state.user&&FM.u===state.user.name&&!(FM.at.i>Date.now()-FM_POLL))fmLoad({},true);}),2500);
+  if(!state.user||!settingsLoaded||pageHidden('forum')||FM.pf===FM.u)return;FM.pf=FM.u;
+  fmIdleRun(()=>{if(state.user&&FM.u===state.user.name&&!(FM.at.i>Date.now()-FM_POLL))fmLoad({},true);});
 }
+/* about to open the Forum (its word in the top bar hovered or pressed, so the tap that follows finds it ready): make
+   sure the overview is on its way (and, through fmAhead when it lands, the first board). Reuses fmLoad's background path
+   and its device copy, does nothing when the overview is already fresh or a load is in flight, and so never asks for more
+   than fmIdle's one overview however often the word is pointed at */
+function fmPrefetch(){
+  if(!state.user||pageHidden('forum'))return;fmAccount();
+  if(!(FM.at.i>Date.now()-FM_POLL))fmLoad({},true);
+}
+['pointerover','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{
+  const t=e.target.closest&&e.target.closest('[data-v="forum"]');if(t)fmPrefetch();},{passive:true}));
+/* your display name changed (07-home.js dnSet, from Appearance or the composer's prompt, and the roll-back on a refusal):
+   show it at once on your own posts in the open topic (fmPostHTML reads it live), then ask the screen and the overview
+   again so the latest-posts list and every row carry it too, each through a keyed diff (the server's answers already
+   write the current display name), no reload */
+function fmDnChanged(){if(state.view!=='forum'||!state.user||!document.querySelector('#v-forum .fm'))return;
+  fmPaint();fmLoad();if(fmKey(FM.pos)!=='i')fmLoad({},true);}
 function fmAhead(){
   if(FM.ahead===FM.u)return;FM.ahead=FM.u;
   const d=FM.data.i;if(!d||!d.boards)return;
@@ -19861,10 +19959,10 @@ function fmPaint(){
 function fmBoardRow(b){
   return `<button type="button" class="item fm-row" data-k="${esc(b.id)}" data-fm-b="${esc(b.id)}"><span class="fm-main"><span class="name">${esc(b.name)}</span></span>
     <span class="muted fm-stat">${fmN(b.t,'topic','topics')}, ${fmN(b.p,'post','posts')}</span>
-    <span class="fm-last">${b.l?`<span class="fm-lt">${esc(b.l.ti)}</span><span class="muted"><span class="name">${esc(b.l.n)}</span>, ${fmWhen(b.l.at)}</span>`:'<span class="muted">No posts yet</span>'}</span></button>`;
+    <span class="fm-last">${b.l?`<span class="name nm fm-lt">${esc(b.l.ti)}</span><span class="muted"><span class="name">${esc(b.l.n)}</span>, ${fmWhen(b.l.at)}</span>`:'<span class="muted">No posts yet</span>'}</span></button>`;
 }
 function fmTopicRow(t){
-  return `<button type="button" class="item fm-row" data-k="${esc(t.id)}" data-fm-t="${esc(t.id)}"><span class="fm-main"><span class="name">${esc(t.ti)}</span><span class="muted">by <span class="name">${esc(t.n)}</span></span></span>
+  return `<button type="button" class="item fm-row" data-k="${esc(t.id)}" data-fm-t="${esc(t.id)}"><span class="fm-main"><span class="name nm">${esc(t.ti)}</span><span class="muted">by <span class="name">${esc(t.n)}</span></span></span>
     <span class="muted fm-stat">${fmN(t.r,'reply','replies')}</span>
     <span class="fm-last"><span class="muted">Last post by <span class="name">${esc(t.ln)}</span>, ${fmWhen(t.la)}</span></span></button>`;
 }
@@ -19879,10 +19977,13 @@ function fmPager(pg,pages){
 }
 function fmPostHTML(p){
   const ed=FM.edit&&FM.edit.id===p.id,fold=p.h&&!FM.shown.has(p.id),now=Date.now();
-  /* the author's face and name open their profile card (25-cards.js), asked for by the post's id, never a username */
-  const who=`${avPic('',p.f)}<span class="name">${esc(p.n)}</span>`;
+  /* the author's face and name open their profile card (25-cards.js), asked for by the post's id, never a username. On
+     your own posts the name shown is your display name now, so a change in Appearance lands here at once (fmDnChanged),
+     never the one saved with the post */
+  const nm=p.mine&&dname(me())?dname(me()):p.n;
+  const who=`${avPic('',p.f)}<span class="name">${esc(nm)}</span>`;
   const tap=p.mine||/^[a-z0-9]{1,16}\.\d{1,6}$/.test(p.id||'');
-  const head=`<div class="row fm-ph">${!tap?who:`<button type="button" class="pc-tap fm-who" data-pc-p="${esc(p.id)}" data-pc-n="${esc(p.n)}" data-pc-f="${esc(p.f||'')}"${p.mine?' data-pc-me':''}>${who}</button>`}<span class="muted">${fmWhen(p.at)}${p.e&&!p.d?', edited':''}</span></div>`;
+  const head=`<div class="row fm-ph">${!tap?who:`<button type="button" class="pc-tap fm-who" data-pc-p="${esc(p.id)}" data-pc-n="${esc(nm)}" data-pc-f="${esc(p.f||'')}"${p.mine?' data-pc-me':''}>${who}</button>`}<span class="muted">${fmWhen(p.at)}${p.e&&!p.d?', edited':''}</span></div>`;
   let body='',acts='';
   if(p.d)body='<p class="muted">Deleted by the author</p>';
   else if(fold)body='<div class="row fm-fold"><span class="muted">Hidden after reports</span><button type="button" class="btn small" data-fm="show">Show</button></div>';
