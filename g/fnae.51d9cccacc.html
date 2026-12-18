@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><!--sx-ob--><style>html,body{overscroll-behavior:none}*{overscroll-behavior-x:none}[data-ob]{overscroll-behavior-y:none!important}</style><script>/* no bounce and no scroll chaining: a box that really overflows stops dead at its ends */(function(){function ob(e){for(var el=e.target;el&&el.nodeType===1;el=el.parentElement){var o=getComputedStyle(el).overflowY;if(o!=="auto"&&o!=="scroll")continue;var on=el.scrollHeight>el.clientHeight+2;if(on!==el.hasAttribute("data-ob")){if(on)el.setAttribute("data-ob","");else el.removeAttribute("data-ob");}}}["pointerover","wheel","touchstart"].forEach(function(t){addEventListener(t,ob,{capture:true,passive:true});});})();</script><!--/sx-ob--><title>Five Nights at Epstein's</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* the game runs in its own frame: this button goes back to the lounge */
+/* here the arrow sits in the top left corner, pointing out of it (the game's own buttons use the left edge) */
+#back{position:absolute;left:0;top:0;z-index:2;width:34px;height:34px;border:0;border-radius:0 0 8px 0;padding:0;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.7}
+#back:hover{opacity:1}
+#back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6}
+#err{position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center}
+#err button{font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:11px 20px;cursor:pointer}
+#err button:hover{background:rgba(255,255,255,.2)}
+</style></head><body>
+<iframe id="g" sandbox="allow-scripts allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms allow-downloads allow-orientation-lock allow-presentation" allow="autoplay *; fullscreen *; gamepad *; clipboard-write *" title="Five Nights at Epstein's"></iframe>
+<div id="err"><button id="retry">Retry</button></div>
+<button id="back" aria-label="Lounge" title="Lounge"><svg viewBox="0 0 24 24"><path d="M7 16V7h9M7 7l10 10"/></svg></button>
+<script>
+var GAME='fnae',DIR='fnae';
+/* REV: which commit of the arcade repo jsDelivr serves. '@main' follows the branch (cached by jsDelivr for up to 12 h); pin it to '@<commit>' after pushing */
+var REV='@2e1e707b768b37c487d51ac33ef1298f3da59296';
+var CDN='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-arcade'+REV;
+/*sx-boot*/
+/* BOOT: the arcade commit boot.js is read from, the same in every embed wrapper and pinned on its own, so a boot.js change
+   never recools the game files. One source: tools/cards/shared/wrap-boot.js; re-pin every wrapper with
+   node tools/cards/game-kit.js --boot <commit> (no commit: the newest arcade/ commit that changed boot.js, once pushed) */
+var BOOT='https:'+'/'+'/cdn.jsdelivr.net/gh/yuzhe-chen/saxon-arcade@15c7efe23df730637ac635261058d3cf0c53a065/boot.js';
+/*/sx-boot*/
+/* testing mode (the planner sets SX_TEST for admins): the game starts from the maxed save below and nothing is saved */
+var TEST=window.SX_TEST===true;
+var PRESET='';
+function preset(){return PRESET?'g:'+PRESET.replace(/-/g,'+').replace(/_/g,'/'):'';}
+var g=document.getElementById('g'),err=document.getElementById('err');
+/*sx-fetch*/
+/* github.io is blocked at school, so the game page is read from jsDelivr as text and written into a sandboxed frame.
+   The frame has an opaque origin: the game can't touch the planner's storage, cookies or DOM, and boot.js keeps its saves in memory.
+   get() fetches with retries; stage() tells the planner's loading bar one more file arrived (load() resets stage.n).
+   One source for every embed wrapper: tools/cards/shared/wrap-fetch.js, written by tools/cards/game-kit.js */
+function get(u,n){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();})
+  .catch(function(e){if(n>0)return new Promise(function(res){setTimeout(res,900);}).then(function(){return get(u,n-1);});throw e;});}
+function stage(){return function(x){try{parent.postMessage({type:'game-stage',game:GAME,n:++stage.n},'*');}catch(_){}return x;};}
+/*/sx-fetch*/
+/*sx-save*/
+/* the save comes before the game: it is asked for while the game's files download, and written into the page (as
+   window.__SXSAVE, just before boot.js) so boot.js restores it before any of the game's own scripts run. No game can read an
+   empty store and then save that over the real save, whatever its scripts are. If the planner has not answered within
+   SAVE_WAIT the game starts without it and boot.js saves nothing: a late answer with no save turns saving on
+   (arcade-save-on), a late save restarts the page with it, a failed load keeps saving off for this visit.
+   put(html) writes the page once the answer (or the wait) is over; saveArc(data) is the wrapper's own reading of the
+   planner's save when it has one (capitalist, tinyfishing), else the bridge's {arc}.
+   One source for every embed wrapper: tools/cards/shared/wrap-save.js, written by tools/cards/game-kit.js */
+var SAVE_WAIT=20000,sv={st:'wait',j:'',page:'',id:'s'+Date.now().toString(36)};
+function svArc(d){if(typeof saveArc==='function')return saveArc(d);
+  try{var o=d?JSON.parse(d):null;if(o&&typeof o.arc==='string')return o.arc;}catch(_){}return '';}
+/* the bridge's save is 'j:' + JSON or 'g:' + base64 of gzipped JSON */
+function svText(a){if(!a)return Promise.resolve('');if(a.slice(0,2)==='j:')return Promise.resolve(a.slice(2));
+  var b=atob(a.slice(2)),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
+function svPage(){if(!sv.page||sv.st==='wait')return;
+  var s=JSON.stringify({on:sv.st==='ok',j:sv.j,test:TEST,bad:sv.st==='bad'}).replace(/</g,'\\u003c');
+  g.srcdoc=sv.page.replace('<script>window.__SX=','<script>window.__SXSAVE='+s+';</'+'script><script>window.__SX=');}
+function put(html){sv.page=html;svPage();}
+/* the planner's answer (game-load-res for sv.id) */
+function saveRes(m){if(sv.st==='ok'||sv.st==='bad')return;var late=sv.st==='late';
+  if(m.error){sv.st='bad';if(!late)svPage();return;}
+  var raw='';try{raw=svArc(typeof m.data==='string'?m.data:'');}catch(_){}
+  svText(raw).then(function(j){sv.j=j;sv.st='ok';if(!late||j)svPage();else toGame({type:'arcade-save-on'});},
+    function(e){console.warn('save could not be read',e);sv.st='bad';if(!late)svPage();});}
+if(TEST)svText(preset()).then(function(j){sv.j=j;sv.st='ok';svPage();},function(){sv.st='ok';svPage();});
+else if(parent===window)sv.st='late';
+else{try{parent.postMessage({type:'game-load',game:GAME,reqId:sv.id},'*');}catch(_){sv.st='late';}
+  setTimeout(function(){if(sv.st==='wait'){sv.st='late';svPage();}},SAVE_WAIT);}
+/*/sx-save*/
+function load(){err.style.display='none';stage.n=0;
+  Promise.all([get(CDN+'/'+DIR+'/index.html',3).then(stage()),get(BOOT,3).then(stage())]).then(function(a){
+    var html=a[0].replace(/<script src="\.\.\/bridge\.js"><\/script>/i,''),js=a[1].replace(/<\/script/gi,'<\\/script');
+    /*sx-defer*/
+    /* the game's own scripts wait for the saved data: boot.js runs <script type="bridge/defer"> only after the restore. Plain and module
+       scripts would run at once, read an empty save, and then save that empty state over the real one (progress never came back).
+       One source: tools/cards/shared/wrap-defer.js, written by tools/cards/game-kit.js into every wrapper that needs it */
+    html=html.replace(/<script\b([^>]*)>/gi,function(m,a){
+      var t=/\btype\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]*))/i.exec(a),ty=t?String(t[2]||t[3]||t[4]||'').toLowerCase():'';
+      if(ty&&ty!=='module'&&ty!=='text/javascript'&&ty!=='application/javascript')return m;
+      a=a.replace(/\btype\s*=\s*("[^"]*"|'[^']*'|[^\s>]*)/i,'');
+      return '<script type="bridge/defer"'+(ty==='module'?' data-type="module"':'')+a+'>';});
+/*/sx-defer*/
+    var head='<base href="'+CDN+'/'+DIR+'/"><script>window.__SX='+JSON.stringify({game:GAME,dir:DIR,cdn:CDN})+';</'+'script><script>'+js+'</'+'script>';
+    html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+head;}):head+html;
+    put(html);
+  }).catch(function(e){console.warn('game load failed',e);err.style.display='flex';});}
+document.getElementById('retry').onclick=load;
+load();
+/*sx-relay*/
+/* the embed wrappers' back button and save relay (one source: tools/cards/shared/wrap-relay.js, written by
+   tools/cards/game-kit.js; capitalist and tinyfishing keep their own relay, which carries old saves over) */
+function toGame(o){try{g.contentWindow.postMessage(o,'*');}catch(_){}}
+/* back: let the game send its latest save first, then go to the games menu */
+var flush={},n=0;
+document.getElementById('back').onclick=function(){var id='f'+(++n),done=false;
+  var go=function(){if(done)return;done=true;delete flush[id];try{parent.postMessage({type:'games-menu'},'*');}catch(e){}};
+  flush[id]=go;toGame({type:'arcade-flush',reqId:id});setTimeout(go,700);};
+g.addEventListener('load',function(){g.focus();});
+window.addEventListener('focus',function(){g.focus();});
+/* save relay: the save itself is asked for by wrap-save.js (saveRes takes the planner's answer); the game frame sends
+   snapshots (arcade-save) that the planner stores with game-save */
+window.addEventListener('message',function(e){
+  var m=e.data;if(!m||typeof m!=='object')return;
+  if(e.source===g.contentWindow&&e.origin==='null'){
+    if(m.type==='arcade-progress'){
+      /* real loading progress (bytes, and Unity's own figure) for the planner's loading bar */
+      try{parent.postMessage({type:'game-progress',game:GAME,loaded:m.loaded,unity:m.unity},'*');}catch(_){}
+    }else if(m.type==='arcade-save'&&!TEST&&typeof m.data==='string'){
+      /* the planner stores JSON objects only: the bridge's (compressed) save goes inside one */
+      var w=JSON.stringify({arc:m.data});
+      if(w.length<=150000)try{parent.postMessage({type:'game-save',game:GAME,data:w},'*');}catch(_){}
+    }else if(m.type==='arcade-flushed'&&flush[m.reqId]){flush[m.reqId]();}
+  }else if(e.source===parent&&m.type==='game-load-res'&&m.reqId===sv.id)saveRes(m);
+});
+/*/sx-relay*/
+</script></body></html>

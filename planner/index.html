@@ -127,10 +127,19 @@ setTimeout(function(){if(h.classList.contains('sx-hold'))h.classList.remove('sx-
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Saxon Planner</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cg transform='rotate%28-10 48 50%29'%3E%3Crect x='26' y='18' width='54' height='70' rx='8' fill='%23AFAFAF'/%3E%3Crect x='24' y='15' width='54' height='69' rx='8' fill='%23FFFFFF'/%3E%3Crect x='71' y='26' width='6' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='71' y='39' width='6' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='71' y='52' width='6' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='71' y='65' width='6' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='30' y='81.5' width='38' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='20' y='12' width='54' height='66' rx='8' fill='%231CB0F6'/%3E%3Crect x='20' y='12' width='12' height='66' rx='6' fill='%231899D6'/%3E%3Crect x='28' y='12' width='4' height='66' fill='%231899D6'/%3E%3Crect x='39' y='26' width='28' height='18' rx='5' fill='%23FFFFFF'/%3E%3Crect x='44' y='31' width='18' height='3.4' rx='1.7' fill='%231CB0F6'/%3E%3Crect x='44' y='37' width='12' height='3.4' rx='1.7' fill='%231CB0F6'/%3E%3Cpath d='M56 76L64 76L64 91Q64 92 63.3 91.3L60.7 88.7Q60 88 59.3 88.7L56.7 91.3Q56 92 56 91Z' fill='%23FF4B4B'/%3E%3C/g%3E%3C/svg%3E">
-<!-- the fonts never hold up the first paint: the stylesheet loads on the side and swaps in (display=swap) -->
+<!-- the font stylesheet loads on the side and swaps in (display=swap); the first paint waits for the faces at most 300 ms
+     (html.sx-fw, below; owner 2026-12-17: no fallback font showing for a moment on a reload) -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap"></noscript>
+<style>html.sx-fw body{visibility:hidden}</style>
+<script>/* the first paint waits for the planner's two faces, at most 300 ms: cached faces come in a few ms, so a reload
+   never shows the fallback font first; a first visit paints after 300 ms whatever has come */
+(function(){var h=document.documentElement,f=document.fonts;if(!f||!f.load)return;h.classList.add('sx-fw');
+var end=function(){h.classList.remove('sx-fw');};setTimeout(end,300);
+var go=function(){Promise.all(['500 1em Nunito','700 1em Nunito','800 1em Nunito','600 1em Fredoka','700 1em Fredoka'].map(function(x){return f.load(x);})).then(end,end);};
+var L=document.querySelector('link[href*="fonts.googleapis.com/css2"]');if(!L)return end();
+if(L.rel==='stylesheet')go();else L.addEventListener('load',function(){setTimeout(go,0);});})();</script>
 <style>
 /* ==========================================================================
    Saxon Planner: the stylesheet. Written from a blank file on 2026-12-07, modelled on ProfeGPT
@@ -198,7 +207,7 @@ setTimeout(function(){if(h.classList.contains('sx-hold'))h.classList.remove('sx-
   --r-sm:12px; --r:16px; --r-xs:8px;
   /* one height for every control: a button, a field and a button beside it, a row of buttons (--control); compact buttons
      and plain rows --control-sm */
-  --control:48px; --control-sm:36px; --bar:72px; --logo:40px; --t-brand:28px;
+  --control:48px; --control-sm:36px; --bar:64px; --logo:40px; --t-brand:28px;
   /* the page margin: one value on every page, popup page and sheet, the bar included (narrow, round 4); content stops at --shell */
   --gut:clamp(16px,3vw,32px); --shell:1440px;
   /* no reading-width caps: text and blocks run to the page's right edge (--shell) wherever they could (owner, 2026-12-16:
@@ -533,7 +542,7 @@ button.cpk-sw.on{outline:2px solid var(--fg);outline-offset:2px}
 
 /* ---------- 9. phones ---------- */
 @media (max-width:700px){
-  :root{--bar:64px;--logo:34px;--t-brand:24px}
+  :root{--bar:56px;--logo:34px;--t-brand:24px}
   .popup{padding:var(--s5)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -580,7 +589,7 @@ html:not(.splash-on) :is(#games,#desmos,#sugg,#roles,#dash){top:var(--pgtop,0)}
 .busy::after{content:'...';position:absolute;inset:0;display:grid;place-items:center;padding:0 0 var(--lift-dots) 2px;visibility:visible;
   letter-spacing:2px;-webkit-text-fill-color:currentColor}
 /* menus inside a clipped box unclip while open */
-:is(.box,.ccard,.qbox):has(.menu.open,.cdd-menu.open,.tk-cls.open,.advpop,.modedd,.lib-fmenu){overflow:visible}
+:is(.box,.ccard,.qbox):has(.menu.open,.cdd-menu.open,.tk-cls.open,.modedd,.lib-fmenu){overflow:visible}
 .cdd-menu{display:none}
 .cdd-menu.open{display:flex}
 /* dragging: drop targets light up, the touch ghost never takes the pointer (elementFromPoint) */
@@ -834,14 +843,15 @@ html.ob-on #v-setup.on{min-height:100%;display:flex;flex-direction:column}
 .ob-tr{flex-wrap:nowrap;margin-top:var(--s3)}
 
 
-/* chat mode (owner, 2026-12-13, "build chat as its own full-screen mode"; html.chat-mode, 09-chat.js chModeSync): the
-   planner's bar and footer give way and the page area has no margins, so Chat's sidebar and conversation fill the window
-   (area-chat.css); Back to planner in the sidebar is the way out */
-html.chat-mode:not(.splash-on) header.topbar,html.chat-mode #sxfoot{display:none}
+/* the full-screen modes, chat (owner, 2026-12-13, "build chat as its own full-screen mode") and the Forum (owner,
+   2026-12-17, "hide the menu when on forums"): html.fs-mode (21-nav.js modeSet) with html.chat-mode or html.forum-mode.
+   The planner's bar and footer give way and the page area has no margins, so the sidebar and the box beside it fill the
+   window (area-chat.css .chp); Back to planner in the sidebar is the way out */
+html.fs-mode:not(.splash-on) header.topbar,html.fs-mode #sxfoot{display:none}
 /* Suggestions opened over chat mode (the Inbox) has no footer either (and no place band: suggHTML) */
 html.chat-mode #sugg>.docs-in>.sx-foot{display:none}
-html.chat-mode .wrap.main{padding:0}
-html.chat-mode .main>#v-chat{max-width:none}
+html.fs-mode .wrap.main{padding:0}
+html.fs-mode .main>:is(#v-chat,#v-forum){max-width:none}
 /* ---------- area: home ---------- */
 /* Home, the password and appearance windows, Desmos, the meme, the Clock and Jumpscare pages, the data loading screen.
    Only what the shared classes in site.css do not already do: positions, sizes, states. */
@@ -1158,8 +1168,14 @@ html.hm-dragging .wrap{overflow-anchor:none}
    box's inner corners, so a tint never pokes past them (rounded rows rather than overflow:hidden, so an Import menu or a
    focus ring is never cut off). The same box holds the library's classes, a unit's guides and a merged duplicate's links */
 .res-card{gap:var(--s3)}
-/* Add resource under the box takes the box's corners, so the column has one radius */
+/* Add resource under the box takes the box's corners, so the column has one radius; its label at the left and a drawn +
+   at the right edge (owner, 2026-12-17), a --s3 square (the label's cap height) of two 2px bars in the words' colour,
+   so it takes the accent with them on hover. The label is lifted by --lift-cap padding to centre its ink on the button's
+   face; the + is drawn centred, so it is raised by half that to sit on the face's middle too */
 .res-card>.res-add{border-radius:var(--r)}
+.res-add>.plus{position:relative;flex:none;width:var(--s3);height:var(--s3);translate:0 calc(var(--lift-cap) / -2)}
+.res-add>.plus::before,.res-add>.plus::after{content:'';position:absolute;inset:calc(50% - 1px) 0;background:currentColor}
+.res-add>.plus::after{inset:0 calc(50% - 1px)}
 .rbox{display:flex;flex-direction:column;border:2px solid var(--edge);border-radius:var(--r);background:var(--bg)}
 /* a row's words sit where an outlined .item's do (Add resource under the box, Home's boxes): 16px in from the box's outer
    edge (its 2px line and --s4 - 2px), centred up and down by the same --lift-cap padding, one rule in site.css (a row has
@@ -1178,11 +1194,12 @@ html.hm-dragging .wrap{overflow-anchor:none}
 .rr-t,.rr-s,.rr-d{display:block}
 .rr-d{margin-top:var(--s1)}
 .rrow>:not(.grow){flex:none}
-/* the Courses notice (secWarnHTML) and Resources' how-to (howtoHTML): one outlined .band the page's width, its words at
-   the left and its buttons at the right edge, centred on one line; on a phone the buttons wrap under the words, at the left */
-:is(.sec-warn,.res-howto){justify-content:space-between;align-items:center;gap:var(--s3) var(--s4)}
+/* a page's notice (noticeHTML: Courses' password notice, Resources' no-classes notice) and Resources' how-to (howtoHTML):
+   one outlined .band the page's width, its words at the left and its buttons at the right edge, centred on one line; on a
+   phone the buttons wrap under the words, at the left */
+:is(.notice,.res-howto){justify-content:space-between;align-items:center;gap:var(--s3) var(--s4)}
 /* the buttons a row's gap apart when they stack on a phone, as the words are from them (--s3) */
-:is(.sec-warn,.res-howto)>.row{row-gap:var(--s3)}
+:is(.notice,.res-howto)>.row{row-gap:var(--s3)}
 /* the how-to is a resource in the notice: the whole box opens it (as a resource row), the hovered box on --soft with
    its name in the accent; Open is the way in from the keyboard */
 .res-howto{cursor:pointer}
@@ -1197,7 +1214,7 @@ html.hm-dragging .wrap{overflow-anchor:none}
 .cf-row.on{background:color-mix(in srgb,var(--c) 32%,var(--bg))}
 
 /* calendar. The header (round 6, one control size): the title alone, then one row of compact buttons: the views at the
-   left, and at the right Previous and Next (not in Today), Advisory notes and the filter, in the same place in every view */
+   left, and at the right Previous and Next (not in Today) and the filter, in the same place in every view */
 .cal-bar{flex-basis:100%}
 .cal-tools{margin-left:auto}
 /* a date: every date is one height (--dsz), its figures starting at the day's edge like everything under them, so the
@@ -1295,10 +1312,10 @@ button.evline:hover{border-color:var(--ev-hi);background:var(--ev-hi);color:var(
 .mrow .grow{gap:var(--s2)}
 .mrow .grow>.row{min-height:var(--s6)}
 
-/* dropdown panels: Advisory notes, the date picker */
-/* (panels, not lists of rows: their parts, a name, a list or a line, a row of buttons, a grid of days, sit a gap apart
+/* the date picker's dropdown panel */
+/* (a panel, not a list of rows: its parts, a row of buttons and a grid of days, sit a gap apart
    inside equal padding, never touching; the shared .menu's 2px gap and 8px padding are for its rows) */
-.advpop,.dpmenu{width:calc(var(--s7) * 7);max-width:calc(100vw - 2 * var(--s4));gap:var(--s3);padding:var(--s4);white-space:normal}
+.dpmenu{width:calc(var(--s7) * 7);max-width:calc(100vw - 2 * var(--s4));gap:var(--s3);padding:var(--s4);white-space:normal}
 .dphead .dpm{flex:1;text-align:center;text-transform:lowercase}
 .dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .dpdow{text-align:center}
@@ -1601,6 +1618,8 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 .ch-av.ch-sys{padding:0;background:none}
 /* a face (.avp0 to .avp14, built in 07-home.js) is the square crop of its picture: no clipping, so the hair that reaches
    past the circle in the drawing stays */
+/* every face drawn once off the screen, so the pictures are in use before chat shows them (07-home.js warm) */
+#av-warm{position:fixed;top:0;right:100%;display:flex;pointer-events:none}
 .ch-av.ch-pic{border-radius:0;overflow:visible;background-color:transparent;background-position:center;background-size:cover;background-repeat:no-repeat}
 .ch-avw{flex:none;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 
@@ -2266,11 +2285,22 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
   .rc-col:nth-child(n+4){display:none}
 }
 /* ---------- area: forum, rewards and profile cards ---------- */
-/* The Forum (2026-12-16, docs/forum.md): one column across the page's full width, no reading-width caps. Boards and
-   topics are site.css's outlined clickable rows (button.item), laid out here in three columns on a wide screen (name
-   and line, counts, last post) and stacked on a phone; posts are outlined boxes (.box), rows apart, never divider lines.
-   Tokens only. */
+/* The Forum (2026-12-16, docs/forum.md), a full-screen mode like chat since 2026-12-17 (html.forum-mode): chat's sidebar
+   box and the box beside it (area-chat.css .chp, .chs, .chm), the box's screens across its full width, no reading-width
+   caps. Boards and topics are site.css's outlined clickable rows (button.item), laid out here in three columns in a wide
+   box (name and line, counts, last post) and stacked in a narrow one (a phone, or a small window beside the sidebar);
+   posts are outlined boxes (.box), rows apart, never divider lines. Tokens only. */
 html.no-v-forum [data-v=forum]{display:none!important}
+/* the sidebar: Back to planner, then Latest posts and Boards, each a small heading --s3 over its rows (chat's plain rows,
+   --s1 apart), the two groups --s6 apart, one gap under Back to planner */
+#v-forum .chs>.ch-hd1{margin-bottom:var(--s4)}
+#v-forum .fm-sscroll{display:flex;flex-direction:column;gap:var(--s6)}
+#v-forum .fm-sgrp>.ch-list:empty{display:none}
+/* a group's heading and its "No posts yet" on the rows' words' edge */
+#v-forum .fm-sgrp>:is(h3,.ld),#v-forum .fm-none{padding-inline:var(--s4)}
+/* the box beside it: its screens scroll inside it */
+#v-forum .fm-box{padding-bottom:0}
+#v-forum .fm-scroll{margin-bottom:0;padding-bottom:var(--s5)}
 /* forum > board > topic: words in a line that wraps like a sentence (a long topic title runs on under it) */
 #v-forum .fm-crumbs{margin-bottom:var(--s5)}
 #v-forum .fm-crumbs .btn.link{display:inline;font-size:var(--t-body)}
@@ -2299,8 +2329,9 @@ html.no-v-forum [data-v=forum]{display:none!important}
 #v-forum :is(.fm-cant,.fm-warn){column-gap:var(--s4);row-gap:var(--s3)}
 #v-forum :is(.fm-cant,.fm-warn)>.grow{flex:1 1 16em}
 #v-forum .fm-state{gap:var(--s3)}
-/* a phone: the name and its line across the row, the counts and the last post side by side under it */
-@media (max-width:760px){
+/* a narrow box (a phone, or a small window beside the sidebar): the name and its line across the row, the counts and the
+   last post side by side under it */
+@container chm (max-width:600px){
   #v-forum .fm-row{grid-template-columns:auto minmax(0,1fr);align-items:baseline;row-gap:var(--s2)}
   #v-forum .fm-main{grid-column:1/-1}
 }
@@ -2343,6 +2374,8 @@ html.no-v-forum [data-v=forum]{display:none!important}
 /* the display name prompt in the composer: the box takes the row's room, its buttons beside it (under it on a phone) */
 #v-forum .fm-dnrow{column-gap:var(--s3);row-gap:var(--s3)}
 #v-forum .fm-dnrow>.field{flex:1 1 14em;min-width:0}
+/* a post brought into view (a latest post opened from the sidebar) keeps a gap over it */
+#v-forum .fm-post{scroll-margin-top:var(--s4)}
 </style>
 <script>
 /* realtime.js: Saxon Planner's push layer, no dependencies, no external scripts.
@@ -2740,9 +2773,8 @@ html.no-v-forum [data-v=forum]{display:none!important}
 <li><b>Week</b> shows Monday to Friday, with the classes that meet each day and their periods. Anything on Saturday or Sunday is listed under Weekend.</li>
 <li><b>Month</b> shows up to 3 items a day, each cut to two lines, then a line such as <b>2 more</b>. Point at an item to read all of it. Click a day, or its more line, to open its week with that day highlighted. Items in Month can be dragged to another day but not edited there; open the week to change them. A school event opens School Events on the To-do page.</li>
 <li>Under every view, the <b>Send to next month</b> strip takes anything dropped on it to the 1st of next month.</li>
-<li><b>Add</b> on a day adds items to that date: pick a class, type one item per line, then choose Assignment, Exam, Optional or In-Class (or Advisory note, when one of your classes is Advisory). With No course, or with Advisory note, the lines become To-do notes for that date instead, and show on the calendar as Advisory.</li>
+<li><b>Add</b> on a day adds items to that date: pick a class, type one item per line, then choose Assignment, Exam, Optional or In-Class. With No course, the lines become To-do notes for that date instead, and show on the calendar as To-do.</li>
 <li><b>Mode</b> filters to All, Assignments, Exams, Not Due (optional and in-class) or Notes (absences and parent needed). It applies to the calendar and Courses, and this computer remembers it.</li>
-<li><b>Advisory notes</b> (when one of your classes is Advisory) lists your To-do notes. Press Send assignment, then click an assignment, and it becomes a note with its date.</li>
 </ul>
 
 <h3 class="name">Assignments and tasks</h3>
@@ -2773,7 +2805,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
 <h3 class="name">To-do</h3>
 <ul>
 <li><b>Add note</b> adds a sticky note. Click a note to edit it. The first line is the bold title and the lines under it are the body. Enter saves, Shift+Enter starts a new line and Escape leaves it as it was.</li>
-<li>A note shows its date when it has one (from Send assignment or the calendar's Add).</li>
+<li>A note made with the calendar's Add has that date: it shows the date, and the calendar shows it on that day as To-do.</li>
 <li>Delete a note with its Remove button or a double click; clearing its text also removes it.</li>
 <li>The round button at the foot of a note picks its paper: yellow, pink, blue, green or orange. <b>Custom colour</b> picks any colour, and up to 12 colours you pick are kept for every note.</li>
 <li><b>Copy to Google Docs</b> copies your notes and opens a new Google Doc to paste them into.</li>
@@ -2856,9 +2888,10 @@ html.no-v-forum [data-v=forum]{display:none!important}
 <li>A new request or unread message shows as "chat, 2 new" on the Chat tab (or "menu, 2 new" while Chat is in the menu), and an unread chat's name is bold with the word New. Everyone has an avatar, one of 15 faces: the one you chose in Settings, Appearance, or one picked for your username until you choose.</li>
 </ul></div>
 <h3 class="name">Forum</h3>
-<p>The <b>Forum</b> has a board for each school subject: Math, Science, English, History and social studies, World languages, AP exams, Clubs and sports, and College and careers.</p>
+<p>The <b>Forum</b> has a board for each school subject: Math, Science, English, History and social studies, World languages, AP exams, Clubs and sports, and College and careers, then Miscellaneous for everything else.</p>
 <ul>
-<li>Pick a board to see its topics, newest activity first, 25 to a page. Pick a topic to read its posts in order. The line under the title (Forum, board, topic) takes you back.</li>
+<li>The Forum fills the screen, like Chat. The list on the left has <b>Back to planner</b>, which takes you back to the page you came from, then <b>Latest posts</b> from every board, then the boards. Tap a latest post to open its topic at that post. On a phone the list comes first, and a board or topic fills the screen.</li>
+<li>Pick a board to see its topics, newest activity first, 25 to a page. Pick a topic to read its posts in order. The line under the title (Forum, board, topic) takes you back, and so does your browser's Back, one step at a time.</li>
 <li><b>New topic</b> on a board starts one: a title and your post. Under every topic is a box to reply. <b>Reply</b> on a post quotes it in your reply.</li>
 <li>Everyone signed in can read. To post, an account needs its first referral (see Rewards), must be a day old, and needs a display name: posts show display names, never usernames. If you have none yet, Post asks for one and then posts (you can change it in Settings, Appearance).</li>
 <li>Up to 6 posts an hour, and 2 new topics an hour (6 a day). You can edit or delete your own post for 10 minutes after posting.</li>
@@ -5058,8 +5091,10 @@ function normalizeCourse(input){
     return typeof v === 'string' ? v.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁤﻿]/g, '').replace(/\s+/g, ' ').trim() : '';
   };
   /* what to store for me from what was sent: {dn} (cleaned; '' or my own username clears it) or {error: dnlong, dnchars,
-     badname or dntaken}. taken(name) says whether an account has that username */
-  SX.dnPick = function (raw, me, taken) {
+     badname, dntaken or dnused}. taken(name) says whether an account has that username; dns (optional) is every
+     account's display name ({name: display name}): one equal to another account's, any capitals, is refused (owner,
+     2026-12-17: "refuse duplicates"). Duplicates from before stay until changed: keeping my own name as it is passes */
+  SX.dnPick = function (raw, me, taken, dns) {
     var v = SX.dnClean(raw);
     if (v.toLowerCase() === me) v = '';
     if (!v) return { dn: '' };
@@ -5068,6 +5103,9 @@ function normalizeCourse(input){
     if (SX.badName(v) || SX.checkText(v).length) return { error: 'badname' };
     var low = v.toLowerCase();
     if (low !== me && SX.REF_RE.test(low) && taken(low)) return { error: 'dntaken' };
+    if (dns && typeof dns === 'object' && !(Object.prototype.hasOwnProperty.call(dns, me) && dns[me] === v)) {
+      for (var n in dns) if (Object.prototype.hasOwnProperty.call(dns, n) && n !== me && SX.dnClean(dns[n]).toLowerCase() === low) return { error: 'dnused' };
+    }
     return { dn: v };
   };
   /* avatars: p0..p14 the 15 faces; the old drawn ids (m0-m15, a0-a15, c0-c11) are still accepted, and the page shows
@@ -5629,13 +5667,32 @@ function normalizeCourse(input){
      Others see a resource only while it is published (public and not flagged). */
   SX.CONTRIB_MAX = 50;
   var contribs = function (r) { return (r && Array.isArray(r.contributors)) ? r.contributors : []; };
-  SX.isAuthor = function (r, me) { return !!r && !r.from && r.owner === me; };
-  SX.canEdit = function (r, me) { return !!r && !r.from && (r.owner === me || contribs(r).indexOf(me) >= 0); };
+  /* the author: a resource whose author's account was deleted has none (owner '', SX.resGone), and '' is nobody */
+  var owns = function (r, me) { return !!r.owner && r.owner === me; };
+  SX.isAuthor = function (r, me) { return !!r && !r.from && owns(r, me); };
+  SX.canEdit = function (r, me) { return !!r && !r.from && (owns(r, me) || contribs(r).indexOf(me) >= 0); };
   /* published: public, not flagged, and approved by a moderator ('pending' and 'no' aren't; a resource made
      public before approvals existed has no mod mark and stays published) */
   SX.published = function (r) { return !!r && !r.from && !!r.public && !(r.flagged && r.flagged.length) && r.mod !== 'pending' && r.mod !== 'no'; };
-  SX.canSee = function (r, me) { return !!r && (r.owner === me || contribs(r).indexOf(me) >= 0 || SX.published(r)); };
-  SX.mine = function (r, me) { return !!r && (r.owner === me || (!r.from && contribs(r).indexOf(me) >= 0)); };
+  SX.canSee = function (r, me) { return !!r && (owns(r, me) || contribs(r).indexOf(me) >= 0 || SX.published(r)); };
+  SX.mine = function (r, me) { return !!r && (owns(r, me) || (!r.from && contribs(r).indexOf(me) >= 0)); };
+  /* a resource when accounts are deleted (names): 'drop' (it goes), 'keep' (changed: store it) or '' (untouched). Their
+     contributions go; one they wrote stays, with no author (nobody may edit, publish or delete it as its author), while it
+     is published or others contribute to it, and goes otherwise (nobody else could ever see it); their downloaded copies
+     go. A copy of theirs in someone else's list no longer names them as its source's author */
+  SX.resGone = function (r, names) {
+    if (!r || typeof r !== 'object') return '';
+    var g = {}; (Array.isArray(names) ? names : [names]).forEach(function (n) { if (typeof n === 'string' && n) g[n] = 1; });
+    var ch = false;
+    if (contribs(r).some(function (n) { return g[n] === 1; })) { r.contributors = contribs(r).filter(function (n) { return g[n] !== 1; }); ch = true; }
+    if (r.from && typeof r.from === 'object' && g[r.from.author] === 1) { r.from.author = ''; ch = true; }
+    if (g[r.editedBy] === 1) { delete r.editedBy; ch = true; }
+    if (g[r.owner] === 1) {
+      if (r.from || !(SX.published(r) || contribs(r).length)) return 'drop';
+      r.owner = ''; ch = true;
+    }
+    return ch ? 'keep' : '';
+  };
   /* the edit to store, or {error}; exists(name) says whether an account exists */
   SX.mergeEdit = function (old, clean, me, input, exists) {
     if (old && old.from) return { error: 'read only' };
@@ -6433,6 +6490,74 @@ function normalizeCourse(input){
     }
     socErr('bad');
   };
+  /* ---------- deleted accounts (owner, 2026-12-17: a new sign-up with a deleted account's name inherited its friends and
+     direct messages): nothing of it may be left for a new account with the same name to find. Code.gs's delUser_ and
+     server.js's deleteUser run these with their storage; names: the accounts gone (their account records already are).
+     SX.GONE stands where a record keeps a count but must no longer name the account (a referrer's refs, an account's by):
+     it is no username, so no account ever matches it. SX.SELF_KEYS: the prefixes of an account's own small records
+     ("r:" read marks, "v:" visit days, "h:" hosted days, "c:" shared classes, "pc:" profile card picks) */
+  SX.GONE = '(deleted)';
+  SX.SELF_KEYS = ['r', 'v', 'h', 'c', 'pc'];
+  var goneSet = function (names) { var g = {}; (Array.isArray(names) ? names : [names]).forEach(function (n) { if (typeof n === 'string' && okName(n)) g[n] = 1; }); return g; };
+  /* a referral by or to an account that is gone keeps its count but names it no more (true: rec changed) */
+  SX.refsGone = function (rec, names) {
+    var g = goneSet(names), ch = false;
+    if (!rec || typeof rec !== 'object') return false;
+    if (Array.isArray(rec.refs) && rec.refs.some(function (n) { return g[n] === 1; })) { rec.refs = rec.refs.map(function (n) { return g[n] === 1 ? SX.GONE : n; }); ch = true; }
+    if (typeof rec.by === 'string' && g[rec.by] === 1) { rec.by = SX.GONE; ch = true; }
+    return ch;
+  };
+  /* friends and messages. io as SX.social's with del, plus all('social') -> {name: record} (every social record) and
+     keys('chat') -> every chat key; delMany(kind, keys) when it has it. The accounts' names go from every other account's
+     friends and requests (both ways), their direct chats go on both sides (the record, every archived page, the other
+     side's list entry and study sessions), their inboxes go, they leave their groups and class chats without a line (a
+     line would name them; the owner passes to the next member, and the last one out takes the group with it), and their
+     own social records go. Messages they sent in a group stay, as a member's who left do.
+     Returns {touched: other accounts written, chats: direct chats and inboxes removed, groups: groups left} */
+  SX.socialGone = function (io, names) {
+    var g = goneSet(names), gl = Object.keys(g), out = { touched: [], chats: 0, groups: 0 };
+    if (!gl.length) return out;
+    var all = io.all ? io.all('social') || {} : {}, recs = {}, changed = {}, kill = { chat: [], social: [] };
+    var rec = function (n) { if (!recs[n]) recs[n] = socFix(jparse(Object.prototype.hasOwnProperty.call(all, n) ? all[n] : io.get('social', n))); return recs[n]; };
+    var dmGone = function (id) { var m = /^d:([a-z0-9_.-]{3,24})\|([a-z0-9_.-]{3,24})$/.exec(id); return !!m && (g[m[1]] === 1 || g[m[2]] === 1); };
+    /* the groups and class chats they are in (their own records list them) */
+    var gids = {};
+    gl.forEach(function (n) { var a = rec(n); Object.keys(a.c).concat(Array.isArray(a.kc) ? a.kc : []).forEach(function (id) { if (/^g[a-z0-9]{10,30}$/.test(id)) gids[id] = 1; }); });
+    Object.keys(gids).forEach(function (id) {
+      var ch = jget(io, 'chat', id);
+      if (!ch || !ch.g || !Array.isArray(ch.g.members) || !ch.g.members.some(function (n) { return g[n] === 1; })) return;
+      ch.g.members = ch.g.members.filter(function (n) { return g[n] !== 1; });
+      if (g[ch.g.owner] === 1) ch.g.owner = ch.g.members[0] || '';
+      if (!Array.isArray(ch.m)) ch.m = [];
+      if (ch.g.members.length) io.put('chat', id, JSON.stringify(ch));
+      else { pages(ch).forEach(function (p) { kill.chat.push(archKey(id, p[0])); }); kill.chat.push(id); }
+      out.groups++;
+    });
+    /* every other account: their lists, their entries for the direct chats, the study sessions from those */
+    Object.keys(all).forEach(function (n) {
+      if (g[n] === 1 || !okName(n)) return;
+      var y = rec(n), hit = false;
+      ['f', 'i', 'o'].forEach(function (k) { if (y[k].some(function (x) { return g[x] === 1; })) { y[k] = y[k].filter(function (x) { return g[x] !== 1; }); hit = true; } });
+      Object.keys(y.c).forEach(function (id) { if (dmGone(id)) { delete y.c[id]; hit = true; } });
+      if (y.ss && typeof y.ss === 'object') Object.keys(y.ss).forEach(function (sid) { if (Array.isArray(y.ss[sid]) && dmGone(String(y.ss[sid][0]))) { delete y.ss[sid]; hit = true; } });
+      if (hit) changed[n] = 1;
+    });
+    /* direct chats (with their archived pages) and inboxes */
+    (io.keys ? io.keys('chat') || [] : []).forEach(function (k) {
+      var base = String(k).split('~')[0];
+      if (dmGone(base) || (base.slice(0, 2) === 'x:' && g[base.slice(2)] === 1)) { kill.chat.push(k); if (k === base) out.chats++; }
+    });
+    Object.keys(changed).forEach(function (n) { socPut(io, n, recs[n]); });
+    gl.forEach(function (n) { if (Object.prototype.hasOwnProperty.call(all, n) || io.get('social', n) !== null) kill.social.push(n); });
+    ['chat', 'social'].forEach(function (kind) {
+      var ks = kill[kind].filter(function (k, i, a) { return a.indexOf(k) === i; });
+      if (!ks.length) return;
+      if (io.delMany) io.delMany(kind, ks); else ks.forEach(function (k) { dropKey(io, kind, k); });
+    });
+    out.touched = Object.keys(changed);
+    return out;
+  };
+
   /* ---------- suggestions and bug reports from the opening screen ---------- */
   SX.cleanSuggestion = function (o) {
     o = o && typeof o === 'object' ? o : {};
@@ -6481,6 +6606,12 @@ function normalizeCourse(input){
       ranks[m] = r + 1;
     });
     return { changed: changed, ranks: ranks };
+  };
+  /* entries of deleted accounts (ids: 'u:' + name) off a game's boards; true when any went */
+  SX.lbGone = function (all, ids) {
+    var ch = false; ids = Array.isArray(ids) ? ids : [ids];
+    Object.keys(all || {}).forEach(function (m) { if (!Array.isArray(all[m])) return; var keep = all[m].filter(function (e) { return !(e && ids.indexOf(e.i) >= 0); }); if (keep.length !== all[m].length) { all[m] = keep; ch = true; } });
+    return ch;
   };
   /* the boards as the page gets them (an account's own name, a guest's "Guest xxxx"); me: the caller's id or '' */
   SX.lbView = function (all, game, me) {
@@ -6887,12 +7018,15 @@ function normalizeCourse(input){
     foldAt: 3,             /* reports from different accounts that fold a post into "Hidden after reports" */
     loseAt: 3,             /* folded posts that take posting away (the owner gives it back in Administration) */
     keepTopics: 5000,      /* topics a board lists (older ones drop off its list, never deleted) */
-    codesMax: 500
+    codesMax: 500,
+    gone: 'Deleted account', /* the name a post shows once its account is deleted (SX.forumGone) */
+    latest: 6,             /* latest posts the index answers (newest first, one per topic): the sidebar shows them all */
+    latestKept: 40         /* posts the index keeps for that list (a deleted or folded one leaves it) */
   };
-  /* the boards: school subjects only (owner: no off-topic or gossip board), each its id and name (no line under the name:
-     the owner took the flavour text off, 2026-12-17) */
+  /* the boards: school subjects, then Miscellaneous last (owner, 2026-12-17: "add a miscellaneous category to forums"),
+     each its id and name (no line under the name: the owner took the flavour text off, 2026-12-17) */
   SX.FORUM_BOARDS = [['math', 'Math'], ['science', 'Science'], ['english', 'English'], ['history', 'History and social studies'],
-    ['languages', 'World languages'], ['ap', 'AP exams'], ['clubs', 'Clubs and sports'], ['college', 'College and careers']];
+    ['languages', 'World languages'], ['ap', 'AP exams'], ['clubs', 'Clubs and sports'], ['college', 'College and careers'], ['misc', 'Miscellaneous']];
   SX.forumBoard = function (id) { for (var i = 0; i < SX.FORUM_BOARDS.length; i++) if (SX.FORUM_BOARDS[i][0] === id) return SX.FORUM_BOARDS[i]; return null; };
 
   /* ---------- referrals: what each count unlocks (the Rewards page lists these; both backends check them) ---------- */
@@ -7125,7 +7259,9 @@ function normalizeCourse(input){
      io: get(key) -> string or null, put(key, string), now(), rand(n), acct(name) -> {created, refs, by, owner, admin} or
      null, dns() -> {name: display name}, avs() -> {name: avatar id}, users() -> [usernames], isWord(w), codes() -> [codewords],
      setCodes([codewords]). Records (one kind, 'forum' in Code.gs, forum.json in server.js; school '' adds nothing to a key):
-       i<@school>       the index: {u, b: {board: {t topics, p posts, l: {id, ti, by, at} the last post}}}
+       i<@school>       the index: {u, b: {board: {t topics, p posts, l: {id, ti, by, at} the last post}}, r: [{id post id,
+                        t topic, b board, ti, by, n display name then, at}] the newest posts on every board, newest first
+                        (F.latestKept; an index written before 2026-12-17 has none, and the boards' lists stand in)}
        b:<board><@sc>   a board: {u, t: [{id, ti, by, c, n posts, la last post at, lb last poster}] newest activity first}
        t:<topic>        a topic: {id, b, sc, ti, by, c, n, la, lb, u, d (gone)}
        p:<topic>:<k>    page k of a topic's posts (25 each): {u, p: [{i number, by, n display name then, at, x, q {i, by, x},
@@ -7147,7 +7283,8 @@ function normalizeCourse(input){
     var dnm = null, avm = null;
     var dn = function (n) { if (!dnm) dnm = io.dns() || {}; return typeof dnm[n] === 'string' ? dnm[n] : ''; };
     var face = function (n) { if (!avm) avm = io.avs() || {}; return SX.avFace(avm[n], n); };
-    var who = function (n, then) { return dn(n) || then || 'Member'; };
+    /* a post's author: the display name now, else the one at posting; no author left (SX.forumGone): Deleted account */
+    var who = function (n, then) { return n ? dn(n) || then || 'Member' : F.gone; };
     var can = function () { return SX.forumCan({ owner: !!acct.owner, admin: !!acct.admin, off: !!st.off, refs: acct.refs, created: acct.created, dn: dn(me) }, now); };
     var canAct = function () { return SX.forumCanAct({ owner: !!acct.owner, admin: !!acct.admin, refs: acct.refs, created: acct.created }, now); };
     var meOut = function () { return { can: can(), act: canAct(), refs: Number(acct.refs) || 0, owner: !!acct.owner }; };
@@ -7192,11 +7329,27 @@ function normalizeCourse(input){
       }
     };
 
+    /* the index's list of the newest posts on every board (ix.r). An index from before the list began has none: each
+       board's topics stand in (a topic's last post), read here and written with the index's next change */
+    var latestOf = function (ix) {
+      if (Array.isArray(ix.r)) return ix.r;
+      var all = [];
+      SX.FORUM_BOARDS.forEach(function (bd) { (get(bKey(bd[0]), { t: [] }).t || []).slice(0, F.latestKept).forEach(function (t) {
+        all.push({ id: t.id + '.' + (t.n || 1), t: t.id, b: bd[0], ti: t.ti, by: t.lb || t.by, n: t.ln || t.bn || '', at: t.la || t.c || 0 }); }); });
+      return all.sort(function (a, b) { return b.at - a.at; }).slice(0, F.latestKept);
+    };
+    var latestAdd = function (ix, x) { ix.r = [x].concat(latestOf(ix)).slice(0, F.latestKept); };
+    /* a post (id) or a whole topic (t) leaves the list: deleted, or hidden after reports */
+    var latestDrop = function (ix, id, t) { var was = latestOf(ix), r = was.filter(function (x) { return x.id !== id && x.t !== t; }); if (r.length === was.length && Array.isArray(ix.r)) return false; ix.r = r; return true; };
     if (op === 'index') {
       var ix = get(ixKey, { b: {} }), v0 = String(ix.u || 0);
       if (o.v === v0) return { ok: true, same: true, v: v0, me: meOut() };
+      /* the latest posts, one per topic (its newest), each with its board's name and the page it is on */
+      var seen = {}, latest = [];
+      latestOf(ix).forEach(function (x) { if (latest.length >= F.latest || seen[x.t]) return; var lb = SX.forumBoard(x.b), pi = postId(x.id); if (!lb || !pi) return; seen[x.t] = 1;
+        latest.push({ id: x.id, t: x.t, b: lb[0], bn: lb[1], ti: x.ti, n: who(x.by, x.n), at: x.at, pg: pi.k + 1 }); });
       return { ok: true, v: v0, me: meOut(), boards: SX.FORUM_BOARDS.map(function (bd) { var x = ix.b[bd[0]] || {};
-        return { id: bd[0], name: bd[1], t: x.t || 0, p: x.p || 0, l: x.l ? { id: x.l.id, ti: x.l.ti, n: who(x.l.by, x.l.n), at: x.l.at } : null }; }) };
+        return { id: bd[0], name: bd[1], t: x.t || 0, p: x.p || 0, l: x.l ? { id: x.l.id, ti: x.l.ti, n: who(x.l.by, x.l.n), at: x.l.at } : null }; }), latest: latest };
     }
     if (op === 'board') {
       var bd = SX.forumBoard(o.b); if (!bd) fail('board');
@@ -7221,7 +7374,7 @@ function normalizeCourse(input){
     if (op === 'admin') {
       owner();
       var xs = get('x' + sk(sc), []), lost = get('x:lost', []), memo = {};
-      var acc = function (n) { return memo[n] || (memo[n] = io.acct(n) || {}); };
+      var acc = function (n) { return n ? memo[n] || (memo[n] = io.acct(n) || {}) : {}; };
       var folded = xs.slice(0, 200).map(function (x) {
         var pi = postId(x.id); if (!pi) return null;
         var t = get('t:' + pi.t, null), pgr = get('p:' + pi.t + ':' + pi.k, { p: [] }), p = pgr.p.filter(function (y) { return y.i === pi.i; })[0];
@@ -7253,6 +7406,7 @@ function normalizeCourse(input){
         nbr.t.unshift({ id: tid, ti: ti, by: me, bn: dn(me), c: now, n: 1, la: now, lb: me, ln: dn(me) }); nbr.t = nbr.t.slice(0, F.keepTopics); nbr.u = now;
         put(bKey(nb[0]), nbr);
         var ib = ix2.b[nb[0]] = ix2.b[nb[0]] || { t: 0, p: 0 }; ib.t++; ib.p++; ib.l = { id: tid, ti: ti, by: me, n: dn(me), at: now }; ix2.u = now;
+        latestAdd(ix2, { id: tid + '.1', t: tid, b: nb[0], ti: ti, by: me, n: dn(me), at: now });
         put(ixKey, ix2);
         st.p.push(now); st.t.push(now);
         var r1 = { ok: true, t: tid, b: nb[0], post: view(first, tid) }; remember(r1); keepSt();
@@ -7271,7 +7425,8 @@ function normalizeCourse(input){
       var rb = get(bKey(tm2.b), { t: [] }), ent = rb.t.filter(function (x) { return x.id === tm2.id; })[0] || { id: tm2.id, ti: tm2.ti, by: tm2.by, bn: tm2.bn, c: tm2.c };
       rb.t = [ent].concat(rb.t.filter(function (x) { return x.id !== tm2.id; })).slice(0, F.keepTopics);
       ent.n = n; ent.la = now; ent.lb = me; ent.ln = dn(me); rb.u = now; put(bKey(tm2.b), rb);
-      var ib2 = ix2.b[tm2.b] = ix2.b[tm2.b] || { t: 0, p: 0 }; ib2.p++; ib2.l = { id: tm2.id, ti: tm2.ti, by: me, n: dn(me), at: now }; ix2.u = now; put(ixKey, ix2);
+      var ib2 = ix2.b[tm2.b] = ix2.b[tm2.b] || { t: 0, p: 0 }; ib2.p++; ib2.l = { id: tm2.id, ti: tm2.ti, by: me, n: dn(me), at: now }; ix2.u = now;
+      latestAdd(ix2, { id: tm2.id + '.' + n, t: tm2.id, b: tm2.b, ti: tm2.ti, by: me, n: dn(me), at: now }); put(ixKey, ix2);
       st.p.push(now);
       var r2 = { ok: true, t: tm2.id, pg: k + 1, pages: Math.ceil(n / F.page), post: view(post, tm2.id) }; remember(r2); keepSt();
       return r2;
@@ -7292,7 +7447,10 @@ function normalizeCourse(input){
         if (ti3 && ti3 !== tm3.ti) {
           tm3.ti = ti3;
           var eb = get(bKey(tm3.b), { t: [] }); eb.t.forEach(function (x) { if (x.id === tm3.id) x.ti = ti3; }); eb.u = now; put(bKey(tm3.b), eb);
-          var ei = get(ixKey, { b: {} }), el = ei.b[tm3.b] && ei.b[tm3.b].l; if (el && el.id === tm3.id) { el.ti = ti3; ei.u = now; put(ixKey, ei); }
+          var ei = get(ixKey, { b: {} }), el = ei.b[tm3.b] && ei.b[tm3.b].l, er = latestOf(ei), eh = false;
+          if (el && el.id === tm3.id) { el.ti = ti3; eh = true; }
+          er.forEach(function (x) { if (x.t === tm3.id) { x.ti = ti3; eh = true; } });
+          if (eh) { ei.r = er; ei.u = now; put(ixKey, ei); }
         }
       } else { p3.d = now; p3.x = ''; delete p3.q; }
       requote(pe.t, pe.i, pe.k, pr3, tm3.n, op === 'edit' ? p3.x : null);
@@ -7302,8 +7460,9 @@ function normalizeCourse(input){
         tm3.d = now;
         var db = get(bKey(tm3.b), { t: [] }); db.t = db.t.filter(function (x) { return x.id !== tm3.id; }); db.u = now; put(bKey(tm3.b), db);
         var di = get(ixKey, { b: {} }), dx = di.b[tm3.b];
-        if (dx) { dx.t = Math.max(0, dx.t - 1); dx.p = Math.max(0, dx.p - 1); var top = db.t[0]; dx.l = top ? { id: top.id, ti: top.ti, by: top.lb, n: top.ln, at: top.la } : null; di.u = now; put(ixKey, di); }
-      }
+        if (dx) { dx.t = Math.max(0, dx.t - 1); dx.p = Math.max(0, dx.p - 1); var top = db.t[0]; dx.l = top ? { id: top.id, ti: top.ti, by: top.lb, n: top.ln, at: top.la } : null; }
+        if (latestDrop(di, '', tm3.id) || dx) { di.u = now; put(ixKey, di); }
+      } else if (op === 'del') { var dl = get(ixKey, { b: {} }); if (latestDrop(dl, pe.t + '.' + pe.i, '')) { dl.u = now; put(ixKey, dl); } }
       tm3.u = now; put('t:' + tm3.id, tm3);
       return { ok: true, gone: gone, post: view(p3, pe.t) };
     }
@@ -7339,11 +7498,15 @@ function normalizeCourse(input){
       if (p4.r.length >= F.foldAt && !p4.h) {
         p4.h = now;
         var xk = 'x' + sk(sc), fx = get(xk, []); fx.unshift({ id: rp.t + '.' + rp.i, at: now }); put(xk, fx.slice(0, 1000));
-        var au = get('a:' + p4.by, {}); au.f = (au.f || 0) + 1;
-        var aa = io.acct(p4.by) || {};
-        if (au.f >= F.loseAt && !au.off && !aa.owner) { au.off = now; var lost2 = get('x:lost', []).filter(function (x) { return x !== p4.by; }); lost2.unshift(p4.by); put('x:lost', lost2.slice(0, 1000)); }
-        if (p4.by !== me) put('a:' + p4.by, au);
+        /* a post whose account was deleted folds too, and counts against no account */
+        if (p4.by) {
+          var au = get('a:' + p4.by, {}); au.f = (au.f || 0) + 1;
+          var aa = io.acct(p4.by) || {};
+          if (au.f >= F.loseAt && !au.off && !aa.owner) { au.off = now; var lost2 = get('x:lost', []).filter(function (x) { return x !== p4.by; }); lost2.unshift(p4.by); put('x:lost', lost2.slice(0, 1000)); }
+          if (p4.by !== me) put('a:' + p4.by, au);
+        }
         requote(rp.t, rp.i, rp.k, pr4, tm4.n, null);
+        var fl = get(ixKey, { b: {} }); if (latestDrop(fl, rp.t + '.' + rp.i, '')) { fl.u = now; put(ixKey, fl); }
       }
       pr4.u = now; put('p:' + rp.t + ':' + rp.k, pr4); tm4.u = now; put('t:' + tm4.id, tm4); keepSt();
       return { ok: true, h: !!p4.h, post: view(p4, rp.t) };
@@ -7367,12 +7530,45 @@ function normalizeCourse(input){
     fail('bad');
   };
   /* a post's author, for its profile card (SX.profileCard): {by, n the display name at posting} or null (no such post,
-     or its topic is gone). get(key): a forum record as stored */
+     or its topic is gone); by is '' once the account is deleted. get(key): a forum record as stored */
   SX.forumAuthor = function (get, id) {
     var pi = postId(id); if (!pi) return null;
     var t = J(get('t:' + pi.t)); if (!t || t.d) return null;
     var pg = J(get('p:' + pi.t + ':' + pi.k)), p = pg && Array.isArray(pg.p) ? pg.p.filter(function (y) { return y && y.i === pi.i; })[0] : null;
-    return p && typeof p.by === 'string' && p.by ? { by: p.by, n: typeof p.n === 'string' ? p.n : '' } : null;
+    return p && typeof p.by === 'string' ? { by: p.by, n: typeof p.n === 'string' ? p.n : '' } : null;
+  };
+  /* deleted accounts (names; Code.gs delUser_, server.js deleteUser): their posts stay readable but belong to no account.
+     Every post, quote, topic, board row and board's latest by them loses its author (by '' and no display name kept), so
+     it shows as Deleted account and nobody can edit or delete it as its author; their reports are no longer theirs
+     (each stays counted), their own record (a:, with their votes and rates) goes and they leave the lost list. A changed
+     record's u moves, so a page holding it reads it again. io: all() -> {key: value} every forum record (one read),
+     put(key, value), del(key) (optional), now(). Returns {posts, records} changed */
+  SX.forumGone = function (io, names) {
+    var g = {}; (Array.isArray(names) ? names : [names]).forEach(function (n) { if (typeof n === 'string' && SX.REF_RE.test(n)) g[n] = 1; });
+    var out = { posts: 0, records: 0 }, now = io.now();
+    if (!Object.keys(g).length) return out;
+    var all = io.all() || {};
+    Object.keys(all).forEach(function (k) {
+      if (k.slice(0, 2) === 'a:' && g[k.slice(2)] === 1) { if (io.del) io.del(k); else io.put(k, '{}'); out.records++; return; }
+      var v = J(all[k]), ch = false; if (!v || typeof v !== 'object') return;
+      var topic = function (t) { if (!t) return; if (g[t.by] === 1) { t.by = ''; t.bn = ''; ch = true; } if (g[t.lb] === 1) { t.lb = ''; t.ln = ''; ch = true; } };
+      if (k === 'x:lost') { if (Array.isArray(v) && v.some(function (n) { return g[n] === 1; })) { io.put(k, JSON.stringify(v.filter(function (n) { return g[n] !== 1; }))); out.records++; } return; }
+      if (k.slice(0, 2) === 'p:' && Array.isArray(v.p)) v.p.forEach(function (p) {
+        if (!p) return;
+        if (g[p.by] === 1) { p.by = ''; p.n = ''; ch = true; out.posts++; }
+        if (p.q && g[p.q.by] === 1) { p.q.by = ''; p.q.n = ''; ch = true; }
+        if (Array.isArray(p.r) && p.r.some(function (n) { return g[n] === 1; })) { p.r = p.r.map(function (n) { return g[n] === 1 ? '' : n; }); ch = true; }
+      });
+      else if (k.slice(0, 2) === 't:') topic(v);
+      else if (k.slice(0, 2) === 'b:' && Array.isArray(v.t)) v.t.forEach(topic);
+      else if (/^i(@|$)/.test(k)) {
+        if (v.b && typeof v.b === 'object') Object.keys(v.b).forEach(function (b) { var l = v.b[b] && v.b[b].l; if (l && g[l.by] === 1) { l.by = ''; l.n = ''; ch = true; } });
+        /* the sidebar's latest posts (SX.FORUM latestKept) */
+        if (Array.isArray(v.r)) v.r.forEach(function (x) { if (x && g[x.by] === 1) { x.by = ''; x.n = ''; ch = true; } });
+      }
+      if (ch) { v.u = now; io.put(k, JSON.stringify(v)); out.records++; }
+    });
+    return out;
   };
 })(SX);
 
@@ -7394,7 +7590,11 @@ function normalizeCourse(input){
   SX.profileCard = function (io, me, o) {
     o = o && typeof o === 'object' ? o : {};
     var forum = typeof o.p === 'string', who = '', then = '';
-    if (forum) { var au = SX.forumAuthor(io.forum, o.p.slice(0, 30)); if (!au) return { error: 'gone' }; who = au.by; then = au.n; }
+    if (forum) {
+      var au = SX.forumAuthor(io.forum, o.p.slice(0, 30)); if (!au) return { error: 'gone' }; who = au.by; then = au.n;
+      /* a post whose account was deleted (SX.forumGone): its name and the face of no one */
+      if (!who) return { ok: true, card: { n: SX.FORUM.gone, f: SX.avFace('', '') } };
+    }
     else {
       who = typeof o.u === 'string' ? o.u.trim().toLowerCase() : '';
       if (!/^[a-z0-9_.-]{3,24}$/.test(who)) return { error: 'gone' };
@@ -7915,7 +8115,7 @@ function mondayOf(ds){const w=dow(ds);return addDays(ds,w===0?1:1-w);}
 
 /* ---------- state + server io ---------- */
 const state={tasks:[],advisory:[],events:[],settings:{colors:{...DEFAULT_COLORS},periods:{},ical:''},calcmap:{},user:null,setup:false,
-  view:'calendar',calView:'month',weekAnchor:null,weekFocus:null,month:null,advPick:false,extended:true,mode:'all',
+  view:'calendar',calView:'month',weekAnchor:null,weekFocus:null,month:null,extended:true,mode:'all',
   qaDay:null,qaCourse:'',qaDDOpen:false};
 let clickT=null,syncPollT=null;
 const undoStack=[];
@@ -7942,7 +8142,9 @@ function getToken(){
 }
 function setToken(t){
   /* signing out: this account's data copy leaves the device too (shared school computers) */
-  if(!t&&passKey){try{dcDrop();}catch(_){}try{localStorage.removeItem('sx-boxk:'+passKey.split(':')[0]);}catch(_){}}
+  if(!t&&passKey){try{dcDrop();}catch(_){}try{localStorage.removeItem('sx-boxk:'+passKey.split(':')[0]);}catch(_){}
+    /* and its other copies: chat's lists and messages, Resources, the library and the like (pcDrop), and which chats were open */
+    try{pcDrop(passKey.split(':')[0]);localStorage.removeItem('sx-chattabs');}catch(_){}}
   passKey=t||'';
   /* signed in or up from the guest window: that guest's progress moves into the account (guestMove) */
   if(t&&typeof guestMove==='function')setTimeout(guestMove,1500);
@@ -8488,7 +8690,9 @@ function resetAccountState(){
   undoStack.length=0;clearTimeout(syncPollT);
   state.tasks=[];state.advisory=[];state.events=[];COURSES=[];settingsLoaded=false;state.setup=false;RES=null;state.calcmap={};
   ['qaDay','qaCourse','resCourse','resItem','resSub','resQ','tlQ','docQ','suManual','suErr','uaOpen','myOpen','libOpen','resLib','libPick','libFOpen'].forEach(k=>{state[k]=k==='qaCourse'?'':null;});
-  if(typeof MYRES!=='undefined'){MYRES=null;LIB=null;}
+  /* Resources' lists, the library and the review queue are the next account's own: loads still out for this one are let go
+     of (their answers are dropped, resFetch, loadLibrary), and the page's copies of this account's answers forgotten */
+  if(typeof MYRES!=='undefined'){MYRES=null;LIB=null;LMQ=null;resP=null;resAgain=false;libLoading=false;lmqLoading=false;resPre='';Object.keys(PC).forEach(k=>{delete PC[k];});}
   if(typeof closeResEditor==='function')closeResEditor();
   /* what one account had typed or half done must not reach the next: a tutorial phase, Absence's form (its classmate to
      ask got the next account's catch-up cards), the Add boxes' drafts, the classmates list, Edit home's copy of the
@@ -8639,8 +8843,12 @@ const modeOk=t=>state.mode==='all'||taskMode(t)===state.mode;
 const MODES=[['all','All'],['hw','Assignments'],['exam','Exams'],['notdue','Not due'],['notes','Notes']];
 const tasksOn=ds=>state.tasks.filter(t=>t.date===ds&&!t.done&&modeOk(t)).sort((a,b)=>(b.exam?1:0)-(a.exam?1:0)||(a.course>b.course?1:-1));
 const eventsUserOn=ds=>state.events.filter(e=>e.date===ds).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1)
-  .concat(state.advisory.filter(n=>n.date===ds).map(n=>{const c=courseById(n.course);
-    return {time:'',title:'Advisory: '+(c?cname(c)+' ':'')+n.text,aid:n.id};}));
+  .concat(state.advisory.filter(n=>n.date===ds&&(n.text||'').trim()).map(n=>({time:'',title:'To-do: '+noteLine(n.text),aid:n.id})));
+/* a dated To-do note on the Calendar (owner, 2026-12-17: to-do notes are no longer Advisory notes): "To-do: " and its
+   first line, the bold title the To-do page shows, its class never named (the To-do page doesn't). An undated note stays
+   on To-do only. (The notes are still stored as state.advisory, /api/advisory and the data's advisory key: storage
+   names, never shown) */
+const noteLine=t=>{const[a,b]=noteParts(String(t||'').trim());return a.trim()||b.trim();};
 const fmtTime=tm=>{if(!tm)return'';if(!/^\d{1,2}:\d{2}$/.test(String(tm)))return String(tm);const[h,m]=String(tm).split(':').map(Number);return (((h+11)%12)+1)+':'+pad(m)+(h<12?' AM':' PM');};
 const uevLabel=ev=>(ev.time?fmtTime(ev.time)+' ':'')+ev.title;
 /* typed times land between 7 AM and 6 PM: "8:10" means 8:10 AM, "3" means 3:00 PM */
@@ -8717,7 +8925,7 @@ function syncBtnHTML(){
 /* the title row: the period shown, with Previous and Next beside it at the full control size, filled blue like the chosen
    view (batch 7, "calendar previous and next buttons are blue"; not in Today; round 6, "move previous and next buttons
    on the calendar back to the bigger versions"); under it the views at
-   the left and Advisory notes and the filter at the right, the same place in every view. Sync Schoology lives on Courses
+   the left and the filter at the right, the same place in every view. Sync Schoology lives on Courses
    only, with FAQ beside it (batch 8), which opens the FAQ at its Schoology question */
 function headHTML(label,navEnabled){
   const nav=n=>`<button class="btn primary" data-act="nav" data-n="${n}">${n<0?'Previous':'Next'}</button>`;
@@ -8728,28 +8936,10 @@ function headHTML(label,navEnabled){
       <button class="btn small${state.calView==='today'?' on':''}" data-cv="today">Today</button>
       <button class="btn small${state.calView==='week'?' on':''}" data-cv="week">Week</button>
       <button class="btn small${state.calView==='month'?' on':''}" data-cv="month">Month</button>
-      <span class="row cal-tools">${advClass()?`<div class="drop"><button class="btn small${state.advPick?' on':''}" data-act="advpop" aria-expanded="${!!state.advOpen}">Advisory notes</button>
-      ${state.advOpen?advPopHTML():''}</div>`:''}
-      ${modeBtnHTML(true)}</span>
+      <span class="row cal-tools">${modeBtnHTML(true)}</span>
     </div>
   </div>`;}
 
-/* the person's Advisory class (any class SX.isAdvisory recognises: Advisory, Saxon Time, Homeroom). Advisory notes on
-   the Calendar and the Advisory note kind in Add show only while there is one */
-const advClass=()=>COURSES.find(c=>SX.isAdvisory(c.name))||null;
-function advPopHTML(){
-  const c=advClass();
-  const notes=[...state.advisory].sort((a,b)=>(b.created||0)-(a.created||0));
-  return `<div class="menu right advpop open">
-    <p class="name">${esc(c?cname(c):'Advisory')}</p>
-    ${notes.length?`<div class="list">${notes.map(n=>{const nc=courseById(n.course);
-      return `<div class="item apn" data-aid="${esc(n.id)}">
-        <span class="grow">${nc?clsHTML(nc.id,cname(nc))+', ':''}<span class="nt">${esc(n.text)}</span></span>
-        <button class="del btn link" data-act="ndel" data-id="${esc(n.id)}">Remove</button></div>`;}).join('')}</div>`
-      :'<p class="muted">Nothing at the moment</p>'}
-    <div class="row"><button class="btn small${state.advPick?' on':''}" data-act="advpick">Send assignment</button></div>
-  </div>`;
-}
 function qaHTML(){
   const cur=state.qaCourse?courseById(state.qaCourse):null;
   /* Add starts on when the box already has text: picking a class draws the popup again and render puts the typed
@@ -8757,7 +8947,7 @@ function qaHTML(){
   const ta=document.getElementById('qa-cal'),typed=!!(ta&&ta.value.trim());
   /* with no class picked the lines become to-do notes (qcaladd), so the kind picker shows only once a class is picked;
      an account with no classes has no class picker either */
-  const kinds=cur?(advClass()?KINDS.concat([['advisory','Advisory note']]):KINDS):KINDS.slice(0,1);
+  const kinds=cur?KINDS:KINDS.slice(0,1);
   return `<div class="scrim qov">
     <div class="popup qbox" role="dialog" aria-modal="true" aria-labelledby="qa-h">
       <div class="head"><h2 class="heading qhd" id="qa-h">${esc(fmtLong(state.qaDay))}</h2><button class="btn small" data-qa-x>Close</button></div>
@@ -9469,6 +9659,13 @@ const PC={};
 const pcKey=k=>'sx-pc-'+((state.user&&state.user.name)||'')+'-'+k;
 function pcGet(k){const key=pcKey(k);if(PC[key])return PC[key];try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&v.d!==undefined){PC[key]=v;return v;}}catch(_){}return null;}
 function pcPut(k,d){const key=pcKey(k),v={t:Date.now(),d:d};PC[key]=v;try{cPut(key,JSON.stringify(v));}catch(_){}}
+/* signing out: every copy of this account's (chat's lists and messages, Resources, the library...) leaves the device with
+   its data copy (setToken, shared school computers). A copy's name after the account is letters, then ':' or its end, so
+   another account whose name starts the same ('ab' and 'ab-c') keeps its own */
+function pcDrop(u){if(!u)return;const pre='sx-pc-'+u+'-',mine=k=>k.startsWith(pre)&&/^[A-Za-z]+(:|$)/.test(k.slice(pre.length));
+  Object.keys(PC).forEach(k=>{if(mine(k))delete PC[k];});
+  Object.keys(cIdx()).forEach(k=>{if(mine(k))cDel(k);});
+  try{Object.keys(localStorage).forEach(k=>{if(mine(k))localStorage.removeItem(k);});}catch(_){}}
 const pcSame=(a,b)=>{try{return JSON.stringify(a)===JSON.stringify(b);}catch(_){return false;}};
 /* the built-in resources as the server sent them, tidied by the shared rules (SX.tidyRes: no syllabi, join links or
    daily slides, duplicates merged, titles cleaned, each class in a fixed order; the servers apply them too, and twice
@@ -9480,19 +9677,26 @@ function resListed(r){if(!r||!r.courses)return r;const t=SX.tidyRes(r),out={...t
 /* resolves once RES and MYRES are in: at once when they are, else with the load under way (before, a second caller got
    an answer at once with nothing loaded: the Table formatter's Resources column asked again and again in one tick and the
    page hung) */
-function loadResources(force){
+function loadResources(force,quiet){
+  /* the device copy first, also while a load is on its way (the idle preload's), so a page never waits on it */
+  let copy=false,fresh=false;
+  if(!force&&!RES){const a=pcGet('res'),b=pcGet('myres');
+    if(a&&b){RES=resListed(a.d);MYRES=b.d;copy=true;fresh=Date.now()-Math.min(a.t,b.t)<10*60000;if(state.view==='resources')render();}}
   /* a forced load asked for while one runs goes again after it (never dropped) */
   if(resP){if(force)resAgain=true;return resP;}
-  if(RES&&MYRES&&!force)return Promise.resolve();
-  if(!force&&!RES){const a=pcGet('res'),b=pcGet('myres');
-    if(a&&b){RES=resListed(a.d);MYRES=b.d;if(state.view==='resources')render();if(Date.now()-Math.min(a.t,b.t)<10*60000)return Promise.resolve();}}
-  return resP=resFetch();
+  /* in hand already, or a copy under 10 minutes old: no load */
+  if(!force&&RES&&MYRES&&(!copy||fresh))return Promise.resolve();
+  return resP=resFetch(quiet);
 }
-async function resFetch(){
+/* quiet: the idle preload's, with no Updating word (it runs behind whatever page is open) */
+async function resFetch(quiet){
+  const who=me();
   const ask=Promise.all([api('/api/resources').catch(e=>{console.warn('resources failed',e);return null;}),api('/api/myres').catch(e=>{console.warn('own resources failed',e);return null;})]);
   /* a copy already shown: "Updating" beside the title while the server answers */
-  if(RES&&MYRES)updWatch('res',ask);
+  if(RES&&MYRES&&!quiet)updWatch('res',ask);
   const [r,m]=await ask;
+  /* the account signed out meanwhile (resetAccountState let go of this load): its answer is not the next account's */
+  if(me()!==who)return;
   const was=[RES,MYRES];
   if(r){RES=resListed(r);pcPut('res',r);}else RES=RES||{courses:{}};
   if(m){MYRES=m.resources||[];pcPut('myres',MYRES);}else MYRES=MYRES||[];
@@ -9702,9 +9906,10 @@ function renderResources(){
      (resBoxHTML: the built-ins in the shared order, SX.tidyRes grp: core references, other references, units, practice,
      links; then the account's own), then Add resource the column's width. No resync per class or per resource: one
      Sync resources in the title row does them all (round 6, "individual things don't need individual resyncs") */
-  /* over either layout: Downloaded with nothing in it says so in one line; Mine shows the sample resource while the
-     account has none of its own (howtoHTML) */
-  const top=resTopHTML()+(down?shown.length?'':'<p class="empty">No downloads yet</p>':howtoHTML());
+  /* over either layout: with no classes, the notice Add your classes to add resources (resNoClassHTML, the Courses
+     notice's component) and no sample resource, since nothing can be added yet; Downloaded with nothing in it says so
+     in one line; Mine shows the sample resource while the account has none of its own (howtoHTML) */
+  const top=resTopHTML()+resNoClassHTML()+(down?shown.length?'':'<p class="empty">No downloads yet</p>':COURSES.length?howtoHTML():'');
   const col=(name,rows,add)=>`<section class="res-card stack"><h2 class="name cls">${esc(name)}</h2>${resBoxHTML(rows)}${add||''}</section>`;
   /* Guide view (owner, 2026-12-17): the page laid out like the Guide's topic list, each class a named group in columns
      with its resources as plain links under it (the same rows' actions, no boxes) */
@@ -9720,7 +9925,7 @@ function renderResources(){
   paintView(el,top+`<div class="grid keep cgrid section">${order.filter(c=>!down||own(c.id).length).map(c=>{
       const row=it=>it.url&&!it.type?resLinkHTML(it.url,it.title)
           :resRowHTML('button',`type="button" data-act="resopen" data-c="${c.id}" data-id="${esc(it.id)}"`,esc(it.title),esc(it.type==='group'?resGroupSub(it):(KIND_LABEL[it.type]||'Reference')));
-      return col(cname(c),builtIn(c.id).map(row).join('')+own(c.id).map(myItemHTML).join(''),down?'':`<button type="button" class="item res-add" data-act="resadd" data-c="${c.id}">Add resource</button>`);}).join('')}
+      return col(cname(c),builtIn(c.id).map(row).join('')+own(c.id).map(myItemHTML).join(''),down?'':`<button type="button" class="item res-add" data-act="resadd" data-c="${c.id}"><span class="grow">Add resource</span><i class="plus" aria-hidden="true"></i></button>`);}).join('')}
     ${orphans.length?col('Other',orphans.map(myItemHTML).join('')):''}</div>
 `+placeBandHTML('resources'));
 }
@@ -9748,8 +9953,8 @@ const resKind=r=>r.type==='doc'?'Document':r.type==='builtin'?({years:'Timeline'
 /* an own or downloaded resource's row: its name over its kind and where it stands (Public, Private, From or By someone,
    Rated), and Edit at the right for its author and contributors */
 /* a person's name in a resource's line: the bold name every list of people uses (.name, as Chat's members; owner,
-   2026-12-17: "bold names everywhere") */
-const resWho=n=>`<span class="name">${esc(n)}</span>`;
+   2026-12-17: "bold names everywhere"); a resource whose author's account was deleted has none (SX.resGone) */
+const resWho=n=>`<span class="name">${esc(n||'Deleted account')}</span>`;
 /* HTML: its parts escaped, the person's name in .name */
 function resMeta(r){
   return [esc(resKind(r)),r.from?'From '+resWho(r.from.author):r.owner!==me()?'By '+resWho(r.owner):esc(pubLabel(r)),esc(ratedOf(r))].filter(Boolean).join(', ');}
@@ -9857,25 +10062,37 @@ function docFilter(){
     while(k>=0){const x=t.splitText(k);x.splitText(q.length);const m=document.createElement('mark');m.className='tl-hit';x.replaceWith(m);m.appendChild(x);k=k>=q.length?lo.lastIndexOf(q,k-q.length):-1;}});
 }
 /* the library list is kept on this device: it shows at once, and is asked for again only when it's over 5 minutes old */
-async function loadLibrary(force){
-  if(libLoading)return;
+async function loadLibrary(force,quiet){
   const draw=()=>{if(state.view==='resources'&&state.resLib)render();};
-  if(!LIB&&!force){const c=pcGet('lib');if(c&&c.d&&!c.d.error){LIB=c.d;setTimeout(draw,0);if(Date.now()-c.t<5*60000)return;}}
-  libLoading=true;const was=LIB;
-  try{const q=api('/api/library');if(LIB&&!LIB.error)updWatch('lib',q);const r=await q;LIB=r;if(r&&!r.error)pcPut('lib',r);}catch(e){if(!LIB||LIB.error)LIB={error:'conn'};}
+  /* the device copy first, also while a load is on its way (the idle preload's), so the library never waits on it */
+  let fresh=false;
+  if(!LIB&&!force){const c=pcGet('lib');if(c&&c.d&&!c.d.error){LIB=c.d;setTimeout(draw,0);fresh=Date.now()-c.t<5*60000;}}
+  if(libLoading||fresh)return;
+  libLoading=true;const was=LIB,who=me();
+  try{const q=api('/api/library');if(LIB&&!LIB.error&&!quiet)updWatch('lib',q);const r=await q;if(me()!==who){libLoading=false;return;}LIB=r;if(r&&!r.error)pcPut('lib',r);}catch(e){if(me()!==who){libLoading=false;return;}if(!LIB||LIB.error)LIB={error:'conn'};}
   libLoading=false;if(!pcSame(was,LIB))draw();
 }
 /* moderators and administrators: public resources waiting for approval, reviewed from the library's Review button (the server checks) */
 let LMQ=null,lmqLoading=false,lmqMsg='';
 async function loadModQueue(){
-  if(lmqLoading)return;
   const draw=()=>{if(state.view==='resources'&&state.resLib)render();};
-  if(!LMQ){const c=pcGet('lmq');if(c&&Array.isArray(c.d)){LMQ=c.d;setTimeout(draw,0);if(Date.now()-c.t<2*60000)return;}}
-  lmqLoading=true;const was=LMQ;
+  let fresh=false;
+  if(!LMQ){const c=pcGet('lmq');if(c&&Array.isArray(c.d)){LMQ=c.d;setTimeout(draw,0);fresh=Date.now()-c.t<2*60000;}}
+  if(lmqLoading||fresh)return;
+  lmqLoading=true;const was=LMQ,who=me();
   let r=null;try{r=await api('/api/moderate',{method:'POST',body:JSON.stringify({op:'list'})});}catch(_){r=null;}
+  if(me()!==who){lmqLoading=false;return;}
   if(r&&r.ok){LMQ=r.queue||[];pcPut('lmq',LMQ);}else if(!LMQ)LMQ=[];
   lmqLoading=false;if(!pcSame(was,LMQ))draw();
 }
+/* the idle preload (owner, 2026-12-17: "preload as much stuff as possible to avoid loading (i.e. saves in cache),
+   resources, chat, forums"): once per account after sign-in, in idle time, Resources' lists, the library and (moderators)
+   its review queue are drawn into the page from this device's copies, and fetched quietly (no Updating word) when there
+   is none or it is old, so even the first visit to Resources or the library shows no loading screen. Chat's own is
+   chPreload (09-chat.js). render() calls it; resetAccountState lets the next sign-in run it again */
+let resPre='';
+function resPreload(){const u=me();if(!u||resPre===u||!settingsLoaded||pageHidden('resources'))return;resPre=u;
+  photoIdle(()=>{if(me()!==u)return;loadResources(false,true).catch(()=>{});loadLibrary(false,true);if(isModerator())loadModQueue();});}
 /* resources whose Public switch is on its way: every click shows at once, one request at a time each, and the newest
    wish (PUB_WANT) goes out after the one under way */
 const PUB_GO=new Set(),PUB_WANT={};
@@ -9953,7 +10170,8 @@ function libraryHTML(){
   /* a page of Resources, as a unit's or a document's: its title row's buttons are the regular size, Close too (DESIGN.md, Shell details) */
   const head=btns=>resHeadHTML('Public library','',btns,'libclose');
   if(mod&&state.libRev)return `<div class="res-detail">${head(rvb)}${libReviewHTML()}</div>`;
-  if(!LIB){loadLibrary();return `<div class="res-detail">${head(rvb+lbb)}<div class="res-load">${resRunHTML()}</div></div>`;}
+  if(!LIB)loadLibrary();
+  if(!LIB)return `<div class="res-detail">${head(rvb+lbb)}<div class="res-load">${resRunHTML()}</div></div>`;
   /* the shared "could not load" line (DESIGN, Shell details): the library used to open blank when the server could not be reached */
   if(LIB.error)return `<div class="res-detail">${head(rvb)}<div class="row"><p class="error">Could not load the library</p><button type="button" class="btn small" data-act="libretry">Try again</button></div></div>`;
   if(state.libLb)return `<div class="res-detail">${head(rvb+lbb)}${libLbHTML()}</div>`;
@@ -10854,7 +11072,6 @@ document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.closest)retur
 document.addEventListener('click',async e=>{
   /* the dropdowns close on a click elsewhere through the one shared list, MENUS in 17-pickers-and-menus.js */
   if(state.qaDay&&e.target.classList.contains('qov')){state.qaDay=null;render();return;}
-  if(state.advOpen&&!e.target.closest('.advpop')&&!e.target.closest('[data-act="advpop"]')){state.advOpen=false;render();}
   if(state.dpOpen&&!e.target.closest('.dp')){state.dpOpen=false;render();}
   if(state.modeOpen&&!e.target.closest('.modedd')&&!e.target.closest('[data-act="modedd"]')){state.modeOpen=false;render();}
   const del=e.target.closest('[data-act="del"]');
@@ -10865,15 +11082,6 @@ document.addEventListener('click',async e=>{
   if(ndel){const id=ndel.dataset.id;
     confetti(e.clientX,e.clientY);
     state.advisory=state.advisory.filter(x=>x.id!==id);render();await removeNote(id);return;}
-  /* advisory pick mode: the next assignment clicked becomes a sticky note */
-  if(state.advPick){
-    const pick=e.target.closest('[data-tid]');
-    if(pick){const t=state.tasks.find(x=>x.id===pick.dataset.tid);
-      if(t){state.advPick=false;
-        const n={id:newId(),course:t.course,text:t.title,created:Date.now()};
-        state.advisory.push(n);render();await saveNote(n);}
-      return;}
-  }
   /* single click on a sticky note opens its editor (delayed so a double click can still delete it) */
   const nb=e.target.closest('.note[data-aid]');
   if(nb&&!e.target.closest('[data-act],.xdd,.cpk')){const n=state.advisory.find(x=>x.id===nb.dataset.aid);
@@ -10899,8 +11107,9 @@ document.addEventListener('click',async e=>{
     const lines=(inp?inp.value:'').split('\n').map(s=>s.trim()).filter(Boolean);
     if(!lines.length)return;
     const due=state.qaDay;
-    if(!state.qaCourse||kind==='advisory'){
-      const made=lines.map(line=>({id:newId(),course:state.qaCourse||'',text:line,date:due,created:Date.now()}));
+    /* No course: the lines become To-do notes on that date */
+    if(!state.qaCourse){
+      const made=lines.map(line=>({id:newId(),course:'',text:line,date:due,created:Date.now()}));
       state.advisory.push(...made);state.qaDay=null;render();
       await Promise.all(made.map(saveNote));
       return;}
@@ -10912,8 +11121,6 @@ document.addEventListener('click',async e=>{
   if(act==='mode'){state.mode=el.dataset.m;state.modeOpen=false;
     try{localStorage.setItem('sx-mode',state.mode);}catch(_){}
     render();return;}
-  if(act==='advpop'){state.advOpen=!state.advOpen;render();return;}
-  if(act==='advpick'){state.advPick=!state.advPick;state.advOpen=false;render();return;}
   if(act==='cfsel'){state.focusCourse=el.dataset.c;render();return;}
   /* (Courses' Mark all done is gone: owner, round 6, "no mass clear option"; each assignment has its own Done) */
   if(act==='nadd'){
@@ -11011,7 +11218,7 @@ document.addEventListener('click',async e=>{
   if(act==='opparch'){oppToggle('oppArch',el.dataset.id);return;}
   if(act==='oppcat'){const k=el.dataset.k;state.oppArchView=k==='arch';state.oppStarOnly=k==='star';state.oppField=k==='arch'||k==='star'?'all':k;render();return;}
   if(act==='evgo'){setView('advisory');render();
-    /* a dated Advisory note goes to its sticky note, your own event to School events */
+    /* a dated To-do note goes to its sticky note, your own event to School events */
     const h=el.dataset.nid?document.querySelector('#v-advisory .note[data-aid="'+CSS.escape(el.dataset.nid)+'"]'):document.getElementById('ev-sec');
     if(h)h.scrollIntoView({block:'start',behavior:'smooth'});return;}
   if(act==='faqclose'){closeFaq();return;}
@@ -12121,9 +12328,10 @@ let homeHold=false;
 const themeOf=t=>t==='dark'?'dark':'light';
 function themePref(k){let t=null;try{t=localStorage.getItem(k);}catch(_){}
   document.documentElement.setAttribute('data-theme',themeOf(t));}
-/* Desmos from the login page's menu: the graphing calculator full screen, with Back above it (no button is focused) */
+/* Desmos from the login page's menu: the graphing calculator full screen, with Back above it (no button is focused). Sandboxed
+   like the game frame: it can't open windows or move the planner away (allow-same-origin is Desmos's own origin, for its storage) */
 function openDesmos(){const d=document.getElementById('desmos');
-  d.innerHTML=`<div class="row dz-bar"><button type="button" class="btn small dz-side" data-dz-close>Back</button></div><iframe title="Desmos graphing calculator" src="https:${SLASH2}www.desmos.com/calculator" allow="clipboard-write; fullscreen"></iframe>`;
+  d.innerHTML=`<div class="row dz-bar"><button type="button" class="btn small dz-side" data-dz-close>Back</button></div><iframe title="Desmos graphing calculator" src="https:${SLASH2}www.desmos.com/calculator" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads" allow="clipboard-write; fullscreen"></iframe>`;
   d.hidden=false;}
 function closeDesmos(){const d=document.getElementById('desmos');if(d.hidden)return;d.hidden=true;d.innerHTML='';
   if(typeof tlDz!=='undefined'&&tlDz){tlDz=false;openTools();}}
@@ -13045,12 +13253,19 @@ function secLie(patch,note,notice,send){
     if(!!back.pic!==p1)render();
   });
 }
+/* a page's notice: one outlined .band the page's width, its muted words at the left and its small buttons at the right
+   (area-planner.css .notice). words: plain text; btns: the buttons' HTML; cls: a class of its own */
+const noticeHTML=(words,btns,cls)=>`<div class="band row notice${cls?' '+cls:''}" role="note"><p class="muted">${esc(words)}</p>
+    <div class="row">${btns}</div></div>`;
 /* Courses: a notice while the account has no way to reset its password */
 function secWarnHTML(){
   if(!state.user||state.settings.ical||state.user.pic)return '';
-  return `<div class="band row sec-warn" role="note"><p class="muted">You can't reset your password if you forget it</p>
-    <div class="row"><button type="button" class="btn small" data-act="icalgo">Add Schoology link</button><button type="button" class="btn small" data-act-sec>Set picture password</button></div></div>`;
+  return noticeHTML("You can't reset your password if you forget it",
+    `<button type="button" class="btn small" data-act="icalgo">Add Schoology link</button><button type="button" class="btn small" data-act-sec>Set picture password</button>`,'sec-warn');
 }
+/* Resources: a notice while the account has no classes (owner, 2026-12-17: "show a warning not unlike the password
+   unable to be reset in courses"), since a resource is added under a class */
+const resNoClassHTML=()=>COURSES.length?'':noticeHTML('Add your classes to add resources',`<button type="button" class="btn small" data-act="classes">Edit classes</button>`,'res-nocls');
 /* ---------- Appearance (Settings): hide any page, and pick the avatar shown next to your name in Chat ---------- */
 /* avatars (round 6): the 15 faces cropped from the owner's avatarpack.png (AVATAR_PIC in 00-photos.js, ids p0..p14; files).
    Every account shows one: the face it chose, or one picked stably from its username (avDef). An id from before round 6
@@ -13065,15 +13280,36 @@ const avIdx=(v,n)=>{const m=/^p(\d{1,2})(?:\.[gsr])?$/.exec(v||'');return m&&+m[
 const avPic=(n,v)=>`<span class="ch-av ch-pic avp${avIdx(v,n)}" aria-hidden="true"></span>`;
 /* 48px pictures, 128px on a sharp screen; the picker's tiles always take the 128px one. The pictures are files (AVATAR_PIC
    holds their ASSET names; asSrc, 04-planner-views.js, finds a copy that loads), fetched the first time a face is on the
-   page; until then a face is a --soft circle, and with one of its two files in, that one at both sizes */
-(()=>{if(!AV_N)return;const st=document.createElement('style');st.id='avp-css';const got=AVATAR_PIC.map(()=>['','']);
+   page, or earlier in idle time after sign-in (avLoad, from chPreload in 09-chat.js, so chat never opens on soft circles);
+   until then a face is a --soft circle, and with one of its two files in, that one at both sizes. Once loaded, the faces
+   are kept on this device as data (sx-avd, under the device caches' budget, cPut; for the files' names, sig), so the next
+   page load draws them in its first frame: a reload in chat had shown soft circles until the files came (2026-12-17) */
+var avLoad=()=>{};
+(()=>{if(!AV_N)return;const st=document.createElement('style');st.id='avp-css';
+  const isD=v=>typeof v==='string'&&/^data:image\//.test(v),sig=AVATAR_PIC.map(ks=>ks.map(k=>(ASSET[k]||[''])[0]).join()).join('|');
+  let kept=null;{const c=cJSON('sx-avd');if(c&&c.s===sig&&Array.isArray(c.d)&&c.d.length===AV_N)kept=c.d;}
+  const got=AVATAR_PIC.map((_,i)=>[0,1].map(j=>kept&&Array.isArray(kept[i])&&isD(kept[i][j])?kept[i][j]:'')),dat=got.map(x=>x.slice());
+  let keepT=0;const keepSoon=()=>{clearTimeout(keepT);keepT=setTimeout(()=>cPut('sx-avd',{s:sig,d:dat}),1500);};
+  /* a loaded file as data: its address may be a file on a host (fetched again, from the browser's cache) or data already */
+  const keep=(i,j,u)=>(isD(u)?Promise.resolve(u):fetch(u).then(r=>r.ok?r.blob():null).then(b=>b&&b.size<60000?new Promise(res=>{const f=new FileReader();
+    f.onload=()=>res(String(f.result||''));f.onerror=()=>res('');f.readAsDataURL(b);}):'')).catch(()=>'').then(d=>{if(isD(d)){dat[i][j]=d;keepSoon();}});
   const css=()=>got.map(([a,b],i)=>a&&b?`.ch-av.avp${i}{background-image:url("${a}");background-image:-webkit-image-set(url("${a}") 1x,url("${b}") 2x);background-image:image-set(url("${a}") 1x,url("${b}") 2x)}.ap-avs .ap-av>.avp${i},.ch-av.pc-face.avp${i}{background-image:url("${b}")}`:
     a||b?`.ch-av.avp${i},.ap-avs .ap-av>.avp${i}{background-image:url("${a||b}")}`:`.ch-av.avp${i},.ap-avs .ap-av>.avp${i}{background-color:var(--soft);border-radius:50%}`).join('');
   st.textContent=css();document.head.appendChild(st);
   let q=0,on=false;const paint=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;const t=css();if(st.textContent!==t)st.textContent=t;});};
+  /* one face of each kind drawn off the screen (#av-warm, area-chat.css): the page holds every face's picture in use, so a
+     face that comes onto the screen (chat opening) paints with it in its first frame, not as an empty circle for a frame
+     while the browser takes up a picture no element had used yet. Not .ch-pic, so it alone never starts the loads */
+  const warm=()=>{if(document.getElementById('av-warm'))return;const w=document.createElement('div');w.id='av-warm';w.setAttribute('aria-hidden','true');
+    w.innerHTML=AVATAR_PIC.map((_,i)=>`<i class="ch-av avp${i}"></i>`).join('');(document.body||document.documentElement).appendChild(w);};
+  if(kept)warm();
   const need=()=>!!document.querySelector('.ch-pic,.ap-av');
-  const go=()=>{if(on)return;on=true;mo.disconnect();AVATAR_PIC.forEach((ks,i)=>ks.forEach((k,j)=>asSrc(k).then(u=>{if(u){got[i][j]=u;paint();}})));};
-  const mo=new MutationObserver(()=>{if(need())go();});mo.observe(document.documentElement,{childList:true,subtree:true});if(need())go();})();
+  /* the faces on the page first, and the size this screen draws before the other; each decoded before the style sheet
+     names it (photoHiLoad), so it never paints as an empty circle while it decodes */
+  const go=()=>{if(on)return;on=true;mo.disconnect();warm();const hi=devicePixelRatio>1?1:0,shown=i=>!!document.querySelector('.avp'+i);
+    const ord=[...AVATAR_PIC.keys()].sort((a,b)=>shown(b)-shown(a));
+    [hi,1-hi].forEach(j=>ord.forEach(i=>{if(got[i][j])return;asSrc(AVATAR_PIC[i][j]).then(u=>u&&photoHiLoad(u).then(()=>u)).then(u=>{if(u){got[i][j]=u;paint();keep(i,j,u);}});}));};
+  const mo=new MutationObserver(()=>{if(need())go();});mo.observe(document.documentElement,{childList:true,subtree:true});avLoad=go;if(need())go();})();
 let chAvs={};
 /* display names (2026-12-15): the name others see in chat, set in Settings, Appearance. chDns comes with every chat check
    (account -> display name, like chAvs); without one, the username shows. Lists of people (friends, requests, members,
@@ -13116,10 +13352,10 @@ function apOpen(note){
 /* display name: Save is on only while the box differs from the saved name. The new name shows at once and the server is
    told after; a refusal puts the old one back and says why. With the name not known yet (an account that just logged
    in and hasn't opened Chat), it is read first and filled in if the box is untouched. */
-const DN_ERR={dnlong:'Display names are up to 24 characters',dnchars:'Only letters, numbers, spaces and a few marks',badname:'That name isn’t allowed',dntaken:'That’s someone else’s username'};
+const DN_ERR={dnlong:'Display names are up to 24 characters',dnchars:'Only letters, numbers, spaces and a few marks',badname:'That name isn’t allowed',dntaken:'That’s someone else’s username',dnused:'Someone else has that display name'};
 const dnNow=()=>state.user?(state.user.dn===undefined?(chDns[state.user.name]||''):state.user.dn||''):'';
 /* a display name as the server will keep it: the same rules (SX.dnClean, SX.dnPick; whether it is another account's
-   username only the server knows), for Appearance and the Forum's prompt alike. {dn} or {error} */
+   username or display name only the server knows: dntaken, dnused), for Appearance and the Forum's prompt alike. {dn} or {error} */
 const dnClean=SX.dnClean,dnCheck=raw=>state.user?SX.dnPick(raw,state.user.name,()=>false):{error:'dnchars'};
 /* the open conversation drawn again (its keyed rows compare their HTML): after your display name or face changed */
 function chRedrawMsgs(){if(state.view!=='chat')return;render();}
@@ -13608,6 +13844,8 @@ function render(){
   flushEdits();
   dataWait();
   if(typeof chatShow==='function')chatShow();
+  if(typeof fmModeSync==='function')fmModeSync();
+  if(typeof resPreload==='function')resPreload();
   if(typeof ssTick==='function')ssTick();
   const saved={};let focusId=null,selS=0,selE=0;
   document.querySelectorAll('.view.on input[id],.view.on textarea[id],.view.on select[id]').forEach(el=>{
@@ -14086,7 +14324,7 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
       tw.rej(new Error('auth'));window.SX_TW=null;
       trackAuth('fail-'+(v&&ERR[v.error]?v.error:v?'other':'conn'));
       /* refused: nothing of this account stays readable (the plain copy written meanwhile goes too) */
-      try{logOutClose();}catch(_){}try{dcDrop();}catch(_){}passKey='';state.user=null;resetAccountState();render();
+      try{logOutClose();}catch(_){}try{dcDrop();pcDrop(name);}catch(_){}passKey='';state.user=null;resetAccountState();render();
       if(v&&/^(nouser|need2fa|tfawrong|banned)$/.test(v.error||'')){try{localStorage.removeItem('sx-box:'+name);}catch(_){}}
       if(splashShow)splashShow(v&&v.error==='need2fa'?'Log in again to enter your pictures':ERR[v&&v.error]||ERR.conn);
     };
@@ -14600,7 +14838,7 @@ const acctOnly=p=>{const who=me();return Promise.resolve(p).then(r=>me()===who?r
 /* an answer carries the faces and display names of the people it can show (not every account's), so they are merged into
    what the page knows: an answer about one conversation never takes another's names away */
 function chatApi(op,args){return acctOnly(api('/api/social',{method:'POST',body:JSON.stringify({op,args:args||{}})})).then(r=>{if(r&&r.avs)Object.assign(chAvs,r.avs);if(r&&r.dns)Object.assign(chDns,r.dns);return r;});}
-const chSave=()=>{try{localStorage.setItem('sx-chattabs',JSON.stringify({tabs:CH.tabs.filter(x=>!/^gtmp/.test(x)),cur:/^gtmp/.test(CH.cur||'')?null:CH.cur}));}catch(_){}};
+const chSave=()=>{try{localStorage.setItem('sx-chattabs',JSON.stringify({u:me(),tabs:CH.tabs.filter(x=>!/^gtmp/.test(x)),cur:/^gtmp/.test(CH.cur||'')?null:CH.cur}));}catch(_){}};
 const chConv=id=>CH.state&&CH.state.convs.find(c=>c.id===id);
 const chOther=id=>id.startsWith('d:')?id.slice(2).split('|').find(n=>n!==me())||'':'';
 const chTitle=id=>{if(id.startsWith('d:'))return dname(chOther(id));const c=CH.conv[id],cv=chConv(id);return (c&&c.info&&c.info.title)||(cv&&cv.title)||'Group';};
@@ -14714,6 +14952,35 @@ function chWallDrop(k){
   if(chWall.c)chWall.c.delete(chWallKey(k)).catch(()=>{});
   const all=chBgAll(),ids=Object.keys(all).filter(id=>all[id]==='p:'+k);
   if(ids.length)chBgSet(ids,'');else chatPaint();}
+/* ----- chat's pictures ready before chat opens (owner, 2026-12-17: "remove the weird flash chat causes": the empty pane's
+   photo drew as a grey box that then filled in strip by strip, and faces came in after the messages). In idle time after
+   sign-in (chatAccount) the pictures chat opens on are loaded and decoded: the faces (avLoad), the empty pane's photo
+   (its small copy, then its sharp one), and the photo backgrounds of the chats kept on this device (their sharp copies,
+   chWall). The empty pane's photo is drawn only once a copy is decoded (chPicShow), never as a box filling in, and with
+   no fade ----- */
+const chPic={src:'',p:null};
+function chPicLoad(){
+  if(!chPic.p)chPic.p=(async()=>{let v='';try{v=PHOTO.chat||'';}catch(_){}if(!v)return;
+    const small=/^data:/.test(v)?v:await asSrc(v).catch(()=>'');
+    if(small&&await photoHiLoad(small)){chPic.src=small;chPicShow();}
+    const hi=photoHiSrc('chat');if(hi&&await photoHiLoad(hi)){photoHiDone.add(hi);chPic.src=hi;chPicShow();}})();
+  return chPic.p;}
+/* the empty pane's photo: its sharpest decoded copy, shown once there is one */
+function chPicShow(){const i=document.querySelector('#v-chat .ch-elpic');if(!i)return;
+  if(!chPic.src){chPicLoad();return;}
+  if(i.getAttribute('src')!==chPic.src)i.src=chPic.src;if(i.hidden)i.hidden=false;}
+/* the page's two fonts in every weight (their latin faces): a weight no page had used yet (the chat list's names) loads
+   the moment chat draws it, so the names first showed in the fallback type and then changed. The fonts' style sheet loads
+   on the side (head.html), so this waits for its faces to be declared */
+function chFonts(n){try{const fs=[...document.fonts];
+  if(!fs.length){if((n||0)<5)setTimeout(()=>chFonts((n||0)+1),2000);return;}
+  fs.forEach(f=>{if(f.status==='unloaded'&&/U\+0{1,4}-0{0,2}FF\b/i.test(f.unicodeRange||''))f.load().catch(()=>{});});}catch(_){}}
+function chPreload(){
+  if(!state.user||(state.settings&&state.settings.hideChat))return;
+  try{avLoad();}catch(_){}
+  chFonts();
+  chPicLoad();
+  chWallInit().then(()=>chKeepIds().forEach(id=>{const k=chBgPhoto(chBgOf(id));if(k)chWallGet(k).then(u=>u&&photoHiLoad(u));}));}
 /* ----- the device copy: the lists (with avatars and display names), and the last 50 messages of every chat in the list (the 20 most recent,
    the ones open as tabs first), so opening any of them draws at once (owner, batch 8: "any way to make chat take 0 ms
    to load?"). The page cache's own budget (cPut) evicts the oldest copies when localStorage fills ----- */
@@ -14748,15 +15015,17 @@ function chPeekSeen(r){if(CH.peekOk||!r||typeof r!=='object'||!('peek' in r))ret
 function chPrefetch(){
   if(CH.pfBusy||!CH.state||document.hidden||gmPlaying())return;
   const pf=CH.pf||(CH.pf={});
-  const want=id=>{if(id===CH.cur||chTmp(id))return false;const cv=chConv(id);if(!cv||(cv.unread&&!CH.peekOk)||pf[id]===cv.last)return false;
-    chFromCache(id);const c=chC(id);return !c.loaded||chBehind(id);};
+  /* the open chat is the regular check's own while chat shows it; off the chat page it is fetched here like the rest, so
+     coming back to chat draws it at once */
+  const want=id=>{if((id===CH.cur&&state.view==='chat'&&!CH.pane)||chTmp(id))return false;const cv=chConv(id);if(!cv||(cv.unread&&!CH.peekOk)||pf[id]===cv.last)return false;
+    chFromCache(id);const c=chC(id);return !c.loaded||(id!==CH.cur&&chBehind(id));};
   const ids=chKeepIds(),id=ids.find(id=>{const cv=chConv(id);return cv&&cv.unread&&want(id);})||ids.find(want);
   if(!id)return;
   const cv=chConv(id);pf[id]=cv.last;CH.pfBusy=true;
   Promise.resolve(chatApi('messages',{id,peek:true})).catch(()=>null).then(r=>{CH.pfBusy=false;
     chPeekSeen(r);
     /* the chat was opened meanwhile: the regular check has it */
-    if(r&&Array.isArray(r.messages)&&id!==CH.cur){chMerge(id,r,true);chPersist();}
+    if(r&&Array.isArray(r.messages)&&(id!==CH.cur||!chC(id).loaded)){chMerge(id,r,true);chPersist();if(id===CH.cur&&state.view==='chat')chatPaint();}
     if(r&&!r.error)setTimeout(chPrefetch,400);});
 }
 function chatShow(){
@@ -14771,11 +15040,14 @@ function chatAccount(){
     CH.state=null;CH.tabs=[];CH.cur=null;CH.pane=null;CH.ng=null;CH.inf=false;CH.wallMore=undefined;CH.conv={};CH.hidConv={};CH.booted='';CH.sess={};CH.sessTried=false;CH.pf={};CH.opt.clear();clearTimeout(CH.timer);CH.timer=0;return;}
   if(state.settings&&state.settings.hideChat){clearTimeout(CH.timer);CH.timer=0;return;}
   if(CH.booted!==state.user.name){CH.booted=state.user.name;
+    /* the open chats are this account's only (u; a copy from before it was kept, with no u, keeps no one else's direct chat) */
     let sv={};try{sv=JSON.parse(localStorage.getItem('sx-chattabs')||'{}')||{};}catch(_){}
-    CH.tabs=(Array.isArray(sv.tabs)?sv.tabs:[]).filter(x=>typeof x==='string').slice(0,8);CH.cur=CH.tabs.includes(sv.cur)?sv.cur:(CH.tabs[0]||null);
+    const mine=x=>typeof x==='string'&&(sv.u?sv.u===state.user.name:!x.startsWith('d:')||x.slice(2).split('|').includes(state.user.name));
+    CH.tabs=(Array.isArray(sv.tabs)?sv.tabs:[]).filter(mine).slice(0,8);CH.cur=CH.tabs.includes(sv.cur)?sv.cur:(CH.tabs[0]||null);
     const v=pcGet('chs');if(v&&v.d&&v.d.s&&Array.isArray(v.d.s.convs)){CH.state=v.d.s;chHidOut(CH.state);if(v.d.a&&!Object.keys(chAvs).length)chAvs=v.d.a;if(v.d.n&&typeof v.d.n==='object'&&!Object.keys(chDns).length)chDns=v.d.n;chNames(CH.state);if(v.d.ss&&typeof v.d.ss==='object')CH.sess=v.d.ss;}
     CH.tabs.forEach(chFromCache);
-    try{CH.peekOk=localStorage.getItem('sx-chpeek')==='1';}catch(_){}}
+    try{CH.peekOk=localStorage.getItem('sx-chpeek')==='1';}catch(_){}
+    photoIdle(chPreload);}
   if(!CH.timer)chatSchedule(300);
 }
 function chatSchedule(ms){clearTimeout(CH.timer);CH.timer=setTimeout(chatPoll,ms>=3000?jit(ms):ms);}
@@ -15161,8 +15433,8 @@ function chSeenText(id,c){
    the same frame on the way out (head.html puts the chat theme on before the first paint of a reload in chat). Back to
    planner, and the browser's Back, return to the page the person came from (CH.from, kept for the tab in sessionStorage
    sx-chfrom; Home by default); the open chat stays remembered (sx-chattabs). A link to #chat, or #chat=<id> for one
-   conversation, opens chat mode; a reload in chat mode stays in it ----- */
-const CH_FROM=['home','courses','calendar','advisory','assignments','resources','tools','tasks','news','absence','clock','settings'];
+   conversation, opens chat mode; a reload in chat mode stays in it. The class, Back to planner's page and the history
+   step are the full-screen modes' (21-nav.js modeSet, modeOut, modePop), shared with the Forum ----- */
 const chThemeGet=()=>{let t=null;try{t=localStorage.getItem('sx-chtheme');}catch(_){}return t==='light'?'light':'dark';};
 function chThemeSet(t){t=t==='light'?'light':'dark';try{localStorage.setItem('sx-chtheme',t);}catch(_){}
   if(CH.mode)document.documentElement.setAttribute('data-theme',t);chatPaint();}
@@ -15175,44 +15447,33 @@ function chModeSync(){
   /* a reload in chat put the chat's theme on early (below): once the account is known and chat mode is not what shows
      (chat hidden in Settings, no classes yet), the planner's theme, in the same frame */
   if(CH.early&&(on||state.user||!passKey)){CH.early=false;if(!on&&!CH.mode)chThemeOut();}
-  if(html.classList.contains('chat-mode')!==on)html.classList.toggle('chat-mode',on);
+  /* the class, where Back to planner goes and the history step (pushed on the way in, taken back out on the way out
+     unless Back is what brought us out): 21-nav.js modeSet */
+  modeSet('chat',on,early);
   if(on===!!CH.mode)return;
   CH.mode=on;
   if(on){
-    /* where Back to planner goes: the page drawn before this one; after a reload in chat, the one this tab came from
-       before it (a reload draws Home first, behind) */
-    let from='';if(early)try{from=sessionStorage.getItem('sx-chfrom')||'';}catch(_){}
-    if(!CH_FROM.includes(from))from=suLastView;
-    CH.from=CH_FROM.includes(from)?from:'home';
-    try{sessionStorage.setItem('sx-chfrom',CH.from);localStorage.setItem('sx-tab','chat');}catch(_){}
     /* a phone opens on the list; a chat picked from outside (Home's Chats, a study session, a link) opens on that chat */
     if(!CH.go&&chPhone())chToList();
     /* the list (with Back to planner, the mode's only way out on screen) shows on every way in, whatever Chats last did */
     chSideSet(true);
-    /* one step in the browser's history, so Back leaves chat mode (a reload in chat keeps the step it had) */
-    try{if(!(history.state&&history.state.sxch))history.pushState({sxch:1},'');}catch(_){}
     if(CH.deep){const id=CH.deep;CH.deep='';setTimeout(()=>{if(CH.mode)chOpen(id);},0);}
     return;}
-  /* out: the planner's own theme, and the history step taken back unless Back is what brought us out */
+  /* out: the planner's own theme */
   chThemeOut();
   chRxClose();fcClose();
-  if(!CH.popping)try{if(history.state&&history.state.sxch){CH.popSkip=true;history.go(history.state.cv?-2:-1);}}catch(_){}
 }
 /* Back to planner: the page the person came from */
-function chModeOut(){let to=CH_FROM.includes(CH.from)?CH.from:'home';
-  /* back where they were: the Calendar keeps its Week or Today (a move to the Calendar from elsewhere opens on Month) */
-  navGo({view:to,back:true});}
+function chModeOut(){modeOut('chat');}
 addEventListener('popstate',e=>{
   if(CH.popSkip){CH.popSkip=false;return;}
   /* a page laid over chat mode (Suggestions, from the Inbox) has a step of its own (21-nav.js navSync): Back closes it
      and stays in chat */
   if(navOwnsPop())return;
   const s=e.state||{};
-  /* a phone with a chat open: Back is the list (the chat's own step, chConvStep) */
-  if(CH.mode&&s.sxch&&!s.cv&&chPhone()&&(CH.cur||CH.pane)){chToList();chSave();chatPaint();return;}
-  if(CH.mode&&!s.sxch){CH.popping=true;try{chModeOut();}finally{CH.popping=false;}}
-  /* Forward, back onto chat's step */
-  else if(!CH.mode&&s.sxch&&state.user&&!pgOpenNow())navGo('chat');
+  /* a phone with a chat open: Back is the list (the chat's own step, chConvStep). Back off chat's step, and Forward onto
+     it, are the modes' (21-nav.js modePop) */
+  if(CH.mode&&s.sxch&&!s.cv&&chPhone()&&(CH.cur||CH.pane)){chToList();chSave();chatPaint();}
 });
 {const m=/^#chat(?:=([^&]{1,200}))?$/.exec(location.hash||'');
   if(m){let id='';try{id=m[1]?decodeURIComponent(m[1]):'';}catch(_){}
@@ -15360,7 +15621,7 @@ function renderChat(){
       <div class="ch-msw"><div class="ch-scroll no-scrollbar ch-ms"><div class="ch-oldbox"></div><div class="ch-msgs"></div><div class="muted ch-seen" hidden></div><div class="muted ch-typing" role="status" hidden></div></div></div>
       <div class="error ch-err ch-merr" hidden></div>
       <form class="row ch-comp" autocomplete="off"><button type="button" class="btn ch-plan" data-ch="study" title="Plan a study session">Study session</button><textarea id="ch-text" class="field" rows="1" maxlength="${SX.CHAT_LEN}" aria-label="Message" placeholder="Message"></textarea><button class="btn primary" type="submit" disabled>Send</button></form>
-      <div class="ch-el"><p class="lead ch-elt"></p>${(()=>{let u='';try{u=PHOTO['chat']||'';}catch(_){}return u?`<img class="photo ch-elpic"${photoAttrs('chat',u)} data-hi="chat" alt="" decoding="async">`:'';})()}</div>
+      <div class="ch-el"><p class="lead ch-elt"></p><img class="photo ch-elpic" alt=""${chPic.src?` src="${chPic.src}"`:' hidden'}></div>
       <div class="ch-pad" hidden><textarea id="ch-pad" class="field" aria-label="Notepad" maxlength="20000"></textarea></div>
       <div class="ch-scroll no-scrollbar ch-ppl" hidden>
         <form class="row ch-add" autocomplete="off"><input type="text" id="ch-addin" class="field" placeholder="Add a friend by username" aria-label="Add friend by username" maxlength="24" autocapitalize="off" spellcheck="false"><button class="btn" type="submit" disabled>Add</button></form>
@@ -15437,7 +15698,9 @@ function chatPaint(){
   msw.hidden=!on;q('.ch-comp').hidden=!on;chSysComp(q('.ch-comp'),CH.cur==='inbox');
   /* no chat open: the line (once the list is known) over the page's photo, filling the pane (round 6, "it looks broken
      because it's completely empty") */
-  {const el=q('.ch-el'),tl=q('.ch-elt'),t=!CH.state?'':!CH.state.convs.length?'No chats yet':'No chat open';if(tl.textContent!==t)tl.textContent=t;tl.hidden=!t;el.hidden=!!(CH.cur||pane);}
+  {const el=q('.ch-el'),tl=q('.ch-elt'),t=!CH.state?'':!CH.state.convs.length?'No chats yet':'No chat open';if(tl.textContent!==t)tl.textContent=t;tl.hidden=!t;el.hidden=!!(CH.cur||pane);
+    /* its photo only once a copy is decoded (09-chat.js chPicShow: no grey box filling in) */
+    if(!el.hidden)chPicShow();}
   const mh=q('.ch-mh');mh.hidden=!(CH.cur||pane);
   let hd='';
   if(pane==='pad'){
@@ -15462,8 +15725,9 @@ function chBgPaint(w,id){const v=id?chBgOf(id):'',k=v?chBgPhoto(v):'';
   if((w.dataset.bg||'')!==v)w.dataset.bg=v;w.classList.toggle('bg',!!v);
   let img=w.querySelector(':scope>.ch-bgpic');
   if(!k){if(img)img.remove();return;}
-  if(!img||img.dataset.k!==k){const n=chNode(`<img class="ch-bgpic"${photoAttrs(k,chPicSmall(k))} data-k="${k}" alt="" decoding="async">`);if(img)img.replaceWith(n);else w.prepend(n);img=n;}
-  const u=chWall.url.get(k);if(!u){chWallGet(k);return;}
+  /* the sharp copy straight away when it is on this device already (chPreload decoded it), else the small one first */
+  const u=chWall.url.get(k);
+  if(!img||img.dataset.k!==k){const n=chNode(`<img class="ch-bgpic"${u?` src="${u}"`:photoAttrs(k,chPicSmall(k))} data-k="${k}" alt=""${u?'':' decoding="async"'}>`);if(img)img.replaceWith(n);else w.prepend(n);img=n;}if(!u){chWallGet(k);return;}
   if(img.getAttribute('src')!==u){['data-a','data-ah','data-aw'].forEach(a=>{if(img.hasAttribute(a))img.removeAttribute(a);});img.src=u;}}
 /* Background, in Info: Plain, the colours and seven photos as small pictures, each named under it, the chosen one ringed;
    then More wallpapers (closed until asked for, so its pictures load only then): every other photo, each marked
@@ -16056,8 +16320,9 @@ document.addEventListener('click',e=>{
   if((a==='kick'||a==='add')&&CH.cur){chGroupAct(a,CH.cur,{name:n});return;}
   if(dirty)chatPaint();
 });
+/* Chat's own forms only: the Forum's mode is laid out with the same .chp (23-forum.js) */
 document.addEventListener('submit',e=>{
-  const f=e.target.closest('.chp form');if(!f)return;e.preventDefault();
+  const f=e.target.closest('#v-chat .chp form');if(!f)return;e.preventDefault();
   if(f.classList.contains('ch-add')){const i=f.querySelector('input');chRequest(i.value,i);chSendOn(f);return;}
   if(f.classList.contains('ch-gpn')){const i=f.querySelector('input'),t=i.value.trim().slice(0,60),c=CH.cur&&chC(CH.cur);
     if(c&&c.info&&t!==(c.info.title||''))chGroupAct('rename',CH.cur,{title:t});i.blur();return;}
@@ -16505,7 +16770,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"1b3eb1090a","tinyfishing":"1493ab892b","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"5900cf51b8","tag":"12744b4d78","crossyroad":"c76fd5a2eb","drivemad":"8d0a31018b","gladihoppers":"01cd1f916c","monkeymart":"abd1376787","ovo":"64a8f4f593","stickmanhook":"c03b211d0b","paperio":"ac4f4b1867","smashkarts":"73732f6288","yohoho":"27bf662c1e","basketballrandom":"017135537b","houseofhazards":"709c4c54da","snake":"e59d357b67","torahrunner":"c67e0dd87f","knessetcombat":"098f462c07","doom":"994bbae1aa","papaspizzeria":"ad7e3d3bdb","papasburgeria":"363acad4fc","papaswingeria":"df13cd3f43","papastacomia":"1b9e04ea1f","papaspancakeria":"14243d3766","pakistanrunner":"856fa67f32","departed":"f0ca10740e","retrobowl":"923724a6b2","subwaysurfers":"74076c37b3","tunnelrush":"d398bc524e","driftboss":"e639404a56","fnae":"03fb722a95","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"f81890e72c","retrobowlcollege":"d2274d972b","powerlineio":"4079f51ce3","janissarybattles":"9f7e7f809c","tag2":"d9e4ff782b","cookieclicker":"b846000b33","idlebreakout":"1f77342a4f","farflung":"65232b3d4e","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"cba3e60f35","extraplot":"40ed89be61","ngon":"d463193f88","spacestationidle":"6086c0282a","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"ecf642a2de","adarkroom":"47c2e6b199","funkin":"2d3c56c257","noillirk":"7873cc1fdb","hextris":"31ab93222c","blockdrop":"6168839393","edelweiss":"db5ed85fef","wordl":"e2636b074c","rhythmism":"5ccc5c8704","g2048":"9312eccf95","jsracer":"990dac7e3f","clumsy":"88813b057a","animalarena":"6ebbd9b0b7","bitplanes":"05ea0cd806","chessformer":"397ef47a8c","diredecks":"07422f08f7","drifthunters":"12d5fc68cd","duckduckclicker":"2444aa145b","gobble":"15beac5656","golforbit":"59ea682a17","gunspin":"52b475baf6","helpnobrake":"4363a0dd45","leveldevil":"7c7005d62c","motox3m":"7f0b846e27","motox3m2":"e64e2e920d","scritchyscratchy":"0431671561","shadowtrick":"4d156cec2b","soccerbros":"5558a48cc9","vexx3m":"d1e0a0b02d","webdashers":"7a27a56ed5","webecomewhatwebehold":"b73f1470f6","tycoon":"5b6b65f03a","territorial":"d0e54add6a","bigtowertinysquare2":"75a546d46e","brickgame":"dc8c4e9916","wordbomb":"c4ea36563d","narrowone":"4733a394da","datingkillmulator":"22fcc11d1e","impossiblequiz":"61cdfce2d3"};
+const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"21dd364536","tinyfishing":"c84a031c15","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"5224e039ce","tag":"59c249675e","crossyroad":"6796a1d8ee","drivemad":"5307863a2b","gladihoppers":"aa4213cbc7","monkeymart":"ac0aec7174","ovo":"c4d566eddb","stickmanhook":"f8688b04bd","paperio":"22334ca748","smashkarts":"77b4e331a6","yohoho":"4125b7e33a","basketballrandom":"a22cc8eff4","houseofhazards":"a4b3b678c9","snake":"032b892f10","torahrunner":"dc4e05b960","knessetcombat":"3de8535be0","doom":"dadcb838b6","papaspizzeria":"eabb9e08cd","papasburgeria":"5f8f0158b2","papaswingeria":"4071c09bdf","papastacomia":"2ac559bb2d","papaspancakeria":"01b85d850f","pakistanrunner":"a7274d6ac4","departed":"f0ca10740e","retrobowl":"32de12e017","subwaysurfers":"2321a74d4d","tunnelrush":"0112e848a7","driftboss":"d167d222bd","fnae":"51d9cccacc","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"00b7b64e34","retrobowlcollege":"e8877dbc54","powerlineio":"18f08c19fb","janissarybattles":"44eeefe99e","tag2":"0799fa3b2c","cookieclicker":"f4ab107947","idlebreakout":"9954faea62","farflung":"f8feef4ce5","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"0d361347fb","extraplot":"40ed89be61","ngon":"5756ab3279","spacestationidle":"cbc77f90ac","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"ecf642a2de","adarkroom":"54095a4246","funkin":"2d3c56c257","noillirk":"7873cc1fdb","hextris":"6803217086","blockdrop":"90a59e499e","edelweiss":"08b6805cb3","wordl":"298e6404cf","rhythmism":"d4be2b9523","g2048":"b0329b0de5","jsracer":"1d9441bdc2","clumsy":"37e7fa1767","animalarena":"38e1a9059f","bitplanes":"66c4317749","chessformer":"1c877e4e14","diredecks":"f05b845e0e","drifthunters":"16bfe94692","duckduckclicker":"e0dbc5a066","gobble":"4646d965f8","golforbit":"a2c350c751","gunspin":"b6d820f3bf","helpnobrake":"2b608ee171","leveldevil":"7d5c169438","motox3m":"a240afea83","motox3m2":"d82e5fde15","scritchyscratchy":"5cf80fb754","shadowtrick":"80dca4467d","soccerbros":"dc0b6be517","vexx3m":"4f66953ae5","webdashers":"d969c4bca5","webecomewhatwebehold":"d0d843a48e","tycoon":"5b6b65f03a","territorial":"c6f0b17c82","bigtowertinysquare2":"13da16017d","brickgame":"35eb84bfe6","wordbomb":"c4ea36563d","narrowone":"4733a394da","datingkillmulator":"22fcc11d1e","impossiblequiz":"97b325f89e"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -17568,6 +17833,12 @@ function gmReplied(f){const st=f&&f._gr;if(!st)return;st.replied++;if(st.asked==
    its two files in from the CDN (file1, file2), its save asked for (asked) and answered (replied). Between stages the
    bar creeps by how long this game took on this device last time (sx-gload). Games that download assets before they
    show (bytes from boot.js, against last time's total in sx-gbytes, or the game's known size) can push it further. */
+/* the game frame is sandboxed (owner, 2026-12-17: "block redirects ... protection for students to prevent weird popups"):
+   no allow-popups and no allow-top-navigation*, so nothing inside it (a game, an ad, a frame a game loads: nested frames
+   inherit the sandbox) can open a window or tab or move the planner to another address. allow-same-origin keeps the
+   wrappers and built-in games on the planner's origin, so their saves, contentWindow/contentDocument, watchErrors,
+   frameMenus and focus work as before; fullscreen, gamepad and autoplay still come from allow= */
+const GM_SANDBOX='allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-downloads allow-orientation-lock allow-presentation';
 const GM_STAGES={wrap:.12,frame:.25,file1:.4,file2:.55,asked:.68,replied:.92};
 const GAME_BYTES={clumsy:3980411,jsracer:4318162,g2048:480350,rhythmism:8784379,wordl:3171236,edelweiss:9014702,blockdrop:68846,hextris:1518854,adarkroom:3578589,funkin:47600000,noillirk:1258000,tanukisunset:54560000,subwaysurfers:17088409,tunnelrush:19591217,driftboss:11902611,smashkarts:76949376,gladihoppers:48733123,getaway:23525745,drivemad:5389267,houseofhazards:13083622,crossyroad:7024736,monkeymart:8956838,ovo:24030290,stickmanhook:8946577,paperio:508261,yohoho:7134974,basketballrandom:2351297,retrobowl:10038790,snake:2115387,fnae:51829466,tag:4993296,snowrider:14030469,retrobowlcollege:12899458,powerlineio:1048568,janissarybattles:6345855,tag2:7572527,cookieclicker:14106947,idlebreakout:4856215,animalarena:7047852,bitplanes:697319,chessformer:5794482,diredecks:15771641,drifthunters:6266031,duckduckclicker:671926,gobble:2760504,golforbit:27371569,gunspin:23477419,helpnobrake:30894637,leveldevil:3912314,motox3m:12461397,motox3m2:8206873,scritchyscratchy:57148,shadowtrick:12261361,soccerbros:10598564,vexx3m:10649816,webecomewhatwebehold:5560904,webdashers:28689648,capitalist:129543170,tinyfishing:3497681,territorial:670549,bigtowertinysquare2:13157538,brickgame:189637};
 const lsJSON=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(_){return {};}};
@@ -17666,10 +17937,10 @@ function playGame(id,sure){if(SAFE)return;
   g.innerHTML=(NV_INTRO[id]?trIntroHtml(id):`<div class="gm-load"><div class="stack gm-lbox">${thumbImg(id,'photo')}<h1 class="title gm-lname">${esc(gm?gm.name:id)}</h1>`+
     `<div class="gm-bar"><i></i></div><p class="muted gm-lsub">${working(GM_SAY.wrap)}</p>`+
     (LONG_GAMES.has(id)?'<p class="gm-lnote">This one takes a while to load the first time.</p>':'')+`</div></div>`)+`
-    <button type="button" class="gm-side${gm&&gm.labels.includes('Embed')?' gm-emb':''}" data-gm-side aria-label="${tlBack?'Tools':'Lounge'}" title="${tlBack?'Tools':'Lounge'}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><iframe class="gm-frame" allow="fullscreen; gamepad; autoplay" title="${esc(id)}"></iframe>`;
+    <button type="button" class="gm-side${gm&&gm.labels.includes('Embed')?' gm-emb':''}" data-gm-side aria-label="${tlBack?'Tools':'Lounge'}" title="${tlBack?'Tools':'Lounge'}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><iframe class="gm-frame" sandbox="${GM_SANDBOX}" allow="fullscreen; gamepad; autoplay" title="${esc(id)}"></iframe>`;
   if(NV_INTRO[id])trIntro(g,id);
   loadGame(id).then(src=>{const f=g.querySelector('.gm-frame');if(!f||g._t0!==t0)return;
-    f.addEventListener('load',()=>{const st=f._gr;st.loaded=true;gmStage(f,'frame');st.t8=setTimeout(()=>{st.late=true;if(st.mode==='load'&&!st.asked)gmReveal(f);else gmCheck(f);},8000);st.t20=setTimeout(()=>{if(!st.asked&&(st.mode!=='embed'||(st.stage||0)<GM_STAGES.file2))gmReveal(f);},20000);gmCheck(f);try{watchErrors(f.contentWindow,'game:'+id);frameMenus(f);f.contentWindow.focus();}catch(e){reportErr('game-load',e&&e.stack||e);}},{once:true});
+    f.addEventListener('load',()=>{const st=f._gr;st.loaded=true;gmStage(f,'frame');gmLinks(f);st.t8=setTimeout(()=>{st.late=true;if(st.mode==='load'&&!st.asked)gmReveal(f);else gmCheck(f);},8000);st.t20=setTimeout(()=>{if(!st.asked&&(st.mode!=='embed'||(st.stage||0)<GM_STAGES.file2))gmReveal(f);},20000);gmCheck(f);try{watchErrors(f.contentWindow,'game:'+id);frameMenus(f);f.contentWindow.focus();}catch(e){reportErr('game-load',e&&e.stack||e);}},{once:true});
     /* testing mode: window.SX_TEST tells the game to start maxed out and not save (lander also gets its TEST_MODE: J skips to the next body) */
     /* scrolling inside a game never carries on into the planner or the frame around it */
     const OVS='<style>html,body{overscroll-behavior:none}</style><script>(function(){var L=window.__sxAC=[];["AudioContext","webkitAudioContext"].forEach(function(k){var A=window[k];if(typeof A!="function"||typeof Proxy!="function")return;'+
@@ -17677,12 +17948,16 @@ function playGame(id,sure){if(SAFE)return;
     src=/<head[^>]*>/i.test(src)?src.replace(/<head[^>]*>/i,m=>m+OVS):OVS+src;
     const test=isGameAdmin()&&gameTest();
     if(test){const T='<script>window.SX_TEST=true;</'+'script>';src=src.replace('var TEST_MODE = false;','var TEST_MODE = true;');src=/<head[^>]*>/i.test(src)?src.replace(/<head[^>]*>/i,m=>m+T):T+src;}
-    /* how this frame waits for its save (see gmCheck): wrappers (arcade-load) as embeds, games with game-ready wait for it */
-    f._gr={asked:0,replied:0,ready:false,loaded:false,shown:false,late:false,t0:g._t0||Date.now(),mode:/arcade-load/.test(src)?(test?'load':'embed'):/game-ready/.test(src)?'wait':'load'};
+    /* how this frame waits for its save (see gmCheck): embed wrappers (__SXSAVE, wrap-save.js) as embeds, games with game-ready wait for it */
+    f._gr={asked:0,replied:0,ready:false,loaded:false,shown:false,late:false,t0:g._t0||Date.now(),mode:/__SXSAVE/.test(src)?(test?'load':'embed'):/game-ready/.test(src)?'wait':'load'};
     /* the loading watcher stops with the game: shown (gmLearn), or closed or replaced while it was still loading */
     f._gr.tick=setInterval(()=>{if(!f.isConnected){clearInterval(f._gr.tick);return;}gmPaint(f);gmCheck(f);},300);gmStage(f,'wrap');
     f.srcdoc=src;reportErr('game','srcdoc set '+src.length);}).catch(e=>{console.warn('game failed',e);reportErr('game-fetch',e&&e.message||e);if(g._t0===t0)gmFail(g,id,gm);});
 }
+/* our own pages in the frame still link out in a few places (an itch.io game's credit, "Open Stonks in a new tab"): a
+   link with target=_blank in the frame's own document (never one inside a game's nested frame) is opened by the planner */
+function gmLinks(f){try{f.contentDocument.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href][target="_blank"]');
+  if(!a||!/^https:\/\//.test(a.href))return;e.preventDefault();window.open(a.href,'_blank','noopener');},true);}catch(_){}}
 /* the game's file could not be fetched (no internet, a blocked network): the loading screen says so and offers Try again
    and the way back, instead of loading for ever */
 function gmFail(g,id,gm){const box=g.querySelector('.gm-load');if(!box)return;box.classList.remove('tr-intro','go','done');
@@ -18296,13 +18571,16 @@ window.addEventListener('message',async e=>{
       if(document.querySelector('#games .gm-frame')===f)try{f.contentWindow.postMessage({type:'chess-elo-res',reqId:m.reqId,res:r&&typeof r==='object'?r:{ok:false,error:'conn'}},'*');}catch(_){}
       return;
     }
-    /* saves for any game: game-load (reply game-load-res) and game-save (fire and forget); signed in they go to the account, otherwise under the guest code */
+    /* saves for any game: game-load (reply game-load-res) and game-save (fire and forget); signed in they go to the account, otherwise under the guest code.
+       A load that failed answers error:true, never an empty save: the embeds then save nothing (wrap-save.js), and this
+       frame's saves are refused here for the rest of its play (f._noSave), so a game that ignores the flag (the built-in
+       ones, Lander) cannot replace a save the server could not send with an empty one either */
     if((m.type==='game-load'||m.type==='game-save')&&GAMES.some(x=>x.id===m.game)){
       if(m.type==='game-load'){
         gmAsked(f);
-        let data='';try{data=await gameLoad(m.game);}catch(_){}
-        if(document.querySelector('#games .gm-frame')===f){f.contentWindow.postMessage({type:'game-load-res',reqId:m.reqId,data:typeof data==='string'?data:''},'*');gmReplied(f);}
-      }else if(typeof m.data==='string'&&m.data.length<=150000&&!(isGameAdmin()&&gameTest()))gameSaveSoon(m.game,m.data);
+        let data='',error=false;try{data=await gameLoad(m.game);}catch(_){error=true;f._noSave=true;}
+        if(document.querySelector('#games .gm-frame')===f){f.contentWindow.postMessage(error?{type:'game-load-res',reqId:m.reqId,data:'',error:true}:{type:'game-load-res',reqId:m.reqId,data:typeof data==='string'?data:''},'*');gmReplied(f);}
+      }else if(!f._noSave&&typeof m.data==='string'&&m.data.length<=150000&&!(isGameAdmin()&&gameTest()))gameSaveSoon(m.game,m.data);
       return;
     }
     /* leaderboards for any game: lb-get and lb-submit, each answered with lb-get-res / lb-submit-res {reqId,res}; testing mode never posts */
@@ -18315,9 +18593,9 @@ window.addEventListener('message',async e=>{
     if(m.type==='lander-load'){
       /* always answered ('' when there is no save): the answer is what lets Lander post game-ready */
       gmAsked(f);
-      let data='';try{data=await gameLoad('lander');}catch(_){}
+      let data='';try{data=await gameLoad('lander');}catch(_){f._noSave=true;}
       if(document.querySelector('#games .gm-frame')===f){f.contentWindow.postMessage({type:'lander-progress',data:typeof data==='string'?data:''},'*');gmReplied(f);}
-    }else if(m.type==='lander-save'&&typeof m.data==='string'&&m.data.length<20000&&!(isGameAdmin()&&gameTest()))gameSaveSoon('lander',m.data);
+    }else if(m.type==='lander-save'&&!f._noSave&&typeof m.data==='string'&&m.data.length<20000&&!(isGameAdmin()&&gameTest()))gameSaveSoon('lander',m.data);
   }catch(err){console.warn('game save failed',err);}
 });
 document.getElementById('games').addEventListener('click',e=>{
@@ -18403,7 +18681,6 @@ const MENUS=[
   {open:()=>!!state.libPick,keep:['.lib-imp'],close:()=>{state.libPick=null;return 1;}},
   {open:()=>!!state.libFOpen,keep:['.lib-fw','.lib-chip'],close:()=>{state.libFOpen=false;return 1;}},
   {open:()=>!!state.uaOpen,keep:['.ua-pick'],close:()=>{state.uaOpen=null;return 1;}},
-  {open:()=>!!state.advOpen,keep:['.advpop','[data-act="advpop"]'],close:()=>{state.advOpen=false;return 1;}},
   {open:()=>!!state.dpOpen,keep:['.dp'],close:()=>{state.dpOpen=false;return 1;}},
   {open:()=>!!state.modeOpen,keep:['.modedd','[data-act="modedd"]'],close:()=>{state.modeOpen=false;return 1;}},
   {open:()=>!!state.oppSortOpen,keep:['.opp-sw'],close:()=>{state.oppSortOpen=false;return 1;}}];
@@ -18503,7 +18780,7 @@ window.addEventListener('click',()=>requestAnimationFrame(()=>{
     if(r.left<8){m.style.translate=Math.round(8-r.left)+'px 0';r=m.getBoundingClientRect();}
     inView(m,r);
   });
-  document.querySelectorAll('.cdd-menu.open:not(.menu),.tk-cls.open,.lib-fmenu,.advpop,.modedd').forEach(m=>{if(m.offsetParent)inView(m,m.getBoundingClientRect());});
+  document.querySelectorAll('.cdd-menu.open:not(.menu),.tk-cls.open,.lib-fmenu,.modedd').forEach(m=>{if(m.offsetParent)inView(m,m.getBoundingClientRect());});
 }),true);
 /* ---------- 500 members recap, the script (2026-12-06): eight screens in one large popup, opened from members recap in the
    menu's events group (round 6, BE; it never opens by itself). The numbers are fixed, as of the day the planner passed 500
@@ -19401,7 +19678,7 @@ function navGo(t){
   /* a target with a step of its own (the Guide, Terms, Privacy; chat mode, 09-chat.js chModeSync) opens once the steps
      just taken back out have landed, or theirs would go first and be taken out with them (Back would leave it at once).
      Anything else opens now; its layer step waits by itself (navSync) */
-  if(NAV_HIST.includes(t.sheet)||t.view==='chat'){navSync();if(navPopping){navAfterPop(()=>navOpen(t));return;}}
+  if(NAV_HIST.includes(t.sheet)||MODE_KEY[t.view]){navSync();if(navPopping){navAfterPop(()=>navOpen(t));return;}}
   navOpen(t);
 }
 var nav={go:navGo,now:navNow,close:navClose};
@@ -19426,9 +19703,11 @@ function navPop(n){if(!(n>0))return;
     /* a step that never comes back (no history to go to) must not hold every later step back */
     navPopSafe=setTimeout(()=>{if(navPopping){navPopping=false;navSync();}},800);
     try{history.go(-k);}catch(_){navPopping=false;}},0);}
+/* the layer step carries the full-screen mode's key under it (modeKeys), so a reload on a board or a topic, or with a
+   page laid over chat, is still in that mode */
 function navSync(){const want=navLayers();
   if(!want&&navL){navL=false;navPop(1);}
-  else if(want&&!navL&&!navPopping){try{history.pushState({sxl:1},'');navL=true;}catch(_){}}}
+  else if(want&&!navL&&!navPopping){try{history.pushState(Object.assign(modeKeys(),{sxl:1}),'');navL=true;}catch(_){}}}
 /* this popstate is the layers' (a step navPop took out, or Back off the layer step): other listeners leave it alone */
 function navOwnsPop(){return navPopping||navL;}
 function navStepOut(){const on=id=>{const e=document.getElementById(id);return !!e&&!e.hidden&&e.parentElement===document.body;};
@@ -19457,6 +19736,7 @@ function navStepOut(){const on=id=>{const e=document.getElementById(id);return !
 addEventListener('popstate',e=>{
   if(navPopping){navPopping=false;clearTimeout(navPopSafe);navSync();return;}
   if(navL&&!(e.state&&e.state.sxl)){navL=false;navStepOut();navSync();}
+  else if(!navL)modePop(e.state||{});
 });
 {const mo=new MutationObserver(navSync);mo.observe(document.body,{childList:true});
   ['games','sugg','roles','dash','desmos'].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']});});
@@ -19473,28 +19753,90 @@ addEventListener('keydown',e=>{if(e.key==='Escape')navEscMenu=document.getElemen
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||navEscMenu)return;
   const o=navNow().open;if(o.length!==1||(o[0]!=='games'&&o[0]!=='tools')||document.querySelector('.qov,.scrim:not([hidden]),#meme'))return;
   navStepOut();});
+/* ---------- full-screen modes (2026-12-17): chat mode (09-chat.js chModeSync, 2026-12-13) and the Forum (23-forum.js
+   fmModeSync; owner: "add a close button for the forum, and hide the menu when on forums ... make it have a similar
+   sidebar to chat"). What the two share is here, once: html.<mode>-mode with html.fs-mode for either (area-shell.css
+   hides the planner's bar, footer and page margins on fs-mode), where Back to planner goes (the page drawn before the
+   mode; after a reload in the mode, the one the tab came from, kept in sessionStorage sx-chfrom / sx-fmfrom; Home by
+   default), and the mode's one history step ({sxch:1} or {sxfm:1}): entering pushes it, leaving any other way takes it
+   back out through navPop, Back off it leaves the mode (modePop) and Forward onto it comes back. A reload on the step
+   stays in the mode (each mode's file reads history.state). Each mode keeps its own look: chat its own theme, the Forum
+   the planner's ---------- */
+const MODE_FROM=['home','courses','calendar','advisory','assignments','resources','tools','tasks','news','absence','clock','settings','rewards'];
+const MODE_KEY={chat:'sxch',forum:'sxfm'},MODE_FROM_KEY={chat:'sx-chfrom',forum:'sx-fmfrom'};
+var MODE={from:{},popping:false};
+const modeIs=m=>document.documentElement.classList.contains(m+'-mode');
+/* the history keys of the mode showing, for a step pushed over it */
+function modeKeys(){const o={};for(const m in MODE_KEY)if(modeIs(m))o[MODE_KEY[m]]=1;return o;}
+/* turns mode m on or off; false when it already was. early: a reload in the mode (where Back to planner goes is the one
+   kept for the tab) */
+function modeSet(m,on,early){
+  const html=document.documentElement;if(modeIs(m)===on)return false;
+  html.classList.toggle(m+'-mode',on);
+  const fs=Object.keys(MODE_KEY).some(modeIs);if(html.classList.contains('fs-mode')!==fs)html.classList.toggle('fs-mode',fs);
+  const k=MODE_KEY[m];
+  if(on){
+    let from='';if(early)try{from=sessionStorage.getItem(MODE_FROM_KEY[m])||'';}catch(_){}
+    if(!MODE_FROM.includes(from))from=suLastView;
+    MODE.from[m]=MODE_FROM.includes(from)?from:'home';
+    try{sessionStorage.setItem(MODE_FROM_KEY[m],MODE.from[m]);localStorage.setItem('sx-tab',m);}catch(_){}
+    try{if(!(history.state&&history.state[k]))history.pushState({[k]:1},'');}catch(_){}
+    return true;}
+  /* out any way but Back: the mode's step goes (and chat's conversation step on a phone over it) */
+  if(!MODE.popping)try{const h=history.state;if(h&&h[k])navPop(h.cv?2:1);}catch(_){}
+  return true;
+}
+/* Back to planner: the page the person came from (the Calendar keeps its Week or Today) */
+function modeOut(m){navGo({view:MODE.from[m]||'home',back:true});}
+/* Back off a mode's step leaves the mode; Forward onto one comes back into it */
+function modePop(s){
+  for(const m in MODE_KEY){const k=MODE_KEY[m];
+    if(modeIs(m)&&!s[k]){MODE.popping=true;try{modeOut(m);}finally{MODE.popping=false;}return;}}
+  for(const m in MODE_KEY)if(s[MODE_KEY[m]]&&!modeIs(m)&&state.user&&!pgOpenNow()){navGo(m);return;}
+}
 /* ---------- today in history (built by tools/history.js from tools/history/picks.json; do not edit) ---------- */
 /* TIH: one line a day, January 1 to December 31 with February 29 (366), "<year>|<line>", read by tihHTML (07-home.js) */
 const TIH="2005|Jeanna Giese, the first known rabies survivor who did not receive the vaccine, was discharged from Children's Wisconsin.\n2004|The Stardust space probe flew by the comet Wild 2 and collected particle samples from its coma.\n1749|The first issue of Berlingske, Denmark's oldest continually operating newspaper, was published.\n1936|Billboard published its first music hit parade.\n2005|The dwarf planet Eris was discovered by a team using images from the Samuel Oschin telescope at Palomar Observatory.\n1907|Italian educator Maria Montessori opened her first school and day-care centre for working-class children in Rome.\n1610|Through his telescope, Galileo Galilei made the first observation of Jupiter's moons Io, Europa, Ganymede and Callisto.\n1904|Blackstone Library, the first branch of the Chicago Public Library system, was dedicated.\n1992|Radio astronomers announced the discovery of two planets orbiting a pulsar, the first confirmed detection of exoplanets.\n1812|New Orleans, the first steamship on the Mississippi River, arrived at New Orleans to complete its maiden voyage.\n1986|The Gateway Bridge in Brisbane, Australia, opened as the largest prestressed-concrete, single-box bridge in the world.\n2007|Comet McNaught reached perihelion, becoming the brightest comet in over 40 years.\n1969|British rock band Led Zeppelin released their first album, Led Zeppelin, in the United States.\n1900|Giacomo Puccini's opera Tosca premiered at the Teatro Costanzi in Rome.\n2001|The first edit to the internet encyclopedia Wikipedia was made.\n1964|The musical Hello, Dolly! opened on Broadway and went on to win ten Tony Awards, a record that stood for 37 years.\n1773|On James Cook's second voyage, his vessel HMS Resolution became the first vessel to cross the Antarctic Circle.\n1958|Willie O'Ree of the Boston Bruins became the first black Canadian to play in the National Hockey League.\n2007|Using only skis and kites, a four-man team completed a 1,093-mile trek to the Southern Pole of Inaccessibility.\n1968|The Houston Cougars upset the UCLA Bruins in the \"Game of the Century\", ending the Bruins' 47-game winning streak.\n1981|The DeLorean Motor Company completed the first production car of the DMC DeLorean at its factory in Northern Ireland.\n1984|Apple Computer introduced the Macintosh during Super Bowl XVIII with the television commercial \"1984\".\n1993|Mosaic, created by Marc Andreessen and Eric Bina, was released and became the first popular web browser.\n1857|The University of Calcutta was established as the first modern university in the Indian subcontinent.\n2010|Avatar, a science-fiction film directed by James Cameron, became the highest-grossing film of all time.\n1949|The Hale Telescope in California, the largest aperture optical telescope in the world for 28 years, saw first light.\n1785|The University of Georgia, the oldest state-chartered public university in the United States, was founded.\n1958|The Lego Group, a Danish toy company, filed a patent in Denmark for the design of Lego bricks.\n2006|India's Irfan Pathan became the first bowler to take a Test cricket hat-trick in the opening over of a match.\n2013|The Korea Aerospace Research Institute launched Naro-1, South Korea's first launch vehicle to reach Earth orbit.\n1961|Aboard NASA's Mercury-Redstone 2, the chimpanzee Ham became the first hominid to be launched into outer space.\n1884|The first fascicle of the Oxford English Dictionary, a 352-page volume that covered words from A to ant, was published.\n2009|Omid, Iran's first domestically made satellite, was launched from Semnan Space Center.\n1995|In mission STS-63, astronaut Eileen Collins became the first woman to pilot the Space Shuttle.\n1488|Bartolomeu Dias landed in Mossel Bay, the first European known to have sailed around the Cape of Good Hope.\n1909|Belgian chemist Leo Baekeland announced his invention of Bakelite, the world's first synthetic plastic.\n1987|Mary Gaudron became the first woman to be appointed a justice of the High Court of Australia.\n1984|Astronauts Bruce McCandless II and Robert L. Stewart performed the first untethered spacewalk.\n1575|William of Orange founded Leiden University, the oldest university in the Netherlands.\n1996|Researchers in Darmstadt, Germany, first created the chemical element copernicium.\n1962|Roy Lichtenstein's first solo exhibition opened, including Look Mickey, his first use of Ben Day dots.\n1826|London University, later University College London, was founded as the first secular university in England.\n2001|The NASA space probe NEAR Shoemaker touched down on Eros, becoming the first spacecraft to land on an asteroid.\n2012|The first Vega rocket was launched by the European Space Agency from the Guiana Space Centre.\n1961|Lawrencium, the element with atomic number 103, was first synthesized at the Lawrence Radiation Laboratory in Berkeley.\n1823|James McBrien made the first official discovery of gold in Australia at Fish River in New South Wales.\n1961|The DuSable Museum, the first museum dedicated to African American history, culture and art, was chartered.\n1959|Vanguard 2, the first weather satellite, was launched to measure cloud cover distribution.\n1977|NASA's first Space Shuttle, Enterprise, made its first test flight on top of the Shuttle Carrier Aircraft.\n1910|Old Trafford, a football stadium in Greater Manchester, hosted its first match, between Manchester United and Liverpool.\n1872|The Metropolitan Museum of Art, today the largest art museum in the United States, opened in New York.\n1828|The inaugural issue of the Cherokee Phoenix, the first newspaper in a Native American language, was published.\n1997|Scientists at the Roslin Institute in Scotland announced Dolly the sheep, the first mammal cloned from an adult cell.\n1941|Plutonium was first chemically identified by Glenn T. Seaborg and his team at the University of California, Berkeley.\n1607|Italian composer Claudio Monteverdi's L'Orfeo, considered the first fully developed opera, premiered in Mantua.\n1705|George Frideric Handel's opera Nero premiered in Hamburg.\n1606|Dutch explorer Willem Janszoon made the first recorded European landing in Australia.\n1870|The current flag of Japan was first adopted as a civil ensign for Japanese merchant ships.\n1928|Indian physicist C. V. Raman and his colleagues discovered what is now known as Raman scattering.\n1940|Hattie McDaniel became the first African American to win an Oscar, for Best Supporting Actress in Gone with the Wind.\n1869|The Russian chemist Dmitri Mendeleev finished his design of the first periodic table.\n1901|U.S. Steel, the first billion-dollar corporation, was founded by financier J. P. Morgan.\n1875|The first indoor game of ice hockey was played at the Victoria Skating Rink in Montreal.\n1979|The space probe Voyager 1 discovered the rings of Jupiter.\n1981|The ZX81, a pioneering British home computer, was launched and went on to sell more than 1.5 million units.\n1904|The Scottish National Antarctic Expedition, led by William Speirs Bruce, discovered the Antarctic region of Coats Land.\n2009|The Kepler space telescope, designed to discover Earth-like planets orbiting other stars, was launched.\n1910|French aviator Raymonde de Laroche became the first woman to receive a pilot's licence.\n1776|Scottish philosopher Adam Smith published The Wealth of Nations, the first classical treatise on political economy.\n2006|NASA's Mars Reconnaissance Orbiter reached and entered orbit around Mars.\n1851|The first performance of Verdi's Rigoletto took place at La Fenice in Venice.\n1881|Andrew Watson captained Scotland against England, becoming the world's first black international footballer.\n1781|William Herschel discovered the planet Uranus from the garden of his house in Bath, England.\n1931|Alam Ara, the first Indian sound film, premiered at the Majestic Cinema in Bombay.\n1931|Sing-Song Girl Red Peony, one of the first sound films produced in China, was released in Shanghai.\n1819|The Bank for Savings in the City of New-York, the first savings bank in New York City, was incorporated.\n1950|Scientists at Lawrence Berkeley National Laboratory announced the synthesis of the element californium.\n1985|The first episode of Neighbours aired, later becoming the longest-running drama in Australian television history.\n1911|Established by Clara Zetkin, Käte Duncker, and others, International Women's Day was first observed.\n1923|The Arts Club of Chicago opened Pablo Picasso's first solo show in the United States.\n2006|Jack Dorsey sent the first message on the social-media network Twitter.\n1896|Charilaos Vasilakos won the first modern marathon in preparation for the inaugural Summer Olympics.\n2001|The space station Mir was deorbited and broke up over the Pacific Ocean.\n1898|The Winton Motor Carriage Company, one of the first American car companies, sold its first unit.\n1995|American computer programmer Ward Cunningham established the first wiki site, the WikiWikiWeb.\n1484|William Caxton printed the first English translation of Aesop's Fables.\n1850|San Diego, the first European settlement in present-day California, was incorporated as a city.\n1802|German astronomer Heinrich Olbers discovered Pallas, the second asteroid ever identified.\n1974|NASA's Mariner 10 became the first space probe to make a flyby of Mercury.\n1861|British chemist William Crookes published his discovery of thallium using flame spectroscopy.\n1910|Six English towns joined to form a single county borough called Stoke-on-Trent, the first union of its type.\n1976|Steve Jobs and Steve Wozniak founded Apple Computer, Inc.\n1911|The Australian Bureau of Statistics conducted the first national census of the country.\n1984|Aboard Soyuz T-11, Rakesh Sharma became the first Indian to be launched into space.\n1975|Bill Gates and Paul Allen founded Microsoft in Albuquerque, New Mexico.\n1847|Birkenhead Park, generally acknowledged as the world's first publicly funded civic park, opened in Birkenhead, England.\n1926|Varney Air Lines made its first commercial flight, later forming the basis of United Airlines.\n2001|NASA launched 2001 Mars Odyssey, the longest-surviving active spacecraft in orbit around a planet other than Earth.\n2008|On board Soyuz TMA-12, Yi So-yeon became the first Korean astronaut.\n1959|NASA announced the selection of the Mercury Seven, the first astronauts in Project Mercury.\n1925|The Great Gatsby, a novel by American author F. Scott Fitzgerald, was first published by Scribner's.\n1885|Luton Town Football Club was founded in England.\n1980|Canadian athlete Terry Fox began his Marathon of Hope, running with a prosthetic leg to raise funds for cancer research.\n1742|The first performance of the oratorio Messiah by George Frideric Handel took place in Dublin.\n1828|Lexicographer Noah Webster copyrighted the first edition of his dictionary of American English.\n1755|Samuel Johnson's A Dictionary of the English Language was first published.\n1912|American pilot Harriet Quimby became the first woman to fly across the English Channel.\n2014|NASA announced Kepler-186f, the first Earth-sized exoplanet found in the habitable zone of another star.\n1938|Superman made his debut in Action Comics #1, the first true superhero comic book.\n1987|The Simpson family made their first appearance, in the short \"Good Night\" on The Tracey Ullman Show.\n2008|Danica Patrick won the Indy Japan 300, becoming the first woman to win an IndyCar race.\n1960|Brasília, a planned city designed by architect Lúcio Costa, was inaugurated as the new capital of Brazil.\n1500|A fleet commanded by Pedro Álvares Cabral anchored off the coast of present-day Brazil.\n1971|The Rolling Stones released Sticky Fingers, the first album on their own label, Rolling Stones Records.\n1704|The Boston News-Letter, the first continuously published newspaper in British North America, released its first issue.\n1983|The first issue of The Jakarta Post was published in Indonesia.\n1803|Thousands of meteor fragments fell over L'Aigle, France, a milestone in the understanding of meteorites.\n1810|Ludwig van Beethoven composed his Bagatelle No. 25 in A minor, better known as \"Für Elise\".\n1910|Louis Paulhan flew his biplane from London to Manchester to win the world's first long-distance air race.\n1770|James Cook's HMS Endeavour landed at Botany Bay, the first recorded European landing on the east coast of Australia.\n1994|Riverdance was performed for the first time, as the interval act for the Eurovision Song Contest.\n1950|Gwendolyn Brooks became the first African American to receive the Pulitzer Prize for Poetry.\n2008|The Chaitén volcano in Chile began to erupt for the first time since around 1640.\n1913|Raja Harishchandra, the first Indian feature-length film, was released.\n1974|An all-female Japanese team reached the summit of Manaslu, the first women to climb a peak higher than 8,000 metres.\n1904|Pitching for the Boston Americans, Cy Young threw the first perfect game in modern professional baseball.\n1954|English runner Roger Bannister became the first person to run the mile in under four minutes.\n1946|Masaru Ibuka and Akio Morita founded the telecommunications corporation Tokyo Tsushin Kogyo, later renamed Sony.\n1976|The Great American Revolution, a steel roller coaster, opened at Six Flags Magic Mountain in California.\n1761|The inaugural exhibition of the Society of Artists of Great Britain opened at Spring Gardens in London.\n2013|One World Trade Center, the tallest building in the Western Hemisphere, was topped out at 1,776 feet.\n1997|Deep Blue defeated Garry Kasparov to become the first chess computer to win a match against a world champion.\n1941|German engineer Konrad Zuse presented the Z3, the first working programmable, fully automatic computer.\n1995|Alison Hargreaves became the first woman to reach the top of Mount Everest without Sherpas or bottled oxygen.\n1951|The Talyllyn Railway in Wales became the first railway in the world to be run by volunteers.\n1862|Fertilisation of Orchids, a book by Charles Darwin that showed the power of natural selection in detail, was published.\n1975|Japanese climber Junko Tabei became the first woman to reach the summit of Mount Everest.\n1900|The first copies of the children's novel The Wonderful Wizard of Oz by L. Frank Baum were printed.\n1996|Ireland won the Eurovision Song Contest for the seventh time, then the most wins of any country.\n1743|Jean-Pierre Christin published a thermometer design on the centigrade scale, with water melting at 0 and boiling at 100.\n1875|Seventeen countries signed the Metre Convention to coordinate the development of the metric system.\n1927|Charles Lindbergh completed the first solo non-stop transatlantic flight, from New York to Paris.\n1897|The first Blackwall Tunnel under the River Thames opened in London.\n1974|The Airbus A300, the first twin-engined wide-body airliner, went into service with Air France.\n1683|Oxford University's Ashmolean Museum, the world's first university museum, opened.\n2012|SpaceX's Dragon became the first commercial spacecraft to berth with the International Space Station.\n1888|The Diary of a Nobody by George and Weedon Grossmith first appeared in serial form in Punch.\n1963|Bob Dylan released The Freewheelin' Bob Dylan, his first album to include many original songs.\n1892|Scottish-American preservationist John Muir founded the environmental organization Sierra Club in California.\n1953|The mountaineers Edmund Hillary and Tenzing Norgay became the first people to reach the summit of Mount Everest.\n2020|Crew Dragon Demo-2 became the first commercial mission to the International Space Station.\n1468|Cardinal Bessarion announced his gift of 746 Greek and Latin books to Venice, forming the Biblioteca Marciana.\n1974|Henry Heimlich introduced abdominal thrusts, now known as the Heimlich maneuver, to treat choking.\n1953|Queen Elizabeth II was crowned at Westminster Abbey in London.\n1950|Maurice Herzog and Louis Lachenal became the first climbers to reach the top of a peak higher than 8,000 metres.\n1784|Élisabeth Thible became the first woman to fly in an untethered hot air balloon.\n1897|A law in Japan began protecting structures and artifacts designated as National Treasures.\n1912|The largest volcanic eruption of the 20th century began, forming the volcano Novarupta in the Alaska Peninsula.\n1810|Journalist Mariano Moreno published Argentina's first newspaper, the Gazeta de Buenos-Ayres.\n1949|Nineteen Eighty-Four, a dystopian novel by the English writer George Orwell, was published.\n1928|Charles Kingsford Smith and his crew landed the Southern Cross in Brisbane, completing the first transpacific flight.\n1782|King Rama I moved into the Grand Palace in Bangkok, the royal residence of Siam and Thailand ever since.\n1509|Catherine of Aragon married King Henry VIII of England, becoming the first of his six wives.\n1981|Raiders of the Lost Ark, the first film in the Indiana Jones franchise, was released.\n1983|Pioneer 10 passed the orbit of Neptune, the first human-made object to leave the region of the major planets.\n1822|Charles Babbage proposed a difference engine, an automatic mechanical calculator, to the Royal Astronomical Society.\n1921|Bessie Coleman became the first Black person to earn an international pilot's license.\n2012|Liu Yang, a member of the Shenzhou 9 crew, became the first Chinese woman in space.\n1579|Explorer Francis Drake landed in a region of present-day California and named it New Albion.\n1983|Aboard Space Shuttle Challenger, astronaut Sally Ride became the first American woman and third one overall in space.\n1846|The first officially recorded baseball game using modern rules was played in Hoboken, New Jersey.\n1975|Steven Spielberg's film Jaws was released.\n1948|The Manchester Baby, the world's first stored-program computer, ran its first program.\n1911|King George V and Queen Mary were crowned at Westminster Abbey in London.\n1926|The College Board administered the first Scholastic Aptitude Test, a standardized test for college admissions.\n2010|John Isner defeated Nicolas Mahut at Wimbledon, ending the longest match in tennis history after 11 hours and 5 minutes.\n1967|An estimated 400 million people watched Our World, the first live international satellite television production.\n1997|J. K. Rowling's Harry Potter and the Philosopher's Stone, the first Harry Potter book, was released.\n2018|The Japanese space probe Hayabusa2 arrived at the asteroid Ryugu to collect samples for return to Earth.\n1911|The Nakhla meteorite, the first meteorite to suggest signs of water processes on Mars, fell to Earth in Egypt.\n1995|Atlantis became the first U.S. Space Shuttle to dock with the Russian space station Mir.\n1894|Tower Bridge, a combined bascule and suspension bridge over the River Thames in London, was inaugurated.\n1935|The first Grant Park Music Festival was held in Chicago's Grant Park.\n1998|Harry Potter and the Chamber of Secrets, the second Harry Potter novel by J. K. Rowling, was published.\n1973|David Bowie retired his stage persona Ziggy Stardust in a surprise announcement on the last day of a tour.\n1837|The Grand Junction Railway, the world's first long-distance railway with steam traction, opened in England.\n1954|Elvis Presley recorded his first single, \"That's All Right\", at Sun Records in Memphis, Tennessee.\n1940|The Story Bridge in Brisbane, the longest cantilever bridge in Australia, was opened.\n1983|After writing a letter to Soviet premier Yuri Andropov, schoolgirl Samantha Smith visited the Soviet Union as his guest.\n2021|Head of a Bear sold at auction in London for a total of £8.8 million, a record for a drawing by Leonardo da Vinci.\n1877|The inaugural Wimbledon Championship, the world's oldest tennis tournament, began in London.\n1913|Furnace Creek, California, reached 134 °F, the highest air temperature ever recorded on Earth.\n1960|To Kill a Mockingbird, a novel by Harper Lee, was published.\n1962|The Rolling Stones played their first concert, at the Marquee Club in London.\n1930|The first FIFA World Cup was opened in Uruguay.\n1902|An expedition led by Peruvian explorer and farmer Agustín Lizárraga discovered the Incan city of Machu Picchu.\n1983|Sega's first home video game console, the SG-1000, was released in Japan.\n1994|Fragments of Comet Shoemaker-Levy 9 began colliding with the planet Jupiter.\n1992|The Manchester Metrolink, the first modern street-running light-rail system in the United Kingdom, opened.\n1976|At the Montreal Olympics, Nadia Comăneci became the first gymnast to score a perfect 10.\n1843|SS Great Britain, the first ocean-going ship with an iron hull and a screw propeller, was launched in Bristol.\n1976|The Viking 1 lander became the first spacecraft to successfully land on Mars and perform its mission.\n2007|Harry Potter and the Deathly Hallows was released and sold 15 million copies in 24 hours, the fastest-selling book ever.\n1817|Windham William Sadler made the first successful aerial crossing of the Irish Sea, which he accomplished by balloon.\n1927|Wilfred Rhodes of England and Yorkshire became the only person to play in 1,000 first-class cricket matches.\n1948|Australia set a Test cricket world record for the highest successful run-chase, against England.\n1976|The orbiting spacecraft Viking 1 took a photograph of an apparent face on Mars in a classic example of pareidolia.\n1887|L. L. Zamenhof published Unua Libro, the first publication to describe Esperanto, a constructed international language.\n1949|The world's first commercial jet airliner to reach production, the de Havilland Comet, had its maiden flight.\n2001|Ian Thorpe became the first swimmer to win six gold medals at a single world championship.\n1818|Augustin-Jean Fresnel submitted a memoir on the diffraction of light, strongly supporting the wave theory of light.\n1966|England won the FIFA World Cup, beating West Germany 4-2 after extra time in the final in London.\n1954|A team of Italian climbers became the first to reach the summit of K2, the world's second-highest mountain.\n1911|Harriet Quimby became the first woman to earn an Aero Club of America aviator certificate.\n1986|The animated film Castle in the Sky, the first from Studio Ghibli, was released.\n1997|The Sky Tower, then the tallest free-standing structure in the Southern Hemisphere, opened in Auckland, New Zealand.\n1830|American surveyor James Thompson produced the first plat of Chicago for the Illinois and Michigan Canal Commissioners.\n1888|Bertha Benz made the first long-distance automobile trip, driving 106 km from Mannheim to Pforzheim in Germany.\n1991|Tim Berners-Lee posted a public invitation to work on a system of linked hypertext documents, the World Wide Web.\n1850|The first section of the Great Northern Railway opened between London and Peterborough.\n1929|The German airship Graf Zeppelin departed Lakehurst, New Jersey, on a flight to circumnavigate the world.\n1944|The United States Forest Service authorized the use of Smokey Bear as its mascot to replace Bambi.\n1793|The Louvre in Paris, today the world's most-visited museum, opened with an exhibition of 537 paintings.\n1929|The first Bud Billiken Parade, the oldest and largest African-American parade in the United States, was held in Chicago.\n1990|Paleontologist Sue Hendrickson found one of the most complete Tyrannosaurus rex skeletons, nicknamed Sue.\n1876|Das Rheingold opened the first performance of Richard Wagner's Ring cycle at the first Bayreuth Festival.\n1888|One of the first recordings of music was played in London to introduce Thomas Edison's phonograph.\n1977|The Big Ear radio telescope received a strong, apparently extraterrestrial radio signal, known as the Wow! signal.\n1896|George Carmack, Skookum Jim Mason and others found gold near Dawson City, Canada, setting off the Klondike Gold Rush.\n1959|Miles Davis released Kind of Blue, one of the best-selling and most acclaimed jazz recordings of all time.\n1877|American astronomer Asaph Hall discovered Phobos, the larger of Mars's two moons, six days after discovering Deimos.\n1897|The Bersey Electric Cab entered service as the first electric taxi in London.\n1909|Pluto was photographed for the first time, at Yerkes Observatory in Wisconsin, 21 years before it was discovered.\n1789|The national colours of Italy first appeared on a tricolour cockade in Genoa.\n2006|Grigori Perelman was awarded the Fields Medal for his proof of the Poincaré conjecture but refused to accept it.\n1898|The Southern Cross Expedition, the first British venture of the Heroic Age of Antarctic Exploration, departed London.\n1456|The oldest known version of the Gutenberg Bible, the first major book produced on a printing press, was completed.\n2012|The NASA space probe Voyager 1 became the first man-made object to enter interstellar space.\n1955|Pather Panchali, the first film in Satyajit Ray's Apu Trilogy, was released and went on to win many awards.\n1955|The first edition of the Guinness Book of Records was published.\n1993|The spacecraft Galileo flew by the asteroid 243 Ida, taking photographs that revealed the first known asteroid moon.\n1885|Gottlieb Daimler patented the world's first internal-combustion motorcycle, the Reitwagen.\n1984|Discovery, the third orbiter of NASA's Space Shuttle program, lifted off on its first voyage.\n1969|Bob Dylan played his first gig in three years on the final day of the Isle of Wight Festival.\n1952|Ernest Hemingway's novel The Old Man and the Sea, which later won the Pulitzer Prize for Fiction, was first published.\n1912|Arthur Rose Eldred became the first person to attain the rank of Eagle Scout in the Boy Scouts of America.\n1901|At the Royal Exhibition Building in Melbourne, the flag of Australia flew for the first time.\n1934|Evelyn Waugh's novel A Handful of Dust was first published in full.\n1977|NASA launched the space probe Voyager 1, now the farthest spacecraft from Earth, from Cape Canaveral.\n1916|The first self-service grocery store, Piggly Wiggly, was founded in Memphis, Tennessee.\n1822|Pedro I declared the independence of Brazil from Portugal.\n1966|The science fiction show Star Trek premiered in the United States with \"The Man Trap\".\n1999|The first banknotes of the Portrait Series of the Singapore dollar were introduced.\n1960|Running barefoot in the Rome Olympics marathon, Abebe Bikila became the first sub-Saharan African Olympic champion.\n1995|Mir EO-19, the first crew launched to the space station Mir on a Space Shuttle, returned to Earth after about 75 days.\n1992|Aboard Space Shuttle Endeavour, American Mae Jemison became the first Black woman to travel to space.\n1985|Super Mario Bros., one of the best-selling video games in history, was first released in Japan.\n2015|Physicists of the LIGO and Virgo projects first observed gravitational waves.\n1954|Billy Wilder filmed the scene in The Seven Year Itch of Marilyn Monroe in a white dress over a subway grate.\n1844|Felix Mendelssohn completed the score of his Violin Concerto, his final concerto.\n1962|NASA announced the Next Nine, a group of astronauts selected to work toward landing on the moon.\n1870|Nathaniel P. Langford watched a geyser in Wyoming erupting at regular intervals and named it Old Faithful.\n1970|The first Glastonbury Festival was held at Michael Eavis's farm in Glastonbury, England.\n1906|The ocean liner RMS Mauretania, the largest and fastest ship in the world at the time, was launched in England.\n1999|The first chapter of Naruto, later one of the best-selling manga series, was published.\n1869|Das Rheingold, the first of the four operas in Richard Wagner's Ring cycle, was first performed in Munich.\n2002|The first version of the web browser Firefox was released by the Mozilla Organization.\n1975|Dougal Haston and Doug Scott became the first people to reach the top of Mount Everest by climbing one of its faces.\n1977|About 4,200 people took part in the first modern Chicago Marathon.\n2008|Swiss pilot and inventor Yves Rossy flew a wingpack powered by jet engines across the English Channel.\n1825|The Stockton and Darlington Railway, the first public railway in the world to use steam locomotives, opened.\n1963|Roy Lichtenstein's Whaam!, now considered one of his most important works, debuted at an exhibition in New York City.\n1991|The Disney animated film Beauty and the Beast premiered, still unfinished, at the New York Film Festival.\n1939|NBC broadcast the first televised American football game, between the Fordham Rams and the Waynesburg Yellow Jackets.\n1891|Stanford University, founded by Leland Stanford and his wife Jane in Palo Alto, California, admitted its first students.\n1913|The Shubert Theatre opened on Broadway with a production of Hamlet.\n1991|Nadine Gordimer became the first South African to win the Nobel Prize in Literature.\n1876|Texas A&M University opened as the first public institution of higher education in the U.S. state.\n1962|Dr. No, the first James Bond film, was released.\n1995|Astronomers Michel Mayor and Didier Queloz reported the first known exoplanet orbiting a main-sequence star.\n1916|Georgia Tech defeated Cumberland University 222-0 in the most lopsided college football game in American history.\n1956|Pitcher Don Larsen threw the only perfect game in World Series history.\n1676|Antonie van Leeuwenhoek wrote a letter to the Royal Society describing \"animalcules\".\n1846|English astronomer William Lassell discovered Triton, the largest moon of Neptune.\n1984|Astronaut Kathryn D. Sullivan became the first American woman to perform a space walk.\n1799|Jeanne Geneviève Garnerin became the first woman to make a parachute descent, falling 900 metres from a balloon.\n1773|French astronomer Charles Messier discovered the Whirlpool Galaxy, about 31 million light-years away.\n1926|The first book featuring English author A. A. Milne's fictional bear Winnie-the-Pooh was published.\n1932|Air India, the flag carrier airline of India, began operations under the name Tata Airlines.\n1950|C. S. Lewis's The Lion, the Witch and the Wardrobe, the first Narnia novel, was published.\n1860|The Open Championship, the oldest of golf's four major championships, was first played, in Scotland.\n1963|The first cat in space, later known as Félicette, launched aboard a French Véronique rocket.\n2017|Astronomer Robert Weryk discovered ʻOumuamua, the first known interstellar object passing through the Solar System.\n1969|Stanford Linear Accelerator Center results showed protons were made of smaller particles, the first evidence of quarks.\n1858|Jacques Offenbach's Orpheus in the Underworld, featuring the music most associated with the can-can, premiered in Paris.\n1964|The first volume of Ian Fleming's children's novel Chitty-Chitty-Bang-Bang was published posthumously.\n1934|Jeannette Piccard piloted a balloon to 57,579 feet, becoming the first woman to fly in the stratosphere.\n1931|The George Washington Bridge, connecting Manhattan to Fort Lee, New Jersey, was dedicated.\n1616|Dutch explorer Dirk Hartog left a plate in Shark Bay, the oldest known artefact of European exploration in Australia.\n1863|The Football Association, the world's first governing body of association football, was founded in London.\n1904|The first underground segment of the New York City Subway opened, connecting New York City Hall with Harlem.\n1971|Prospero, the first British satellite launched on a British rocket, lifted off from Woomera, South Australia.\n2013|The first phase of the Marmaray project opened with an undersea rail tunnel across the Bosphorus strait.\n1960|Michael Woodruff performed the first successful kidney transplant in the United Kingdom, in Edinburgh.\n2005|The discovery of Pluto's moons Nix and Hydra, from Hubble Space Telescope photographs, was announced.\n1921|Frances Kyle and Averil Deverell became the first female barristers in Ireland or Great Britain.\n2000|Expedition 1 became the first crew to live aboard the International Space Station.\n1954|The first film featuring the giant monster Godzilla was released nationwide in Japan.\n1890|The City and South London Railway, the first deep-level underground railway in the world, opened.\n2013|The Indian Space Research Organisation launched the Mars Orbiter Mission, India's first interplanetary probe.\n1856|George Eliot submitted the first story of Scenes of Clerical Life for publication.\n1934|The first specimens of the tufted jay to be scientifically described were collected in Mexico.\n1971|The English rock group Led Zeppelin released their fourth album, which became one of the best-selling albums worldwide.\n1985|At age 22, Garry Kasparov became the youngest World Chess Champion yet by defeating Anatoly Karpov.\n1969|The first episode of the children's television series Sesame Street was broadcast in the United States.\n1926|The plan for the United States Numbered Highway System was approved.\n2014|The European Space Agency's lander Philae became the first spacecraft to land on a comet.\n1940|Walt Disney's Fantasia, the first commercial film shown with stereophonic sound, premiered in New York City.\n1851|Moby-Dick, a novel by American writer Herman Melville, was first published in the United States.\n1859|Sponsored by Greek businessman Evangelos Zappas, the first modern revival of the Olympic Games took place in Athens.\n1959|The Sound of Music, a musical by Rodgers and Hammerstein, opened on Broadway.\n1989|Walt Disney Pictures released The Little Mermaid, beginning the Disney Renaissance.\n1865|\"The Celebrated Jumping Frog of Calaveras County\" was published, Mark Twain's first great success.\n1991|Mexican singer Luis Miguel released the album Romance, which led to a revival of interest in bolero music.\n1985|Windows 1.0, the first version of Microsoft Windows available to the public, was released.\n1961|La Ronde, the first revolving restaurant in the United States, was inaugurated.\n1995|Toy Story, the first feature film made entirely with computer-generated imagery, was released in the United States.\n1963|The first episode of Doctor Who, the world's longest-running science fiction television show, was broadcast.\n1859|Charles Darwin's On the Origin of Species was first published and sold out its first print run on the first day.\n1901|Gustav Mahler's Symphony No. 4 premiered in Munich.\n1965|Astérix, the first French satellite, was launched into orbit by a Diamant rocket.\n2001|Astronomers detected sodium in the atmosphere of the planet HD 209458 b, the first exoplanet atmosphere measured.\n1967|Jocelyn Bell Burnell spotted a \"bit of scruff\" in radio telescope data, which proved to be the first known pulsar.\n1961|Aboard Mercury-Atlas 5, Enos became the first chimpanzee to orbit Earth.\n1979|The Wall, a rock opera and concept album by the English band Pink Floyd, was first released.\n1958|The musical Flower Drum Song by Rodgers and Hammerstein premiered on Broadway.\n1927|The Ford Motor Company introduced the second version of the Model A, its first new model in 18 years.\n1968|Elvis Presley's first television special and first live performance in seven years was broadcast by NBC.\n1909|The first Grey Cup, the championship game of the Canadian Football League, was held in Toronto.\n1958|Britain's first motorway, the Preston Bypass, opened to the public.\n1967|Adrian Kantrowitz and his team performed the world's first pediatric heart transplant, in New York City.\n2015|The Japanese space probe Akatsuki entered orbit around Venus, five years after its first attempt failed.\n1660|Margaret Hughes appeared professionally on the English stage, thought to be the first woman to do so.\n1882|The first edition of the magazine Argosy was published under the title The Golden Argosy as a children's weekly.\n1911|Calbraith Perry Rodgers completed the first transcontinental flight across the United States.\n1886|The London-based football club Arsenal, then known as Dial Square, played their first match on the Isle of Dogs.\n1388|Maria of Enghien sold the lordship of Argos and Nauplia to the Republic of Venice.\n2013|Beyoncé released her fifth studio album without any prior announcement or promotion.\n1911|Norwegian explorer Roald Amundsen and his team became the first people to reach the South Pole.\n1871|Sixteen-year-old Ella Stewart sent the first telegraphed message from Arizona Territory.\n1893|Antonín Dvořák's New World Symphony premiered at Carnegie Hall in New York City.\n1790|The Aztec sun stone, now a modern symbol of Mexican culture, was excavated in the main square of Mexico City.\n1958|The United States launched SCORE, the world's first communications satellite.\n1843|Charles Dickens's A Christmas Carol, about the miser Ebenezer Scrooge, was published.\n1940|The superhero Captain America made his first published appearance in the comic book Captain America Comics #1.\n1934|Lieutenant Kijé, the first film composition by Sergei Prokofiev, premiered.\n1937|The Lincoln Tunnel, connecting New York City to Weehawken, New Jersey, opened.\n1815|Jane Austen's novel Emma was first published, the last novel released during her lifetime.\n1968|Apollo 8, with Jim Lovell, William Anders and Frank Borman, became the first human spaceflight to orbit the Moon.\n1990|Tim Berners-Lee introduced WorldWideWeb, the world's first web browser.\n1871|Thespis, the first comic opera by Gilbert and Sullivan, premiered at the Gaiety Theatre in London.\n1932|New York City's Radio City Music Hall opened with the world's largest auditorium at the time.\n1612|Galileo Galilei became the first person to observe Neptune, though he mistook it for a fixed star.\n1959|Richard Feynman gave his talk \"There's Plenty of Room at the Bottom\" at Caltech, anticipating nanotechnology.\n1940|The Arroyo Seco Parkway, one of the first freeways in the U.S., connecting Los Angeles and Pasadena, was dedicated.\n1961|RTÉ, Ireland's first television network, began broadcasting.";
 /* ---------- the Forum, 2026-12-16 (owner: "let's add forums then. similar layout in some kind to dcum, but consistent with our website") ----------
    docs/forum.md. The rules are shared.js's: SX.forum answers on both backends, and SX.forumScan runs here too, so a post
-   the server would refuse says what to change while it is typed. One view (#v-forum) shows three screens: the boards,
-   a board's topics, a topic's posts, under a breadcrumb row. Where you are is FM.pos and changes only through fmNav (the
-   one place navigation is written). Every list is keyed (fmKeyed): a check that brings changes redraws only the rows that
-   changed, and one that brings nothing (the server answers "same") draws nothing. Posting, replying, editing, deleting
-   and reporting show done at once; the server's answer lands in the background and a refusal puts things back with the
-   reason. The open screen is checked every 20 s while it is in view (longer after failures), never while hidden. */
+   the server would refuse says what to change while it is typed. The Forum is a full-screen mode like chat (2026-12-17,
+   owner: "add a close button for the forum, and hide the menu when on forums ... make it have a similar sidebar to chat,
+   shows the latest posts (regardless of category) and the back to planner option... then the categories"): chat's
+   sidebar box on the left (Back to planner, Latest posts, the boards as plain rows) and a box beside it with three
+   screens: the boards, a board's topics, a topic's posts, under a breadcrumb row; a phone shows the sidebar first (the
+   boards' screen) and the box for a board or topic. The mode's class, Back to planner and its history step are shared
+   with chat (21-nav.js modeSet); the Forum keeps the planner's theme. Where you are is FM.pos and changes only through
+   fmNav (the one place navigation is written). Every list is keyed (fmKeyed): a check that brings changes redraws only
+   the rows that changed, and one that brings nothing (the server answers "same") draws nothing. Every answer is kept on
+   the device for its account (fmKeep: the boards with the latest posts, and the boards and topics opened last) and
+   drawn at once the next time; the boards are asked for in idle time soon after sign-in, so the first open shows no
+   loading. Posting, replying, editing, deleting and reporting show done at once; the server's answer lands in the
+   background and a refusal puts things back with the reason. The open screen is checked every 20 s while it is in view
+   (longer after failures), never while hidden. */
 const FM={u:'',pos:{b:'',t:'',pg:1,compose:false},data:{},me:null,at:{},poll:0,fails:0,shown:new Set(),edit:null,del:null,quote:null,
-  warn:'',pend:[],edT:0,err:{},drafts:{}};
+  warn:'',pend:[],edT:0,err:{},drafts:{},busy:{},early:false,go:false,jump:'',pf:'',pos0:null};
 /* the copies are one account's: posts carry that account's mine, my vote and Reported, and a check with an unchanged
    version answers "same", so another account signing in on this page starts with none of them (its screen, drafts and
-   Administration's copy too); answers still on their way for the one before are dropped (fmApi) */
+   Administration's copy too); answers still on their way for the one before are dropped (fmApi), and the device copies
+   of every other account go (log out included: fmDrop) */
 function fmAccount(){const u=state.user?state.user.name:'';if(FM.u===u)return;
   clearTimeout(FM.poll);clearTimeout(FM.edT);
   Object.assign(FM,{u,pos:{b:'',t:'',pg:1,compose:false},data:{},me:null,at:{},poll:0,fails:0,shown:new Set(),edit:null,del:null,quote:null,
-    warn:'',pend:[],err:{},drafts:{},dnAsk:null,sendErr:null,vs:{}});
+    warn:'',pend:[],err:{},drafts:{},dnAsk:null,sendErr:null,vs:{},busy:{},jump:'',pf:'',ahead:'',ixFail:false});
+  /* a reload on a board or topic opens it again (the tab's own place, read once) */
+  if(u&&FM.pos0){FM.pos=FM.pos0;FM.pos0=null;}
+  fmDrop(u);
   const v=document.getElementById('v-forum');if(v)v.textContent='';
   FMA.d=null;FMA.t=0;FMA.msg='';}
+/* ---------- the copies on this device (04-planner-views.js pcGet/pcPut, under the device caches' one budget): the boards
+   with the latest posts (fm:i) and the FM_KEEP boards and topics opened last, per account ---------- */
+const FM_KEEP=40;
+const fmCopyKeys=()=>Object.keys(cIdx()).filter(k=>/^sx-pc-.*-fm:/.test(k));
+/* every forum copy but account u's (signing out: all of them) */
+function fmDrop(u){const mine=u?pcKey('fm:'):'\u0000';fmCopyKeys().forEach(k=>{if(!k.startsWith(mine)){delete PC[k];cDel(k);}});}
+function fmKeep(key,d){pcPut('fm:'+key,d);
+  const pre=pcKey('fm:'),ix=cIdx(),mine=fmCopyKeys().filter(k=>k.startsWith(pre)&&k!==pre+'i').sort((a,b)=>(ix[b].t||0)-(ix[a].t||0));
+  mine.slice(FM_KEEP).forEach(k=>{delete PC[k];cDel(k);});}
 const FM_POLL=20000;
 const fmKey=p=>p.t?'t:'+p.t+':'+p.pg:p.b?'b:'+p.b+':'+p.pg:'i';
 /* the backend: rpcForum on Apps Script and the web build, /api/forum on the local server */
@@ -19514,15 +19856,18 @@ function fmText(x){return esc(x).replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"&]
 const fmN=(n,one,many)=>n+' '+(n===1?one:many);
 
 /* ---------- navigation: the one function that moves inside the Forum (the planner's history steps hook in here) ---------- */
-function fmNav(pos){
+/* jump: a post to bring into view once its topic shows (a latest post) */
+function fmNav(pos,jump){
   fmAccount();
   /* a half-written post stays with its topic or board (render would otherwise carry the box's text to the next screen) */
   const f=document.querySelector('#v-forum .fm-comp');
   if(f){const ti=f.querySelector('#fm-ti'),ta=f.querySelector('#fm-x');FM.drafts[f.dataset.ctx]={ti:ti?ti.value:'',x:ta?ta.value:''};if(ti)ti.value='';if(ta)ta.value='';}
-  FM.pos=Object.assign({b:'',t:'',pg:1,compose:false},pos||{});FM.edit=null;FM.del=null;FM.warn='';FM.dnAsk=null;
+  FM.pos=Object.assign({b:'',t:'',pg:1,compose:false},pos||{});FM.edit=null;FM.del=null;FM.warn='';FM.dnAsk=null;FM.jump=jump||'';
   if(!FM.pos.t)FM.quote=null;
-  const w=document.querySelector('.wrap');if(w)w.scrollTop=0;
-  if(state.view!=='forum'){navGo('forum');return;}
+  try{sessionStorage.setItem('sx-fmpos',JSON.stringify(FM.pos));}catch(_){}
+  const sc=document.querySelector('#v-forum .fm-scroll');if(sc)sc.scrollTop=0;
+  /* from outside the Forum: into its mode on this screen (a phone would otherwise open on the list) */
+  if(state.view!=='forum'){FM.go=true;navGo('forum');return;}
   render();
   /* the history: a board or topic is a step (21-nav.js navLayers), taken back out at the boards */
   navSync();
@@ -19531,35 +19876,82 @@ function fmNav(pos){
 function fmDeep(){return !!(FM.pos.b||FM.pos.t||FM.pos.compose);}
 function fmUp(){fmNav(FM.pos.t||FM.pos.compose?{b:FM.pos.b}:{});}
 
-/* ---------- loading ---------- */
-async function fmLoad(){
-  const pos=FM.pos,key=fmKey(pos);if(/^t:tmp/.test(key))return;
-  if(!FM.data[key]){const c=pcGet('fm:'+key);if(c&&c.d)FM.data[key]=c.d;}
-  const have=FM.data[key],body=pos.t?{op:'topic',t:pos.t,pg:pos.pg}:pos.b?{op:'board',b:pos.b,pg:pos.pg}:{op:'index'};
-  if(have&&have.v)body.v=have.v;
-  FM.at[key]=Date.now();
-  let r=null;try{r=await fmApi(body);}catch(_){r=null;}
-  if(fmKey(FM.pos)!==key){fmArm();return;}
-  let moved=false;
-  if(!r||r.error){
-    FM.fails++;
-    if(r&&(r.error==='nogo'||r.error==='board')){FM.err[key]=r.error;moved=true;}
-    else if(!have){FM.err[key]='load';moved=true;}
-  }else{
-    FM.fails=0;if(FM.err[key]){delete FM.err[key];moved=true;}
-    if(r.me&&!pcSame(r.me,FM.me)){FM.me=r.me;moved=true;}
-    if(!r.same){FM.data[key]=r;pcPut('fm:'+key,r);moved=true;}
-  }
-  if(moved&&state.view==='forum')fmPaint();
-  fmArm();
+/* ---------- the mode (21-nav.js modeSet, shared with chat): on while a signed-in account is on the Forum and it is not
+   hidden in Appearance. Every way in shows the sidebar on a phone (the boards' screen), unless a board or topic was
+   asked for from outside (fmNav); a reload on the mode's step stays in it, on the screen it showed ---------- */
+const fmModeWant=()=>!!(state.user&&!state.setup&&state.view==='forum'&&!pageHidden('forum'));
+const fmPhone=()=>matchMedia('(max-width:760px)').matches;
+function fmModeSync(){
+  fmAccount();fmIdle();
+  const on=fmModeWant(),early=FM.early;
+  if(FM.early&&(on||state.user||!passKey))FM.early=false;
+  if(!modeSet('forum',on,early))return;
+  if(on&&!FM.go&&!early&&fmPhone())FM.pos={b:'',t:'',pg:1,compose:false};
+  FM.go=false;
 }
-/* the next check: only while the Forum is on screen and the tab is in view; failures wait longer, up to 2 minutes */
+{let hs=null;try{hs=history.state;}catch(_){}
+  if(passKey&&hs&&hs.sxfm){state.view='forum';FM.early=true;
+    try{const p=JSON.parse(sessionStorage.getItem('sx-fmpos')||'null');
+      if(p&&typeof p==='object')FM.pos0={b:SX.forumBoard(p.b)?p.b:'',t:/^[a-z0-9]{6,16}$/.test(p.t||'')?p.t:'',pg:Math.max(1,Math.floor(+p.pg)||1),compose:!!p.compose&&!!SX.forumBoard(p.b)&&!p.t};}catch(_){}}}
+
+/* ---------- loading ---------- */
+const fmBody=pos=>pos.t?{op:'topic',t:pos.t,pg:pos.pg}:pos.b?{op:'board',b:pos.b,pg:pos.pg}:{op:'index'};
+/* the copy of a screen: this visit's, else the device's */
+function fmCopy(key){if(!FM.data[key]){const c=pcGet('fm:'+key);if(c&&c.d)FM.data[key]=c.d;}return FM.data[key];}
+/* asks for a screen (the one showing unless pos is given). bg: in the background (the boards for the sidebar, a
+   prefetch): no error shown, no next check armed, nothing asked twice at once */
+async function fmLoad(pos,bg){
+  pos=pos||FM.pos;const key=fmKey(pos);if(/^t:tmp/.test(key))return;
+  if(bg&&FM.busy[key])return;
+  const have=fmCopy(key),body=fmBody(pos);
+  if(have&&have.v)body.v=have.v;
+  FM.at[key]=Date.now();FM.busy[key]=(FM.busy[key]||0)+1;
+  let r=null;try{r=await fmApi(body);}catch(_){r=null;}
+  FM.busy[key]--;
+  const cur=fmKey(FM.pos)===key;let moved=false;
+  /* the sidebar's latest posts with no copy and no answer: their group goes rather than load for ever */
+  if(key==='i'){const f=(!r||!!r.error)&&!have;if(FM.ixFail!==f){FM.ixFail=f;moved=true;}}
+  if(!r||r.error){
+    if(!bg&&cur){FM.fails++;
+      if(r&&(r.error==='nogo'||r.error==='board')){FM.err[key]=r.error;moved=true;}
+      else if(!have){FM.err[key]='load';moved=true;}}
+  }else{
+    if(cur){FM.fails=0;if(FM.err[key]){delete FM.err[key];moved=true;}}
+    if(r.me&&!pcSame(r.me,FM.me)){FM.me=r.me;moved=true;}
+    if(!r.same){FM.data[key]=r;fmKeep(key,r);moved=true;}
+  }
+  /* the boards' answer feeds the sidebar on every screen */
+  if(moved&&state.view==='forum'&&(cur||key==='i'))fmPaint();
+  if(!bg&&cur)fmArm();
+  if(key==='i'&&r&&!r.error)fmAhead();
+}
+/* the next check: only while the Forum is on screen and the tab is in view, failures waiting longer, up to 2 minutes.
+   The boards (the sidebar's latest posts) are checked with it once their copy is a minute old */
 function fmArm(){clearTimeout(FM.poll);FM.poll=0;
   if(state.view!=='forum'||!state.user||document.hidden)return;
-  FM.poll=setTimeout(()=>{FM.poll=0;if(state.view==='forum'&&!document.hidden)fmLoad();},Math.min(120000,FM_POLL*Math.pow(2,FM.fails)));}
+  FM.poll=setTimeout(()=>{FM.poll=0;if(state.view!=='forum'||document.hidden)return;fmLoad();
+    if(fmKey(FM.pos)!=='i'&&Date.now()-(FM.at.i||0)>3*FM_POLL)fmLoad({},true);},Math.min(120000,FM_POLL*Math.pow(2,FM.fails)));}
 document.addEventListener('visibilitychange',()=>{if(document.hidden||state.view!=='forum'||!state.user)return;
   if(Date.now()-(FM.at[fmKey(FM.pos)]||0)>FM_POLL)fmLoad();else fmArm();});
-
+/* in the background, so nothing in the Forum has to load (owner, 2026-12-17: "make forums stuff load in the background,
+   basically preload as much stuff as possible to avoid loading"): soon after sign-in, in idle time, the boards with the
+   latest posts (once per account per visit, unless the Forum is hidden); once they are in, the first page of each board
+   with topics and the topics of the first latest posts, one at a time, each only when its copy is older than a check.
+   The copies are kept (fmKeep), so the next visit draws them at once too */
+const fmIdleRun=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,1200);
+function fmIdle(){
+  if(!state.user||pageHidden('forum')||FM.pf===FM.u)return;FM.pf=FM.u;
+  setTimeout(()=>fmIdleRun(()=>{if(state.user&&FM.u===state.user.name&&!(FM.at.i>Date.now()-FM_POLL))fmLoad({},true);}),2500);
+}
+function fmAhead(){
+  if(FM.ahead===FM.u)return;FM.ahead=FM.u;
+  const d=FM.data.i;if(!d||!d.boards)return;
+  const want=d.boards.filter(b=>b.t).map(b=>({b:b.id,pg:1})).concat((d.latest||[]).slice(0,4).map(x=>({b:x.b,t:x.t,pg:x.pg})));
+  const u=FM.u,next=()=>{const pos=want.shift();if(!pos||FM.u!==u||!state.user)return;
+    const key=fmKey(pos);if(Date.now()-(FM.at[key]||0)<FM_POLL||(fmCopy(key)&&Date.now()-((pcGet('fm:'+key)||{}).t||0)<FM_POLL)){next();return;}
+    fmIdleRun(()=>fmLoad(pos,true).then(()=>setTimeout(next,300)));};
+  next();
+}
 /* ---------- drawing ---------- */
 /* keyed rows: items [{k, h}] in order; a row whose HTML is unchanged is left alone */
 function fmKeyed(box,items){
@@ -19575,15 +19967,36 @@ const fmSet=(el,h)=>{if(el&&el._h!==h){el._h=h;el.innerHTML=h;}};
 function renderForum(){
   const el=document.getElementById('v-forum');if(!el||!state.user)return;
   fmAccount();
-  if(!el.querySelector(':scope>.fm'))el.innerHTML=`<div class="fm"><div class="head fm-head"><h1 class="title">forum</h1><span class="fm-tools"></span></div>
-    <nav class="fm-crumbs" aria-label="Where you are"></nav><div class="fm-body"></div></div>`;
+  /* chat's sidebar box (area-chat.css .chp, .chs: Back to planner alone on its first row, then the lists scrolling under
+     it) and the box beside it (.chm) */
+  if(!el.querySelector(':scope>.chp'))el.innerHTML=`<div class="chp fm-shell"><aside class="box chs fm-side" aria-label="Forum">
+      <div class="row ch-hd1"><button type="button" class="btn small ch-hb" data-fm="planner">Back to planner</button></div>
+      <div class="ch-scroll no-scrollbar fm-sscroll">
+        <section class="stack fm-sgrp"><h3 class="name">Latest posts</h3><div class="list ch-list fm-latest"></div></section>
+        <section class="stack fm-sgrp"><h3 class="name">Boards</h3><div class="list ch-list fm-boards"></div></section></div>
+    </aside><section class="box chm fm-box"><div class="ch-scroll no-scrollbar fm-scroll"><div class="fm"><div class="head fm-head"><h1 class="title">forum</h1><span class="fm-tools"></span></div>
+    <nav class="fm-crumbs" aria-label="Where you are"></nav><div class="fm-body"></div></div></div></section></div>`;
   fmPaint();
-  const key=fmKey(FM.pos);if(!FM.data[key]||Date.now()-(FM.at[key]||0)>FM_POLL)fmLoad();else fmArm();
+  const key=fmKey(FM.pos);if(!fmCopy(key)||Date.now()-(FM.at[key]||0)>FM_POLL)fmLoad();else fmArm();
+  if(key!=='i'&&Date.now()-(FM.at.i||0)>FM_POLL)fmLoad({},true);
+}
+/* the sidebar: the latest posts on every board (one per topic: its title, the author's name, the board and when; a tap
+   opens the topic at that post) and the boards as plain rows, the open one lit; drawn from the boards' copy, keyed */
+function fmSidePaint(root){
+  const d=FM.data.i||fmCopy('i'),pos=FM.pos;
+  const lt=d&&Array.isArray(d.latest)?d.latest:null,lg=root.querySelector('.fm-latest').parentElement;
+  if(lg.hidden!==(!lt&&!!FM.ixFail))lg.hidden=!lt&&!!FM.ixFail;
+  fmKeyed(root.querySelector('.fm-latest'),!lt?[{k:'_s',h:d?'':ldHTML()}].filter(x=>x.h):lt.length?lt.map(x=>({k:x.id,h:`<button type="button" class="item ch-row fm-lp${pos.t===x.t?' on':''}" data-k="${esc(x.id)}" data-fm-lp="${esc(x.id)}" data-b="${esc(x.b)}" data-t="${esc(x.t)}" data-pg="${x.pg||1}"${pos.t===x.t?' aria-current="true"':''}>
+      <span class="grow ch-cv"><span class="name nm">${esc(x.ti)}</span><span class="muted pv"><span class="name">${esc(x.n)}</span> in ${esc(x.bn)}</span></span>
+      <span class="ch-rt"><span class="muted ch-tm">${esc(chTime(x.at))}</span></span></button>`})):[{k:'_e',h:'<p class="muted fm-none">No posts yet</p>'}]);
+  fmKeyed(root.querySelector('.fm-boards'),SX.FORUM_BOARDS.map(([id,name])=>({k:id,h:`<button type="button" class="item ch-row fm-sb${pos.b===id?' on':''}" data-k="${esc(id)}" data-fm-b="${esc(id)}"${pos.b===id?' aria-current="true"':''}><span class="name nm">${esc(name)}</span></button>`})));
 }
 function fmPaint(){
-  const root=document.querySelector('#v-forum>.fm');if(!root)return;
-  const pos=FM.pos,key=fmKey(pos),d=FM.data[key]||(()=>{const c=pcGet('fm:'+key);return c&&c.d;})(),bd=SX.forumBoard(pos.b);
-  if(d&&!FM.data[key])FM.data[key]=d;
+  const root=document.querySelector('#v-forum .fm');if(!root)return;
+  const shell=root.closest('.chp');fmSidePaint(shell);
+  /* a phone shows the sidebar on the boards' screen and this box on a board or topic (chat's list first) */
+  if(shell.classList.contains('open')!==fmDeep())shell.classList.toggle('open',fmDeep());
+  const pos=FM.pos,key=fmKey(pos),d=fmCopy(key),bd=SX.forumBoard(pos.b);
   /* who may post, vote and report: the kept answer's until this visit's first one comes */
   if(!FM.me&&d&&d.me)FM.me=d.me;
   const mode=pos.t?'topic':pos.b?(pos.compose?'new':'board'):'index';
@@ -19610,6 +20023,8 @@ function fmPaint(){
     fmSet(body.querySelector('.fm-pager'),d&&d.t?fmPager(d.pg,d.t.pages):'');
     fmEdArm(d);}
   if(mode==='topic'||mode==='new')fmCompSync(body.querySelector('.fm-comp'),mode,mode==='topic'&&(!d||!!d.tmp||!!err));
+  /* a latest post: its topic opens at that post, brought into view once it is drawn */
+  if(FM.jump&&mode==='topic'){const a=body.querySelector(`.fm-post[data-k="${CSS.escape(FM.jump)}"]`);if(a){FM.jump='';a.scrollIntoView({block:'start'});}}
 }
 function fmBoardRow(b){
   return `<button type="button" class="item fm-row" data-k="${esc(b.id)}" data-fm-b="${esc(b.id)}"><span class="fm-main"><span class="name">${esc(b.name)}</span></span>
@@ -19785,12 +20200,14 @@ async function fmEditSave(f){
 }
 document.addEventListener('click',e=>{
   const v=e.target.closest&&e.target.closest('#v-forum');if(!v)return;
-  const t=e.target.closest('[data-fm],[data-fm-b],[data-fm-t],[data-fm-go],[data-fm-pg]');if(!t)return;
+  const t=e.target.closest('[data-fm],[data-fm-b],[data-fm-t],[data-fm-go],[data-fm-pg],[data-fm-lp]');if(!t)return;
+  if(t.dataset.fmLp){fmNav({b:t.dataset.b,t:t.dataset.t,pg:+t.dataset.pg||1},t.dataset.fmLp);return;}
   if(t.dataset.fmB){fmNav({b:t.dataset.fmB});return;}
   if(t.dataset.fmT){fmNav({b:FM.pos.b,t:t.dataset.fmT});return;}
   if(t.dataset.fmGo){fmNav(t.dataset.fmGo==='b'?{b:t.dataset.b}:{});return;}
   if(t.dataset.fmPg){fmNav(Object.assign({},FM.pos,{pg:+t.dataset.fmPg}));return;}
   const a=t.dataset.fm,art=t.closest('.fm-post'),id=art&&art.dataset.k,p=id&&fmPost(id);
+  if(a==='planner'){modeOut('forum');return;}
   if(a==='retry'){delete FM.err[fmKey(FM.pos)];fmPaint();fmLoad();}
   else if(a==='new'){FM.sendErr=null;fmNav({b:FM.pos.b,compose:true});}
   else if(a==='cancel')fmNav({b:FM.pos.b});
@@ -19845,6 +20262,7 @@ function fmAdminRedraw(){const s=document.querySelector('#roles .fm-admin');if(s
 async function fmAdminLoad(){FMA.busy=true;let r=null;try{r=await fmApi({op:'admin'});}catch(_){r=null;}FMA.busy=false;FMA.t=Date.now();
   const nd=r&&r.ok?r:(FMA.d&&!FMA.d.error?FMA.d:{error:1});if(!pcSame(nd,FMA.d)){FMA.d=nd;fmAdminRedraw();}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#roles [data-fma]');if(!b||!FMA.d)return;const a=b.dataset.fma;
+  if(a==='planner'){modeOut('forum');return;}
   if(a==='retry'){FMA.d=null;FMA.t=0;fmAdminRedraw();return;}
   const was=FMA.d,op=a==='restore'?{op:'restore',name:b.dataset.n}:{op:'codeDel',w:b.dataset.w};
   FMA.d=Object.assign({},was,a==='restore'?{lost:was.lost.filter(x=>x.name!==b.dataset.n)}:{codes:was.codes.filter(w=>w!==b.dataset.w)});FMA.msg='';fmAdminRedraw();
