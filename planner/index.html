@@ -1431,6 +1431,8 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 /* Your classes: rows share columns with the header above them; Remove is the fields' height (--control), its column
    wide enough for it */
 .su-row,.su-cols{--su-x:calc(2 * var(--control) + var(--s2));display:grid;grid-template-columns:minmax(0,1fr) 72px 128px var(--control) var(--su-x);gap:var(--s2);align-items:center}
+/* Add class stands a group's gap below the classes (the rows and it are one block, .su-table, in the tutorial and Edit classes) */
+.su-table{gap:var(--s5)}
 .su-row .su-del{justify-self:end}
 .su-row .su-lunch.off{visibility:hidden}
 .su-nw{flex-wrap:nowrap}
@@ -1449,7 +1451,7 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 .su-guide{list-style:none}
 @media (max-width:700px){
   .su-cols{display:none}
-  .su-row{grid-template-columns:64px minmax(0,1fr) var(--control) var(--su-x)}
+  .su-row{grid-template-columns:72px minmax(0,1fr) var(--control) var(--su-x)}
   .su-row .su-nw{grid-column:1/-1}
   /* a class takes two lines here: the classes stand a group's gap apart so each reads as one (as GPA's) */
   .su-list{gap:var(--s5)}
@@ -11464,7 +11466,8 @@ function renderSetup(model){
         options:[{v:'',t:'Lunch'}].concat(LPA.map(l=>({v:l,t:l+' lunch'})))})}
       <span class="cpk"><button type="button" class="cpk-btn" data-cpk aria-label="Colour" title="Colour" style="--c:${esc(col)}"></button><input type="color" class="su-col" id="su-c${i}" value="${esc(col)}" tabindex="-1" aria-hidden="true"></span>
       <button type="button" class="btn su-del" data-act="sudel">Remove</button></div>`);}
-  const list=`<div class="list su-list">${rows.join('')}</div>${setupRows<SETUP_MAX?'<div class="row su-addrow"><button type="button" class="btn" data-act="suadd">Add class</button></div>':''}`;
+  /* the rows and Add class as one block, so its gap holds wherever the table sits (the tutorial's Classes step, Edit classes) */
+  const list=`<div class="stack su-table"><div class="list su-list">${rows.join('')}</div>${setupRows<SETUP_MAX?'<div class="row su-addrow"><button type="button" class="btn" data-act="suadd">Add class</button></div>':''}</div>`;
   const busy=state.suBusy?' busy pend':'',err=state.suErr?`<p class="error">${esc(state.suErr)}</p>`:'';
   /* onboarding's phases 2 and 3 in their shell: the class table on its own, then the Schoology link with the guide as pictures */
   if(ph==='classes')el.innerHTML=obShell('classes',`<div class="ob-main"><div class="stack"><h1 class="title">Your classes</h1><p class="lead">Type each class and its period.</p></div>
