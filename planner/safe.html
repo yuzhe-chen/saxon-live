@@ -314,6 +314,7 @@ html:not(.kb) :focus-visible{outline:none}
 .stack>.label:not(:first-child){margin-top:var(--s3)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
 .row.end{justify-content:flex-end}
+.row.apart{justify-content:space-between}
 /* words only a screen reader reads (a live line saying what just changed) */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* a grid of boxes or tiles: as many columns of at least --min as fit, every grid ending flush with the content edge on the
@@ -813,7 +814,6 @@ html.ob-on #v-setup.on{min-height:100%;display:flex;flex-direction:column}
 .ob-bar-in{flex-wrap:nowrap;max-width:var(--shell);margin:0 auto}
 .ob-sp,.ob-n{flex:1}
 .ob-bar [data-obn=back].off{visibility:hidden}
-.ob-bar .dim{opacity:.5}
 .ob-main{flex:1;position:relative;width:100%;max-width:var(--shell);margin:0 auto;padding:var(--top) var(--gut)}
 .ob-tour{display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .ob-sct{margin-bottom:var(--s5)}
@@ -1135,6 +1135,7 @@ html.hm-dragging .wrap{overflow-anchor:none}
    names in courses don't need to be that big", "smaller course names consistent with the rest"); Resources' class
    names are the same */
 .ccard{position:relative;gap:var(--s4);min-height:calc(var(--s7) * 6)}
+.ccard-ph{display:flex;align-items:center;justify-content:center;border-style:dashed;border-color:var(--line-hi);background:none}
 /* the period label (P1, Period 1) is centred on the class name's first line ("center P'whatever' properly with the
    course names"): the label gets a line box as tall as one line of the name, so a name that wraps keeps it level with
    its first line (not floating between two lines), and the two share a baseline (centring audit, 2026-12-15: a label
@@ -1425,6 +1426,11 @@ mark.sx-flag,.re-bd mark{background:color-mix(in srgb,var(--red) 30%,transparent
 .del{opacity:0}
 :is(.item,.task,.note,.evrow):hover .del,.del:focus-visible{opacity:1}
 @media (hover:none){.del{opacity:1}}
+
+/* Resources' Guide view: the Guide's topic list (.docs-groups, area-shell.css) with each class a group; a resource that
+   opens here is a link-look button, read like the Guide's links (normal weight, wrapping, left); class names keep their capitals */
+.res-guide .docs-group>.name{text-transform:none}
+.res-guide .docs-links .btn.link{font-weight:400;text-align:left;justify-content:flex-start;white-space:normal;line-height:inherit}
 /* ---------- area: classes setup, tools, GPA and clock ---------- */
 /* Only what site.css cannot do: grid columns, overlays, states, the timer face, the table preview. */
 
@@ -2025,9 +2031,7 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
 .rla-ov{top:var(--rla-top,0)}
 .popup.rla-box{width:min(880px,100%)}
 
-/* anchored bits: the "add your classes" tip, the sister-site picker, the class colour picker, dropdown keyboard place */
-#needtip{position:fixed;opacity:0;pointer-events:none;transition:opacity .2s}
-#needtip.on{opacity:1}
+/* anchored bits: the sister-site picker, the class colour picker, dropdown keyboard place */
 .menu.site-pick{position:fixed;z-index:1600;top:0;left:0;min-width:200px;width:max-content}
 .menu.cpk-pop{display:grid;grid-template-columns:repeat(6,var(--s6));gap:var(--s2);width:max-content;min-width:0}
 .cpk-add{grid-column:1/-1;position:relative}
@@ -3183,7 +3187,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
           <label class="row sp-terms" id="spterms" hidden><input type="checkbox" id="spagree"><span class="muted">I agree to the <button type="button" class="btn link" data-legal="terms">Terms</button> and the <button type="button" class="btn link" data-legal="privacy">Privacy Policy</button>.</span></label>
           <p class="error sp-msg" id="spmsg" role="alert"></p>
           <button type="submit" class="btn primary wide" id="spgo"><span>Log in</span></button>
-          <div class="row"><button type="button" class="btn sp-switch" id="spswitch">Sign up</button><button type="button" class="btn link" id="spforgot">Forgot my password</button></div>
+          <div class="row apart"><button type="button" class="btn sp-switch" id="spswitch">Sign up</button><button type="button" class="btn link" id="spforgot">Forgot my password</button></div>
         </form>
         <div class="row sp-legal" id="splegal"><button type="button" class="btn link" data-legal="terms">Terms</button><button type="button" class="btn link" data-legal="privacy">Privacy</button></div>
         <button type="button" class="btn link sp-down" id="spdown">What Saxon Planner does</button>
@@ -8083,6 +8087,9 @@ function resetAccountState(){
   ['qaDay','qaCourse','resCourse','resItem','resSub','resQ','tlQ','docQ','suManual','suErr','uaOpen','myOpen','libOpen','resLib','libPick','libFOpen'].forEach(k=>{state[k]=k==='qaCourse'?'':null;});
   if(typeof MYRES!=='undefined'){MYRES=null;LIB=null;}
   if(typeof closeResEditor==='function')closeResEditor();
+  /* the next account starts at the top: the page area kept the last account's scroll (a new account opened at the
+     bottom of Home, owner 2026-12-17) */
+  const w=document.querySelector('.wrap');if(w)w.scrollTop=0;
 }
 async function saveTask(t){if(STALE.has(t))return;try{await api('/api/task',{method:'POST',body:JSON.stringify(t)});}catch(e){console.warn('save failed',e);}}
 /* many assignments at once go in one request (one lock and one write on the server instead of one each) */
@@ -8848,11 +8855,14 @@ function courseFocusHTML(){
       ${n?`<span class="muted cf-c">${n===1?'1 assignment':n+' assignments'}</span>`:''}</button>`;}).join('');
   return `<div class="cfocus section"><div class="list cf-list">${rows}</div><div class="cf-main">${courseCard(cur,true)}</div></div>`;
 }
+/* no classes yet: one dashed box the size of a class, with Add course (Edit classes) in it, so the page shows what goes
+   there (owner, 2026-12-17: "one empty placeholder course box... just one box") */
+const COURSE_PH=`<div class="ccard box ccard-ph"><button type="button" class="btn" data-act="classes">Add course</button></div>`;
 function renderCourses(){
-  const focus=!!state.settings.focusMode;
+  const focus=!!state.settings.focusMode&&COURSES.length;
   let body;
   if(focus)body=courseFocusHTML();
-  else body=`<div class="grid keep cgrid section">${courseOrderIds().map(x=>courseById(x)?courseCard(courseById(x)):'').join('')}</div>`;
+  else body=`<div class="grid keep cgrid section">${COURSES.length?courseOrderIds().map(x=>courseById(x)?courseCard(courseById(x)):'').join(''):COURSE_PH}</div>`;
   paintView(document.getElementById('v-courses'),courseHeadHTML()+secWarnHTML()+body+placeBandHTML('courses'));
 }
 
@@ -9263,6 +9273,17 @@ function renderResources(){
      links; then the account's own), then Add resource the column's width. No resync per class or per resource: one
      Sync resources in the title row does them all (round 6, "individual things don't need individual resyncs") */
   const col=(name,rows,add)=>`<section class="res-card stack"><h2 class="name cls">${esc(name)}</h2>${resBoxHTML(rows)}${add||''}</section>`;
+  /* Guide view (owner, 2026-12-17): the page laid out like the Guide's topic list, each class a named group in columns
+     with its resources as plain links under it (the same rows' actions, no boxes) */
+  if(state.resGuide){
+    const li=x=>`<li>${x}</li>`,lk=(attrs,t)=>li(`<button type="button" class="btn link" ${attrs}>${t}</button>`);
+    const grp=(name,items)=>items.length?`<section class="docs-group"><h2 class="name cls">${esc(name)}</h2><ul class="docs-links">${items.join('')}</ul></section>`:'';
+    const groups=order.filter(c=>!down||own(c.id).length).map(c=>grp(cname(c),builtIn(c.id).map(it=>it.url&&!it.type?li(`<a href="${esc(sisU(it.url))}" target="_blank" rel="noopener">${esc(it.title)}</a>`)
+        :lk(`data-act="resopen" data-c="${c.id}" data-id="${esc(it.id)}"`,esc(it.title))).concat(own(c.id).map(r=>lk(`data-act="myopen" data-id="${esc(r.id)}"`,esc(r.title))),
+        down?[]:[lk(`data-act="resadd" data-c="${c.id}"`,'Add resource')])));
+    if(orphans.length)groups.push(grp('Other',orphans.map(r=>lk(`data-act="myopen" data-id="${esc(r.id)}"`,esc(r.title)))));
+    el.innerHTML=resTopHTML()+(down&&!shown.length?'<p class="empty">No downloads yet</p>':'')+`<div class="docs-groups section res-guide">${groups.join('')}</div>`+placeBandHTML('resources');
+    return;}
   el.innerHTML=resTopHTML()+(down?shown.length?'':'<p class="empty">No downloads yet</p>':howtoHTML())+`<div class="grid keep cgrid section">${order.filter(c=>!down||own(c.id).length).map(c=>{
       const row=it=>it.url&&!it.type?resLinkHTML(it.url,it.title)
           :resRowHTML('button',`type="button" data-act="resopen" data-c="${c.id}" data-id="${esc(it.id)}"`,esc(it.title),esc(it.type==='group'?resGroupSub(it):(KIND_LABEL[it.type]||'Reference')));
@@ -9335,7 +9356,7 @@ function resTopHTML(){
   const down=state.resFilter==='down';
   return `<div class="head cal-head res-top"><h1 class="title mname">Resources</h1>
     <div class="row res-pick"><button class="btn res-ftog${down?'':' on'}" data-act="resf" data-f="mine">Mine</button><button class="btn res-ftog${down?' on':''}" data-act="resf" data-f="down">Downloaded</button></div>
-    <button class="btn res-lib" data-act="libopen">Public library</button>${resSyncBtnHTML()}</div>`;
+    <button class="btn res-lib" data-act="libopen">Public library</button><button class="btn${state.resGuide?' on':''}" data-act="resguide" aria-pressed="${!!state.resGuide}">Guide view</button>${resSyncBtnHTML()}</div>`;
 }
 /* the page's one resync (round 6, "individual things don't need individual resyncs"): every downloaded copy follows its
    source's latest version, and for the owner every class's Schoology materials are crawled again, one class after
@@ -10251,24 +10272,6 @@ function tasksFromLines(lines,c,due,kind){const made=[],mk=title=>made.push({id:
     else mk(line);}
   return made;}
 
-/* small note under a tab when an account has no classes yet */
-let needT=0;
-/* any click closes it (a tab click that needs it reopens it right after) */
-document.addEventListener('pointerdown',()=>{const t=document.getElementById('needtip');if(t){t.classList.remove('on');clearTimeout(needT);}},true);
-function needClasses(btn){
-  let tip=document.getElementById('needtip');
-  if(!tip){tip=document.createElement('div');tip.id='needtip';tip.className='tip';tip.setAttribute('role','status');document.body.appendChild(tip);}
-  tip.textContent='Add your classes first.';
-  const r=btn.getBoundingClientRect(),w=Math.min(300,innerWidth-24);
-  tip.style.width=w+'px';
-  tip.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';
-  tip.style.top=(r.bottom+60>innerHeight?r.top-8-tip.offsetHeight:r.bottom+8)+'px';
-  /* onboarding's Next: in the bar, just left of the button, so it never covers the table */
-  if(btn.closest('.ob-bar')){tip.textContent='Add a class first';tip.style.width='auto';tip.style.whiteSpace='nowrap';
-    tip.style.left=Math.max(8,r.left-tip.offsetWidth-10)+'px';tip.style.top=(r.top+(r.height-tip.offsetHeight)/2)+'px';}
-  else tip.style.whiteSpace='';
-  tip.classList.add('on');clearTimeout(needT);needT=setTimeout(()=>tip.classList.remove('on'),2800);
-}
 /* ---------- events ---------- */
 document.getElementById('tabs').addEventListener('click',e=>{
   const b=e.target.closest('button[data-v]');if(!b)return;
@@ -10276,7 +10279,7 @@ document.getElementById('tabs').addEventListener('click',e=>{
   if(b.dataset.v==='home')return;
   /* every page word goes through nav.go (21-nav.js): it closes any open sheet first; Tools opens the tools screen over
      the page, like Games; with no classes yet the other pages point back to setup */
-  navGo(b.dataset.v,{el:b});
+  navGo(b.dataset.v);
 });
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-theme-toggle]')){
@@ -10509,6 +10512,7 @@ document.addEventListener('click',async e=>{
     const want=!cur.public,[shown,msg]=pubShow(cur,want);
     MYRES=MYRES.map(y=>y.id===id?shown:y);PUBMSG[id]=msg;PUB_WANT[id]=want;render();
     if(!PUB_GO.has(id))pubSend(id,cur);return;}
+  if(act==='resguide'){state.resGuide=!state.resGuide;try{localStorage.setItem('sx-resg',state.resGuide?'1':'');}catch(_){}render();return;}
   if(act==='resf'){state.resFilter=el.dataset.f;try{localStorage.setItem('sx-resf',state.resFilter);}catch(_){}render();return;}
   if(act==='resadd'){openResEditor({course:el.dataset.c});return;}
   if(act==='myedit'){const r=(MYRES||[]).find(x=>x.id===el.dataset.id);if(r)openResEditor(r);return;}
@@ -11414,7 +11418,7 @@ function renderSetup(model){
   /* onboarding's phases 2 and 3 in their shell: the class table on its own, then the Schoology link with the guide as pictures */
   if(ph==='classes')el.innerHTML=obShell('classes',`<div class="ob-main"><div class="stack"><h1 class="title">Your classes</h1><p class="lead">Type each class and its period.</p></div>
     <div class="section"><div class="row su-cols" aria-hidden="true"><span class="label grow">Class</span><span class="label c-p">Period</span><span class="label c-l">Lunch</span><span class="label c-c">Color</span><span class="c-x"></span></div>${list}</div></div>`,
-    obBar(true,'','Next',!COURSES.length&&!model.some(x=>x.name&&x.name.trim())));
+    obBar(true,'Skip','Next'));
   else if(ph==='link'){const ok=!!state.settings.ical;
     el.innerHTML=obShell('link',`<div class="ob-main"><div class="stack"><h1 class="title">Schoology</h1><p class="lead">Your homework comes in from Schoology.</p></div>
       <div class="section stack"><div class="row"><a class="btn" href="${'https:'+SLASH2+'lms.fcps.edu/calendar'}" target="_blank" rel="noopener">Open Schoology</a></div>
@@ -11422,7 +11426,7 @@ function renderSetup(model){
       <div class="row su-ir"><input type="text" class="field grow" id="su-ical" value="${esc(state.settings.ical||'')}" placeholder="webcal:${SLASH2}lms.fcps.edu/ical/..." autocomplete="off" spellcheck="false">
         <button type="button" class="btn${ok?'':' primary'}${busy}" data-act="suimport"><span>Import</span></button></div></div>
       ${err||(ok&&!state.suBusy?'<p class="muted ob-ok">Linked</p>':'')}</div>
-      <div class="section">${SU_GUIDE}</div></div>`,obBar(true,ok?'':'Skip',ok?'Done':''));}
+      <div class="section">${SU_GUIDE}</div></div>`,obBar(true,'Skip',ok?'Done':''));}
   /* Edit classes: a plain editor (no steps, no explainer): your school, the classes, the Schoology link; how to find the
      link folds away under its own line */
   else el.innerHTML=`<div class="su-edit"><div class="head"><h1 class="title">Your classes</h1><button type="button" class="btn primary" data-act="susave">Done</button></div>
@@ -11445,6 +11449,15 @@ document.addEventListener('change',e=>{if(!e.target||e.target.id!=='su-lunchc')r
   state.settings.lunch=L;render();saveSettings();});
 document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('su-per'))return;const l=e.target.parentElement.querySelector('.su-lunch');if(l)l.classList.toggle('off',!lunchPeriodsNow()[e.target.value.trim()]);});
 XDD_ON.lunch=()=>suAutoSave(true);
+/* class names go through the word filter as they are typed (owner, 2026-12-17: typing a swear showed it until the page came
+   back): a finished word (a space after it) goes at once, the word being typed when the field is left. Same filter as the
+   server's (SX.scrubText, SX.scrubCourses) */
+document.addEventListener('input',e=>{const i=e.target;if(!i.classList||!i.classList.contains('su-name'))return;
+  const v=i.value,end=i.selectionStart===v.length,cut=v.search(/\S*$/),head=v.slice(0,cut);
+  if(!end||!head.trim()||!SX.checkText(head).length)return;
+  const h=SX.scrubText(head);i.value=(h?h+' ':'')+v.slice(cut);});
+document.addEventListener('focusout',e=>{const i=e.target;if(!i.classList||!i.classList.contains('su-name')||!SX.checkText(i.value).length)return;
+  i.value=SX.scrubText(i.value);i.dispatchEvent(new Event('input',{bubbles:true}));});
 async function suImport(){
   if(state.suBusy)return;
   const inp=document.getElementById('su-ical'),url=(inp?inp.value:'').trim();
@@ -11609,7 +11622,8 @@ async function saveSetup(stay,quiet){
     const li=r.querySelector('.su-lunch');if(LPS[p]&&li&&LPS[p].indexOf(li.dataset.v||'')>=0)lunch[p]=li.dataset.v;
     else if(schoolId()&&!SCHOOL&&p&&(state.settings.lunch||{})[p])lunch[p]=state.settings.lunch[p];
   });
-  if(!list.length)return;
+  /* nothing typed: Done still leaves (the planner works with no classes); saved classes are never wiped by an empty table (SX.settingsSave) */
+  if(!list.length){if(!stay){state.setup=false;if(!quiet)render();}return;}
   const taken=new Set();
   list.forEach(c=>{const old=picked[c.id]||state.settings.colors[c.id];if(old&&(picked[c.id]||COURSES.some(x=>x.id===c.id))){colors[c.id]=old;taken.add(old.toLowerCase());}});
   list.forEach(c=>{if(colors[c.id])return;
@@ -11846,7 +11860,6 @@ function hmAsg(max){const td=todayStr(),open=state.tasks.filter(t=>!t.done&&task
 /* the overdue line: Assignments with its Overdue column open */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act-hmod]');if(!b)return;
   state.asgFilter='overdue';try{localStorage.setItem('sx-asgf','overdue');}catch(_){}
-  if(state.user&&!COURSES.length){needClasses(b);return;}
   setView('assignments');render();});
 /* Home's own section: a heading, what goes beside it, and its content */
 const hmSec=(id,title,side,body,cls)=>`<section class="${cls||''}" aria-labelledby="${id}"><div class="head"><h2 class="heading" id="${id}">${title}</h2>${side||''}</div>${body}</section>`;
@@ -12962,7 +12975,6 @@ document.addEventListener('click',e=>{
   if(c){const v=c.dataset.homeGo;
     /* Games, Tools and the Guide open over the page (not tabs), through nav.go like every way there */
     if(v==='games'||v==='tools'||v==='guide'){navGo(v);return;}
-    if(state.user&&!COURSES.length&&v!=='courses'){needClasses(c);return;}
     setView(v);if(v==='calendar')state.calView='month';
     render();return;}
   /* Share beside an address, and Share link where a friend is missing: the planner's address (sxShare) */
@@ -13078,7 +13090,7 @@ function ckTick(){
       (st.pct!=null?`<div class="ck-bar" style="--c:${esc(st.col)};--p:${(Math.min(1,Math.max(0,st.pct))*100).toFixed(1)}%"><b></b></div>`:'');}
   ckRaf=requestAnimationFrame(ckTick);}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act-clock]')&&state.user){closeNavMenus();
-  if(state.setup&&COURSES.length)state.setup=false;
+  state.setup=false;
   setView('clock');render();}});
 /* ---------- Jumpscare: a dark, quiet page; a few seconds later Count Orlok (Nosferatu, 1922, public domain) fills
    the screen with a shake and a scream ---------- */
@@ -13130,7 +13142,7 @@ function renderScare(){const el=document.getElementById('v-scare');if(!el)return
   const wait=2600+Math.random()*2600,h=el.querySelector('.scare-hall');if(h)h.style.animation=`scareflick 4s steps(1) infinite,scarezoom 1000ms cubic-bezier(.5,0,.9,.4) ${wait-1000}ms forwards`;
   scareT=setTimeout(scareGo,wait);}
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-act-scare]')&&state.user){closeNavMenus();scareFromTools=false;if(state.setup&&COURSES.length)state.setup=false;
+  if(e.target.closest('[data-act-scare]')&&state.user){closeNavMenus();scareFromTools=false;state.setup=false;
     try{const C=window.AudioContext||window.webkitAudioContext;if(C){scareAC=scareAC||new C();scareAC.resume();}}catch(_){}
     state.view='scare';render();return;}
   if(e.target.closest('[data-act="scareagain"]')){renderScare();}
@@ -13214,7 +13226,7 @@ function render(){
   try{const o=localStorage.getItem('sx-oppsort');if(['deadline','prestige','difficulty','fit'].includes(o))state.oppSort=o;}catch(_){}
   try{state.asgFilter=localStorage.getItem('sx-asgf')==='overdue'?'overdue':'all';}catch(_){}
   try{state.resTable=localStorage.getItem('sx-resview')==='table';}catch(_){}
-  try{state.resFilter=localStorage.getItem('sx-resf')==='down'?'down':'mine';}catch(_){}
+  try{state.resFilter=localStorage.getItem('sx-resf')==='down'?'down':'mine';state.resGuide=localStorage.getItem('sx-resg')==='1';}catch(_){}
   state.libF={lv:[],dv:[]};
   try{const f=JSON.parse(localStorage.getItem('sx-libf')||'{}'),ok=(a,all)=>Array.isArray(a)?a.filter(k=>all.some(x=>x[0]===k)):[];
     state.libF={lv:ok(f.lv,SX.COURSE_LEVELS),dv:ok(f.dv,SX.COURSE_DIVISIONS)};}catch(_){}
@@ -13817,9 +13829,9 @@ function obShell(ph,main,bar){
   const steps=['Tour','Classes','Schoology'].map((n,j)=>`<li class="ob-st ${j===k?'name on':'muted'}${j<k?' done':''}"${j===k?' aria-current="step"':''}>${n}</li>`).join('');
   return `<div class="ob"><div class="ob-top"><ol class="row ob-steps" aria-label="Setup">${steps}</ol></div>${main}<div class="ob-bar"><div class="row ob-bar-in">${bar}</div></div></div>`;
 }
-function obBar(back,skip,next,dim){
+function obBar(back,skip,next){
   return `<button type="button" class="btn${back?'':' off'}" data-obn="back"${back?'':' tabindex="-1" aria-hidden="true"'}>Back</button><span class="ob-sp"></span>`+
-    (skip?`<button type="button" class="btn" data-obn="skip">${skip}</button>`:'')+(next?`<button type="button" class="btn primary${dim?' dim':''}" data-obn="next">${next}</button>`:'');
+    (skip?`<button type="button" class="btn" data-obn="skip">${skip}</button>`:'')+(next?`<button type="button" class="btn primary" data-obn="next">${next}</button>`:'');
 }
 var obLast=()=>OB.i>=OB_TOUR.length-1;
 function obTourHTML(){const s=OB_TOUR[OB.i];OB.sc=s.sc;
@@ -13850,7 +13862,6 @@ function obGo(ph,i){
   const was=state.suPhase;
   if(ph==='tour')OB.i=Math.max(0,Math.min(OB_TOUR.length-1,i||0));
   state.setup=true;state.suPhase=ph;obKeep();
-  {const nt=document.getElementById('needtip');if(nt)nt.classList.remove('on');}
   /* the next tour step on the same stage only moves the spotlight */
   if(was==='tour'&&ph==='tour'&&OB.sc===OB_TOUR[OB.i].sc&&document.querySelector('#v-setup .ob-tour')){
     const b=document.querySelector('#v-setup [data-obn="back"]'),n=document.querySelector('#v-setup [data-obn="next"]');
@@ -13884,30 +13895,29 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* the shell's buttons */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-setup [data-obn]');if(!b||!state.user)return;
   const a=b.dataset.obn,ph=state.suPhase;
+  /* Skip, on every step, ends the whole tutorial (classes typed so far are kept) and leaves it for the page it was
+     started from (owner, 2026-12-17: "skip the whole thing and boot you out") */
+  if(a==='skip'){if(ph==='classes'&&obHasClass())saveSetup(true,true).catch(()=>{});
+    obFinish('skip',ph==='tour'?OB.i+1:OB_TOUR.length+(ph==='classes'?1:2),ph==='tour'?OB_TOUR[OB.i].t:ph==='classes'?'Classes':'Schoology');return;}
   if(ph==='tour'){
     if(a==='back'){if(OB.i>0)obGo('tour',OB.i-1);return;}
-    if(a==='skip'){firstStep({e:'tut',how:'skip',i:OB.i+1,n:OB_TOUR.length+2,at:OB_TOUR[OB.i].t});obGo('classes');return;}
     if(obLast())obGo('classes');else obGo('tour',OB.i+1);return;}
   if(ph==='classes'){
     if(a==='back'){if(obHasClass())saveSetup(true,true).catch(()=>{});obGo('tour',OB_TOUR.length-1);return;}
-    if(!obHasClass()){needClasses(b);return;}
     saveSetup(true,true).catch(()=>{});obGo('link');return;}
   if(ph==='link'){
     if(a==='back'){obGo('classes');return;}
-    obFinish(a==='skip'||!state.settings.ical?'skip':'done');}
+    obFinish('done');}
 });
-/* Next on Your Classes looks ready once a class is typed */
-document.addEventListener('input',e=>{if(state.suPhase!=='classes'||!e.target.closest||!e.target.closest('#v-setup .su-row'))return;
-  const n=document.querySelector('#v-setup [data-obn="next"]'),ok=obHasClass();if(n)n.classList.toggle('dim',!ok);
-  const nt=document.getElementById('needtip');if(ok&&nt){nt.classList.remove('on');clearTimeout(needT);}});
 /* a pasted Schoology link imports at once */
 document.addEventListener('input',e=>{if(e.target.id!=='su-ical'||state.suPhase!=='link')return;
   const v=e.target.value.trim();if(/^(https|webcal):\S+$/i.test(v)&&v!==(state.settings.ical||''))suImport();});
-/* the end: Courses with the classes just added */
-function obFinish(how){
-  firstStep({e:'tut',how,i:OB_TOUR.length+2,n:OB_TOUR.length+2,at:'Schoology'});
+/* the end. Done: Courses with the classes just added. Skip: back to the page the tutorial was started from (state.view
+   is left as it was) */
+function obFinish(how,i,at){
+  firstStep({e:'tut',how,i:i||OB_TOUR.length+2,n:OB_TOUR.length+2,at:at||'Schoology'});
   obForget();obSpotOff();state.suPhase=null;
-  if(COURSES.length){state.setup=false;setView('courses');}
+  state.setup=false;if(how==='done')setView('courses');
   render();const w=document.querySelector('.wrap');if(w)w.scrollTop=0;
 }
 
@@ -14721,9 +14731,8 @@ function chModeSync(){
   chRxClose();
   if(!CH.popping)try{if(history.state&&history.state.sxch){CH.popSkip=true;history.go(history.state.cv?-2:-1);}}catch(_){}
 }
-/* Back to planner: the page the person came from (Home when that page has nothing to show yet) */
+/* Back to planner: the page the person came from */
 function chModeOut(){let to=CH_FROM.includes(CH.from)?CH.from:'home';
-  if(!COURSES.length&&to!=='settings')to='home';
   /* back where they were: the Calendar keeps its Week or Today (a move to the Calendar from elsewhere opens on Month) */
   navGo({view:to,back:true});}
 addEventListener('popstate',e=>{
@@ -16949,7 +16958,6 @@ document.addEventListener('click',e=>{
   /* a menu row leaves the menu closed (the page it opens sits under the bar, where the open menu would cover it) */
   if(t.closest('#mmenu,#moredd'))closeNavMenus();
   if(!pgOpenNow())return;
-  if(t.matches('[data-v]')&&t.dataset.v!=='courses'&&t.dataset.v!=='tools'&&t.dataset.v!=='home'&&state.user&&!COURSES.length)return;
   pgCloseAll(t.matches('[data-act-sugg]')?'sugg':t.matches('[data-act-roles]')?'roles':'');
 },true);
 /* while a game frame is on screen the planner behind it does nothing: html.gm-play skips drawing it and stops its
@@ -18814,14 +18822,10 @@ function navOpen(t){const s=t.sheet;
   else if(s==='sugg')openSugg();
   else navView(t);
 }
-/* o.el: the button that was clicked (the "add your classes first" tip points at it) */
-function navGo(t,o){o=o||{};
+function navGo(t){
   if(typeof t==='string')t=NAV_SHEETS.includes(t)?{sheet:t}:{view:t};
   if(!t||(!t.sheet&&!t.view))return;
   if(!state.user&&(t.view||t.sheet==='games'||t.sheet==='dash'))return;
-  /* with no classes yet the pages other than Home, Courses (its Edit classes is the blue button then) and Settings have
-     nothing to show */
-  if(t.view&&!COURSES.length&&!['home','settings','courses','forum','rewards'].includes(t.view)){if(o.el)needClasses(o.el);return;}
   closeNavMenus();
   closeFaq();
   if(RC.ov)rcClose();
