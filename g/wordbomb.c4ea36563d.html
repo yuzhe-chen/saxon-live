@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Word Bomb</title>
+<style>
+html,body{margin:0;height:100%;background:#16161d;overflow:hidden}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* the game runs on wordbomb.io in a frame, so this button goes back to the games menu */
+#back{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:2;width:24px;height:46px;border:0;border-radius:0 6px 6px 0;padding:0;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.7}
+#back:hover{opacity:1}
+#back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6}
+</style></head><body>
+<!-- Word Bomb (wordbomb.io), an online multiplayer word game. Its client says redistributing it is unauthorized, so nothing of it
+     is hosted here (2026-12-14): this page shows wordbomb.io itself in a frame (the site allows framing). Accounts, rooms and
+     saves stay with wordbomb.io. If a school filter blocks wordbomb.io, this frame is blocked too. -->
+<iframe id="g" src="https:&#47;&#47;wordbomb.io/" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen title="Word Bomb"></iframe>
+<button id="back" aria-label="Lounge" title="Lounge"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<script>
+var g=document.getElementById('g');
+document.getElementById('back').onclick=function(){try{parent.postMessage({type:'games-menu'},'*');}catch(e){}};
+g.addEventListener('load',function(){g.focus();});
+</script></body></html>

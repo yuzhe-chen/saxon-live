@@ -668,6 +668,8 @@ html.splash-on #splash .bar{visibility:visible}
 #splash .sp-title :is(.l1,.l2){display:inline-block}
 #splash :is(.sp-title .l1,.sp-title .l2,.sp-url){transform-origin:0 0}
 #splash .sp-msg:empty{display:none}
+/* "Your username will be ..." says what will happen, nothing went wrong: muted, not the error red */
+#splash .sp-msg[data-hint]{font-size:var(--t-small);color:var(--fg2);font-weight:400}
 .sp-msg[data-su]{cursor:pointer;text-decoration:underline}
 .sp-terms{flex-wrap:nowrap;align-items:flex-start;cursor:pointer}
 .sp-gate.bad{animation:spshake .35s}
@@ -1246,8 +1248,9 @@ html.hm-dragging .wrap{overflow-anchor:none}
   background:var(--ev-bg);font-size:var(--t-small);font-weight:700;line-height:1.3;color:var(--ev-fg);text-align:left;white-space:normal}
 /* a month day (grid cell or phone row) shows at most three things, each cut at two lines with an ellipsis (round 6,
    "max of 2 lines per item", "max 3 per day"; monthDayHTML): the whole text is its hover hint and the opened week
-   shows it in full. The rest is one plain "N more" line in the day's small muted words; it opens the day */
-:is(.mcell,.mrow) :is(.evline,.mtask .bt){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+   shows it in full. The rest is one plain "N more" line in the day's small muted words; it opens the day. An event's
+   words are a span inside it (a button can't be the -webkit-box the clamp needs) */
+:is(.mcell,.mrow) :is(.evline>span,.mtask .bt){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .mrow .mtask .bt{max-width:100%}
 .btn.link.more{align-self:flex-start;font-size:var(--t-small);font-weight:700;color:var(--fg2)}
 .btn.link.more:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
@@ -2321,6 +2324,8 @@ html.no-v-forum [data-v=forum]{display:none!important}
 .pc-top{flex-wrap:nowrap;gap:var(--s4);padding-right:var(--s6)}
 .ch-av.pc-face{width:calc(var(--control) * 1.5);height:calc(var(--control) * 1.5)}
 .pc-who{display:flex;flex-direction:column;gap:var(--s1);min-width:0;overflow-wrap:anywhere}
+/* a person's name is written as they wrote it, never lowercased like a heading */
+.pc-who>.heading{text-transform:none}
 .pc-picks{display:flex;flex-direction:column;gap:var(--s4)}
 .pc-pick{display:flex;flex-direction:column;gap:var(--s1);overflow-wrap:anywhere}
 .pc-cl{display:flex;flex-direction:column;gap:var(--s1);margin:0;padding:0;list-style:none}
@@ -2330,8 +2335,6 @@ html.no-v-forum [data-v=forum]{display:none!important}
 .item.setrow:has(>.ap-pcdd)>.grow{flex:1 0 auto;max-width:100%}
 .item.setrow>.ap-pcdd{flex:0 1 auto;min-width:0}
 @media (max-width:700px){.pc-box{--pcp:var(--s5)}}
-/* a person's name is written as they wrote it, never lowercased like a heading */
-.pc-who>.heading{text-transform:none}
 /* a post's votes: two square compact buttons with drawn chevrons and the score between them, at the start of its actions */
 #v-forum .fm-vote{gap:var(--s2)}
 #v-forum .fm-vb{width:var(--control-sm);padding:0;justify-content:center}
@@ -2672,13 +2675,13 @@ html.no-v-forum [data-v=forum]{display:none!important}
 <h3 class="name">Getting started</h3>
 <p><b>Sign up</b> on the login page with a username (3 to 24 letters, numbers, periods, dashes or underscores) and a password of at least 6 characters, and tick the box agreeing to the Terms and Conditions and Privacy Policy. You stay signed in on this computer until you choose Log out.</p>
 <p><b>Forgot my password</b>, on the login page, resets a password in one of two ways: with your Schoology link plus the title of one assignment from that calendar (capitals and spelling matter), or with your picture password. Setting a new password signs out every other computer. Without a Schoology link or a picture password a lost password can't be recovered, and Courses shows a warning until you add one.</p>
-<p><b>Set up your classes.</b> A new account opens on Home. Press <b>Edit classes</b> on Courses (blue until you have classes) to type each class and its period. No tutorial plays unless you ask for it with the <b>tutorial</b> link in the footer.</p>
+<p><b>Set up your classes.</b> A new account opens on Home. Press <b>Edit classes</b> on Courses (blue until you have classes) to type each class and its period. No tutorial plays unless you ask for it with the <b>tutorial</b> link in the footer or Home's <b>Tutorial</b> button.</p>
 <p>Everything you change saves to your account right away. The planner also reloads your data every 5 minutes, and whenever you come back to its tab after a minute away, so it stays the same across computers. A change made while the connection drops, or just before you close the tab, waits on this computer and is sent the next time the planner opens (for up to 3 days).</p>
 
 <h3 class="name">Home and the menu</h3>
 <ul>
-<li><b>Top bar</b>: Home, Courses, Calendar, To-do, Assignments, Resources, Tools<span class="g-games">, Lounge</span><span class="g-chat"> and Chat</span>, then Menu at the top right. Menu has three groups. <b>Pages</b> holds every page that doesn't fit in the bar, then News and Absence. <b>Events</b> holds Members recap, which plays the 500 members recap, and Petition, which opens the petition form. <b>Help and settings</b> holds Settings, Dark mode, this Guide and Suggestions. Your username and Log out are at the bottom. On a phone every page is in that menu<span class="g-chat">, and Menu says how many new chat messages you have</span>.</li>
-<li><b>Home</b>: logging in opens it, and clicking Saxon Planner in the top bar returns to it. At the top left are the name and the address to share with <b>Share link</b> (Copy link where sharing isn't allowed). Under them are the day and its day type (Gold day), what is happening right now on a school day (AP Spanish ends in 12 minutes, or the next class and when it starts), a line from the school calendar when there is one (No school Friday, 6 school days until spring break), something that happened on this day in history, then Sign the petition and <b>Edit home</b>. Below them are your widgets: <span class="g-games">the lounge, </span>your next assignments (work due today counts as upcoming, and a line such as 3 overdue opens Assignments with its Overdue column) beside a picture of Great Falls, quick links, other websites, today and the next school day, study sessions, and Jump back in, with the pages you opened most recently on this device first. <b>Edit home</b> lets you add widgets (Pages, Resources<span class="g-chat">, Chats, Notepad</span>, Picture and the rest), move them by dragging (on a touch screen, press and hold the widget first), make each one Full or Half the width of the page, or remove it. Two half widgets share a row, and a half widget stays half even with nothing beside it. <b>Section mode</b> shows just the names of your widgets, laid out as on Home (half widgets side by side), with Up, Down, Full, Half and Remove; press it again to go back. <b>Done</b> keeps your changes, <b>Cancel</b> or Escape puts Home back as it was, and Defaults brings back the usual Home. On a phone Edit home always shows just the names. A Picture shows one of the planner's own photos; you can change it, remove it or add more. The Meme widget (add it with Add widget) shows today's meme in the same frame, a new one each day; click it to see it bigger. The Resources widget holds up to 12 resources you pick, and while one of your classes meets it shows that class's resources instead. The Notepad is kept only in this browser. Only Log out returns to the login page.</li>
+<li><b>Top bar</b>: Home, Courses, Calendar, To-do, Assignments, Resources, Tools<span class="g-games">, Lounge</span><span class="g-chat">, Chat</span> and Forum, then Menu at the top right. Menu has three groups. <b>Pages</b> holds every page that doesn't fit in the bar, then News, Absence and Rewards. <b>Events</b> holds Members recap, which plays the 500 members recap, and Petition, which opens the petition form. <b>Help and settings</b> holds Settings, Dark mode, this Guide and Suggestions. Your username and Log out are at the bottom. On a phone every page is in that menu<span class="g-chat">, and Menu says how many new chat messages you have</span>.</li>
+<li><b>Home</b>: logging in opens it, and clicking Saxon Planner in the top bar returns to it. At the top left are the name and the address to share with <b>Share link</b> (Copy link where sharing isn't allowed). Under them are the day, what is happening right now on a school day (AP Spanish ends in 12 minutes, or the next class and when it starts), a line from the school calendar when there is one (No school Friday, 6 school days until spring break), something that happened on this day in history, then Sign the petition, <b>Edit home</b> and <b>Tutorial</b>. Below them are your widgets: <span class="g-games">the lounge, </span>your next assignments (work due today counts as upcoming, and a line such as 3 overdue opens Assignments with its Overdue column) beside a picture of Great Falls, quick links, other websites, today and the next school day, study sessions, and Jump back in, with the pages you opened most recently on this device first. <b>Edit home</b> lets you add widgets (Pages, Resources<span class="g-chat">, Chats, Notepad</span>, Picture and the rest), move them by dragging (on a touch screen, press and hold the widget first), make each one Full or Half the width of the page (the small ones also Quarter, two stacked in a half), or remove it. Two half widgets share a row, and a half widget stays half even with nothing beside it. <b>Section mode</b> shows just the names of your widgets, laid out as on Home (half widgets side by side), with Up, Down, the sizes and Remove; press it again to go back. <b>Done</b> keeps your changes, <b>Cancel</b> or Escape puts Home back as it was, and Defaults brings back the usual Home. On a phone Edit home always shows just the names. A Picture shows one of the planner's own photos; you can change it, remove it or add more. The Meme widget (add it with Add widget) shows today's meme in the same frame, a new one each day; click it to see it bigger. The Resources widget holds up to 12 resources you pick, and while one of your classes meets it shows that class's resources instead. The Notepad is kept only in this browser. Only Log out returns to the login page.</li>
 <li><b>Footer</b>: every page<span class="g-chat"> except Chat</span>, Your Classes and Jumpscare ends with saxon planner by yc and the address on the left, and tutorial, faq, terms, privacy and credits (who took the photos) on the right. Settings, Appearance, Footer turns it off everywhere but Home.</li>
 <li><b>Menu bar</b>: it steps aside while the lounge or a tool fills the screen, and for Desmos and the Clock. The button on the left edge (or <kbd>Esc</kbd>) brings you back.</li>
 <li><b>Login page</b>: <span class="g-games">Lounge at the top right is where you sign in or sign up for the lounge (progress from that device moves into your account). </span>A Share link button (Copy link where sharing isn't allowed) sits next to the address. Scroll down, or press What Saxon Planner does, for a short overview of what the planner does.</li>
@@ -2872,11 +2875,11 @@ html.no-v-forum [data-v=forum]{display:none!important}
 <p>Tap someone's name or face in Chat, or a post's author in the Forum, to see their <b>profile card</b>: their display name and avatar, and what they picked to show. With 5 referrals you can set your own in Settings, Appearance, under Profile card: a <b>Status</b> (such as Studying or Free after school), a <b>Favourite game</b> from the Lounge, and <b>Show my classes on my card</b>. Cards in the Forum never show usernames. <b>See your card</b> shows yours.</p>
 
 <h3 class="name">Settings</h3>
-<p>Settings, in Menu at the top right, is a page with a sidebar of categories (the button beside its title hides or shows them):</p>
+<p>Settings, in Menu at the top right, is a page with its categories in a column beside it (in rows above it on a phone):</p>
 <ul>
-<li><b>Classes</b>: <b>Extended view</b> shows dates and details on tasks (this computer remembers it). <b>Full course names</b> shows full names everywhere instead of short ones (AP Calc BC, AP US History). <span class="g-chat"><b>Friends can see my classes</b> lets your friends see your class list and periods from Chat.</span> <b>Classes and colors</b>, Edit opens Your Classes. <b>Schoology calendar</b> holds your iCal link. <span class="g-games"><b>Guest code</b>: paste a code from using the lounge as a guest and press Move to bring that progress into your account. Each code works once.</span></li>
-<li><b>Appearance</b>: <b>Display name</b> is the name people see in Chat instead of your username (up to 24 letters, numbers and spaces; you still log in with your username, and lists of people show your username beside it). <b>Avatar</b> picks the face next to your name in Chat, from 15 faces (until you pick, you have one chosen for your username). <b>Hide pages</b> takes any page out of the top bar, the menu and Home. <b>Edit home</b> opens Home's editor. <b>Footer</b> shows the links at the bottom of each page. <b>Show my name in the Thanks list</b> adds your username to the <a href="#g-thanks" data-docs-go="g-thanks">Thanks</a> list at the end of this guide (off until you turn it on; it unlocks with 25 referrals).</li>
-<li><b>Security</b>: a <b>To do</b> list (Add your Schoology link, Set a picture password, Turn on two-step login), then <b>Change password</b> (the old one keeps working for 3 days), <b>Picture password</b> (3 of 12 pictures, in order, that let you reset a forgotten password; 6 wrong tries lock it until you log in with your password), <b>Two-step login</b> (asks for your pictures at every login; needs a picture password first), <b>Sensitive pictures</b>, and <b>Security notices</b>, a list of recent changes to your account.</li>
+<li><b>Classes</b>: <b>Extended view</b> shows dates and details on tasks (this computer remembers it). <b>Full course names</b> shows full names everywhere instead of short ones (AP Calc BC, AP US History). <span class="g-chat"><b>Friends can see my classes</b> lets your friends see your class list and periods from Chat, and while it is on, <b>Class chats</b> puts you in a group chat for each class.</span> <b>School</b> shows your school, and Change school picks another. <b>Classes and colors</b>, Edit opens Your Classes. <b>Schoology link</b> holds your iCal link. <span class="g-games"><b>Guest code</b>: paste a code from using the lounge as a guest and press Move progress to bring that progress into your account. Each code works once.</span></li>
+<li><b>Appearance</b>: <b>Display name</b> is the name people see in Chat instead of your username (up to 24 letters, numbers and spaces; you still log in with your username, and lists of people show your username beside it). <b>Avatar</b> picks the face next to your name in Chat, from 15 faces (until you pick, you have one chosen for your username). <b>Profile card</b> sets what your <a href="#g-profile-cards" data-docs-go="g-profile-cards">profile card</a> shows. <b>Hide pages</b> takes any page out of the top bar, the menu and Home. <b>Edit home</b> opens Home's editor. <b>Footer</b> shows the links at the bottom of each page. <b>Show my name in the Thanks list</b> adds your username to the <a href="#g-thanks" data-docs-go="g-thanks">Thanks</a> list at the end of this guide (off until you turn it on; it unlocks with 25 referrals).</li>
+<li><b>Security</b>: a <b>To do</b> list (Add your Schoology link, Set a picture password, Turn on two-step login), then <b>Change password</b> (the old one keeps working for 3 days), <b>Picture password</b> (3 of 12 pictures, in order, that let you reset a forgotten password; 6 wrong tries lock it until you log in with your password), <b>Two-step login</b> (asks for your pictures at every login; needs a picture password first), <b>Sensitive pictures</b>, <span class="g-sens"><b>Sensitive games and tools</b>, </span>and <b>Security notices</b>, a list of recent changes to your account.</li>
 </ul>
 <p>Dark mode, in the same menu, switches between light and dark themes. The planner is light until you choose dark, whatever your device uses.</p>
 <p>Each account can store up to 512 KB of planner data.</p>
@@ -2885,7 +2888,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
 <p>Suggestions, in the menu at the top right, opens Suggestions. Choose <b>Suggestion</b> or <b>Bug</b>, write up to 2000 characters, and press Send (or <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd>). It's sent with your username, and a reply arrives in your inbox. This is also where to send questions about the Terms and Conditions or Privacy Policy, takedown requests and account deletion requests.</p>
 
 <h3 class="name">Tutorial and FAQ</h3>
-<p>The <b>Tutorial</b> plays only when you ask for it, with the <b>tutorial</b> link in the footer. It has three steps, shown at the top: a short <b>tour</b> where the page dims around one thing at a time on a made-up week, your <b>classes</b>, then your <b>Schoology</b> link with pictures of where to find it, with your classes and link already filled in. Back and Next sit at the bottom, Skip jumps ahead, and a reload comes back to the same step. Each page also walks you through its main buttons the first time you open it: Next goes on, and Skip or <kbd>Esc</kbd> on any page turns them off on every page. The tutorial link brings them all back. Until you first add something to To-do or Assignments, they show a faded example.</p>
+<p>The <b>Tutorial</b> plays only when you ask for it, with the <b>tutorial</b> link in the footer or Home's <b>Tutorial</b> button. It has three steps, shown at the top: a short <b>tour</b> where the page dims around one thing at a time on a made-up week, your <b>classes</b>, then your <b>Schoology</b> link with pictures of where to find it, with your classes and link already filled in. Back and Next sit at the bottom, Skip ends the tutorial on any step (classes typed so far are kept), and a reload comes back to the same step. Each page also walks you through its main buttons the first time you open it: Next goes on, and Skip or <kbd>Esc</kbd> on any page turns them off on every page. The tutorial link brings them all back.</p>
 <p>The <b>FAQ</b>, in the footer, answers the common questions: an assignment in the wrong class, a missing assignment, a wrong label, and a class on the wrong days. New accounts get a Mark as read button at its end.</p>
 
 <div class="g-games"><h3 class="name">Lounge</h3>
@@ -3391,10 +3394,6 @@ html.no-v-forum [data-v=forum]{display:none!important}
       <button type="button" data-v="tasks" hidden>tasks</button>
       <button type="button" data-v="chat">chat</button>
       <button type="button" data-v="forum">forum</button>
-      <div class="drop morewrap" id="morewrap" hidden>
-        <button type="button" class="btn small" id="morebtn">more</button>
-        <div class="menu right mdd" id="moredd"></div>
-      </div>
     </div>
     <!-- the menu, laid out like ProfeGPT's settings panel: small titled groups of buttons, two to a row. The pages that do not
          fit in the bar come first (.mtab, hidden while in the bar), then the other pages, events, help and settings, then the account.
@@ -4963,7 +4962,8 @@ function normalizeCourse(input){
     return o;
   };
   /* every setting the page may save, each checked; anything else is dropped (an older cached page may still send
-     advisoryCourse, dynRes, unlockSeen, quickGames, clockStyle or usedPages: dropped since 2026-12-16). homeView and
+     advisoryCourse, dynRes, unlockSeen, quickGames, clockStyle or usedPages: dropped since 2026-12-16; gameStar, which no
+     page has sent since the games makeover, so every save already emptied it: dropped since 2026-12-17). homeView and
      homeChosen are read only to work out Home's widgets until the first edit */
   SX.cleanSettings = function (s) {
     s = s && typeof s === 'object' ? s : {};
@@ -4979,7 +4979,7 @@ function normalizeCourse(input){
       courses: courses, coursesSet: true, fullNames: !!s.fullNames, hideGames: !!s.hideGames,
       hideChat: !!s.hideChat, faqNew: !!s.faqNew,
       oppStar: strList(s.oppStar, /^[a-z0-9-]{1,60}$/, 300), oppArch: strList(s.oppArch, /^[a-z0-9-]{1,60}$/, 300), gamesIntro: !!s.gamesIntro,
-      hidePages: strList(s.hidePages, /^[a-z]{3,12}$/, 16), gameStar: strList(s.gameStar, /^[a-z0-9-]{1,40}$/, 60),
+      hidePages: strList(s.hidePages, /^[a-z]{3,12}$/, 16),
       /* early or regular release days, the newest 60 */
       rel: Object.keys(s.rel && typeof s.rel === 'object' ? s.rel : {}).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && (s.rel[d] === 'early' || s.rel[d] === 'regular'); })
         .sort().slice(-60).reduce(function (o, d) { o[d] = s.rel[d]; return o; }, {}),
@@ -5077,6 +5077,17 @@ function normalizeCourse(input){
   SX.frameId = function (f) { return typeof f === 'string' && /^[gsr]$/.test(f) ? f : ''; };
   /* the avatar as chat data carries it: 'p3', 'p3.g' (with a frame) or '.g' (the first letter in a frame) */
   SX.avShown = function (av, fr) { fr = SX.frameId(fr); return (av || '') + (fr ? '.' + fr : ''); };
+
+  /* ---------- sizes both backends hold a save to (Code.gs small_ and okId_, server.js the same routes) ----------
+     an assignment, note or event at most SX.ITEM_MAX characters of JSON with an id of 1-80 characters; a settings save
+     at most SX.SETTINGS_MAX (a full class list, the GPA's 120 rows and the owner's starred and archived opportunities
+     together pass 20,000, which every settings save was held to until 2026-12-17) */
+  SX.ITEM_MAX = 20000;
+  SX.SETTINGS_MAX = 100000;
+  SX.tooBig = function (x, max) { var s; try { s = JSON.stringify(x === undefined ? null : x); } catch (e) { return true; } return s.length > (max || SX.ITEM_MAX); };
+  SX.okId = function (id) { return typeof id === 'string' && id.length > 0 && id.length <= 80; };
+  /* '' when the item may be saved, else why not: 'too big' or 'id required' */
+  SX.itemErr = function (x) { return SX.tooBig(x) ? 'too big' : !x || typeof x !== 'object' || !SX.okId(x.id) ? 'id required' : ''; };
 
   /* ---------- an account's assignments and school events (Code.gs and server.js saves) ---------- */
   var taskTomb = function (t) { return [t.course, t.date, t.title].join('|'); };
@@ -5281,6 +5292,32 @@ function normalizeCourse(input){
     return !!ix.have[key3(x.course, x.date, title)] || SX.removedMatch(removed, x.date, title);
   };
   SX.syncNote = function (ix, x) { var k = key3(x.course, x.date, x.title.trim()); ix.have[k] = 1; return k; };
+  /* the result of a deep sync on the owner's Mac, merged into the owner's data (Code.gs rpcApplySync, server.js
+     mergeSync): only brand-new, well-formed tasks of a known class due from..until, never one the account deleted, and
+     the calc map when every key looks like a section number. Returns how many tasks were added */
+  SX.SYNC_COURSES = ['eng', 'phys', 'hist', 'span', 'calc', 'latin', 'econ'];
+  SX.mergeSync = function (d, result, from, until, newId) {
+    var ix = SX.syncIndex(d), added = 0, ids = ((d.settings || {}).courses || []).map(function (c) { return c.id; });
+    var tasks = result && result.tasks && typeof result.tasks === 'object' ? result.tasks : {};
+    Object.keys(tasks).forEach(function (k) {
+      var x = tasks[k];
+      if (!x || typeof x !== 'object' || d.tasks[x.id]) return;
+      if ((SX.SYNC_COURSES.indexOf(x.course) < 0 && ids.indexOf(x.course) < 0) || typeof x.title !== 'string' || !x.title.trim()) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(x.date) || x.date < from || x.date > until) return;
+      if (SX.syncSeen(ix, d.removed, x)) return;
+      var ikey = SX.syncNote(ix, x);
+      var kind = ['hw', 'exam', 'optional', 'inclass'].indexOf(x.kind) >= 0 ? x.kind : (x.exam ? 'exam' : 'hw');
+      var id = newId();
+      d.tasks[id] = { id: id, course: x.course, date: x.date, title: x.title.trim().slice(0, 300),
+        details: String(x.details || '').slice(0, 2000), done: false, exam: kind === 'exam', kind: kind,
+        source: 'sync', ikey: ikey, created: Date.now() };
+      added++;
+    });
+    var cm = result && result.calcmap;
+    if (cm && typeof cm === 'object' && !Array.isArray(cm) && Object.keys(cm).length &&
+        Object.keys(cm).every(function (k) { return /^\d+\.\d+[a-z]?$/i.test(k) && typeof cm[k] === 'string'; })) d.calcmap = cm;
+    return added;
+  };
   SX.importIcal = function (d, events, opts) {
     var clean = opts.clean || function (v, n) { return String(v || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); };
     /* details keep their line breaks (a description's lists and options stay on their own lines) */
@@ -5817,6 +5854,7 @@ function normalizeCourse(input){
   SX.GROUP_MAX = 200;          /* people per group (pings go out 50 at a time) */
   SX.SESS_MAX = 30;            /* study sessions kept per conversation */
   SX.SESS_INDEX_MAX = 60;      /* study sessions listed per account */
+  SX.REQ_HOUR = 30;            /* new friend requests an hour per account */
   SX.dmId = function (a, b) { return 'd:' + (a < b ? a + '|' + b : b + '|' + a); };
   var jparse = function (v) { var o = null; try { o = v ? JSON.parse(v) : null; } catch (e) { o = null; } return o && typeof o === 'object' ? o : null; };
   var jget = function (io, kind, key) { return jparse(io.get(kind, key)); };
@@ -6125,6 +6163,43 @@ function normalizeCourse(input){
     var cv = members(io, me, id, a);
     return !!cv && cv.list.indexOf(name) >= 0;
   };
+  /* whose display name and face a chat answer may carry (the backends filter dns and avs through this): the account,
+     its friends and requests both ways, the other side of its direct chats, the members of the conversation the call
+     named (args.id), and everyone the answer itself names (senders, members, readers, reactions, study sessions).
+     Until 2026-12-17 every chat answer carried every account's display name, which undid the Forum's promise that a
+     post never shows its author's username. r: the answer (after the op ran) */
+  SX.socialNames = function (io, me, args, r) {
+    var out = {}, add = function (n) { if (typeof n === 'string' && okName(n)) out[n] = 1; };
+    var a = soc(io, me);
+    add(me); a.f.forEach(add); a.i.forEach(add); a.o.forEach(add);
+    Object.keys(a.c).forEach(function (id) { var m = /^d:([a-z0-9_.-]{3,24})\|([a-z0-9_.-]{3,24})$/.exec(id); if (m) { add(m[1]); add(m[2]); } });
+    var id = args && typeof args.id === 'string' ? args.id : '';
+    if (id) { var cv = members(io, me, id, a); if (cv) cv.list.forEach(add); }
+    var sess = function (s) { if (s && typeof s === 'object') { add(s.by); Object.keys(s.r || {}).forEach(add); } };
+    var walk = function (x) {
+      if (!x || typeof x !== 'object') return;
+      if (x.info && Array.isArray(x.info.members)) x.info.members.forEach(add);
+      (Array.isArray(x.messages) ? x.messages : []).forEach(function (m) { if (m) add(m.from); });
+      if (x.msg) add(x.msg.from);
+      (Array.isArray(x.to) ? x.to : []).forEach(add);
+      Object.keys(x.seen && typeof x.seen === 'object' ? x.seen : {}).forEach(add);
+      (Array.isArray(x.sessions) ? x.sessions : []).forEach(sess); sess(x.session);
+      var rx = x.rx && typeof x.rx === 'object' ? x.rx : {};
+      Object.keys(rx).forEach(function (t) { var c = rx[t]; if (c && typeof c === 'object') Object.keys(c).forEach(function (e) { (Array.isArray(c[e]) ? c[e] : []).forEach(add); }); });
+      if (x.r && typeof x.r === 'object' && !Array.isArray(x.r)) Object.keys(x.r).forEach(function (e) { (Array.isArray(x.r[e]) ? x.r[e] : []).forEach(add); });
+      Object.keys(x.mates && typeof x.mates === 'object' ? x.mates : {}).forEach(add);
+      if (typeof x.name === 'string') add(x.name);
+    };
+    walk(r); if (r && typeof r === 'object') walk(r.open);
+    return Object.keys(out);
+  };
+  /* the part of a {name: value} map (display names, avatars) for these names */
+  SX.pickNames = function (map, names) {
+    var o = {}; map = map && typeof map === 'object' ? map : {};
+    /* every name asked for is answered, '' when it has none: a page merging the answers then forgets a name just cleared */
+    (names || []).forEach(function (n) { if (n) o[n] = Object.prototype.hasOwnProperty.call(map, n) && map[n] ? map[n] : ''; });
+    return o;
+  };
   SX.SOCIAL_READ_OPS = ['state', 'sync', 'messages', 'read', 'sessions', 'classes', 'classmates'];
   SX.social = function (io, me, op, args) {
     args = args && typeof args === 'object' ? args : {};
@@ -6170,6 +6245,11 @@ function normalizeCourse(input){
       if (!okName(name) || !io.exists(name)) socErr('nouser');
       if (name === me) socErr('self');
       if (a.f.indexOf(name) >= 0) return state();
+      /* at most SX.REQ_HOUR new friend requests an hour from one account (a.rq, the times), so nobody can send one to
+         every account; accepting one sent to you, and asking again, never count */
+      var asked = a.i.indexOf(name) >= 0 || a.o.indexOf(name) >= 0, tnow = io.now();
+      a.rq = (Array.isArray(a.rq) ? a.rq : []).filter(function (t) { return t > tnow - 36e5; });
+      if (!asked) { if (a.rq.length >= SX.REQ_HOUR) socErr('slow'); a.rq.push(tnow); }
       var b = soc(io, name);
       if (a.f.length >= SX.FRIENDS_MAX || b.f.length >= SX.FRIENDS_MAX) socErr('full');
       /* they already asked: asking back makes you friends */
@@ -6372,6 +6452,62 @@ function normalizeCourse(input){
   SX.DEVICE_RE = /^[a-z0-9]{20,40}$/;
   SX.cleanRef = function (v) { var s = typeof v === 'string' ? v.trim().toLowerCase() : ''; return SX.REF_RE.test(s) ? s : ''; };
   SX.cleanDevice = function (v) { return typeof v === 'string' && SX.DEVICE_RE.test(v) ? v : ''; };
+  /* ---------- game leaderboards (Code.gs rpcLbGet/rpcLbSubmit, server.js lbGet/lbSubmit; the storage is theirs) ----------
+     per game, per metric, the top SX.LB_N personal bests: {metric: [{i 'u:<name>' or 'g:<guest>', n shown name, v, t}]}.
+     A board's metrics: max the highest sane value, lower true when smaller is better */
+  SX.LB_N = 50;
+  /* no prototype, so a game id such as "constructor" is never a board */
+  SX.LB_BOARDS = Object.assign(Object.create(null), { lander: { coins: { max: 1e9 }, landings: { max: 1e6 }, best: { max: 1e5 }, bodies: { max: 12 } } });
+  /* the scores a submit may post: the board's metrics only, each a number in (0, max], to one decimal */
+  SX.lbClean = function (game, scores) {
+    var cfg = SX.LB_BOARDS[game], out = {};
+    if (!cfg || !scores || typeof scores !== 'object' || Array.isArray(scores)) return out;
+    Object.keys(cfg).forEach(function (m) { var v = scores[m]; if (typeof v === 'number' && isFinite(v) && v > 0 && v <= cfg[m].max) out[m] = Math.round(v * 10) / 10; });
+    return out;
+  };
+  /* the boards with who's scores laid in where they beat who's own best; changes all. Returns {changed, ranks} */
+  SX.lbMerge = function (all, game, who, clean, now) {
+    var cfg = SX.LB_BOARDS[game] || {}, ranks = {}, changed = false;
+    Object.keys(clean).forEach(function (m) {
+      var lower = !!(cfg[m] && cfg[m].lower), v = clean[m], list = Array.isArray(all[m]) ? all[m] : [], at = -1;
+      list.forEach(function (e, j) { if (at < 0 && e && e.i === who.id) at = j; });
+      if (at < 0 || (lower ? v < list[at].v : v > list[at].v)) {
+        if (at >= 0) list.splice(at, 1);
+        list.push({ i: who.id, n: who.n, v: v, t: now });
+        list.sort(function (a, b) { return (lower ? a.v - b.v : b.v - a.v) || a.t - b.t; });
+        all[m] = list.slice(0, SX.LB_N); changed = true;
+      }
+      var r = -1; (all[m] || []).forEach(function (e, j) { if (r < 0 && e.i === who.id) r = j; });
+      ranks[m] = r + 1;
+    });
+    return { changed: changed, ranks: ranks };
+  };
+  /* the boards as the page gets them (an account's own name, a guest's "Guest xxxx"); me: the caller's id or '' */
+  SX.lbView = function (all, game, me) {
+    var cfg = SX.LB_BOARDS[game] || {}, boards = {};
+    Object.keys(cfg).forEach(function (m) {
+      boards[m] = (Array.isArray(all[m]) ? all[m] : []).map(function (e) { return { n: String(e.i).slice(0, 2) === 'u:' ? String(e.i).slice(2) : e.n, v: e.v, t: e.t, me: !!me && e.i === me }; });
+    });
+    return { ok: true, boards: boards, lower: Object.keys(cfg).filter(function (m) { return cfg[m].lower; }) };
+  };
+
+  /* ---------- passwords and sign-up (Code.gs and server.js alike; auth/Auth.gs keeps its own copy) ---------- */
+  /* a new password: '' or why not ('short' under 6, 'long' over 200) */
+  SX.pwErr = function (pw) { pw = typeof pw === 'string' ? pw : ''; return pw.length < 6 ? 'short' : pw.length > 200 ? 'long' : ''; };
+  /* a sign-up's own fields, in the order the page shows them: '' or empty, terms, name, badname, short, long. name is
+     already trimmed and lowercased; ver the Terms version this backend asks for */
+  SX.signupErr = function (name, pw, terms, ver) {
+    if (!name || !pw) return 'empty';
+    if (terms !== ver) return 'terms';
+    if (!SX.REF_RE.test(name)) return 'name';
+    if (SX.badName(name)) return 'badname';
+    return SX.pwErr(pw);
+  };
+  /* a picture password: 3 different pictures of 12, in order (a copy), or null */
+  SX.picSeq = function (a) {
+    return Array.isArray(a) && a.length === 3 && a.every(function (x) { return typeof x === 'number' && x === Math.floor(x) && x >= 0 && x < 12; }) &&
+      a[0] !== a[1] && a[1] !== a[2] && a[0] !== a[2] ? a.slice() : null;
+  };
   /* a sign-up with a referral code: '' (fine: credit the referrer), 'noref' (no such other account) or 'refdevice' (this
      device already signed up or logged in, so the sign-up is refused; without a code it always goes through).
      devices: {device id: [account names]}; refExists: the referrer has an account */
@@ -7043,6 +7179,18 @@ function normalizeCourse(input){
     var once = function () { var c = typeof o.cid === 'string' && /^[a-z0-9]{6,24}$/.test(o.cid) ? o.cid : ''; return c && st.k && st.k[c] ? st.k[c] : null; };
     var remember = function (r) { var c = typeof o.cid === 'string' && /^[a-z0-9]{6,24}$/.test(o.cid) ? o.cid : ''; if (!c) return; st.k = st.k || {}; st.k[c] = r; var ks = Object.keys(st.k); if (ks.length > 12) delete st.k[ks[0]]; };
     var ixKey = 'i' + sk(sc), bKey = function (b) { return 'b:' + b + sk(sc); };
+    /* the replies that quote post i of topic tid follow it: x its new words (an edit), or null (deleted, or hidden after
+       reports: the quote goes, so its words never show outside the post). Quotes only come after the post, so the pages
+       from k (held: that page, already loaded, which the caller writes) to the topic's last are looked at */
+    var requote = function (tid, i, k, held, n, x) {
+      var last = Math.max(k, Math.floor(((Number(n) || 1) - 1) / F.page));
+      for (var pk = k; pk <= last; pk++) {
+        var pkey = 'p:' + tid + ':' + pk, pg = pk === k ? held : get(pkey, null), ch = false;
+        if (!pg || !Array.isArray(pg.p)) continue;
+        pg.p.forEach(function (y) { if (!y.q || y.q.i !== i) return; ch = true; if (x === null) delete y.q; else y.q.x = String(x).slice(0, 300); });
+        if (ch && pk !== k) { pg.u = now; put(pkey, pg); }
+      }
+    };
 
     if (op === 'index') {
       var ix = get(ixKey, { b: {} }), v0 = String(ix.u || 0);
@@ -7064,8 +7212,11 @@ function normalizeCourse(input){
       var page = get('p:' + tm.id + ':' + (tg - 1), { p: [] }), v2 = (tm.u || 0) + '.' + (page.u || 0) + '.' + tg;
       if (o.v === v2) return { ok: true, same: true, v: v2, me: meOut() };
       var tb = SX.forumBoard(tm.b) || [tm.b, tm.b];
+      /* a quote of a post on this page that was since deleted or hidden after reports shows no longer (a quote of one on
+         an earlier page was taken out when that happened: requote) */
+      var here = {}; page.p.forEach(function (p) { here[p.i] = p; });
       return { ok: true, v: v2, me: meOut(), b: tb[0], bn: tb[1], t: { id: tm.id, ti: tm.ti, n: tm.n, pages: tp }, pg: tg,
-        posts: page.p.map(function (p) { return view(p, tm.id); }) };
+        posts: page.p.map(function (p) { var src = p.q && here[p.q.i]; return view(src && (src.d || src.h) ? Object.assign({}, p, { q: null }) : p, tm.id); }) };
     }
     if (op === 'admin') {
       owner();
@@ -7130,6 +7281,8 @@ function normalizeCourse(input){
       var tm3 = get('t:' + pe.t); if (!tm3 || tm3.d) fail('nogo');
       var pr3 = get('p:' + pe.t + ':' + pe.k, { p: [] }), p3 = pr3.p.filter(function (y) { return y.i === pe.i; })[0];
       if (!p3 || p3.d) fail('gone'); if (p3.by !== me) fail('owner'); if (p3.h || now - p3.at >= F.editMs) fail('late');
+      /* an account whose posting was taken away may still delete, never change words that are up */
+      if (op === 'edit' && st.off && !acct.owner) fail('off');
       if (op === 'edit') {
         var x3 = SX.forumText(o.x, F.postMax); if (x3 === null) fail('long'); if (!x3) fail('empty');
         var ti3 = pe.i === 1 && typeof o.ti === 'string' ? SX.forumTitle(o.ti) : null;
@@ -7142,6 +7295,7 @@ function normalizeCourse(input){
           var ei = get(ixKey, { b: {} }), el = ei.b[tm3.b] && ei.b[tm3.b].l; if (el && el.id === tm3.id) { el.ti = ti3; ei.u = now; put(ixKey, ei); }
         }
       } else { p3.d = now; p3.x = ''; delete p3.q; }
+      requote(pe.t, pe.i, pe.k, pr3, tm3.n, op === 'edit' ? p3.x : null);
       pr3.u = now; put('p:' + pe.t + ':' + pe.k, pr3);
       var gone = op === 'del' && pe.i === 1 && tm3.n === 1;
       if (gone) {
@@ -7189,6 +7343,7 @@ function normalizeCourse(input){
         var aa = io.acct(p4.by) || {};
         if (au.f >= F.loseAt && !au.off && !aa.owner) { au.off = now; var lost2 = get('x:lost', []).filter(function (x) { return x !== p4.by; }); lost2.unshift(p4.by); put('x:lost', lost2.slice(0, 1000)); }
         if (p4.by !== me) put('a:' + p4.by, au);
+        requote(rp.t, rp.i, rp.k, pr4, tm4.n, null);
       }
       pr4.u = now; put('p:' + rp.t + ':' + rp.k, pr4); tm4.u = now; put('t:' + tm4.id, tm4); keepSt();
       return { ok: true, h: !!p4.h, post: view(p4, rp.t) };
@@ -7833,16 +7988,20 @@ async function api(path,opts){
   if(window.SX_RO){writing--;writeGen++;if(!(DV_PATHS.test(path)&&!(opts&&opts.obS)&&obAdd(path,opts)))roNotice();throw new Error('offline');}
   let obS=0;if(opts&&opts.obS){obS=opts.obS;opts=Object.assign({},opts);delete opts.obS;}else if(DV_PATHS.test(path))obS=obAdd(path,opts);
   if(obS)OB_LIVE.add(obS);
-  const key=writeKey(path,opts),prev=writeChains.get(key)||Promise.resolve();
+  const key=writeKey(path,opts),prev=writeChains.get(key)||Promise.resolve(),who=dcName();
   const run=prev.catch(()=>{}).then(async()=>{
     for(let i=0;;i++){
+      /* the account changed while this waited or between tries (log out, then another log in): it never goes out under
+         the next account's token (a retried settings save carried one account's settings into the other); the outbox
+         keeps it for its own account's next start */
+      if(dcName()!==who)throw new Error('auth: account changed');
       try{return await apiRaw(path,opts);}
       catch(e){if(i>=3||/auth|classes-shift|too big|too many|required/.test(String(e&&e.message||e)))throw e;await new Promise(r=>setTimeout(r,900*(i+1)+Math.random()*900));}
     }
   });
   writeChains.set(key,run);
   try{const res=await run;obDone(obS);if(DV_PATHS.test(path))dvApply(res);return res;}
-  catch(e){const m=String(e&&e.message||e);if(obS&&OB_REJECT.test(m))obDone(obS);if(DV_PATHS.test(path)){DATA_VER=null;dcDrop();}if(/classes-shift/.test(m))classesFailed();else if(!/auth/.test(m)&&!(opts&&opts.ownError))saveFailed();throw e;}
+  catch(e){const m=String(e&&e.message||e);if(obS&&OB_REJECT.test(m))obDone(obS);if(DV_PATHS.test(path)&&dcName()===who){DATA_VER=null;dcDrop();}if(/classes-shift/.test(m))classesFailed();else if(!/auth/.test(m)&&!(opts&&opts.ownError))saveFailed();throw e;}
   finally{
     if(writeChains.get(key)===run)writeChains.delete(key);
     if(obS)OB_LIVE.delete(obS);
@@ -8286,6 +8445,11 @@ function applyData(d){
       ical:st.ical||'',fullNames:!!st.fullNames,hideGames:!!st.hideGames,hideChat:!!st.hideChat,faqNew:!!st.faqNew,oppStar:[...(st.oppStar||[])],oppArch:[...(st.oppArch||[])],gamesIntro:!!st.gamesIntro,hidePages:[...(st.hidePages||[])],lunch:{...(st.lunch||{})},rel:{...(st.rel||{})},gpa:GPA_DIRTY&&state.settings&&Array.isArray(state.settings.gpa)?state.settings.gpa:SX.cleanGpa(st.gpa),gpaYear:GPA_DIRTY&&state.settings?state.settings.gpaYear:SX.cleanGpaYear(st.gpaYear),gpaByYear:GPA_DIRTY&&state.settings?!!state.settings.gpaByYear:!!st.gpaByYear};
     state.settings.shareClasses=!!st.shareClasses;
     state.settings.classChats=st.classChats!==false;
+    /* the school and its day swap (02-school-data.js) and the profile card's picks (25-cards.js): saveSettings sends them
+       back on every save, so a load that left them out showed Langley after a reload and the next save of any setting
+       cleared the school chosen in Change school */
+    state.settings.school=typeof st.school==='string'?st.school:'';state.settings.rotFlip=!!st.rotFlip;
+    state.settings.profile=SX.cleanProfile(st.profile);
     state.settings.focusMode=!!st.focusMode;state.settings.courseOrder=Array.isArray(st.courseOrder)?st.courseOrder.filter(x=>typeof x==='string'):[];
     state.calcmap=d.calcmap||{};
     state.settings.pageColors={...(st.pageColors||{})};state.settings.pageFade=!!st.pageFade;['decoOn','sensPics','sensGames','sensTools','footerOff'].forEach(k=>state.settings[k]=!!st[k]);state.settings.pageGrads={...(st.pageGrads||{})};state.settings.noteCols=Array.isArray(st.noteCols)?st.noteCols.slice(0,12):[];
@@ -8326,6 +8490,15 @@ function resetAccountState(){
   ['qaDay','qaCourse','resCourse','resItem','resSub','resQ','tlQ','docQ','suManual','suErr','uaOpen','myOpen','libOpen','resLib','libPick','libFOpen'].forEach(k=>{state[k]=k==='qaCourse'?'':null;});
   if(typeof MYRES!=='undefined'){MYRES=null;LIB=null;}
   if(typeof closeResEditor==='function')closeResEditor();
+  /* what one account had typed or half done must not reach the next: a tutorial phase, Absence's form (its classmate to
+     ask got the next account's catch-up cards), the Add boxes' drafts, the classmates list, Edit home's copy of the
+     widgets (Done would save them into the next account) and a GPA edit not yet sent */
+  state.suPhase=null;
+  if(typeof ABS!=='undefined')Object.assign(ABS,{ds:'',on:null,note:'',ask:false,to:''});
+  if(typeof QA_DRAFT!=='undefined')Object.keys(QA_DRAFT).forEach(k=>{delete QA_DRAFT[k];});
+  if(typeof CU!=='undefined'){CU.mates=null;CU.t=0;}
+  if(typeof HM_EDIT!=='undefined')HM_EDIT=null;
+  if(typeof GPA_DIRTY!=='undefined')GPA_DIRTY=false;
   /* the next account starts at the top: the page area kept the last account's scroll (a new account opened at the
      bottom of Home, owner 2026-12-17) */
   const w=document.querySelector('.wrap');if(w)w.scrollTop=0;
@@ -8453,7 +8626,8 @@ async function removeEvent(id){try{await api('/api/event/'+encodeURIComponent(id
    nothing, so nothing is rebuilt under the pointer and no photo decodes again. Anything that changes a page in place
    without a state change calls editDirty (03-state-and-server.js), as the in-place editors and completeTasks do */
 function paintView(el,h){if(el&&el._h!==h){el._h=h;el.innerHTML=h;}}
-const color=cid=>vivid(state.settings.colors[cid])||'#888';
+/* a class's colour (--c of its task boxes); an assignment with no class (or a removed one) takes the faint grey token */
+const color=cid=>vivid(state.settings.colors[cid])||'var(--faint)';
 /* view modes: all, hw (assignments), exam, notdue (optional + in-class), notes (absences + parent needed) */
 const taskMode=t=>{
   if(t.exam||t.kind==='exam')return'exam';
@@ -8532,10 +8706,11 @@ function meetsLine(ds){const t=dayType(ds);if(!t)return'';
 /* ---------- calendar view (today / week / month share one header) ---------- */
 /* the filter by kind: the button names what is shown ("Show all", "Show exams"); it stays secondary whatever is chosen */
 const modeShow=m=>'Show '+(m==='notdue'?'in-class and optional':(MODES.find(x=>x[0]===m)||MODES[0])[1].toLowerCase());
-function modeBtnHTML(small){
+/* off: nothing to filter (Courses with no classes) */
+function modeBtnHTML(small,off){
   return `<div class="drop">
-      <button class="btn${small?' small':''}" data-act="modedd" aria-haspopup="true" aria-expanded="${!!state.modeOpen}">${esc(modeShow(state.mode))}</button>
-      ${state.modeOpen?`<div class="menu right modedd open">${MODES.map(([m])=>`<button class="${state.mode===m?'on':''}" data-act="mode" data-m="${m}">${esc(modeShow(m))}</button>`).join('')}</div>`:''}
+      <button class="btn${small?' small':''}" data-act="modedd" aria-haspopup="true" aria-expanded="${!!state.modeOpen&&!off}"${off?' disabled':''}>${esc(modeShow(state.mode))}</button>
+      ${state.modeOpen&&!off?`<div class="menu right modedd open">${MODES.map(([m])=>`<button class="${state.mode===m?'on':''}" data-act="mode" data-m="${m}">${esc(modeShow(m))}</button>`).join('')}</div>`:''}
     </div>`;}
 function syncBtnHTML(){
   return `<button class="btn" data-act="syncreq"${state.syncPending?' aria-busy="true"':''}>${state.syncPending?working('Syncing'):'Sync Schoology'}</button>`;}
@@ -8577,19 +8752,25 @@ function advPopHTML(){
 }
 function qaHTML(){
   const cur=state.qaCourse?courseById(state.qaCourse):null;
+  /* Add starts on when the box already has text: picking a class draws the popup again and render puts the typed
+     lines back, with no input event to turn Add on */
+  const ta=document.getElementById('qa-cal'),typed=!!(ta&&ta.value.trim());
+  /* with no class picked the lines become to-do notes (qcaladd), so the kind picker shows only once a class is picked;
+     an account with no classes has no class picker either */
+  const kinds=cur?(advClass()?KINDS.concat([['advisory','Advisory note']]):KINDS):KINDS.slice(0,1);
   return `<div class="scrim qov">
     <div class="popup qbox" role="dialog" aria-modal="true" aria-labelledby="qa-h">
       <div class="head"><h2 class="heading qhd" id="qa-h">${esc(fmtLong(state.qaDay))}</h2><button class="btn small" data-qa-x>Close</button></div>
       <div class="stack">
-      <div class="drop cdd">
+      ${COURSES.length?`<div class="drop cdd">
         <button class="btn cdd-btn" data-act="qadd-dd" aria-haspopup="true" aria-expanded="${!!state.qaDDOpen}"><span class="cnm" data-abbr="${esc(pickAbbr(cur))}">${esc(cur?sname(cur):'No course')}</span></button>
         <div class="menu cdd-menu${state.qaDDOpen?' open':''}">
           <button class="cdd-item${!state.qaCourse?' on':''}" data-act="qaddc" data-id="">No course</button>
           ${COURSES.map(o=>`<button class="cdd-item${state.qaCourse===o.id?' on':''}" data-act="qaddc" data-id="${o.id}" ${pickItem(o)}</button>`).join('')}
         </div>
-      </div>
+      </div>`:''}
       <textarea id="qa-cal" class="field" placeholder="Add assignments"></textarea>
-      ${kindAddHTML('data-act="qcaladd"',advClass()?KINDS.concat([['advisory','Advisory note']]):KINDS,true)}
+      ${kindAddHTML('data-act="qcaladd"',kinds,true,'',typed)}
       </div>
     </div>
   </div>`;}
@@ -8599,8 +8780,9 @@ function qaHTML(){
 const KINDS=[['hw','Assignment'],['exam','Exam'],['inclass','In-class'],['optional','Optional']];
 /* pick: the kind to show picked (the first when unknown); on: Add starts on (its box already has text) */
 function kindAddHTML(attrs,kinds,small,pick,on){const sm=small?' small':'',k=kinds.find(x=>x[0]===pick)||kinds[0];
-  return `<div class="row kadd"><div class="drop kdrop"><button type="button" class="btn${sm}" data-kdd aria-haspopup="true" aria-expanded="false">${esc(k[1])}</button>
-    <div class="menu kmenu">${kinds.map(([kk,lb])=>`<button type="button" class="${kk===k[0]?'on':''}" data-kpick="${kk}">${esc(lb)}</button>`).join('')}</div></div>
+  /* (one kind only: nothing to pick, Add alone) */
+  return `<div class="row kadd">${kinds.length<2?'':`<div class="drop kdrop"><button type="button" class="btn${sm}" data-kdd aria-haspopup="true" aria-expanded="false">${esc(k[1])}</button>
+    <div class="menu kmenu">${kinds.map(([kk,lb])=>`<button type="button" class="${kk===k[0]?'on':''}" data-kpick="${kk}">${esc(lb)}</button>`).join('')}</div></div>`}
     <button class="btn${sm}${small?'':' primary'}" ${attrs} data-kind="${k[0]}"${on?'':' disabled'}>Add</button></div>`;}
 /* what is typed in a class's Add assignments box and the kind picked, by class id: kept through a redraw and a page
    switch until Add takes it */
@@ -8844,7 +9026,7 @@ function ssMine(){
 /* in a day or week column, or a month cell: a link that opens the Sessions list */
 function ssOnList(ds,month){
   return ssMine().filter(s=>String(s.start).slice(0,10)===ds).map(s=>{const t=ssClock(ssStart(s))+' '+(s.title||'Study session');
-    return `<button class="evline ss-ev" data-act="ssopen" data-sid="${esc(s.sid)}" title="${month?esc('Study session: '+t):'Study session'}">${esc(month?t:'Study: '+t)}</button>`;});}
+    return `<button class="evline ss-ev" data-act="ssopen" data-sid="${esc(s.sid)}" title="${month?esc('Study session: '+t):'Study session'}"><span>${esc(month?t:'Study: '+t)}</span></button>`;});}
 function ssOnHTML(ds,month){return ssOnList(ds,month).join('');}
 const ssWith=s=>{const u=me(),g=Object.keys(s.r||{}).filter(n=>n!==u&&s.r[n]==='yes');return g.length?'with '+g.slice(0,3).join(', ')+(g.length>3?' and '+(g.length-3)+' more':''):(s.conv?'in '+s.conv:'');};
 function ssRowHTML(s,hl){const a=ssStart(s);
@@ -8878,7 +9060,7 @@ function ssOpen(hl){
 }
 /* Home's Study sessions widget: the next few, only while there are some */
 function ssHomeHTML(){const l=ssMine();if(!l.length)return '';
-  return `<section class="ss-home"><div class="head"><h2 class="heading">study sessions</h2><button type="button" class="btn small" data-act-ssall>All sessions</button></div>
+  return `<section class="ss-home" aria-labelledby="hm-ssh"><div class="head"><h2 class="heading" id="hm-ssh">study sessions</h2><button type="button" class="btn small" data-act-ssall>All sessions</button></div>
     <div class="stack ss-list">${ssListHTML(l.slice(0,3))}</div></section>`;}
 /* an answer or a cancel in Chat: Home's Study sessions, the Calendar, the Sessions list and the reminder follow at once */
 function ssChanged(){
@@ -8927,10 +9109,11 @@ function ssTick(){
   ssArm();
 }
 /* a day's events: your own (a link to School events), study sessions, then the school calendar's. In the month each
-   line is cut at two lines, so its full text is the hover hint there */
+   line is cut at two lines, so its full text is the hover hint there. The words sit in a span, which takes the cut: a
+   button can't be the -webkit-box a line clamp needs, so a cut button showed the top of its third line in its padding */
 function dayEventsList(ds,month){
-  return eventsUserOn(ds).map(ev=>`<button class="evline uev" data-act="evgo"${ev.aid?` data-nid="${esc(ev.aid)}"`:''} title="${month?esc(uevLabel(ev)):ev.aid?'Open To-do':'Open School events'}">${esc(uevLabel(ev))}</button>`).concat(
-    ssOnList(ds,month),eventsOn(ds).map(e=>`<p class="evline${e[2]==='hol'?' hol':' muted'}${e[2]==='obs'?' obs':''}"${month?` title="${esc(e[1])}"`:''}>${esc(e[1])}</p>`));}
+  return eventsUserOn(ds).map(ev=>`<button class="evline uev" data-act="evgo"${ev.aid?` data-nid="${esc(ev.aid)}"`:''} title="${month?esc(uevLabel(ev)):ev.aid?'Open To-do':'Open School events'}"><span>${esc(uevLabel(ev))}</span></button>`).concat(
+    ssOnList(ds,month),eventsOn(ds).map(e=>`<p class="evline${e[2]==='hol'?' hol':' muted'}${e[2]==='obs'?' obs':''}"${month?` title="${esc(e[1])}"`:''}><span>${esc(e[1])}</span></p>`));}
 function dayEventsHTML(ds,month){return dayEventsList(ds,month).join('');}
 /* a month day (the grid's cell, the phone's row) shows at most three things, events and assignments together, each at
    most two lines (round 6, "max 3 per day", "max of 2 lines per item"); the rest is one plain "N more" line that
@@ -9070,14 +9253,15 @@ function courseOrderIds(){
   return [...new Set(ids)];
 }
 /* Edit classes is the blue primary button while the account has no classes (the page is empty then; owner, 2026-12-16:
-   a blue button, nothing that blinks) */
+   a blue button, nothing that blinks); Copy to Google Docs, Focus mode and the filter have nothing to work on then, so
+   they stay off (DESIGN.md, Buttons) */
 function courseHeadHTML(){
-  const ical=!!state.settings.ical;
+  const ical=!!state.settings.ical,none=!COURSES.length,off=none?' disabled':'';
   return `<div class="head cal-head crs-head"><h1 class="title mname">Courses</h1>
     <button class="btn${COURSES.length?'':' primary'}" data-act="classes"${ical?'':' title="No Schoology link yet. Add it here so your assignments sync, and so you can reset your password with it if you forget it."'}>Edit classes</button>
-    <button class="btn" data-act="gdocs" data-k="courses">Copy to Google Docs</button>
-    <button class="btn${state.settings.focusMode?' on':''}" data-act="focusmode" aria-pressed="${!!state.settings.focusMode}">Focus mode</button>
-    ${modeBtnHTML()}${syncBtnHTML()}<button class="btn" data-act="faq" data-at="schoology">FAQ</button></div>`;
+    <button class="btn" data-act="gdocs" data-k="courses"${off}>Copy to Google Docs</button>
+    <button class="btn${state.settings.focusMode&&!none?' on':''}" data-act="focusmode" aria-pressed="${!!state.settings.focusMode&&!none}"${off}>Focus mode</button>
+    ${modeBtnHTML(false,none)}${syncBtnHTML()}<button class="btn" data-act="faq" data-at="schoology">FAQ</button></div>`;
 }
 function courseFocusHTML(){
   const td=todayStr(),periods=state.settings.periods;
@@ -9253,6 +9437,8 @@ document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.clo
   const n=(state.advisory||[]).find(x=>x.id===b.closest('.cpk').dataset.note);if(n&&ncEditing(n))e.preventDefault();},true);
 function renderAssignments(){
   /* Assignments fills the page; Overdue opens an Overdue column beside it (2/3 and 1/3) and the main list keeps only the rest */
+  /* "all caught up" only when nothing is open at all: not over the Unassigned ones, not beside an Overdue column with work
+     in it (Home's assignments widget, hmAsg, the same) */
   const td=todayStr(),od=state.asgFilter==='overdue';
   /* due today is not overdue ("always be positive"): the same rule as Home and Courses */
   const isOd=t=>t.date&&t.date<td;
@@ -9268,7 +9454,7 @@ function renderAssignments(){
   const main=`<div class="asg-main"><div class="head cal-head asg-bar">
       <h1 class="title mname">Assignments</h1>
       <button class="btn${od?' on':''}" data-act="asgf" data-f="${od?'all':'overdue'}" aria-pressed="${od}">${od?'Hide overdue':'Show overdue'}</button></div>
-    ${list.length?`<div class="list grid keep asglist">${list.map(t=>taskHTML(t,true)).join('')}</div>`:`<p class="empty">${cheer()}</p>`}
+    ${list.length?`<div class="list grid keep asglist">${list.map(t=>taskHTML(t,true)).join('')}</div>`:ua.length||(od&&odl.length)?'':`<p class="empty">${cheer()}</p>`}
     ${ua.length?`<section class="section ua-group"><div class="head"><h2 class="heading">Unassigned</h2></div><div class="ua-list">${ua.map(t=>`<div class="ua-row">${taskHTML(t,true)}${COURSES.length?pick(t):''}</div>`).join('')}</div></section>`:''}</div>`;
   paintView(document.getElementById('v-assignments'),(od
     ?`<div class="asg-cols">${main}<aside class="asg-odbox"><div class="head"><h2 class="heading">Overdue</h2></div>${odl.length?`<div class="list">${odl.map(t=>taskHTML(t,true)).join('')}</div>`:`<p class="empty asg-odnone">${cheer('od')}</p>`}</aside></div>`
@@ -9469,15 +9655,19 @@ function howtoDocHTML(){const ln=(u,t,d)=>`<li><a href="${esc(sisU('https:'+SLAS
     ${ln('www.archives.gov/milestone-documents/dred-scott-v-sandford','Dred Scott v. Sandford (1857)','the decision and its background from the National Archives')}</ul>`;}
 function renderResources(){
   const el=document.getElementById('v-resources');
+  /* the lists (loading, Mine or Downloaded in either layout, the library) are written only when their HTML changed
+     (paintView), so a background redraw writes nothing; a resource page is drawn whole each time (its tables, math and
+     search are worked on after it is written), and forgets the list's copy so the way back draws the list again */
+  const page=h=>{el._h='';el.innerHTML=h;};
   loadResources();
-  if(!RES||!MYRES){el.innerHTML=`<div class="res-load">${resRunHTML()}</div>`;return;}
+  if(!RES||!MYRES){paintView(el,`<div class="res-load">${resRunHTML()}</div>`);return;}
   if(state.resLib){
     const lr=state.libOpen&&LIB&&LIB.resources&&LIB.resources.find(x=>x.id===state.libOpen);
-    el.innerHTML=lr?docPageHTML(lr,esc(lr.course||'')+', by '+resWho(lr.author),false,'libback'):libraryHTML();if(lr){docFilter();if(lr.type==='builtin')builtinPost(el);}return;}
-  if(state.myOpen===HOWTO_ID){el.innerHTML=`<div class="res-detail">${resHeadHTML('How to write a resource','Example','','myback')}<div class="rdoc udoc">${howtoDocHTML()}</div></div>`;return;}
+    if(lr)page(docPageHTML(lr,esc(lr.course||'')+', by '+resWho(lr.author),false,'libback'));else paintView(el,libraryHTML());if(lr){docFilter();if(lr.type==='builtin')builtinPost(el);}return;}
+  if(state.myOpen===HOWTO_ID){page(`<div class="res-detail">${resHeadHTML('How to write a resource','Example','','myback')}<div class="rdoc udoc">${howtoDocHTML()}</div></div>`);return;}
   const mr=state.myOpen&&MYRES.find(x=>x.id===state.myOpen);
   if(mr){const c=resClass(mr);
-    el.innerHTML=docPageHTML(mr,[esc(c?cname(c):mr.courseName||''),mr.from?'From '+resWho(mr.from.author):mr.owner!==me()?'By '+resWho(mr.owner):''].filter(Boolean).join(', '),true,'myback');docFilter();if(mr.type==='builtin')builtinPost(el);return;}
+    page(docPageHTML(mr,[esc(c?cname(c):mr.courseName||''),mr.from?'From '+resWho(mr.from.author):mr.owner!==me()?'By '+resWho(mr.owner):''].filter(Boolean).join(', '),true,'myback'));docFilter();if(mr.type==='builtin')builtinPost(el);return;}
   const course=state.resCourse&&RES.courses[state.resCourse];
   const parent=course&&(course.items||[]).find(x=>x.id===state.resItem);
   const item=parent&&parent.type==='group'&&state.resSub?(parent.items||[]).find(x=>x.id===state.resSub)||parent:parent;
@@ -9486,8 +9676,8 @@ function renderResources(){
     const timeish=item.type==='timeline'||item.type==='years';
     /* a guide filled from the teacher's document links that document */
     const orig=item.type&&item.type!=='links'&&item.url?`<a class="btn" href="${esc(sisU(item.url))}" target="_blank" rel="noopener">Open original</a>`:'';
-    el.innerHTML=`<div class="res-detail">${resHeadHTML(item.title,item!==parent?parent.title:(c?cname(c):''),(timeish?resViewBtns():'')+orig,'resback')}
-      ${resAlsoHTML(item)}${timeish?`<input type="text" id="tl-q" readonly data-noauto class="field lib-q" placeholder="Search" value="${esc(state.tlQ||'')}" autocomplete="off">`:''}${resItemHTML(item)}</div>`;
+    page(`<div class="res-detail">${resHeadHTML(item.title,item!==parent?parent.title:(c?cname(c):''),(timeish?resViewBtns():'')+orig,'resback')}
+      ${resAlsoHTML(item)}${timeish?`<input type="text" id="tl-q" readonly data-noauto class="field lib-q" placeholder="Search" value="${esc(state.tlQ||'')}" autocomplete="off">`:''}${resItemHTML(item)}</div>`);
     const doc=el.querySelector('.rdoc');
     if(prevScroll!=null)wrap.scrollTop=prevScroll;
     /* short table cells (labels, weights, points, years) never wrap (read before the math is typeset) */
@@ -9512,6 +9702,9 @@ function renderResources(){
      (resBoxHTML: the built-ins in the shared order, SX.tidyRes grp: core references, other references, units, practice,
      links; then the account's own), then Add resource the column's width. No resync per class or per resource: one
      Sync resources in the title row does them all (round 6, "individual things don't need individual resyncs") */
+  /* over either layout: Downloaded with nothing in it says so in one line; Mine shows the sample resource while the
+     account has none of its own (howtoHTML) */
+  const top=resTopHTML()+(down?shown.length?'':'<p class="empty">No downloads yet</p>':howtoHTML());
   const col=(name,rows,add)=>`<section class="res-card stack"><h2 class="name cls">${esc(name)}</h2>${resBoxHTML(rows)}${add||''}</section>`;
   /* Guide view (owner, 2026-12-17): the page laid out like the Guide's topic list, each class a named group in columns
      with its resources as plain links under it (the same rows' actions, no boxes) */
@@ -9522,14 +9715,14 @@ function renderResources(){
         :lk(`data-act="resopen" data-c="${c.id}" data-id="${esc(it.id)}"`,esc(it.title))).concat(own(c.id).map(r=>lk(`data-act="myopen" data-id="${esc(r.id)}"`,esc(r.title))),
         down?[]:[lk(`data-act="resadd" data-c="${c.id}"`,'Add resource')])));
     if(orphans.length)groups.push(grp('Other',orphans.map(r=>lk(`data-act="myopen" data-id="${esc(r.id)}"`,esc(r.title)))));
-    el.innerHTML=resTopHTML()+(down&&!shown.length?'<p class="empty">No downloads yet</p>':'')+`<div class="docs-groups section res-guide">${groups.join('')}</div>`+placeBandHTML('resources');
+    paintView(el,top+`<div class="docs-groups section res-guide">${groups.join('')}</div>`+placeBandHTML('resources'));
     return;}
-  el.innerHTML=resTopHTML()+(down?shown.length?'':'<p class="empty">No downloads yet</p>':howtoHTML())+`<div class="grid keep cgrid section">${order.filter(c=>!down||own(c.id).length).map(c=>{
+  paintView(el,top+`<div class="grid keep cgrid section">${order.filter(c=>!down||own(c.id).length).map(c=>{
       const row=it=>it.url&&!it.type?resLinkHTML(it.url,it.title)
           :resRowHTML('button',`type="button" data-act="resopen" data-c="${c.id}" data-id="${esc(it.id)}"`,esc(it.title),esc(it.type==='group'?resGroupSub(it):(KIND_LABEL[it.type]||'Reference')));
       return col(cname(c),builtIn(c.id).map(row).join('')+own(c.id).map(myItemHTML).join(''),down?'':`<button type="button" class="item res-add" data-act="resadd" data-c="${c.id}">Add resource</button>`);}).join('')}
     ${orphans.length?col('Other',orphans.map(myItemHTML).join('')):''}</div>
-`+placeBandHTML('resources');
+`+placeBandHTML('resources'));
 }
 /* ---------- resources people write: per class, documents and links (PDFs too), each private or public ---------- */
 let MYRES=null,LIB=null,libLoading=false;
@@ -10538,10 +10731,8 @@ document.addEventListener('click',e=>{
   }
 });
 
-/* ---------- responsive nav: More overflow + phone Menu ---------- */
-const navEl=document.getElementById('tabs'),trowEl=document.getElementById('trow'),
-  moreWrap=document.getElementById('morewrap'),moreBtn=document.getElementById('morebtn'),
-  moreDD=document.getElementById('moredd'),menuBtn=document.getElementById('menubtn'),
+/* ---------- the bar: the page words that fit, the rest in the menu ---------- */
+const navEl=document.getElementById('tabs'),trowEl=document.getElementById('trow'),menuBtn=document.getElementById('menubtn'),
   mMenu=document.getElementById('mmenu'),mGear=document.getElementById('mgear');
 let measureQueued=false;
 /* the bar is measured again only when something it depends on changed: the row's width (trowW, from the ResizeObserver
@@ -10564,7 +10755,6 @@ function measureTabs(){
   probe.innerHTML='';
   const clones=tabs.map(t=>{const c=t.cloneNode(true);c.style.display='';probe.appendChild(c);return c;});
   tabs.forEach(t=>{t.style.display='none';});
-  if(!moreWrap.hidden)moreWrap.hidden=true;
   /* the row's padding is room for the focus ring, not for words */
   const tcs=getComputedStyle(trowEl),GAP=parseFloat(tcs.columnGap)||0,avail=trowEl.clientWidth-(parseFloat(tcs.paddingLeft)||0)-(parseFloat(tcs.paddingRight)||0);
   const widths=clones.map(c=>c.getBoundingClientRect().width);
@@ -10577,7 +10767,6 @@ function measureTabs(){
   if(typeof chatBadge==='function'&&CH)chatBadge();
   mMenu.classList.toggle('all-in',shown===tabs.length);
   menuMark();
-  if(moreDD.firstChild)moreDD.innerHTML='';
 }
 /* the page in view is marked in the Menu the same way for every row (filled), and Menu itself turns blue whenever that row is
    inside it. pgTabs marks the page rows (data-v, Home among them only while no full page is open over it); Settings, Games
@@ -10616,11 +10805,8 @@ if(document.fonts){
 }
 setTimeout(scheduleMeasure,400);setTimeout(scheduleMeasure,1500);
 function closeNavMenus(){
-  moreDD.classList.remove('open');moreBtn.classList.remove('dd-open');
   mMenu.classList.remove('open');mMenu.setAttribute('aria-hidden','true');menuBtn.classList.remove('dd-open');menuBtn.setAttribute('aria-expanded','false');
 }
-moreBtn.addEventListener('click',e=>{e.stopPropagation();
-  moreDD.classList.toggle('open');moreBtn.classList.toggle('dd-open');});
 menuBtn.addEventListener('click',e=>{e.stopPropagation();
   const open=!mMenu.classList.contains('open');
   mMenu.classList.toggle('open',open);mMenu.setAttribute('aria-hidden',String(!open));
@@ -10641,8 +10827,12 @@ document.addEventListener('touchstart',e=>{gestureFromMenu=!!e.target.closest('.
 document.addEventListener('wheel',e=>{gestureFromMenu=!!e.target.closest('.mmenu');},{passive:true});
 let scrollHideT=null;
 const sxbar=document.createElement('div');sxbar.id='sxbar';document.body.appendChild(sxbar);
+/* the page area or a page laid over it (the lounge, the Guide, Suggestions, the Dashboard...): a scroll under the open
+   menu closes it, so whatever the menu covered can be reached (it only listened to the page area, and on a phone the
+   menu stayed over the lounge's footer while the lounge scrolled under it) */
+document.addEventListener('scroll',e=>{const t=e.target;
+  if(mMenu.classList.contains('open')&&!gestureFromMenu&&t&&t.closest&&!t.closest('.mmenu'))closeNavMenus();},{capture:true,passive:true});
 document.querySelector('.wrap').addEventListener('scroll',e=>{
-  if(mMenu.classList.contains('open')&&!gestureFromMenu)closeNavMenus();
   const w=e.currentTarget,r=w.getBoundingClientRect();
   if(w.scrollHeight<=w.clientHeight+1)return;
   const h=Math.max(30,r.height*w.clientHeight/w.scrollHeight);
@@ -10652,16 +10842,15 @@ document.querySelector('.wrap').addEventListener('scroll',e=>{
   clearTimeout(scrollHideT);
   scrollHideT=setTimeout(()=>sxbar.classList.remove('show'),800);
 },{passive:true});
+/* a click outside the open menu closes it (MENUS in 17-pickers-and-menus.js reads the press; this also catches a click
+   with no press, such as Enter on a control outside it) */
 document.addEventListener('click',e=>{
-  if(moreDD.classList.contains('open')&&!e.target.closest('.morewrap')){moreDD.classList.remove('open');moreBtn.classList.remove('dd-open');}
-  if(mMenu.classList.contains('open')&&!e.target.closest('.mmenu')&&!e.target.closest('#menubtn'))
-    {mMenu.classList.remove('open');mMenu.setAttribute('aria-hidden','true');menuBtn.classList.remove('dd-open');}
+  if(mMenu.classList.contains('open')&&!e.target.closest('.mmenu')&&!e.target.closest('#menubtn'))closeNavMenus();
 });
 /* Tab past the Menu's last row (or Shift+Tab before its button) closes it, as a click outside does: the keyboard never walks
    the page hidden under the open menu */
 document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.closest)return;
-  if(mMenu.classList.contains('open')&&!t.closest('.mmenu')&&!t.closest('#menubtn'))closeNavMenus();
-  else if(moreDD.classList.contains('open')&&!t.closest('.morewrap')){moreDD.classList.remove('open');moreBtn.classList.remove('dd-open');}});
+  if(mMenu.classList.contains('open')&&!t.closest('.mmenu')&&!t.closest('#menubtn'))closeNavMenus();});
 document.addEventListener('click',async e=>{
   /* the dropdowns close on a click elsewhere through the one shared list, MENUS in 17-pickers-and-menus.js */
   if(state.qaDay&&e.target.classList.contains('qov')){state.qaDay=null;render();return;}
@@ -10816,7 +11005,6 @@ document.addEventListener('click',async e=>{
   if(act==='faq'){openFaq(el.dataset.at);return;}
   /* Focus mode: the button in Courses' head shows one class at a time (round 6: moved out of Settings) */
   if(act==='focusmode'){state.settings.focusMode=!state.settings.focusMode;render();saveSettings();return;}
-  if(act==='absence'){setView('absence');render();scrollTo(0,0);return;}
   if(act==='oppsort'){state.oppSort=el.dataset.k;state.oppSortOpen=false;try{localStorage.setItem('sx-oppsort',state.oppSort);}catch(_){}render();return;}
   if(act==='oppsortopen'){state.oppSortOpen=!state.oppSortOpen;render();return;}
   if(act==='oppstar'){oppToggle('oppStar',el.dataset.id);return;}
@@ -10855,20 +11043,23 @@ document.addEventListener('click',async e=>{
     await saveTasks(made);
     return;}
 });
+/* a Settings switch or field already shows its new value: the section's copy of its HTML takes it too, so the redraw
+   after it writes nothing and the switch keeps the focus (renderSettingsPage paints only what changed) */
+function setKept(){const b=document.querySelector('#v-settings #set-body');if(b&&b._h!==undefined&&document.getElementById('v-settings').dataset.cat==='classes')b._h=setClassesHTML();}
 document.addEventListener('change',async e=>{
   /* Settings' fields and switches (settingsHTML('s')) */
   const id=e.target.id;
-  if(id==='sical'){state.settings.ical=e.target.value.trim();await saveSettings();return;}
-  if(id==='sfullnames'){state.settings.fullNames=e.target.checked;render();await saveSettings();return;}
+  if(id==='sical'){state.settings.ical=e.target.value.trim();setKept();await saveSettings();return;}
+  if(id==='sfullnames'){state.settings.fullNames=e.target.checked;setKept();render();await saveSettings();return;}
   /* friends may see this account's classes ([Name]'s Classes in People); off until turned on. Class chats appears under
      it while classes are shared (added in place, so the switch keeps its focus) */
   if(id==='sshareclasses'){
     state.settings.shareClasses=e.target.checked;const cc=document.getElementById('sclasschats'),row=e.target.closest('.item');
     if(e.target.checked&&!cc&&row)row.insertAdjacentHTML('afterend',chatsRow('s'));else if(!e.target.checked&&cc)cc.closest('.item').remove();
-    await saveSettings();chClassChatsSoon();return;}
+    setKept();await saveSettings();chClassChatsSoon();return;}
   /* class chats follow on the server when the settings land; Chat's lists pick them up on their next check */
-  if(id==='sclasschats'){state.settings.classChats=e.target.checked;await saveSettings();chClassChatsSoon();return;}
-  if(id==='sextview'){state.extended=e.target.checked;try{localStorage.setItem('sx-extended',state.extended?'1':'0');}catch(_){}render();return;}
+  if(id==='sclasschats'){state.settings.classChats=e.target.checked;setKept();await saveSettings();chClassChatsSoon();return;}
+  if(id==='sextview'){state.extended=e.target.checked;try{localStorage.setItem('sx-extended',state.extended?'1':'0');}catch(_){}setKept();render();return;}
   if(id==='rl-gtest'){try{localStorage.setItem('sx-gtest',e.target.checked?'1':'0');}catch(_){}render();return;}
 });
 /* double click crosses off an assignment, or deletes a sticky note */
@@ -11129,7 +11320,8 @@ function suPickerHTML(){
     <div class="menu open su-pl">${lang?`<button type="button" class="${!schoolId()?'on':''}" data-act="schset" data-id="">Langley High School</button>`:''}${hit.map(x=>`<button type="button" class="${x.id===schoolId()?'on':''}" data-act="schset" data-id="${esc(x.id)}">${esc(x.name)} <span class="muted">${esc(x.district)}</span></button>`).join('')}${!hit.length&&!lang?'<p class="empty">No school by that name yet</p>':''}</div></div>`;}
 function suRowsFromCourses(){const lunch=state.settings.lunch||{};
   return COURSES.map(c=>{const p=state.settings.periods[c.id]||'';
-    return {id:c.id,name:c.name,raw:c.raw||'',per:p?String(p):'',lunch:lunch[p]||'',col:color(c.id)};});}
+    /* a class with no colour saved takes the row's next palette colour (renderSetup), never color()'s grey token */
+    return {id:c.id,name:c.name,raw:c.raw||'',per:p?String(p):'',lunch:lunch[p]||'',col:vivid(state.settings.colors[c.id])||''};});}
 function suRowsFromDom(){return [...document.querySelectorAll('#v-setup .su-row')].map(r=>{
   const n=r.querySelector('.su-name'),p=r.querySelector('.su-per'),l=r.querySelector('.su-lunch'),c=r.querySelector('.su-col');
   return {id:n.dataset.id||'',name:n.value,raw:n.dataset.raw||'',per:p.value,lunch:l&&l.dataset.v||'',col:c?c.value:'',tn:n.dataset.touched==='1',tp:p.dataset.touched==='1'};});}
@@ -11405,7 +11597,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest&&e.target.closest('[data-act-tools]')&&state.user){closeNavMenus();openTools();return;}
   const t=e.target.closest&&e.target.closest('#games [data-tool]');if(!t)return;
   const id=t.dataset.tool;
-  if(id==='soundboard'||id==='meditation'||id==='crashout'||id==='departed'||id==='cards'||id==='poker'||id==='imposter'){tlBack=true;playGame(id);return;}
+  if(id==='soundboard'||id==='meditation'||id==='crashout'||id==='departed'||id==='poker'||id==='imposter'){tlBack=true;playGame(id);return;}
   closeGames();
   if(id==='desmos'){tlDz=true;openDesmos();return;}
   /* Clock and Jumpscare are pages of their own, opened from here */
@@ -12007,7 +12199,7 @@ function hmTodayHTML(sz){const td=todayStr(),fd=isSchoolDay(td)?td:nextSchoolDay
 /* the Jump back in widget: the pages opened last on this device (jumpOrder), leaving out hidden pages and the ones the
    Pages widget already shows as boxes */
 function hmJumpList(){const cards=hmCurList().some(w=>w.id==='pages')?hmShown().map(p=>p[0]):[];
-  return jumpOrder().filter(k=>!(k==='chat'&&pageHidden('chat'))&&!(k==='games'&&hmNoGames())&&!pageHidden(k)&&!cards.includes(k));}
+  return jumpOrder().filter(k=>hmPageOn(k)&&!cards.includes(k));}
 /* full or half: every one, boxes in columns; quarter: the last 3, one box under the other */
 function hmJumpHTML(sz){const q=sz==='quarter',jump=hmJumpList().slice(0,q?HM_QUARTER:99).map(k=>hmPageBox(k,'hm-jt')).join('');
   return jump?`<section class="hm-jbox" aria-labelledby="hm-jbh"><div class="head"><h2 class="heading ink-j" id="hm-jbh">jump back in</h2></div><div class="${q?'list':'grid'}">${jump}</div></section>`:'';}
@@ -12161,9 +12353,11 @@ document.addEventListener('input',e=>{if(e.target.id==='hm-pad')padSet(e.target.
    shows its first 8 */
 const HM_MAX=8;
 const hmPick=()=>HM_EDIT?HM_EDIT.pages:((state.settings&&state.settings.homePages)||[]);
-function hmShown(pick){const own=!!(state.user&&state.user.owner),noChat=!!(state.user&&state.settings&&state.settings.hideChat);
-  const noGames=SAFE||!!(state.user&&state.settings&&state.settings.hideGames);pick=pick||hmPick();
-  return HM_PAGES.filter(([k])=>!(k==='tasks'&&!own)&&!(k==='chat'&&noChat)&&!(k==='games'&&noGames)&&!pageHidden(k)&&(pick.length?pick.includes(k):k!=='clock')).slice(0,HM_MAX);}
+/* a page Home may link to: not hidden in Appearance (hideChat and hideGames included, pageHidden), the Lounge not in the
+   game-free copy, Tasks the owner's alone. One rule for the Pages widget and jump back in */
+function hmPageOn(k){return !pageHidden(k)&&!(k==='games'&&hmNoGames())&&!(k==='tasks'&&!(state.user&&state.user.owner));}
+function hmShown(pick){pick=pick||hmPick();
+  return HM_PAGES.filter(([k])=>hmPageOn(k)&&(!pick.length||pick.includes(k))).slice(0,HM_MAX);}
 function hmDefault(){return hmShown([]).map(p=>p[0]);}
 /* the Pages widget: a heading like every widget's, then a box for each page picked (Choose pages), in columns */
 function hmPagesHTML(){return hmSec('hm-pgh','pages','',`<div class="grid hm-cards" id="hmcards">${hmShown().map(([k])=>hmPageBox(k,'hm-card','hm-'+k)).join('')}</div>`);}
@@ -12924,16 +13118,17 @@ function apOpen(note){
    in and hasn't opened Chat), it is read first and filled in if the box is untouched. */
 const DN_ERR={dnlong:'Display names are up to 24 characters',dnchars:'Only letters, numbers, spaces and a few marks',badname:'That name isn’t allowed',dntaken:'That’s someone else’s username'};
 const dnNow=()=>state.user?(state.user.dn===undefined?(chDns[state.user.name]||''):state.user.dn||''):'';
-const dnClean=v=>String(v||'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g,'').replace(/\s+/g,' ').trim();
-/* the open conversation drawn again in full (its messages keep a drawn copy, _r): after your display name or face changed */
-function chRedrawMsgs(){if(state.view!=='chat')return;const l=document.querySelector('#v-chat .ch-msgs');if(l)l._r=null;render();}
+/* a display name as the server will keep it: the same rules (SX.dnClean, SX.dnPick; whether it is another account's
+   username only the server knows), for Appearance and the Forum's prompt alike. {dn} or {error} */
+const dnClean=SX.dnClean,dnCheck=raw=>state.user?SX.dnPick(raw,state.user.name,()=>false):{error:'dnchars'};
+/* the open conversation drawn again (its keyed rows compare their HTML): after your display name or face changed */
+function chRedrawMsgs(){if(state.view!=='chat')return;render();}
 function dnSet(v){if(!state.user)return;state.user.dn=v;if(v)chDns[state.user.name]=v;else delete chDns[state.user.name];chRedrawMsgs();}
 function dnMsg(t){const m=document.querySelector('#pwx .ap-dn-msg');if(m)m.textContent=t||'';}
 async function dnSave(){
   const i=document.getElementById('ap-dn'),b=document.querySelector('#pwx [data-ap-dn]');if(!i||!state.user)return;
-  let v=dnClean(i.value);if(v.toLowerCase()===state.user.name)v='';
-  const bad=v.length>24?'dnlong':v&&!/^[\p{L}\p{N}][\p{L}\p{N}\p{M} .'\-_]*$/u.test(v)?'dnchars':v&&typeof SX!=='undefined'&&SX.badName&&SX.badName(v)?'badname':'';
-  if(bad){dnMsg(DN_ERR[bad]);return;}
+  const ck=dnCheck(i.value);if(ck.error){dnMsg(DN_ERR[ck.error]);return;}
+  const v=ck.dn;
   const prev=dnNow();dnMsg('');i.value=v;if(b)b.disabled=true;dnSet(v);
   let r=null;try{r=await pwRpc('rpcDisplayName',passKey,v);}catch(_){}
   if(!r||!r.ok){dnSet(prev);const j=document.getElementById('ap-dn');if(j&&dnClean(j.value)===v){j.value=prev;}dnMsg(DN_ERR[r&&r.error]||PWX_ERR.conn);}
@@ -13816,9 +14011,9 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
   user.addEventListener('input',()=>{
     clearTimeout(freeT);if(!signup)return;
     const n=user.value.trim().toLowerCase();
-    if(msg.dataset.free){msg.textContent='';delete msg.dataset.free;}
+    if(msg.dataset.free){msg.textContent='';delete msg.dataset.free;delete msg.dataset.hint;}
     /* a name that can't be used is shown as the one it will become (spaces to underscores, other characters dropped) */
-    if(!/^[a-z0-9_.-]{3,24}$/.test(n)){const f=fixName(n);if(n&&f.length>=3){msg.textContent='Your username will be '+f;msg.dataset.free='1';}return;}
+    if(!/^[a-z0-9_.-]{3,24}$/.test(n)){const f=fixName(n);if(n&&f.length>=3){msg.textContent='Your username will be '+f;msg.dataset.free='1';msg.dataset.hint='1';}return;}
     freeT=setTimeout(async()=>{freeFor=n;const a=await authRun('rpcNameFree',n);
       if(!a||freeFor!==n||!signup||user.value.trim().toLowerCase()!==n||busy)return;
       if(a.free===false){msg.textContent=a.why==='badname'?ERR.badname:ERR.taken;msg.dataset.free='1';}},250);});
@@ -13831,7 +14026,7 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
     tfalocked:'Too many wrong pictures. Logins are locked for an hour.',terms:'Please agree to the Terms and Conditions and the Privacy Policy first'};
   /* "Account not found" on Log in offers to sign up with the name typed (14 a week stopped there) */
   msg.addEventListener('click',()=>{if(!msg.dataset.su||signup)return;delete msg.dataset.su;msg.textContent='';setMode(true);code.value='';code.focus();});
-  const fail=k=>{trackAuth('fail-'+(ERR[k]?k:'other'));go.classList.remove('busy');msg.textContent=(k==='nouser'&&!signup)?'No account with that name. Sign up with it instead':ERR[k]||ERR.conn;
+  const fail=k=>{trackAuth('fail-'+(ERR[k]?k:'other'));go.classList.remove('busy');delete msg.dataset.hint;msg.textContent=(k==='nouser'&&!signup)?'No account with that name. Sign up with it instead':ERR[k]||ERR.conn;
     if(k==='nouser'&&!signup)msg.dataset.su='1';else delete msg.dataset.su;gate.classList.remove('bad');void gate.offsetWidth;gate.classList.add('bad');
     if(k==='wrong'||k==='mismatch'||k==='short'){code.value='';conf.value='';code.focus();}};
   gate.addEventListener('submit',async e=>{
@@ -14194,8 +14389,8 @@ var PG_TOURS={
   assignments:{steps:[{s:'#v-assignments .asglist .task',p:'Click one to change it'},{s:'#v-assignments [data-act="asgf"]',p:'Show or hide what’s overdue',at:'left'}]},
   resources:{steps:[{s:'#v-resources [data-act="resadd"]',p:'Add notes, links or PDFs'},{s:'#v-resources [data-act="libopen"]',p:'Browse what others shared'}]},
   chat:{steps:[{s:'#v-chat [data-ch="planner"]',p:'Return to your planner',at:'right'},{s:'#v-chat [data-ch="people"]',p:'Find your friends',at:'right'},{s:'#v-chat [data-ch="pad"]',p:'Your own notepad',at:'right'},{s:'#v-chat [data-ch="newgroup"]',p:'Start a chat',at:'right'}]},
-  settings:{steps:[{s:['#v-settings [data-act="setcat"][data-k="classes"]','#v-settings .opp-sidebtn'],p:'Classes and your Schoology link'},
-    {s:'#v-settings [data-act="setcat"][data-k="appearance"]',p:'Colors, pages and Home'},{s:'#v-settings [data-act="setcat"][data-k="password"]',p:'Password and picture login'}]},
+  settings:{steps:[{s:'#v-settings [data-act="setcat"][data-k="classes"]',p:'Classes and your Schoology link'},
+    {s:'#v-settings [data-act="setcat"][data-k="appearance"]',p:'Your name, avatar, card and pages'},{s:'#v-settings [data-act="setcat"][data-k="password"]',p:'Password and picture login'}]},
   /* Tools and the Timer have no tour (owner, batch 8: "Tools has a bunch of filler text"): their tiles and buttons name
      themselves; the lounge keeps only its search */
   games:{ov:'#games .gm-pick:not(.tl-pick)',steps:[{s:'#games #gm-q',p:'Search the lounge'}]}};
@@ -14319,10 +14514,15 @@ function docsTopic(id){
 /* a step of the page goes into the browser's history, so Back steps out of it; where history can't be written, Esc and
    All topics still step back by hand */
 function docsPush(s,replace){try{history[replace?'replaceState':'pushState'](s,'');if(!replace)docsHist++;}catch(_){}}
+/* the page swaps what it shows (a Guide topic to Terms, Terms to the Guide): one step stays, the page's own. A topic's
+   step taken along left a dead Back once Terms closed (the step under it was the Guide's list, with the page gone) */
+function docsSwap(s){if(docsHist<=1){docsPush(s,true);return;}const n=docsHist-1;docsHist=1;navPop(n);navAfterPop(()=>docsPush(s,true));}
+/* All topics or Esc: a topic goes back to the list at once and its step is taken out (navPop, rule 15: one way out of the
+   history, so it can't cross a step being taken out at the same moment); the list or Terms close */
 function docsBack(){
   const d=document.getElementById('docs');
-  if(docsHist>0){history.back();return;}
-  if(d.dataset.kind==='guide'&&d.querySelector('.docs-all'))docsList();else closeDocs();
+  if(d.dataset.kind==='guide'&&d.querySelector('.docs-all')){docsList();if(docsHist>1){docsHist--;navPop(1);}return;}
+  closeDocs();
 }
 /* shows the page over the app (shared by the Guide, Terms and Privacy) */
 function docsShow(){
@@ -14345,7 +14545,7 @@ function openDocs(){
   const d=document.getElementById('docs');
   /* Guide while the Guide is open closes it; from Terms or Privacy it shows the Guide instead */
   if(!d.hidden){if(d.dataset.kind==='guide'){if(typeof closeNavMenus==='function')closeNavMenus();closeDocs();return;}
-    docsList();docsPush({sxDocs:'list'},true);return;}
+    docsList();docsSwap({sxDocs:'list'});return;}
   docsList();docsShow();docsPush({sxDocs:'list'});
 }
 /* Terms and Conditions or Privacy Policy, in the same page (works signed out too): one column of reading text, its
@@ -14354,7 +14554,7 @@ function openLegal(kind){
   const d=document.getElementById('docs'),priv=kind==='privacy',tpl=document.getElementById(priv?'privacy-tpl':'terms-tpl');if(!d||!tpl)return;
   const t=priv?'Privacy Policy':'Terms and Conditions',was=!d.hidden;
   docsFrame('legal',t).innerHTML=docsHead(t)+`<div class="doc doc-legal">${tpl.innerHTML}</div>`;
-  if(was){d.scrollTop=0;docsPush({sxDocs:'legal'},true);return;}
+  if(was){d.scrollTop=0;docsSwap({sxDocs:'legal'});return;}
   docsShow();docsPush({sxDocs:'legal'});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(!b||!/^(terms|privacy)$/.test(b.dataset.legal))return;e.preventDefault();e.stopPropagation();navGo(b.dataset.legal);},true);
@@ -14393,11 +14593,17 @@ var CH={state:null,tabs:[],cur:null,conv:{},pane:null,ng:null,inf:false,menu:'',
 var CH_ERR={nouser:'No such user',self:'That\'s you',full:'Friend list full',slow:'Slow down',notfriend:'Not friends',
   members:'Pick at least one friend',toobig:'That group is too big',noconv:'Conversation gone',conn:'Not connected',
   norequest:'That request is gone',nomember:'Not in this group',notshared:'Not shared',bad:'Not available yet',readonly:'Read only',empty:'Nothing to send',notallowed:'Not allowed',nomsg:'Message gone'};
-function chatApi(op,args){return Promise.resolve(api('/api/social',{method:'POST',body:JSON.stringify({op,args:args||{}})})).then(r=>{if(r&&r.avs)chAvs=r.avs;if(r&&r.dns)chDns=r.dns;return r;});}
+/* an answer that comes back after its account signed out (another may have signed in on this page) is dropped: it never
+   settles, so nothing of one account's chat lands in the next one's (chatPoll's own check ends on its timeout, CH.gen).
+   The Forum's and the profile cards' answers go through it too */
+const acctOnly=p=>{const who=me();return Promise.resolve(p).then(r=>me()===who?r:new Promise(()=>{}),e=>me()===who?Promise.reject(e):new Promise(()=>{}));};
+/* an answer carries the faces and display names of the people it can show (not every account's), so they are merged into
+   what the page knows: an answer about one conversation never takes another's names away */
+function chatApi(op,args){return acctOnly(api('/api/social',{method:'POST',body:JSON.stringify({op,args:args||{}})})).then(r=>{if(r&&r.avs)Object.assign(chAvs,r.avs);if(r&&r.dns)Object.assign(chDns,r.dns);return r;});}
 const chSave=()=>{try{localStorage.setItem('sx-chattabs',JSON.stringify({tabs:CH.tabs.filter(x=>!/^gtmp/.test(x)),cur:/^gtmp/.test(CH.cur||'')?null:CH.cur}));}catch(_){}};
 const chConv=id=>CH.state&&CH.state.convs.find(c=>c.id===id);
 const chOther=id=>id.startsWith('d:')?id.slice(2).split('|').find(n=>n!==me())||'':'';
-const chTitle=id=>{const c=CH.conv[id],cv=chConv(id);return (c&&c.info&&c.info.title)||(cv&&cv.title)||dname(chOther(id))||'Group';};
+const chTitle=id=>{if(id.startsWith('d:'))return dname(chOther(id));const c=CH.conv[id],cv=chConv(id);return (c&&c.info&&c.info.title)||(cv&&cv.title)||'Group';};
 /* a person's avatar in chat: the face they chose (Settings, Appearance), or their default face (avPic, 07-home.js); your
    own comes from your account until the chat data brings the avatars */
 const chAv=(n,grp)=>{if(grp||!n)return '';let v=chAvs[n];
@@ -14508,7 +14714,7 @@ function chWallDrop(k){
   if(chWall.c)chWall.c.delete(chWallKey(k)).catch(()=>{});
   const all=chBgAll(),ids=Object.keys(all).filter(id=>all[id]==='p:'+k);
   if(ids.length)chBgSet(ids,'');else chatPaint();}
-/* ----- the device copy: the lists (with avatars), and the last 50 messages of every chat in the list (the 20 most recent,
+/* ----- the device copy: the lists (with avatars and display names), and the last 50 messages of every chat in the list (the 20 most recent,
    the ones open as tabs first), so opening any of them draws at once (owner, batch 8: "any way to make chat take 0 ms
    to load?"). The page cache's own budget (cPut) evicts the oldest copies when localStorage fills ----- */
 const CH_KEEP=20,CH_KEEPM=50;
@@ -14517,7 +14723,7 @@ const chKeepIds=()=>{const ids=CH.tabs.filter(x=>!chTmp(x));
 let chSaveT=0;
 function chPersist(){clearTimeout(chSaveT);chSaveT=setTimeout(()=>{
   if(!state.user||!CH.state)return;
-  pcPut('chs',{s:{friends:CH.state.friends,incoming:CH.state.incoming,outgoing:CH.state.outgoing,convs:CH.state.convs.filter(c=>!c.tmp)},a:chAvs,ss:CH.sess});
+  pcPut('chs',{s:{friends:CH.state.friends,incoming:CH.state.incoming,outgoing:CH.state.outgoing,convs:CH.state.convs.filter(c=>!c.tmp)},a:chAvs,n:chDns,ss:CH.sess});
   const keep=chKeepIds();
   keep.forEach(id=>{const c=CH.conv[id];if(!c||!c.loaded||!c.dirty)return;c.dirty=false;
     const ok=c.msgs.filter(m=>!m.pend&&!m.fail);
@@ -14561,12 +14767,13 @@ function chatShow(){
 /* the account's chat: all of it dropped on signing out, this device's copy read once per account, the checks kept going
    (stopped while Chat is hidden) */
 function chatAccount(){
-  if(!state.user){CH.state=null;CH.tabs=[];CH.cur=null;CH.pane=null;CH.ng=null;CH.inf=false;CH.wallMore=undefined;CH.conv={};CH.hidConv={};CH.booted='';CH.sess={};CH.sessTried=false;CH.pf={};CH.opt.clear();clearTimeout(CH.timer);CH.timer=0;return;}
+  if(!state.user){if(CH.booted){CH.gen=(CH.gen||0)+1;CH.inflight=false;CH.again=false;CH.fails=0;CH.pfBusy=false;fcClose();for(const k in FC)delete FC[k];CU.mates=null;CU.t=0;chAvs={};chDns={};}
+    CH.state=null;CH.tabs=[];CH.cur=null;CH.pane=null;CH.ng=null;CH.inf=false;CH.wallMore=undefined;CH.conv={};CH.hidConv={};CH.booted='';CH.sess={};CH.sessTried=false;CH.pf={};CH.opt.clear();clearTimeout(CH.timer);CH.timer=0;return;}
   if(state.settings&&state.settings.hideChat){clearTimeout(CH.timer);CH.timer=0;return;}
   if(CH.booted!==state.user.name){CH.booted=state.user.name;
     let sv={};try{sv=JSON.parse(localStorage.getItem('sx-chattabs')||'{}')||{};}catch(_){}
     CH.tabs=(Array.isArray(sv.tabs)?sv.tabs:[]).filter(x=>typeof x==='string').slice(0,8);CH.cur=CH.tabs.includes(sv.cur)?sv.cur:(CH.tabs[0]||null);
-    const v=pcGet('chs');if(v&&v.d&&v.d.s&&Array.isArray(v.d.s.convs)){CH.state=v.d.s;chHidOut(CH.state);if(v.d.a&&!Object.keys(chAvs).length)chAvs=v.d.a;if(v.d.ss&&typeof v.d.ss==='object')CH.sess=v.d.ss;}
+    const v=pcGet('chs');if(v&&v.d&&v.d.s&&Array.isArray(v.d.s.convs)){CH.state=v.d.s;chHidOut(CH.state);if(v.d.a&&!Object.keys(chAvs).length)chAvs=v.d.a;if(v.d.n&&typeof v.d.n==='object'&&!Object.keys(chDns).length)chDns=v.d.n;chNames(CH.state);if(v.d.ss&&typeof v.d.ss==='object')CH.sess=v.d.ss;}
     CH.tabs.forEach(chFromCache);
     try{CH.peekOk=localStorage.getItem('sx-chpeek')==='1';}catch(_){}}
   if(!CH.timer)chatSchedule(300);
@@ -14592,13 +14799,15 @@ async function chatPoll(){
   if(document.hidden){CH.hidMiss=true;return;}
   /* one at a time; a check asked for meanwhile runs as soon as this one is back */
   if(CH.inflight){CH.again=true;return;}
-  CH.inflight=true;CH.again=false;const had=!!CH.state;
+  CH.inflight=true;CH.again=false;const had=!!CH.state,gen=CH.gen;
   try{
     /* the open conversation's messages are fetched on the chat page, and also whenever the list already shows it is ahead of them */
     const cur=!CH.pane&&CH.cur&&!chTmp(CH.cur)?CH.cur:null,id=cur&&(onPage||chBehind(cur))?cur:null,c=id&&chC(id);
     /* a check Google never answers is dropped after 9 s, so the next one can run (one stuck call must not freeze chat) */
     const g0=c?c.infoGen:undefined;
     const r=await Promise.race([chatApi('sync',id?{id,since:c.loaded?c.syncLast||0:0}:{}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),9000))]);
+    /* the account signed out while this check was out (chatAccount): the next account's checks are their own */
+    if(gen!==CH.gen)return;
     if(r&&r.state){CH.fails=0;CH.lastSync=Date.now();let moved=false,seenNew=false;
       if(id&&r.open){if(r.open.error==='noconv'){chDrop(id);moved=true;}
         else if(r.open.messages){chPeekSeen(r.open);/* only messages this page didn't have count as news (ones it already got in a ping, or sent itself, come back once) */
@@ -14624,7 +14833,7 @@ async function chatPoll(){
       setTimeout(chPrefetch,600);}
     /* an answer without the lists (the server said it was busy, or failed) counts as a failed check, so it backs off too */
     else CH.fails=(CH.fails||0)+1;
-  }catch(e){CH.fails=(CH.fails||0)+1;}
+  }catch(e){if(gen!==CH.gen)return;CH.fails=(CH.fails||0)+1;}
   CH.inflight=false;
   /* Home's Chats widget shows a loader until the lists first arrive, or Could not load if this check failed: redraw it
      then (renderHome writes only what changed) */
@@ -14640,10 +14849,17 @@ function chApplyState(st){
   if(!st||!Array.isArray(st.convs))return;
   (CH.state?CH.state.convs:[]).filter(x=>x.tmp).forEach(x=>{if(!st.convs.some(y=>y.id===x.id))st.convs.unshift(x);});
   CH.opt.forEach(f=>{try{f(st);}catch(_){}});
-  chHidOut(st);
+  chHidOut(st);chNames(st);
   if(CH.cur&&chViewing()){const cv=st.convs.find(x=>x.id===CH.cur);if(cv)cv.unread=false;}
   CH.state=st;
 }
+/* the lists give a direct chat's name and a group line's sender as the server writes them, by username; the page shows
+   display names there as everywhere else in Chat (dname): the other person's for a direct chat ("Bobby B", not "bob"),
+   and the sender's before a group's last line ("Bobby B: see you"). Run on every copy of the lists, so Home's Chats
+   widget, which draws the same rows, shows them too */
+function chNames(st){(st.convs||[]).forEach(c=>{if(!c||typeof c.id!=='string')return;
+  if(c.id.startsWith('d:')){const n=dname(chOther(c.id));if(n&&c.title!==n)c.title=n;return;}
+  if(c.group&&!c.system){const m=/^([a-z0-9_.-]{3,24}): /.exec(c.preview||''),d=m&&chDns[m[1]];if(d&&d!==m[1])c.preview=d+': '+c.preview.slice(m[0].length);}});}
 /* closed from the list (the x on a chat's row, owner batch 7: "remove the hide chat option... instead just get a close
    button for the chats themselves"). A direct chat is left on the server as Hide chat did (back with its next message, on
    every device); a group or the Inbox is kept out of the list on this device until a message newer than the close comes
@@ -14668,8 +14884,8 @@ function chForget(id){CH.tabs=CH.tabs.filter(x=>x!==id);if(CH.cur===id){CH.cur=n
 function chToList(){CH.cur=null;CH.pane=null;CH.inf=false;}
 /* the list in today's order: the newest message first */
 function chSortConvs(){if(CH.state)CH.state.convs.sort((a,b)=>b.last-a.last);}
-/* a list row's last line, as the server writes it: "maya: text" in a group, the text alone elsewhere and for system lines */
-const chPv=(cv,m)=>(cv.group&&m.from&&m.from!=='system'?m.from+': ':'')+String(m.text||'').slice(0,80);
+/* a list row's last line, as the server writes it (the sender's display name, as chNames shows it): "Maya L: text" in a group, the text alone elsewhere and for system lines */
+const chPv=(cv,m)=>(cv.group&&m.from&&m.from!=='system'?dname(m.from)+': ':'')+String(m.text||'').slice(0,80);
 /* a message that is the conversation's newest moves its row to the top with that line (slack: how much older than the
    row's last message it may be and still count, for a time the server set a moment after this page's guess) */
 function chBump(id,m,slack){const cv=chConv(id);if(!cv||m.time<(cv.last||0)-(slack||0))return;
@@ -14750,7 +14966,7 @@ function chTypingClear(conv,from,quiet){const t=CH.typing[conv];if(t&&t[from]){d
 function chTypingPaint(){
   const el=document.querySelector('#v-chat .ch-typing');if(!el)return;
   const now=Date.now(),t=(CH.cur&&CH.typing[CH.cur])||{},who=Object.keys(t).filter(n=>t[n]>now);
-  const txt=!who.length?'':who.length===1?who[0]+' is typing...':who.length===2?who[0]+' and '+who[1]+' are typing...':'Several people are typing...';
+  const nm=who.map(dname),txt=!who.length?'':who.length===1?nm[0]+' is typing...':who.length===2?nm[0]+' and '+nm[1]+' are typing...':'Several people are typing...';
   if(el.textContent!==txt){const ms=el.parentNode,atEnd=ms.scrollHeight-ms.scrollTop-ms.clientHeight<60;el.textContent=txt;el.hidden=!txt;if(atEnd)ms.scrollTop=ms.scrollHeight;}
   clearTimeout(CH.tyT);if(who.length)CH.tyT=setTimeout(chTypingPaint,Math.max(250,Math.min(...who.map(n=>t[n]))-now+50));
 }
@@ -14821,7 +15037,7 @@ function chRowView(c){
   if(c.id!==CH.cur||CH.pane||state.view!=='chat')return c;
   const cc=CH.conv[c.id],ms=cc&&cc.msgs&&cc.msgs.filter(x=>!x.fail);if(!ms||!ms.length)return c;
   const m=ms.reduce((a,x)=>x.time>a.time?x:a,ms[0]);if(!(c.last>m.time))return c;
-  return Object.assign({},c,{last:m.time,preview:(c.group&&m.from&&m.from!=='system'?m.from+': ':'')+String(m.text||'').slice(0,80),unread:false});}
+  return Object.assign({},c,{last:m.time,preview:chPv(c,m),unread:false});}
 function chRowHTML(c){
   c=chRowView(c);
   const on=c.id===CH.cur&&!CH.pane,un=c.unread&&!(on&&state.view==='chat'),t=esc(c.title);
@@ -14934,7 +15150,7 @@ function chSeenText(id,c){
   const sn=c.seen,last=c.msgs[c.msgs.length-1];
   if(!sn||typeof sn!=='object'||!last||last.pend||last.fail||last.from!==me())return '';
   const who=Object.keys(sn).filter(n=>n!==me()&&Number(sn[n])>=last.time);if(!who.length)return '';
-  return id.startsWith('d:')?'Seen':'Seen by '+who.join(', ');
+  return id.startsWith('d:')?'Seen':'Seen by '+who.map(dname).join(', ');
 }
 /* ----- chat mode (owner, 2026-12-13: "build chat as its own full-screen mode ... Messages-style conversations ... a return
    to planner button in the sidebar ... see discord layout for inspo", then "just list of chats in the sidebar, additional
@@ -14979,7 +15195,7 @@ function chModeSync(){
     return;}
   /* out: the planner's own theme, and the history step taken back unless Back is what brought us out */
   chThemeOut();
-  chRxClose();
+  chRxClose();fcClose();
   if(!CH.popping)try{if(history.state&&history.state.sxch){CH.popSkip=true;history.go(history.state.cv?-2:-1);}}catch(_){}
 }
 /* Back to planner: the page the person came from */
@@ -15177,7 +15393,7 @@ function chSendOn(f){const i=f&&f.querySelector('.field'),b=f&&f.querySelector('
    plain text button; in the middle who is in it, up to three faces overlapping and the rest as a count (a group logo
    someone chose stands for the group instead), its name and, for a group, "N people" under the name (a one-to-one chat:
    the other person's face and name); Info at the right, the one button for the members, Background and Leave (and a
-   group's name and logo). The middle opens Info too. The planner has usernames only, so a name is the username ----- */
+   group's name and logo). The middle opens Info too. A person is named by their display name (dname) ----- */
 const chChatsBtn=()=>{const ph=chPhone();return `<button type="button" class="btn small" data-ch="side"${ph?'':` aria-controls="ch-side" aria-expanded="${!!CH.side}"`}>Chats</button>`;};
 function chFaces(id,c){
   const grp=id.startsWith('g'),info=c&&c.info;
@@ -15329,7 +15545,7 @@ function chPplPaint(p){
   chKeyed(pp.querySelector('[data-l="in"]'),st.incoming.map(n=>({k:n,h:`<div class="item ch-row"><button type="button" class="pc-tap grow name" data-pc-u="${esc(n)}">${chWho(n)}</button><button type="button" class="btn small" data-ch="accept" data-n="${esc(n)}">Accept</button><button type="button" class="btn small" data-ch="decline" data-n="${esc(n)}">Decline</button></div>`})));
   chKeyed(pp.querySelector('[data-l="fr"]'),st.friends.map(n=>({k:n,h:CH.confirm==='fr:'+n
     ?`<div class="item ch-row ch-conf"><span class="grow">Remove ${esc(dname(n))} as a friend?</span><button type="button" class="btn small danger" data-ch="unfriend" data-n="${esc(n)}">Remove</button><button type="button" class="btn small" data-ch="unconf">Cancel</button></div>`
-    :`<div class="item ch-row fr"><button type="button" class="pc-tap grow name" data-pc-u="${esc(n)}">${chWho(n)}</button><button type="button" class="btn small" data-ch="dm" data-n="${esc(n)}">Message</button><div class="drop ch-mw${CH.menu===n?' open':''}"><button type="button" class="btn small" data-ch="menu" data-n="${esc(n)}" aria-haspopup="menu" aria-expanded="${CH.menu===n}">More</button>${CH.menu===n?`<div class="menu right ch-menu" role="menu"><button type="button" role="menuitem" data-fc="${esc(n)}">${esc(n)}'s classes</button><button type="button" role="menuitem" data-ch="askunfriend" data-n="${esc(n)}">Remove friend</button></div>`:''}</div></div>`})));
+    :`<div class="item ch-row fr"><button type="button" class="pc-tap grow name" data-pc-u="${esc(n)}">${chWho(n)}</button><button type="button" class="btn small" data-ch="dm" data-n="${esc(n)}">Message</button><div class="drop ch-mw${CH.menu===n?' open':''}"><button type="button" class="btn small" data-ch="menu" data-n="${esc(n)}" aria-haspopup="menu" aria-expanded="${CH.menu===n}">More</button>${CH.menu===n?`<div class="menu right ch-menu" role="menu"><button type="button" role="menuitem" data-fc="${esc(n)}">${esc(dname(n))}'s classes</button><button type="button" role="menuitem" data-ch="askunfriend" data-n="${esc(n)}">Remove friend</button></div>`:''}</div></div>`})));
   pp.querySelector('[data-n="fr"]').hidden=st.friends.length>0;
   pp.querySelector('[data-s="out"]').hidden=!st.outgoing.length;
   chKeyed(pp.querySelector('[data-l="out"]'),st.outgoing.map(n=>({k:n,h:`<div class="item ch-row"><button type="button" class="pc-tap grow name" data-pc-u="${esc(n)}">${chWho(n)}</button><button type="button" class="btn small" data-ch="cancel" data-n="${esc(n)}">Cancel</button></div>`})));
@@ -15731,7 +15947,7 @@ function shareTask(tid){
     <div class="list ch-pick"></div>`);
   chNeedLists(done=>{const pk=o.querySelector('.ch-pick'),st=CH.state;if(!pk)return;if(!st){pk.innerHTML=chListsMissing(done,'chats');return;}
     const rows=st.convs.filter(cv=>!cv.system&&!cv.tmp).map(cv=>({id:cv.id,t:chTitle(cv.id)}));
-    (st.friends||[]).forEach(n=>{const id=SX.dmId(me(),n);if(!rows.some(r=>r.id===id))rows.push({id,t:n});});
+    (st.friends||[]).forEach(n=>{const id=SX.dmId(me(),n);if(!rows.some(r=>r.id===id))rows.push({id,t:dname(n)});});
     pk.innerHTML=rows.length?rows.map(r=>`<button type="button" class="item ch-row" data-xs="to" data-id="${esc(r.id)}"><span class="grow name">${esc(r.t)}</span></button>`).join('')
       :chNoFriends();});
   o.addEventListener('click',e=>{const b=e.target.closest('[data-xs="to"]');if(!b)return;close();chSendX(b.dataset.id,x);});
@@ -16013,11 +16229,15 @@ document.addEventListener('click',e=>{
   const dm=e.target.closest('[data-sg-dismiss]');if(dm){sgDismiss(dm.dataset.sgDismiss);return;}
 },true);
 document.addEventListener('keydown',e=>{const d=document.getElementById('sugg');if(!d||d.hidden)return;
-  if(e.key==='Escape'){e.stopPropagation();if(d.querySelector('.sg-warn'))suggWarn(false);else closeSugg();return;}
+  if(e.key==='Escape'){if(d.querySelector('.sg-warn')){e.stopPropagation();suggWarn(false);return;}
+    /* the menu (or a dropdown) opened over it takes Escape first */
+    if(navEscTaken())return;e.stopPropagation();closeSugg();return;}
   e.stopPropagation();
   if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendSugg();}},true);
 /* the server no longer knows this session: back to the login */
 function authLost(){
+  /* everything open over the planner closes, as on log out (a page tour or the tutorial stayed over the login page) */
+  logOutClose();
   setToken('');state.user=null;resetAccountState();
   render();if(splashShow)splashShow();
 }
@@ -16029,7 +16249,7 @@ function logOutClose(){
   t(()=>{obSpotOff();ptEnd();OB.u='';});
   t(()=>pgCloseAll(''));
   t(()=>{const g=document.getElementById('games');if(gmPark){clearTimeout(gmPark.t);gmPark=null;}
-    if(g&&(!g.hidden||g.innerHTML)){roomLeaveAll();g.hidden=true;g.innerHTML='';}gmDirect=false;});
+    if(g&&(!g.hidden||g.innerHTML)){roomLeaveAll();g.hidden=true;g.innerHTML='';}});
   t(()=>{const d=document.getElementById('desmos');if(d&&!d.hidden){tlDz=false;closeDesmos();}});
   t(closeDocs);
   t(()=>{const d=document.getElementById('dash');if(d&&!d.hidden)closeDash();});
@@ -16039,6 +16259,9 @@ function logOutClose(){
   state.setup=false;state.view='home';try{localStorage.setItem('sx-tab','home');}catch(_){}
 }
 async function logOut(){
+  /* what is still being typed (an assignment or note being edited, Your classes before its autosave) goes out first,
+     under this account's token */
+  try{flushEdits();if(suSaveT)suSaveNow();}catch(_){}
   try{if(window.SXRT)SXRT.stop();}catch(_){}RT_USER='';RT_INFO=null;
   closeNavMenus();render();
   if(window.SX_AUTH&&passKey){try{google.script.run.rpcAuthLogout(passKey);}catch(_){}}
@@ -16246,10 +16469,10 @@ function gmLockPanel(){
   return `<div class="band gm-lock" id="gm-lock"><p class="name">Rooms are paused</p>
     <p class="muted">With others and Online titles are resting for a little while and will be back soon.</p></div>`;
 }
-/* picker thumbnails: each game's screenshot is a file (page/thumbs/<id>.webp, served as a/<hash>.webp; tools/assets.js),
-   no longer inlined in the page. ASSET "th/<id>" (00-assets.js) names it; asAttrs (04-planner-views.js) loads it */
+/* lounge thumbnails: each game's picture (real art filling the square, docs/games.md Thumbnails) is a file
+   (page/thumbs/<id>.webp, served as a/<hash>.webp; tools/assets.js), no longer inlined in the page. ASSET "th/<id>" (00-assets.js) names it; asAttrs (04-planner-views.js) loads it */
 const hasThumb=id=>!!ASSET['th/'+id];
-/* an img showing a game's screenshot ('' when the game has none); lazy: only once it nears the screen (the Games grid) */
+/* an img showing a game's picture ('' when the game has none); lazy: only once it nears the screen (the Games grid) */
 const thumbImg=(id,cls,lazy)=>hasThumb(id)?`<img${cls?` class="${cls}"`:''} alt=""${asAttrs('th/'+id,lazy)}>`:'';
 const gameSrc={};
 /* the static copies of each game: saxon-live/g/<id>.<hash>.html on jsDelivr (tools/publish-web.sh writes them), then the
@@ -16282,7 +16505,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"233fecf886","tinyfishing":"0a083e0f59","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"db9469a169","tag":"9d6ea560e7","crossyroad":"a8b6fc1fd5","drivemad":"1579ff34a3","gladihoppers":"dc462f33a2","monkeymart":"5a24ee8b7f","ovo":"1a50f82e53","stickmanhook":"d34243cacb","paperio":"a3ab0e1aa3","smashkarts":"8b3ee86b74","yohoho":"17aa41b321","basketballrandom":"9891336ffe","houseofhazards":"61bd629777","snake":"08430c0168","torahrunner":"1629357fde","knessetcombat":"c6c85d526b","doom":"7e3fabc646","papaspizzeria":"d145b9c562","papasburgeria":"fe5af2fa0a","papaswingeria":"d7587c3a2d","papastacomia":"3b6ad1b58f","papaspancakeria":"b94349740a","pakistanrunner":"0c14a10a23","departed":"f0ca10740e","retrobowl":"70cea6f065","subwaysurfers":"e019a8ba8b","tunnelrush":"d1ca6df8ea","driftboss":"3b77a41460","fnae":"8f2d3f1202","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"c806a7c106","retrobowlcollege":"754ab22048","powerlineio":"40d91822bf","janissarybattles":"8bf6066f33","tag2":"fece934254","cookieclicker":"c494a560ff","idlebreakout":"c76a2953b0","farflung":"2337c65f71","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"2e87b7eeff","extraplot":"40ed89be61","ngon":"134cdc080e","spacestationidle":"227a442360","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"a2eeac3bc2","adarkroom":"b999ffe7bd","funkin":"e52068fe07","noillirk":"7873cc1fdb","hextris":"750e37779c","blockdrop":"735a595605","edelweiss":"b42ec1c658","wordl":"fa8a193ff8","rhythmism":"f7e9e7f25c","g2048":"fb27afec8a","jsracer":"61624076b2","clumsy":"6abc88714e","animalarena":"7d0dfa8209","bitplanes":"d1d69ebd5b","chessformer":"9f73db876f","diredecks":"575c13a201","drifthunters":"f536a44633","duckduckclicker":"ad08592bde","gobble":"0378c94133","golforbit":"4b885d25ac","gunspin":"4effa722c0","helpnobrake":"fec4cf41b7","leveldevil":"5436da5a36","motox3m":"76ccfc5dff","motox3m2":"5f4fbb0e5b","scritchyscratchy":"bb89ad2125","shadowtrick":"c30ea6d3ed","soccerbros":"e26e071f8d","vexx3m":"5aafa03538","webdashers":"13b9ae80a8","webecomewhatwebehold":"a00d538533","tycoon":"5b6b65f03a","territorial":"56b3edba49","bigtowertinysquare2":"b4a9252084","brickgame":"5b78ca79c8","wordbomb":"9b7d31884b","narrowone":"4af5c130f1","datingkillmulator":"10f81ed9d2","impossiblequiz":"6e04a1679b"};
+const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"1b3eb1090a","tinyfishing":"1493ab892b","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"5900cf51b8","tag":"12744b4d78","crossyroad":"c76fd5a2eb","drivemad":"8d0a31018b","gladihoppers":"01cd1f916c","monkeymart":"abd1376787","ovo":"64a8f4f593","stickmanhook":"c03b211d0b","paperio":"ac4f4b1867","smashkarts":"73732f6288","yohoho":"27bf662c1e","basketballrandom":"017135537b","houseofhazards":"709c4c54da","snake":"e59d357b67","torahrunner":"c67e0dd87f","knessetcombat":"098f462c07","doom":"994bbae1aa","papaspizzeria":"ad7e3d3bdb","papasburgeria":"363acad4fc","papaswingeria":"df13cd3f43","papastacomia":"1b9e04ea1f","papaspancakeria":"14243d3766","pakistanrunner":"856fa67f32","departed":"f0ca10740e","retrobowl":"923724a6b2","subwaysurfers":"74076c37b3","tunnelrush":"d398bc524e","driftboss":"e639404a56","fnae":"03fb722a95","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"f81890e72c","retrobowlcollege":"d2274d972b","powerlineio":"4079f51ce3","janissarybattles":"9f7e7f809c","tag2":"d9e4ff782b","cookieclicker":"b846000b33","idlebreakout":"1f77342a4f","farflung":"65232b3d4e","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"cba3e60f35","extraplot":"40ed89be61","ngon":"d463193f88","spacestationidle":"6086c0282a","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"ecf642a2de","adarkroom":"47c2e6b199","funkin":"2d3c56c257","noillirk":"7873cc1fdb","hextris":"31ab93222c","blockdrop":"6168839393","edelweiss":"db5ed85fef","wordl":"e2636b074c","rhythmism":"5ccc5c8704","g2048":"9312eccf95","jsracer":"990dac7e3f","clumsy":"88813b057a","animalarena":"6ebbd9b0b7","bitplanes":"05ea0cd806","chessformer":"397ef47a8c","diredecks":"07422f08f7","drifthunters":"12d5fc68cd","duckduckclicker":"2444aa145b","gobble":"15beac5656","golforbit":"59ea682a17","gunspin":"52b475baf6","helpnobrake":"4363a0dd45","leveldevil":"7c7005d62c","motox3m":"7f0b846e27","motox3m2":"e64e2e920d","scritchyscratchy":"0431671561","shadowtrick":"4d156cec2b","soccerbros":"5558a48cc9","vexx3m":"d1e0a0b02d","webdashers":"7a27a56ed5","webecomewhatwebehold":"b73f1470f6","tycoon":"5b6b65f03a","territorial":"d0e54add6a","bigtowertinysquare2":"75a546d46e","brickgame":"dc8c4e9916","wordbomb":"c4ea36563d","narrowone":"4733a394da","datingkillmulator":"22fcc11d1e","impossiblequiz":"61cdfce2d3"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -16416,29 +16639,6 @@ setTimeout(guestMove,3000);
 /* ---------- administration page: administrators (red) and moderators (green), recent sign-ups, game testing mode (game admins),
    and a message from the site to an inbox (administrators; the server checks). Suggestions are in Suggestions ---------- */
 let RL=null;
-/* page titles sit in the middle of their bar: each word's visible letters (not its text box) are centered on the close
-   button next to it, so "games", which has no tall letters and a hanging g, doesn't look low */
-const INK_C=document.createElement('canvas').getContext('2d');
-function inkAlign(){
-  [['#games','.gm-h > span','.gm-x'],['#docs','.res-head .rt','.res-x']].forEach(([c,t,x])=>{
-    const box=document.querySelector(c);if(!box||box.hidden)return;const el=box.querySelector(t),bt=box.querySelector(x);if(!el||!bt)return;
-    /* a title under a small heading (Suggestions, Guide) stays where the layout puts it */
-    if(el.parentElement&&el.parentElement.querySelector('.rc')){el.style.transform='';return;}
-    el.style.transform='';if(getComputedStyle(el).display==='inline')el.style.display='inline-block';
-    const r=el.getBoundingClientRect(),b=bt.getBoundingClientRect();if(!r.height||!b.height)return;
-    const cs=getComputedStyle(el),fs=parseFloat(cs.fontSize);INK_C.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
-    const w=el.textContent.trim();if(!w)return;
-    const m=INK_C.measureText(cs.textTransform==='lowercase'?w.toLowerCase():cs.textTransform==='uppercase'?w.toUpperCase():w);
-    const lh=parseFloat(cs.lineHeight)||fs*1.2,base=r.top+(lh-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
-    const ink=base-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,want=b.top+b.height/2;
-    /* only titles on the same row as the button (not ones under a small heading) */
-    if(Math.abs(want-(r.top+r.height/2))>b.height)return;
-    el.style.transform='translateY('+(want-ink).toFixed(1)+'px)';
-  });
-}
-let inkT=0;const inkSoon=()=>{cancelAnimationFrame(inkT);inkT=requestAnimationFrame(inkAlign);};
-['games','docs'].forEach(id=>{const e=document.getElementById(id);if(e)new MutationObserver(inkSoon).observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});});
-addEventListener('resize',inkSoon);if(document.fonts)document.fonts.ready.then(inkSoon);
 /* usage counts for the Dashboard: which buttons get clicked and which games get opened. Only totals are kept
    (no names); they go to the server in one small batch every 10 minutes, or when the tab is hidden */
 const TRK={c:{},g:{},n:0,last:Date.now()};
@@ -16752,7 +16952,7 @@ document.addEventListener('click',e=>{
 });
 /* Escape closes the Dashboard, unless the Menu or a popup is open over it: then only that closes (its own handler) */
 document.addEventListener('keydown',e=>{const d=document.getElementById('dash');if(d&&!d.hidden&&e.key==='Escape'){
-  if(document.querySelector('#mmenu.open,#moredd.open,.qov,#meme,#pcred'))return;e.stopPropagation();closeDash();}},true);
+  if(navEscTaken())return;e.stopPropagation();closeDash();}},true);
 async function openRoles(){
   const d=document.getElementById('roles');closeNavMenus();
   d.hidden=false;const pc=pcGet('roles');rolesTick();
@@ -16774,7 +16974,7 @@ function rolesLoad(){
     if(d.hidden)return;
     if(!nl||nl.error){if(!RL||RL.error){RL=nl||{error:'conn'};rolesPaint();}return;}
     pcPut('roles',{RL:nl});
-    if(!pcSame(nl,RL)){RL=nl;if(rlBusy(d)){const col=d.querySelector('.rl-recent');if(col)col.innerHTML=rlRecentHTML();}else rolesPaint();}
+    if(!pcSame(nl,RL)){RL=nl;rolesPaint('',rlBusy(d));}
   });
 }
 function closeRoles(){RLA=null;const d=document.getElementById('roles');
@@ -16835,35 +17035,43 @@ function rlUserHTML(u){
   const ago=t=>{if(!t)return '';const m=Math.round((now-t)/60000);return m<2?'here just now':m<60?'here '+m+' min ago':m<1440?'here '+Math.round(m/60)+' h ago':'here '+Math.round(m/1440)+' d ago';};
   return `<div class="item rl-user"><span class="grow"><span class="name">${esc(u.name)}</span><br><span class="muted"><time datetime="${u.created?new Date(u.created).toISOString():''}">${esc(dt(u.created))}</time>${u.seen&&u.seen-u.created>60000?`, ${esc(ago(u.seen))}`:''}</span></span>${u.bad&&!u.ban?'<span class="error">Name flagged</span>':''}${ed&&!u.admin?(u.ban?`<button type="button" class="btn small" data-rl-unban="${esc(u.name)}">Unban</button>`:`<button type="button" class="btn small rl-banb" data-rl-ban="${esc(u.name)}">Ban</button>`):''}</div>`;
 }
-function rolesPaint(msg){
+/* only: just Recently signed up (something is being typed elsewhere on the page) */
+function rolesPaint(msg,only){
   const d=document.getElementById('roles');if(d.hidden)return;
   /* on its own page it has a title and Close; inside Settings it is one of its sections, named by its category button */
   const own=d.parentElement===document.body,hd=own?'<div class="head"><h1 class="title">Administration</h1><button type="button" class="btn small" data-rl-close>Close</button></div>':'';
-  if(!RL||RL.error){d.innerHTML=`<div class="docs-in">${hd}<div class="row rl-retry"><p class="error">Could not load the accounts</p><button type="button" class="btn small" data-rl-retry>Try again</button></div></div>`;return;}
+  if(!RL||RL.error){d.dataset.own='';d.innerHTML=`<div class="docs-in">${hd}<div class="row rl-retry"><p class="error">Could not load the accounts</p><button type="button" class="btn small" data-rl-retry>Try again</button></div></div>`;return;}
   const ed=RL.canEdit;
   /* a group: its name, its rows (or an empty line), then anything under them */
   const grp=(h,rows,none,more,cls)=>`<div class="section stack${cls?' '+cls:''}"><h3 class="name">${h}</h3>${more&&more.note?`<p class="muted">${more.note}</p>`:''}<div class="list">${rows||`<p class="muted">${none}</p>`}</div>${more&&more.after||''}</div>`;
   const row=(n,tag,btn)=>`<div class="item rl-box"><span class="grow">${esc(n)}</span>${tag?`<span class="muted">${tag}</span>`:''}${btn||''}</div>`;
   const rm=(attr,n,label)=>`<button type="button" class="btn small" ${attr}="${esc(n)}">${label||'Remove'}</button>`;
   const add=(cls,id,label)=>`<form class="row rl-add${cls?' '+cls:''}" autocomplete="off"><input type="text" class="field" id="${id}" placeholder="Username" maxlength="24" spellcheck="false" aria-label="Username"><button class="btn" type="submit">${label}</button></form>`;
-  d.innerHTML=`<div class="docs-in">${hd}
-    <div class="split rl-grid">
-      <div class="rl-col">${grp('Administrators',RL.admins.map(n=>row(n,'Admin')).join(''),'None')}
-        ${grp('Moderators',RL.moderators.map(n=>row(n,'Moderator',ed?rm('data-rl-unmod',n):'')).join(''),'None',{after:(ed?add('','rl-name','Add moderator'):'')+`<p class="muted rl-msg" role="status">${esc(msg||'')}</p>`})}
-        ${ed&&state.user&&state.user.owner?grp('Rooms',row('Lock rooms',RL.mpLock?'On':'Off',`<button type="button" class="btn small${RL.mpLock?' on':''}" data-rl-mplockall aria-pressed="${!!RL.mpLock}">${RL.mpLock?'Turn off':'Turn on'}</button>`),'',null,'rl-mpsw'):''}
-        ${ed?grp('Exceptions',(RL.mpManual||[]).map(n=>row(n,'Unlocked',rm('data-rl-mplock',n,'Lock again'))).join(''),'None',{after:add('rl-mpf','rl-mpname','Unlock rooms')+'<p class="muted rl-mpmsg rl-msg" role="status"></p>'}):''}
-        ${ed?grp('Banned',(RL.banned||[]).map(n=>row(n,'',rm('data-rl-unban',n,'Unban'))).join(''),'Nobody',{after:'<p class="muted rl-banmsg rl-msg" role="status"></p>'}):''}
-        ${ed&&(RL.flagged||[]).length?grp('Flagged usernames',RL.flagged.map(n=>row(n,'',`<button type="button" class="btn small rl-banb" data-rl-ban="${esc(n)}">Ban</button>`)).join(''),''):''}
-        ${Array.isArray(RL.conv)?grp('Convenience access',RL.conv.map(n=>row(n,'',rm('data-rl-convx',n))).join(''),'Nobody yet',{note:'Only these accounts (and you) can log in by typing saxon-planner.web.app directly. Everyone can still use it through atoll.web.app.',after:add('rl-convf','rl-convname','Allow')+'<p class="muted rl-convmsg rl-msg" role="status"></p>'}):''}
-        ${Array.isArray(RL.gas)?grp('Google Script access',RL.gas.map(n=>row(n,'',rm('data-rl-gasx',n))).join(''),'Nobody yet',{note:'Only these accounts (and you) can log in or sign up on the Google Script address. Everyone else sees Account not found.',after:add('rl-gasf','rl-gasname','Allow')+'<p class="muted rl-gasmsg rl-msg" role="status"></p>'}):''}
-        ${isAdminUser()?`<div class="section stack"><h3 class="name">Message</h3><form class="box stack rl-sys" autocomplete="off"><div class="row rl-sys-to"><input type="text" class="field" id="rl-sys-to" placeholder="Username" maxlength="24" spellcheck="false" aria-label="To">
+  /* the page's frame is drawn once; after that each group is redrawn only when its own HTML changed (keyed, chKeyed in
+     09-chat.js), so a ban, a refresh or a moderator added never rebuilds the page: the other groups keep what is typed in
+     them, their status lines and the place on the page */
+  const L=[{k:'adm',h:grp('Administrators',RL.admins.map(n=>row(n,'Admin')).join(''),'None')},
+    {k:'mod',h:grp('Moderators',RL.moderators.map(n=>row(n,'Moderator',ed?rm('data-rl-unmod',n):'')).join(''),'None',{after:(ed?add('','rl-name','Add moderator'):'')+`<p class="muted rl-msg" role="status">${esc(msg||'')}</p>`})},
+    ed&&state.user&&state.user.owner?{k:'rooms',h:grp('Rooms',row('Lock rooms',RL.mpLock?'On':'Off',`<button type="button" class="btn small${RL.mpLock?' on':''}" data-rl-mplockall aria-pressed="${!!RL.mpLock}">${RL.mpLock?'Turn off':'Turn on'}</button>`),'',null,'rl-mpsw')}:null,
+    ed?{k:'exc',h:grp('Exceptions',(RL.mpManual||[]).map(n=>row(n,'Unlocked',rm('data-rl-mplock',n,'Lock again'))).join(''),'None',{after:add('rl-mpf','rl-mpname','Unlock rooms')+'<p class="muted rl-mpmsg rl-msg" role="status"></p>'})}:null,
+    ed?{k:'ban',h:grp('Banned',(RL.banned||[]).map(n=>row(n,'',rm('data-rl-unban',n,'Unban'))).join(''),'Nobody',{after:'<p class="muted rl-banmsg rl-msg" role="status"></p>'})}:null,
+    ed&&(RL.flagged||[]).length?{k:'flag',h:grp('Flagged usernames',RL.flagged.map(n=>row(n,'',`<button type="button" class="btn small rl-banb" data-rl-ban="${esc(n)}">Ban</button>`)).join(''),'')}:null,
+    Array.isArray(RL.conv)?{k:'conv',h:grp('Convenience access',RL.conv.map(n=>row(n,'',rm('data-rl-convx',n))).join(''),'Nobody yet',{note:'Only these accounts (and you) can log in by typing saxon-planner.web.app directly. Everyone can still use it through atoll.web.app.',after:add('rl-convf','rl-convname','Allow')+'<p class="muted rl-convmsg rl-msg" role="status"></p>'})}:null,
+    Array.isArray(RL.gas)?{k:'gas',h:grp('Google Script access',RL.gas.map(n=>row(n,'',rm('data-rl-gasx',n))).join(''),'Nobody yet',{note:'Only these accounts (and you) can log in or sign up on the Google Script address. Everyone else sees Account not found.',after:add('rl-gasf','rl-gasname','Allow')+'<p class="muted rl-gasmsg rl-msg" role="status"></p>'})}:null,
+    isAdminUser()?{k:'msg',h:`<div class="section stack"><h3 class="name">Message</h3><form class="box stack rl-sys" autocomplete="off"><div class="row rl-sys-to"><input type="text" class="field" id="rl-sys-to" placeholder="Username" maxlength="24" spellcheck="false" aria-label="To">
           <label class="row rl-all">Everyone<input type="checkbox" class="toggle" id="rl-sys-all"></label></div>
           <textarea id="rl-sys-text" class="field" maxlength="1000" placeholder="Message" aria-label="Message"></textarea><div class="row"><button class="btn" type="submit">Send</button></div></form>
-          <p class="muted rl-sys-msg" role="status"></p></div>`:''}
-        ${typeof fmAdminHTML==='function'?fmAdminHTML():''}
-        ${isGameAdmin()?`<div class="section stack g-games"><h3 class="name">Lounge</h3><div class="list">${swRow('Lounge testing mode','rl-gtest',gameTest())}</div></div>`:''}</div>
-      <div class="rl-col rl-recent">${rlRecentHTML()}</div>
-    </div></div>`;
+          <p class="muted rl-sys-msg" role="status"></p></div>`}:null,
+    {k:'forum',h:typeof fmAdminHTML==='function'?fmAdminHTML():''},
+    isGameAdmin()?{k:'lounge',h:`<div class="section stack g-games"><h3 class="name">Lounge</h3><div class="list">${swRow('Lounge testing mode','rl-gtest',gameTest())}</div></div>`}:null].filter(x=>x&&x.h.trim());
+  let grid=d.querySelector(':scope>.docs-in>.rl-grid');
+  if(!grid||d.dataset.own!==String(own)){d.dataset.own=String(own);
+    d.innerHTML=`<div class="docs-in">${hd}<div class="split rl-grid"><div class="rl-col rl-left"></div><div class="rl-col rl-recent"></div></div></div>`;grid=d.querySelector('.rl-grid');}
+  /* a group swapped in by its own code (the Forum's, fmAdminRedraw in 23-forum.js) is taken back into the keyed list */
+  const left=grid.querySelector('.rl-left');
+  if(!only){if(left._m)left._m.forEach((n,k)=>{if(n.parentElement!==left)left._m.delete(k);});
+    [...left.children].forEach(c=>{if(!c._k)c.remove();});chKeyed(left,L);}
+  chKeyed(grid.querySelector('.rl-recent'),[{k:'recent',h:rlRecentHTML()}]);
   /* a redraw keeps See all open */
   if(RLA)rlAllPaint();
 }
@@ -16946,7 +17154,9 @@ document.addEventListener('submit',e=>{if(!e.target.closest('#roles .rl-mpf'))re
 document.addEventListener('submit',e=>{if(!e.target.closest('#roles .rl-convf'))return;e.preventDefault();const i=document.getElementById('rl-convname'),v=i&&i.value.trim().toLowerCase();if(v)rolesConv(v,false);});
 document.addEventListener('submit',e=>{if(!e.target.closest('#roles .rl-gasf'))return;e.preventDefault();const i=document.getElementById('rl-gasname'),v=i&&i.value.trim().toLowerCase();if(v)rolesGas(v,false);});
 document.addEventListener('submit',e=>{if(!e.target.closest('#roles .rl-add:not(.rl-mpf):not(.rl-gasf):not(.rl-convf)'))return;e.preventDefault();const i=document.getElementById('rl-name'),v=i&&i.value.trim().toLowerCase();if(v)rolesSet(v,false);});
-document.addEventListener('keydown',e=>{const d=document.getElementById('roles');if(d&&!d.hidden&&e.key==='Escape'){e.stopPropagation();if(RLA){rlAllClose();return;}closeRoles();}},true);
+document.addEventListener('keydown',e=>{const d=document.getElementById('roles');if(d&&!d.hidden&&e.key==='Escape'){if(RLA){e.stopPropagation();rlAllClose();return;}
+  /* inside Settings it is a section, not a page: Escape leaves it alone; a menu or popup over it takes Escape first */
+  if(d.parentElement!==document.body||navEscTaken())return;e.stopPropagation();closeRoles();}},true);
 async function redeemGuest(code){
   code=String(code||'').trim().toLowerCase();if(!GUEST_RE.test(code))return {error:'bad'};
   try{return GS?await gsRun('rpcRedeemGuest',code):await api('/api/redeem',{method:'POST',body:JSON.stringify({code})});}catch(_){return {error:'conn'};}
@@ -17049,9 +17259,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act-
   if(r&&r.ok){if(msg)msg.textContent=r.games&&r.games.length?'Moved progress for '+r.games.length+(r.games.length===1?' title':' titles'):'Moved';
     try{if(localStorage.getItem('sx-guest')===code)newGuestId();}catch(_){}}
   else{if(i&&!i.value)i.value=code;if(msg)msg.textContent=T[r&&r.error]||T.conn;}});
-/* the first time an account (or a guest browser) opens the games, a short intro points out H */
-function gamesIntroSeen(){if(state.user)return !!(state.settings&&state.settings.gamesIntro);try{return localStorage.getItem('sx-gintro')==='1';}catch(_){return false;}}
-async function gamesIntroDone(){if(state.user){state.settings.gamesIntro=true;try{await saveSettings();}catch(_){}}else{try{localStorage.setItem('sx-gintro','1');}catch(_){}}}
+/* the first time an account opens the lounge, a short intro points out the arrow on the left edge */
+/* only accounts open the lounge (signed out it asks to log in first, openGuestWarn) */
+function gamesIntroSeen(){return !state.user||!!(state.settings&&state.settings.gamesIntro);}
+async function gamesIntroDone(){if(!state.user)return;state.settings.gamesIntro=true;try{await saveSettings();}catch(_){}}
 function gamesIntro(g){
   if(gamesIntroSeen())return;
   /* a popup over the picker (.gm-intro: the tours wait while it is open); nothing in it is focused, Esc or a click outside closes it */
@@ -17066,16 +17277,12 @@ function gamesIntro(g){
   d.addEventListener('click',e=>{if(e.target===d)done();});
   document.addEventListener('keydown',key,true);
 }
-/* a game opened straight from the login page's menu (Soundboard) goes back to the login page, not to the games picker */
-let gmDirect=false;
 function openGames(){
   if(state.user)jumpSeen('games');
   gmPre.n=0;setTimeout(()=>{let l='';try{l=localStorage.getItem('sx-glast')||'';}catch(_){}gmPrefetch(l);},600);
-  gmDirect=false;tlBack=false;
+  tlBack=false;
   if(gmResume())return;
   const g=document.getElementById('games');
-  /* with only one game there's nothing to pick: go straight in */
-  if(GAMES.length===1){g.hidden=false;playGame(GAMES[0].id);return;}
   roomLeaveAll();
   g.innerHTML='<div class="main gm-pick"></div>';
   gmRenderPick();
@@ -17125,7 +17332,7 @@ function hmGameList(list){
   const chess=list.find(x=>x.id==='chess');
   return ids.map(ok).concat(chess?[chess]:[]);
 }
-/* one game tile, used everywhere a game is shown: its screenshot, its name, then a plain line (its labels, or Paused
+/* one game tile, used everywhere a game is shown: its picture, its name, then a plain line (its labels, or Paused
    while it is locked). o.attr names the data attribute that opens it (data-game in the games, data-hm-game on Home,
    where a paused game opens the games menu) */
 function gmTile(x,o){o=o||{};const lk=gameLocked(x),th=thumbImg(x.id,'',!o.attr);
@@ -17204,10 +17411,9 @@ function gmResume(){
   const g=document.getElementById('games'),f=g.querySelector('.gm-frame');if(!f)return false;
   gmMute(f,false);g.hidden=false;try{f.contentWindow.focus();}catch(_){}return true;}
 function closeGames(){
-  gmDirect=false;gameSaveFlush();
+  gameSaveFlush();
   const g=document.getElementById('games');
   if(!gmParkNow(g)){roomLeaveAll();g.hidden=true;g.innerHTML='';}
-  const c=document.getElementById('spcode');if(c){c.value='';c.focus();}
 }
 /* Games, Tools, Suggestions, Administration, the Dashboard and Desmos open as pages under the top bar: --pgtop is
    the bar's bottom edge. While one is open the bar's tabs show it (Tools lights the Tools tab, the others none), and the
@@ -17233,7 +17439,7 @@ function pgTabs(v){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gm-side]');if(!b)return;e.preventDefault();
   /* still loading (or the load failed): the load is dropped (the frame goes with the page drawn over it, and the
      fetch that is still out finds a newer page, playGame's _t0) and it goes back to where the game was opened from */
-  if(document.querySelector('#games .gm-load:not(.done)')){const g=document.getElementById('games');g._t0=0;if(tlBack)openTools();else if(gmDirect)closeGames();else openGames();return;}
+  if(document.querySelector('#games .gm-load:not(.done)')){const g=document.getElementById('games');g._t0=0;if(tlBack)openTools();else openGames();return;}
   const f=document.querySelector('#games .gm-frame');let w=null,d=null;try{w=f.contentWindow;d=f.contentDocument;}catch(_){}
   try{if(w&&typeof w.toMenu==='function'){w.toMenu();return;}}catch(_){}
   const el=d&&(d.querySelector('#brand')||d.querySelector('.brand .title')||d.querySelector('.brand'));
@@ -17263,7 +17469,9 @@ function renderSettingsPage(){
   if(el.dataset.cat===cat&&el.querySelector('#set-body')&&el.querySelector('#set-body').firstChild){
     /* only typing holds the redraw back: a clicked button keeps focus too, and must still see its result */
     const ae=document.activeElement,typing=!!ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!['checkbox','radio'].includes(ae.type);
-    if(cat==='classes'&&!typing)el.querySelector('#set-body').innerHTML=setClassesHTML();
+    /* written only when it changed (paintView), so an idle redraw writes nothing and a switch flipped from the keyboard
+       keeps its focus (setKept, 05-settings-faq-nav.js) */
+    if(cat==='classes'&&!typing)paintView(el.querySelector('#set-body'),setClassesHTML());
     return;}
   if(cat!=='admin')setRolesBack();
   el.dataset.cat=cat;
@@ -17273,7 +17481,7 @@ function renderSettingsPage(){
     <nav class="side-nav set-side" aria-label="Settings">${cats.map(([k,n])=>`<button type="button" class="btn small${cat===k?' on':''}" data-act="setcat" data-k="${k}"${cat===k?' aria-current="true"':''}>${n}</button>`).join('')}</nav></div>
     <div id="set-body" class="side-main set-body"></div></div>`+placeBandHTML('settings');
   const body=el.querySelector('#set-body');
-  if(cat==='classes')body.innerHTML=setClassesHTML();
+  if(cat==='classes')paintView(body,setClassesHTML());
   else if(cat==='appearance'){setInline(body);apOpen();}
   else if(cat==='password'){setInline(body);secOpen();}
   else if(cat==='admin'){const r=document.getElementById('roles');body.innerHTML='';body.appendChild(r);openRoles();}
@@ -17312,14 +17520,6 @@ function wrapInertSync(){const w=document.querySelector('.wrap');if(!w)return;
   if(w.inert!==on)w.inert=on;}
 {const mo=new MutationObserver(wrapInertSync);mo.observe(document.body,{childList:true});
   ['docs'].concat(pgIds()).forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']});});}
-document.addEventListener('click',e=>{
-  const t=e.target.closest&&e.target.closest('header.topbar :is([data-v],.brand,[data-act-games],[data-act-sugg],[data-act-docs],[data-act-dash],[data-act-roles],[data-act-tut],[data-act-tools],[data-act-clock],[data-act-scare],[data-act="classes"])');
-  if(!t)return;
-  /* a menu row leaves the menu closed (the page it opens sits under the bar, where the open menu would cover it) */
-  if(t.closest('#mmenu,#moredd'))closeNavMenus();
-  if(!pgOpenNow())return;
-  pgCloseAll(t.matches('[data-act-sugg]')?'sugg':t.matches('[data-act-roles]')?'roles':'');
-},true);
 /* while a game frame is on screen the planner behind it does nothing: html.gm-play skips drawing it and stops its
    animations, and its timers (data reload, chat, meme, renders) wait. Only the game's own bridge (saves, rooms) runs.
    When the game closes or is put away everything starts again, with one fresh load after a long game */
@@ -17354,9 +17554,9 @@ function gmCheck(f){const st=f&&f._gr;if(!st||st.shown||!st.loaded)return;
   if(st.late&&st.asked&&answered)setTimeout(()=>gmReveal(f),400);}
 /* an embed has its save once every request is answered, but a big game (Snow Rider 3D, 14 MB) is still downloading then,
    behind a black frame: the loading screen stays until the game has its files (Unity's own figure reaches 1, or the bytes
-   reach what this game needs), or its downloads have gone quiet for 2 s, at most 90 s */
+   reach what this game needs), or its downloads have gone quiet for 2 s, at most 240 s */
 function gmFilled(f){const st=f._gr,now=Date.now();st.answeredAt=st.answeredAt||now;
-  const quiet=now-Math.max(st.lastB||0,st.answeredAt),need=Math.max(lsJSON('sx-gbytes')[f.title]||0,GAME_BYTES[f.title]||0),b=st.bytes||0;
+  const quiet=now-Math.max(st.lastB||0,st.answeredAt),need=gmNeed(f.title),b=st.bytes||0;
   if(st.unity>=1)return quiet>=400;
   if(need&&b>=need*.9)return quiet>=300;
   return quiet>=2000||now-st.answeredAt>240000;}
@@ -17381,9 +17581,9 @@ const gmDl=f=>!!(f&&f._gr&&f._gr.mode==='embed'&&gmNeed(f.title)>0);
 /* games measured as a big first download (MB on the network with an empty cache, before the game shows, 2026-12-14):
    Drift Hunters 141, Tanuki Sunset 55, Friday Night Funkin' 50, FNAE 39, Smash Karts 29, Golf Orbit 26, Gladihoppers 25,
    Gunspin 24, AdVenture Capitalist 23, Web Dashers 21, OvO 15, Subway Surfers 14, Help No Brake 14, Snow Rider 3D 13,
-   Tunnel Rush 13, House of Hazards 13, Papa's Wingeria 12, Papa's Pancakeria 11 (everything else is under 10). Their
-   loading screen says the first load takes a while (.gm-lnote), so a player waits instead of giving up on a bar that
-   looks stuck; the files are cached after that (jsDelivr sends them as immutable for a year) */
+   Tunnel Rush 13, House of Hazards 13, Big Tower Tiny Square 2 13, Papa's Wingeria 12, Papa's Pancakeria 11 (everything else is
+   under 10). Their loading screen says the first load takes a while (.gm-lnote), so a player waits instead of giving
+   up on a bar that looks stuck; the files are cached after that (jsDelivr sends them as immutable for a year) */
 const LONG_GAMES=new Set(['drifthunters','tanukisunset','funkin','fnae','smashkarts','golforbit','gladihoppers','gunspin',
   'capitalist','webdashers','ovo','subwaysurfers','helpnobrake','snowrider','tunnelrush','houseofhazards','papaswingeria','papaspancakeria','bigtowertinysquare2']);
 function gmStage(f,k){const st=f&&f._gr;if(!st||st.shown)return;const up=(GM_STAGES[k]||0)>(st.stage||0);st.stage=Math.max(st.stage||0,GM_STAGES[k]||0);
@@ -18077,8 +18277,7 @@ window.addEventListener('message',async e=>{
           r.rows=r.rows.filter(x=>x.n!==r.me).concat([{n:r.me,t:old&&old.t<=mine?old.t:mine}]).sort((a,b)=>a.t-b.t).slice(0,10);}}
       try{f.contentWindow.postMessage({type:'geo-board-res',reqId:m.reqId,ok:!!(r&&r.ok),rows:(r&&r.rows)||[],me:(r&&r.me)||''},'*');}catch(_){}return;}
     if(m.type==='games-menu'&&tlBack){openTools();return;}
-    if(m.type==='games-menu'){if(gmDirect)closeGames();else openGames();return;}
-    if(m.type==='games-close'){closeGames();return;}
+    if(m.type==='games-menu'){openGames();return;}
     if(m.type==='room'){roomBridge(f,m);return;}
     /* trading cards: cards {op,args}, answered with cards-res {reqId,res} (signed in only) */
     if(m.type==='cards'&&f.title==='cards'){
@@ -18122,7 +18321,6 @@ window.addEventListener('message',async e=>{
   }catch(err){console.warn('game save failed',err);}
 });
 document.getElementById('games').addEventListener('click',e=>{
-  if(e.target.closest('[data-act-gclose]')){closeGames();return;}
   if(e.target.closest('[data-act-gfilter]')){const m=document.querySelector('#games .gm-fmenu');gmMenu(!!(m&&m.hidden));return;}
   const f=e.target.closest('[data-gf]');
   if(f){try{localStorage.setItem('sx-gfilter',f.dataset.gf);}catch(_){}gmMenu(false);gmRenderPick();return;}
@@ -18197,8 +18395,7 @@ document.addEventListener('click',e=>{if(!ON_GAS)return;const a=e.target.closest
   m.style.left=x+'px';m.style.top=y+'px';m.addEventListener('click',ev=>{if(ev.target.closest('a'))setTimeout(sitePickClose,0);});},true);
 const MENUS=[
   {open:()=>!!document.querySelector('.site-pick'),keep:['.site-pick','a[data-site]'],close:()=>sitePickClose()},
-  {open:()=>moreDD.classList.contains('open'),keep:['.morewrap'],close:()=>{moreDD.classList.remove('open');moreBtn.classList.remove('dd-open');}},
-  {open:()=>mMenu.classList.contains('open'),keep:['.mmenu','#menubtn','#tut'],close:()=>{mMenu.classList.remove('open');mMenu.setAttribute('aria-hidden','true');menuBtn.classList.remove('dd-open');menuBtn.setAttribute('aria-expanded','false');}},
+  {open:()=>mMenu.classList.contains('open'),keep:['.mmenu','#menubtn'],close:()=>closeNavMenus()},
   {open:()=>!!document.querySelector('.tk-cls.open'),keep:['.tk-cls','.cn-pick'],close:()=>document.querySelectorAll('.tk-cls.open').forEach(m=>m.classList.remove('open'))},
   {open:()=>{const m=document.querySelector('#games .gm-fmenu');return !!(m&&!m.hidden);},keep:['.gm-fmenu','[data-act-gfilter]'],close:()=>gmMenu(false)},
   {open:()=>!!document.querySelector('.cpk-pop'),keep:['.cpk-pop','[data-cpk]'],close:()=>cpkClose()},
@@ -18219,7 +18416,7 @@ function menusClose(ms){let re=false;ms.forEach(m=>{if(m.open()&&m.close())re=tr
 function expandedSync(){
   document.querySelectorAll('[aria-expanded="true"]').forEach(b=>{
     const id=b.getAttribute('aria-controls');let m=id?document.getElementById(id):null;
-    if(!m){const w=b.closest('.drop,.cdd,.morewrap,.dp,.cpk,.gm-fdrop')||b.parentElement;m=w&&w.querySelector(':scope .menu,:scope .cdd-menu,:scope .cpk-pop,:scope .mmenu');}
+    if(!m){const w=b.closest('.drop,.cdd,.dp,.cpk,.gm-fdrop')||b.parentElement;m=w&&w.querySelector(':scope .menu,:scope .cdd-menu,:scope .cpk-pop,:scope .mmenu');}
     if(!m)return;
     const cs=getComputedStyle(m),open=!m.hidden&&cs.display!=='none'&&cs.visibility!=='hidden'&&(m.offsetParent!==null||cs.position==='fixed');
     if(!open){b.setAttribute('aria-expanded','false');b.classList.remove('dd-open');}});
@@ -18905,7 +19102,6 @@ function muPaint(){
     const t=document.getElementById('mu-title'),sub=document.getElementById('mu-npsub'),r=MU.room;
     t.textContent=n.title||(r&&!r.host?'Waiting for the host':'Nothing playing');
     sub.textContent=r&&!r.host?'From room '+r.code:MU.cur?(MU.view!=='all'&&(MU.lists.find(x=>x.id===MU.view)||{}).name)||'My Music':'';
-    const d=document.querySelector('.mu-disc');if(d)d.classList.toggle('on',n.playing);
     const rm=document.getElementById('mu-room');if(rm&&!rm.contains(document.activeElement)){const h=muRoomHTML();if(rm._h!==h){rm._h=h;rm.innerHTML=h;}}
     const msg=document.getElementById('mu-msg');if(msg){const k=MU.err?'e'+MU.err:MU.busy?'b'+MU.busy:'';if(msg._k!==k){msg._k=k;if(MU.err||!MU.busy)msg.textContent=MU.err;else msg.innerHTML=ldLine(MU.busy);}msg.className=(MU.err?'error':'muted')+' mu-msg';}
     const rows=document.getElementById('mu-rows');if(rows){const h=muRowsHTML();if(rows._h!==h){rows._h=h;rows.innerHTML=h;}}
@@ -18928,11 +19124,16 @@ function muMini(){
   const b=m.firstChild,pl=n.playing?MU_I.pause:MU_I.play;if(b.textContent!==pl)b.textContent=pl;
   const t=m.querySelector('.mu-mt');if(t.textContent!==n.title)t.textContent=n.title;
   const nx=m.querySelector('.mu-mnext'),nh=!!(MU.room&&!MU.room.host);if(nx.hidden!==nh)nx.hidden=nh;}
-/* the tick: only while a song is loaded or a room is open (muMini starts it, it stops itself once neither is left), so
-   signing out or a rank change hides the control within a second and a room listener's time moves; nothing runs otherwise */
+/* the tick: only while a song is loaded or a listening or watch room is open (muMini and wtPaintAll start it, it stops
+   itself once none is left), so a room listener's time moves and signing out hides the control within a second; nothing
+   runs otherwise. Signed out, the song stops and every room closes: the control is gone, so nothing may play on with no
+   way to stop it (the next person on the computer would hear it) */
 let muTickT=0;
-function muTick(){if(MU.room&&!MU.room.host)muPaintTime();muMini();if(!MU.cur&&!MU.room){clearInterval(muTickT);muTickT=0;}}
-function muTickOn(){if(!muTickT&&(MU.cur||MU.room))muTickT=setInterval(muTick,500);}
+const muBusy=()=>!!(MU.cur||MU.room||(typeof WT!=='undefined'&&WT.room));
+function muTick(){
+  if(!state.user){if(!muEl.paused)muEl.pause();if(MU.room)muRoom.leave(true);if(typeof WT!=='undefined'&&WT.room)wtRoom.leave(true);}
+  if(MU.room&&!MU.room.host)muPaintTime();muMini();if(!muBusy()){clearInterval(muTickT);muTickT=0;}}
+function muTickOn(){if(!muTickT&&muBusy())muTickT=setInterval(muTick,500);}
 function muOpenPage(){closeGames();state.toolTab='music';try{localStorage.setItem('sx-tooltab','music');localStorage.setItem('sx-tab','tools');}catch(_){}
   state.view='tools';render();scrollTo(0,0);}
 
@@ -19083,6 +19284,8 @@ function renderWatch(el){
 /* the feed is keyed by clip (chKeyed, 09-chat.js): adding or removing a video changes only its own row, so the clip
    playing keeps playing; the body is drawn again only when what it shows changes (wtMode) */
 function wtPaintAll(){
+  /* a room open: the tick that closes it on signing out (muTick, 19-music.js) */
+  muTickOn();
   const b=document.getElementById('wt-body');if(!b||state.view!=='tools')return;
   const mode=wtMode();
   if(b.dataset.mode!==mode||!b.firstElementChild){b.dataset.mode=mode;b.innerHTML=wtFeedHTML(mode);WT.cur=null;if(WT.io){WT.io.disconnect();WT.io=null;}
@@ -19146,8 +19349,11 @@ function navNow(){
   ['sugg','roles','dash','desmos'].forEach(id=>{if(on(id))open.push(id);});
   if(document.getElementById('faq'))open.push('faq');
   if(RC.ov)open.push('recap');
-  /* a profile card (25-cards.js) */
+  /* a profile card (25-cards.js), a friend's classes and the Send to a friend, Catch me up and Send assignments popup
+     (10-tasks-and-sharing.js) */
   if(document.getElementById('pc-ov'))open.push('pcard');
+  if(document.getElementById('fc-ov'))open.push('fclasses');
+  if(document.getElementById('xshare'))open.push('xshare');
   return {view:state.setup?'setup':state.view,cat:state.setCat||null,open};
 }
 /* closes every sheet but keep (a sheet that swaps its own content: the Guide to Terms, Suggestions' toggle) */
@@ -19227,6 +19433,9 @@ function navSync(){const want=navLayers();
 function navOwnsPop(){return navPopping||navL;}
 function navStepOut(){const on=id=>{const e=document.getElementById(id);return !!e&&!e.hidden&&e.parentElement===document.body;};
   if(document.getElementById('mmenu').classList.contains('open'))return closeNavMenus();
+  /* the sharing popup closes through its own Close, which also takes its Escape listener away */
+  {const xs=document.getElementById('xshare');if(xs){const x=xs.querySelector('[data-xs="x"]');if(x)x.click();else xs.remove();return;}}
+  if(document.getElementById('fc-ov'))return fcClose();
   if(document.getElementById('pc-ov'))return pcClose();
   if(RC.ov)return rcClose();
   if(document.getElementById('faq'))return closeFaq();
@@ -19235,8 +19444,14 @@ function navStepOut(){const on=id=>{const e=document.getElementById(id);return !
   if(on('dash'))return closeDash();
   if(on('sugg'))return closeSugg();
   if(on('desmos'))return closeDesmos();
-  /* a tool opened from Tools goes back to Tools, as Desmos does */
-  if(on('games')){const tool=tlBack&&!!document.querySelector('#games .gm-frame,#games .gm-load');closeGames();if(tool)openTools();return;}
+  /* a game or tool on screen, or its loading screen: one step out is what its arrow does (14-games-saves-and-play.js,
+     data-gm-side): back to the lounge, or to Tools for a tool opened there (tlBack), through the game's own exit so it
+     leaves its room and stops its timers. An embed past its loading screen has no arrow (its own way out is inside it):
+     its save goes, then the lounge or Tools. The lounge or Tools themselves close */
+  if(on('games')){const g=document.getElementById('games');
+    if(g.querySelector('.gm-frame,.gm-load')){const a=g.querySelector('[data-gm-side]');if(a){a.click();return;}
+      try{gameSaveFlush();}catch(_){}if(tlBack)openTools();else openGames();return;}
+    closeGames();return;}
   if(state.view==='forum'&&fmDeep())fmUp();
 }
 addEventListener('popstate',e=>{
@@ -19251,6 +19466,9 @@ addEventListener('popstate',e=>{
 /* Escape on Games and Tools: one step out, unless a menu was open when it was pressed (Escape closes that alone) or a
    popup is over them; the menus' own listener runs first, so what was open is read before any listener runs */
 var navEscMenu=false;
+/* Escape goes to what is on top: the open menu, a dropdown, a popup, credits or a profile card over a full page (the
+   Dashboard, Administration, Suggestions) take it, and the page under them stays */
+function navEscTaken(){return !!document.querySelector('#mmenu.open,.qov,#meme,#pcred,#pc-ov')||MENUS.some(m=>m.open());}
 addEventListener('keydown',e=>{if(e.key==='Escape')navEscMenu=document.getElementById('mmenu').classList.contains('open')||MENUS.some(m=>m.open());},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||navEscMenu)return;
   const o=navNow().open;if(o.length!==1||(o[0]!=='games'&&o[0]!=='tools')||document.querySelector('.qov,.scrim:not([hidden]),#meme'))return;
@@ -19266,12 +19484,21 @@ const TIH="2005|Jeanna Giese, the first known rabies survivor who did not receiv
    changed, and one that brings nothing (the server answers "same") draws nothing. Posting, replying, editing, deleting
    and reporting show done at once; the server's answer lands in the background and a refusal puts things back with the
    reason. The open screen is checked every 20 s while it is in view (longer after failures), never while hidden. */
-const FM={pos:{b:'',t:'',pg:1,compose:false},data:{},me:null,at:{},poll:0,fails:0,shown:new Set(),edit:null,del:null,quote:null,
+const FM={u:'',pos:{b:'',t:'',pg:1,compose:false},data:{},me:null,at:{},poll:0,fails:0,shown:new Set(),edit:null,del:null,quote:null,
   warn:'',pend:[],edT:0,err:{},drafts:{}};
+/* the copies are one account's: posts carry that account's mine, my vote and Reported, and a check with an unchanged
+   version answers "same", so another account signing in on this page starts with none of them (its screen, drafts and
+   Administration's copy too); answers still on their way for the one before are dropped (fmApi) */
+function fmAccount(){const u=state.user?state.user.name:'';if(FM.u===u)return;
+  clearTimeout(FM.poll);clearTimeout(FM.edT);
+  Object.assign(FM,{u,pos:{b:'',t:'',pg:1,compose:false},data:{},me:null,at:{},poll:0,fails:0,shown:new Set(),edit:null,del:null,quote:null,
+    warn:'',pend:[],err:{},drafts:{},dnAsk:null,sendErr:null,vs:{}});
+  const v=document.getElementById('v-forum');if(v)v.textContent='';
+  FMA.d=null;FMA.t=0;FMA.msg='';}
 const FM_POLL=20000;
 const fmKey=p=>p.t?'t:'+p.t+':'+p.pg:p.b?'b:'+p.b+':'+p.pg:'i';
 /* the backend: rpcForum on Apps Script and the web build, /api/forum on the local server */
-const fmApi=body=>GS?gsRun('rpcForum',body):apiRaw('/api/forum',{method:'POST',body:JSON.stringify(body)});
+const fmApi=body=>acctOnly(GS?gsRun('rpcForum',body):apiRaw('/api/forum',{method:'POST',body:JSON.stringify(body)}));
 const fmCid=()=>Math.random().toString(36).slice(2,12).padEnd(10,'0');
 const fmMine=()=>({n:dname(me())||me(),f:SX.avFace(state.user&&state.user.av,me())});
 /* what a refusal says: the post check's lines, else the reason's sentence */
@@ -19288,6 +19515,7 @@ const fmN=(n,one,many)=>n+' '+(n===1?one:many);
 
 /* ---------- navigation: the one function that moves inside the Forum (the planner's history steps hook in here) ---------- */
 function fmNav(pos){
+  fmAccount();
   /* a half-written post stays with its topic or board (render would otherwise carry the box's text to the next screen) */
   const f=document.querySelector('#v-forum .fm-comp');
   if(f){const ti=f.querySelector('#fm-ti'),ta=f.querySelector('#fm-x');FM.drafts[f.dataset.ctx]={ti:ti?ti.value:'',x:ta?ta.value:''};if(ti)ti.value='';if(ta)ta.value='';}
@@ -19346,6 +19574,7 @@ function fmKeyed(box,items){
 const fmSet=(el,h)=>{if(el&&el._h!==h){el._h=h;el.innerHTML=h;}};
 function renderForum(){
   const el=document.getElementById('v-forum');if(!el||!state.user)return;
+  fmAccount();
   if(!el.querySelector(':scope>.fm'))el.innerHTML=`<div class="fm"><div class="head fm-head"><h1 class="title">forum</h1><span class="fm-tools"></span></div>
     <nav class="fm-crumbs" aria-label="Where you are"></nav><div class="fm-body"></div></div>`;
   fmPaint();
@@ -19355,6 +19584,8 @@ function fmPaint(){
   const root=document.querySelector('#v-forum>.fm');if(!root)return;
   const pos=FM.pos,key=fmKey(pos),d=FM.data[key]||(()=>{const c=pcGet('fm:'+key);return c&&c.d;})(),bd=SX.forumBoard(pos.b);
   if(d&&!FM.data[key])FM.data[key]=d;
+  /* who may post, vote and report: the kept answer's until this visit's first one comes */
+  if(!FM.me&&d&&d.me)FM.me=d.me;
   const mode=pos.t?'topic':pos.b?(pos.compose?'new':'board'):'index';
   /* the title row: New topic on a board */
   fmSet(root.querySelector('.fm-tools'),mode==='board'?'<button type="button" class="btn primary" data-fm="new">New topic</button>':'');
@@ -19525,17 +19756,16 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!(e.ctrlKey||e.metaK
 /* the display name prompt (2026-12-17, owner: "if someone allowed to post has no display name, Post opens an inline
    prompt to set one, then posts"): the composer keeps its text, the prompt takes Post's place with the name box (the
    one thing to type next, so it takes the focus), Save and post, and Cancel. The name is checked here as Appearance
-   checks it (dnClean, DN_ERR), shows at once (dnSet) and is saved before the post goes; a refusal brings the prompt back
+   checks it (dnCheck, DN_ERR), shows at once (dnSet) and is saved before the post goes; a refusal brings the prompt back
    with the reason */
 const fmNeedsDn=()=>!!(FM.me&&FM.me.can==='nodn')&&!dnNow();
-function fmDnAsk(f){FM.dnAsk={err:''};fmCheck(f);const i=f.querySelector('#fm-dn');if(i&&!matchMedia('(pointer: coarse)').matches)i.focus({preventScroll:true});}
+function fmDnAsk(f){FM.dnAsk={err:''};fmCheck(f);chFocusText(f.querySelector('#fm-dn'));}
 function fmDnGo(f){
   const i=f&&f.querySelector('#fm-dn');if(!i||!state.user)return;
-  let v=dnClean(i.value);if(v.toLowerCase()===state.user.name)v='';
-  const bad=!v?'dnempty':v.length>24?'dnlong':!/^[\p{L}\p{N}][\p{L}\p{N}\p{M} .'\-_]*$/u.test(v)?'dnchars':SX.badName&&SX.badName(v)?'badname':'';
+  const ck=dnCheck(i.value),v=ck.dn,bad=ck.error||(v?'':'dnempty');
   if(bad){FM.dnAsk={err:bad==='dnempty'?'Type a display name first':DN_ERR[bad]};fmCheck(f);return;}
   const prev=dnNow();dnSet(v);
-  const pre=Promise.resolve(pwRpc('rpcDisplayName',passKey,v)).catch(()=>null).then(r=>{if(r&&r.ok){if(FM.me)FM.me.can='';return '';}dnSet(prev);return DN_ERR[r&&r.error]||PWX_ERR.conn;});
+  const pre=acctOnly(Promise.resolve(pwRpc('rpcDisplayName',passKey,v)).catch(()=>null)).then(r=>{if(r&&r.ok){if(FM.me)FM.me.can='';return '';}dnSet(prev);return DN_ERR[r&&r.error]||PWX_ERR.conn;});
   fmSend(f,true,pre);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fm-dn'&&!e.isComposing){e.preventDefault();fmDnGo(e.target.closest('.fm-comp'));}});
@@ -19565,9 +19795,8 @@ document.addEventListener('click',e=>{
   else if(a==='new'){FM.sendErr=null;fmNav({b:FM.pos.b,compose:true});}
   else if(a==='cancel')fmNav({b:FM.pos.b});
   else if(a==='rewards')navGo('rewards');
-  else if(a==='appearance')goSettings('appearance');
   else if(a==='unquote'){FM.quote=null;fmPaint();}
-  else if(a==='warnedit'){FM.warn='';const f=t.closest('.fm-comp');fmCheck(f);const ta=f.querySelector('#fm-x');if(ta)ta.focus();}
+  else if(a==='warnedit'){FM.warn='';const f=t.closest('.fm-comp');fmCheck(f);chFocusText(f.querySelector('#fm-x'));}
   else if(a==='warngo')fmSend(t.closest('.fm-comp'),true);
   else if(a==='dngo')fmDnGo(t.closest('.fm-comp'));
   else if(a==='dnno'){FM.dnAsk=null;fmCheck(t.closest('.fm-comp'));}
@@ -19575,18 +19804,21 @@ document.addEventListener('click',e=>{
   else if(a==='reply'&&p){
     if(!p.h&&!p.d)FM.quote={id:p.id,n:p.n,x:String(p.x||'').slice(0,300)};fmPaint();
     const f=document.querySelector('#v-forum .fm-comp');if(!f)return;f.scrollIntoView({block:'center',behavior:'smooth'});
-    const ta=f.querySelector('#fm-x');if(ta&&!f.querySelector('.fm-fields').hidden)ta.focus({preventScroll:true});}
+    if(!f.querySelector('.fm-fields').hidden)chFocusText(f.querySelector('#fm-x'));}
   else if(a==='edit'&&p){const d=FM.data[fmKey(FM.pos)];FM.edit={id:p.id,x0:p.x,ti0:/\.1$/.test(p.id)&&d&&d.t?d.t.ti:''};FM.del=null;fmPaint();
-    const ta=document.getElementById('fm-ex');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}}
+    const ta=document.getElementById('fm-ex');if(ta){chFocusText(ta);ta.setSelectionRange(ta.value.length,ta.value.length);}}
   else if(a==='uncancel'){FM.edit=null;fmPaint();}
   else if(a==='del'&&p){FM.del=p.id;fmPaint();}
   else if(a==='delno'){FM.del=null;fmPaint();}
   else if(a==='delgo'&&p){FM.del=null;const back=fmPatch(id,q=>{q.d=Date.now();q.x='';});
     fmApi({op:'del',p:id}).then(r=>{if(!r||r.error){back();failToast(fmWhy(r)[0]);return;}
       if(r.gone){delete FM.data['b:'+FM.pos.b+':1'];delete FM.data.i;if(FM.pos.t===id.split('.')[0])fmNav({b:FM.pos.b});}else fmLoad();},()=>{back();failToast(SX.FORUM_ERR.bad);});}
-  else if(a==='vote'&&p&&!p.mine){const v=+t.dataset.v,want=p.my===v?0:v,had=p.my||0;
-    const back=fmPatch(id,q=>{q.s=(q.s||0)-had+want;if(want)q.my=want;else delete q.my;});
-    fmApi({op:'vote',p:id,v:want}).then(r=>{if(!r||r.error){back();failToast(fmWhy(r)[0]);return;}fmPatch(id,q=>{delete q.my;Object.assign(q,r.post);});},()=>{back();failToast(SX.FORUM_ERR.bad);});}
+  /* votes tapped in a row: only the last one's answer is drawn (an earlier answer would flip the buttons back for a
+     moment), and only the last one's refusal puts things back */
+  else if(a==='vote'&&p&&!p.mine){const v=+t.dataset.v,want=p.my===v?0:v,had=p.my||0,vs=FM.vs||(FM.vs={}),n=vs[id]=(vs[id]||0)+1;
+    const back=fmPatch(id,q=>{q.s=(q.s||0)-had+want;if(want)q.my=want;else delete q.my;}),last=()=>vs[id]===n;
+    const no=e=>{if(!last())return;back();failToast(e);};
+    fmApi({op:'vote',p:id,v:want}).then(r=>{if(!r||r.error)return no(fmWhy(r)[0]);if(last())fmPatch(id,q=>{delete q.my;Object.assign(q,r.post);});},()=>no(SX.FORUM_ERR.bad));}
   else if(a==='report'&&p&&!p.rep){const back=fmPatch(id,q=>{q.rep=1;});
     fmApi({op:'report',p:id}).then(r=>{if(!r||r.error){back();failToast(fmWhy(r)[0]);return;}fmPatch(id,q=>Object.assign(q,r.post));},()=>{back();failToast(SX.FORUM_ERR.bad);});}
 });
@@ -19596,6 +19828,7 @@ document.addEventListener('click',e=>{
 const FMA={d:null,t:0,busy:false,msg:''};
 function fmAdminHTML(){
   if(!state.user||!state.user.owner)return '';
+  fmAccount();
   if(!FMA.busy&&Date.now()-FMA.t>60000)fmAdminLoad();
   const d=FMA.d,row=(main,sub,btn)=>`<div class="item fm-arow"><span class="grow"><span>${main}</span>${sub?`<span class="muted fm-asub">${sub}</span>`:''}</span>${btn||''}</div>`;
   const body=!d?ldHTML():d.error?`<div class="row"><p class="error">Could not load the forum</p><button type="button" class="btn small" data-fma="retry">Try again</button></div>`:
@@ -19653,8 +19886,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
    by the username, which Chat shows anyway, and only for someone Chat already shows you. Your own card is drawn from
    this device. Escape and Back close it (21-nav.js: navNow lists it, navStepOut closes it, navSync keeps its step).
    Your own picks are set in Settings, Appearance (apCardHTML, below). */
-const PCARD={cache:{}};
-const pcApi=body=>GS?gsRead('rpcProfile',body):apiRaw('/api/profile',{method:'POST',body:JSON.stringify(body)});
+/* cache: the cards this account has read (60 s each); another account signing in on this page starts with none, since
+   what a card shows from Chat depends on who asks, and an answer for the one before is dropped (acctOnly, 09-chat.js) */
+const PCARD={cache:{},u:''};
+const pcApi=body=>acctOnly(GS?gsRead('rpcProfile',body):apiRaw('/api/profile',{method:'POST',body:JSON.stringify(body)}));
 /* a game's name, while it is in the Lounge for this account (none on the game-free copy) */
 const pcGame=id=>{const g=id&&!SAFE?GAMES.find(x=>x.id===id&&!x.hide&&!sensHidden(x.id)):null;return g?g.name:'';};
 /* your own card, from this device: what the server gives everyone else */
@@ -19676,6 +19911,7 @@ function pcClose(){const o=document.getElementById('pc-ov');if(o)o.remove();}
 function pcOpen(o){
   if(!state.user||!o||!(o.p||o.u))return;
   pcClose();
+  if(PCARD.u!==state.user.name){PCARD.u=state.user.name;PCARD.cache={};}
   const forum=!!o.p,mine=!!o.mine||(!forum&&o.u===me()),key=forum?'p:'+o.p:'u:'+o.u;
   const ov=document.createElement('div');ov.className='scrim qov pc-ov';ov.id='pc-ov';
   /* the close is a drawn x, boxless, its ink on the popup's padding (no button is focused for you) */
