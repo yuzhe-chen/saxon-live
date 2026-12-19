@@ -117,11 +117,8 @@ try{t=localStorage.getItem('sx-token')||'';th=localStorage.getItem('sx-theme');t
 /* the light theme unless dark was chosen (the account's choice, or the login page's when signed out), whatever the
    system's (owner, batch 7: "default always light mode") */
 if(!/^[a-z0-9_.-]{3,24}:[0-9a-f]{64}$/.test(t)){h.setAttribute('data-theme',tl==='dark'?'dark':'light');return;}
-/* a reload in chat mode (its history step is still this tab's current one) or a link to #chat: the chat's own theme,
-   dark unless Light was picked in chat (sx-chtheme), unless chat is hidden (09-chat.js chModeSync) */
-var ch=null,hc='',hs=null;try{ch=localStorage.getItem('sx-chtheme');hc=localStorage.getItem('sx-boot')||'';}catch(e){}try{hs=history.state;}catch(e){}
-var inCh=(/^#chat(=|$)/.test(location.hash)||!!(hs&&hs.sxch))&&!/"hc":(true|1)/.test(hc);
-h.classList.add('sx-hold');h.setAttribute('data-theme',inCh?(ch==='light'?'light':'dark'):th==='dark'?'dark':'light');
+/* chat mode has the planner's theme too (owner, 2026-12-19), so a reload in chat needs nothing of its own here */
+h.classList.add('sx-hold');h.setAttribute('data-theme',th==='dark'?'dark':'light');
 setTimeout(function(){if(h.classList.contains('sx-hold'))h.classList.remove('sx-hold');},15000);}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -553,7 +550,7 @@ button.cpk-sw.on{outline:2px solid var(--fg);outline-offset:2px}
    dragged task 200, the login page 1000, the class picker 1100, sheets and the Guide 1200, Suggestions, Administration and
    the Dashboard 1300, the meme 1400, popups (.scrim), Games and Desmos 1500, credits and floating menus 1600, members
    recap 1620 (its confetti 1630), the undo toast 1650, sign-in photo and log out 1700, the tutorial's spotlight and the
-   easter egg's confetti 2000, a toast 2500, the game warning 3000, jump scare 5000, data loader 9000. */
+   easter egg's confetti 2000, a toast 2500, the game warning and the break reminder 3000, jump scare 5000, data loader 9000. */
 .wrap{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:none}
 [data-ob]{overscroll-behavior-y:none!important}
 #sxbar{position:fixed;right:3px;z-index:70;width:6px;border-radius:3px;background:var(--line-hi);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -1168,14 +1165,12 @@ html.hm-dragging .wrap{overflow-anchor:none}
    box's inner corners, so a tint never pokes past them (rounded rows rather than overflow:hidden, so an Import menu or a
    focus ring is never cut off). The same box holds the library's classes, a unit's guides and a merged duplicate's links */
 .res-card{gap:var(--s3)}
-/* Add resource under the box takes the box's corners, so the column has one radius; its label at the left and a drawn +
-   at the right edge (owner, 2026-12-17), a --s3 square (the label's cap height) of two 2px bars in the words' colour,
-   so it takes the accent with them on hover. The label is lifted by --lift-cap padding to centre its ink on the button's
-   face; the + is drawn centred, so it is raised by half that to sit on the face's middle too */
+/* Add resource under the box takes the box's corners, so the column has one radius; its label at the left and a typed +
+   at the right edge, the label's own character in the label's text style (accepted suggestion, 2026-12-19: "replace the
+   + signs in add resource with just the typed + signs"; the drawn + of 2026-12-17 was two bars), so it sits on the
+   label's baseline and takes the accent with it on hover */
 .res-card>.res-add{border-radius:var(--r)}
-.res-add>.plus{position:relative;flex:none;width:var(--s3);height:var(--s3);translate:0 calc(var(--lift-cap) / -2)}
-.res-add>.plus::before,.res-add>.plus::after{content:'';position:absolute;inset:calc(50% - 1px) 0;background:currentColor}
-.res-add>.plus::after{inset:0 calc(50% - 1px)}
+.res-add>.plus{flex:none}
 .rbox{display:flex;flex-direction:column;border:2px solid var(--edge);border-radius:var(--r);background:var(--bg)}
 /* a row's words sit where an outlined .item's do (Add resource under the box, Home's boxes): 16px in from the box's outer
    edge (its 2px line and --s4 - 2px), centred up and down by the same --lift-cap padding, one rule in site.css (a row has
@@ -2288,6 +2283,9 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
   .rc-cols{--rc-w:96px}
   .rc-col:nth-child(n+4){display:none}
 }
+/* the break reminder (11-suggestions-and-account.js, brkOpen): over everything a student can be using, games and chat
+   mode included, as high as the game warning */
+#brk{z-index:3000}
 /* ---------- area: forum, rewards and profile cards ---------- */
 /* The Forum (2026-12-16, docs/forum.md), a full-screen mode like chat since 2026-12-17 (html.forum-mode): chat's sidebar
    box and the box beside it (area-chat.css .chp, .chs, .chm), the box's screens across its full width, no reading-width
@@ -9904,7 +9902,7 @@ function renderResources(){
   paintView(el,top+`<div class="grid keep cgrid section">${order.filter(c=>!down||own(c.id).length).map(c=>{
       const row=it=>it.url&&!it.type?resLinkHTML(it.url,it.title)
           :resRowHTML('button',`type="button" data-act="resopen" data-c="${c.id}" data-id="${esc(it.id)}"`,esc(it.title),esc(it.type==='group'?resGroupSub(it):(KIND_LABEL[it.type]||'Reference')));
-      return col(cname(c),builtIn(c.id).map(row).join('')+own(c.id).map(myItemHTML).join(''),down?'':`<button type="button" class="item res-add" data-act="resadd" data-c="${c.id}"><span class="grow">Add resource</span><i class="plus" aria-hidden="true"></i></button>`);}).join('')}
+      return col(cname(c),builtIn(c.id).map(row).join('')+own(c.id).map(myItemHTML).join(''),down?'':`<button type="button" class="item res-add" data-act="resadd" data-c="${c.id}"><span class="grow">Add resource</span><span class="plus" aria-hidden="true">+</span></button>`);}).join('')}
     ${orphans.length?col('Other',orphans.map(myItemHTML).join('')):''}</div>
 `+placeBandHTML('resources'));
 }
@@ -15402,18 +15400,18 @@ function chSeenText(id,c){
 }
 /* ----- chat mode (owner, 2026-12-13: "build chat as its own full-screen mode ... Messages-style conversations ... a return
    to planner button in the sidebar ... see discord layout for inspo", then "just list of chats in the sidebar, additional
-   buttons on top, default dark mode, and chat middle, no profiles"). Chat on screen is a mode of its own: html.chat-mode
+   buttons on top, default dark mode, and chat middle, no profiles"; 2026-12-19: "chat light dark mode", the chat's light or
+   dark is the planner's). Chat on screen is a mode of its own: html.chat-mode
    hides the planner's bar, footer and page margins (area-shell.css); the list is a full-height sidebar box on the left with
-   Back to planner, New chat, Friends and Notepad over it, the conversation fills a box beside it; Dark / Light are in
-   Info. Its theme is its own: dark unless Light was picked there (sx-chtheme, this device), never the planner's sx-theme, which comes back in
-   the same frame on the way out (head.html puts the chat theme on before the first paint of a reload in chat). Back to
+   Back to planner, New chat, Friends and Notepad over it, the conversation fills a box beside it. Its theme is the
+   planner's (sx-theme, the menu's dark mode row; there is no chat theme of its own any more, sx-chtheme is not read):
+   chat mode still puts it on data-theme while it shows, and follows a change made in another tab at once. Back to
    planner, and the browser's Back, return to the page the person came from (CH.from, kept for the tab in sessionStorage
    sx-chfrom; Home by default); the open chat stays remembered (sx-chattabs). A link to #chat, or #chat=<id> for one
    conversation, opens chat mode; a reload in chat mode stays in it. The class, Back to planner's page and the history
    step are the full-screen modes' (21-nav.js modeSet, modeOut, modePop), shared with the Forum ----- */
-const chThemeGet=()=>{let t=null;try{t=localStorage.getItem('sx-chtheme');}catch(_){}return t==='light'?'light':'dark';};
-function chThemeSet(t){t=t==='light'?'light':'dark';try{localStorage.setItem('sx-chtheme',t);}catch(_){}
-  if(CH.mode)document.documentElement.setAttribute('data-theme',t);chatPaint();}
+/* the chat's theme: the planner's own (the account's sx-theme, 07-home.js themeOf) */
+const chThemeGet=()=>{let t=null;try{t=localStorage.getItem('sx-theme');}catch(_){}return themeOf(t);};
 const chModeWant=()=>!!(state.user&&!state.setup&&state.view==='chat'&&!pageHidden('chat'));
 /* the planner's own theme (signed in, or the login page's) */
 const chThemeOut=()=>themePref(state.user?'sx-theme':'sx-theme-login');
@@ -15421,7 +15419,7 @@ function chModeSync(){
   const on=chModeWant(),html=document.documentElement,early=!!CH.early;
   if(on){const th=chThemeGet();if(html.getAttribute('data-theme')!==th)html.setAttribute('data-theme',th);}
   /* a reload in chat put the chat's theme on early (below): once the account is known and chat mode is not what shows
-     (chat hidden in Settings, no classes yet), the planner's theme, in the same frame */
+     (chat hidden in Settings, no classes yet), the planner's theme for where we are (the login page's when signed out) */
   if(CH.early&&(on||state.user||!passKey)){CH.early=false;if(!on&&!CH.mode)chThemeOut();}
   /* the class, where Back to planner goes and the history step (pushed on the way in, taken back out on the way out
      unless Back is what brought us out): 21-nav.js modeSet */
@@ -15441,6 +15439,13 @@ function chModeSync(){
 }
 /* Back to planner: the page the person came from */
 function chModeOut(){modeOut('chat');}
+/* the planner's light or dark changed in another tab (its menu's dark mode row): chat mode follows at once, the planner
+   too (this tab's own row sets data-theme itself, 05-settings-faq-nav.js) */
+addEventListener('storage',e=>{
+  if(e.key!=='sx-theme'||!state.user)return;
+  const th=themeOf(e.newValue),html=document.documentElement;
+  if(html.getAttribute('data-theme')!==th)html.setAttribute('data-theme',th);
+});
 addEventListener('popstate',e=>{
   if(CH.popSkip){CH.popSkip=false;return;}
   /* a page laid over chat mode (Suggestions, from the Inbox) has a step of its own (21-nav.js navSync): Back closes it
@@ -15456,9 +15461,8 @@ addEventListener('popstate',e=>{
     state.view='chat';if(/^[\w:|.-]{1,120}$/.test(id))CH.deep=id;
     try{history.replaceState(history.state,'',location.pathname+location.search);}catch(_){}}}
 /* a reload in chat mode stays in it: the history step chat mode took is still this tab's current one (a new tab or a
-   reload elsewhere opens on Home, as always). The chat's theme goes on now, before the first paint (07-home.js boot put
-   the planner's on a moment ago, in this same run of the script, so nothing paints in between; head.html did the same
-   for the frames before the script) */
+   reload elsewhere opens on Home, as always). The chat's theme, the planner's own, goes on now (the same one 07-home.js
+   boot and head.html put on, so nothing changes on screen) */
 {let hs=null;try{hs=history.state;}catch(_){}
   if(passKey&&(state.view==='chat'||(hs&&hs.sxch))&&!(state.settings&&state.settings.hideChat)){state.view='chat';CH.early=true;
     document.documentElement.setAttribute('data-theme',chThemeGet());}}
@@ -15582,8 +15586,8 @@ function renderChat(){
      Notepad read as two chosen tabs. The list is shown and hidden by Chats at the left of the conversation's header (batch
      8b; it replaced Hide chats and Show chats). The open chats are the list itself, no row of tabs over the conversation
      ("make open chats show only in the sidebar"). Chat mode (2026-12-13, 09-chat.js chModeSync): the list is a sidebar box the
-     window's height with Back to planner alone on the first row, as wide as it, and the three sharing the second; the chat's own Dark
-     and Light are in Info (owner, 2026-12-16); no place band, no footer */
+     window's height with Back to planner alone on the first row, as wide as it, and the three sharing the second; the planner's own
+     light or dark (2026-12-19, 09-chat.js chThemeGet); no place band, no footer */
   if(!v.querySelector('.chp'))v.innerHTML=`<div class="chp"><aside class="box chs" id="ch-side">
       <div class="row ch-hd1"><button type="button" class="btn small ch-hb" data-ch="planner">Back to planner</button></div>
       <div class="row ch-hd3">
@@ -15833,8 +15837,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(CH.menu){CH.menu='';chatPaint();}fcOpen(b.dataset.fc);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('fc-ov')){e.stopPropagation();fcClose();}},true);
 /* Info, under the conversation's header (batch 8b; it took in Group settings and Background): a group's name and logo,
-   the members with their faces (a group's owner can remove them), friends to add, Theme (the chat's own Dark and Light,
-   moved here from the sidebar, owner 2026-12-16), Background, then Leave. The Inbox has Theme and Background */
+   the members with their faces (a group's owner can remove them), friends to add, Background, then Leave. The Inbox has
+   Background. No Theme part since 2026-12-19: the chat's light or dark is the planner's (09-chat.js chThemeGet) */
 function chInfoPaint(p){
   const el=p.querySelector('.ch-inf'),id=CH.cur,show=!!(CH.inf&&id&&!CH.pane&&!chTmp(id));
   el.hidden=!show;if(!show){el._id=null;return;}
@@ -15844,7 +15848,6 @@ function chInfoPaint(p){
     <div class="ch-grp stack"><h3 class="name">Logo</h3><div class="row ch-gpg"><span class="cpk" data-chat="1"><button type="button" class="cpk-btn" data-cpk aria-label="Colour" title="Colour"></button></span><button type="button" class="btn small" data-ch="gpemo">Emoji</button></div></div>`:'')+
     (sys?'':`<div class="ch-grp stack"><h3 class="name">Members</h3><div class="list ch-gpl"></div></div>`)+
     (grp?`<div class="ch-grp stack"><h3 class="name">Add friends</h3><div class="list ch-gpa"></div><div class="muted ch-gpa0">All your friends are here</div></div>`:'')+
-    `<div class="ch-grp stack"><h3 class="name">Theme</h3><div class="row" role="group" aria-label="Chat theme"><button type="button" class="btn small" data-ch="theme" data-t="dark" aria-pressed="false">Dark</button><button type="button" class="btn small" data-ch="theme" data-t="light" aria-pressed="false">Light</button></div></div>`+
     `<div class="ch-grp stack ch-bgw"><h3 class="name">Background</h3><div class="ch-bgs ch-bgd"></div><div class="row ch-wmr"></div><div class="ch-bgs ch-bgm" hidden></div></div>`+
     (sys?'':`<div class="row ch-gpf"></div>`)+`</div>`;}
   if(grp){const ni=el.querySelector('#ch-gpname');if(document.activeElement!==ni&&ni.value!==(info.title||''))ni.value=info.title||'';
@@ -15856,8 +15859,6 @@ function chInfoPaint(p){
   if(grp){const add=fr.filter(n=>!info.members.includes(n));
     chKeyed(el.querySelector('.ch-gpa'),add.map(n=>({k:n,h:`<div class="item ch-mem">${chAv(n)}<span class="grow name">${chWho(n)}</span><button type="button" class="btn small" data-ch="add" data-n="${esc(n)}">Add</button></div>`})));
     el.querySelector('.ch-gpa0').hidden=add.length>0;}
-  /* the chat's theme: the one showing is chosen */
-  const th=chThemeGet();el.querySelectorAll('[data-ch="theme"]').forEach(b=>{const on=b.dataset.t===th;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}});
   chBgChooser(el.querySelector('.ch-bgw'));
   if(!sys){const w=grp?'group':'chat',fh=CH.confirm==='leave'?`<span class="grow">Leave this ${w}?</span><button type="button" class="btn small danger" data-ch="leave">Leave</button><button type="button" class="btn small" data-ch="unconf">Cancel</button>`
       :`<button type="button" class="btn small" data-ch="askleave">Leave ${w}</button>`;
@@ -16254,7 +16255,6 @@ document.addEventListener('click',e=>{
      now (Chats brings it back) */
   if(a==='open'){if(b.closest('.ch-list')&&!chWide()&&!chPhone())chSideSet(false,false);chOpen(id);return;}
   if(a==='planner'){chModeOut();return;}
-  if(a==='theme'){chThemeSet(b.dataset.t);return;}
   if(a==='dm'){chOpen(SX.dmId(me(),n));return;}
   /* Chats: on a phone back to the list; wider, the list beside the chat shows or hides */
   if(a==='side'){if(chPhone()){chToList();chSave();try{if(history.state&&history.state.cv){CH.popSkip=true;history.back();}}catch(_){}}else chSideSet(!CH.side);chatPaint();return;}
@@ -16579,6 +16579,47 @@ document.addEventListener('input',e=>{if(e.target.id==='res-q'){state.resQ=e.tar
   if(e.target.id==='opp-q'){state.oppQ=e.target.value;render();}
   if(e.target.id==='tl-q'){state.tlQ=e.target.value;render();}
   if(e.target.id==='doc-q'){state.docQ=e.target.value;docFilter();}});
+/* ---------- break reminder (accepted suggestion, 2026-12-19: "a popup if you reach 2hr of active screentime on Saxon planner
+   and tell you that you have been on for over 2hr and should take a break"; owner: a plain popup, no character art) ----------
+   Active time counts while signed in, the tab is in view and the student did something in the last 2 minutes (a press,
+   a key, the wheel, the mouse moving; not a scroll event, which the page's own scrolling fires too, as chat does for a new
+   message), or a game or tool frame has the focus, or a video plays. It adds up per day on this device (sx-break {d: the
+   day, s: seconds, t: when it last counted, shown}), so a reload or a second tab carries on from the same count, and two
+   windows open side by side count the time once (each step adds no more than the time since either last counted); a new
+   day starts again from 0. At 2 hours the popup shows once that day: a heading, one line and Close (never focused). */
+const BRK_AFTER=2*60*60,BRK_IDLE=2*60*1000,BRK_STEP=15*1000;
+let brkSeen=Date.now(),brkLast=Date.now();
+['pointerdown','keydown','wheel','touchstart','mousemove'].forEach(k=>addEventListener(k,()=>{brkSeen=Date.now();},{capture:true,passive:true}));
+function brkRead(){let o=null;try{o=JSON.parse(localStorage.getItem('sx-break')||'null');}catch(_){}
+  const d=todayStr();return o&&o.d===d&&typeof o.s==='number'?o:{d,s:0,shown:false};}
+function brkActive(){if(document.hidden||!state.user)return false;
+  if(Date.now()-brkSeen<BRK_IDLE)return true;
+  const a=document.activeElement;if(a&&a.tagName==='IFRAME'&&document.hasFocus())return true;
+  return [...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended);}
+/* one step, when active: the time since this tab's last step and since any tab last counted (at most two steps, so a
+   sleeping laptop adds nothing) */
+function brkTick(){const now=Date.now(),o=brkRead();
+  if(brkActive()){o.s+=Math.max(0,Math.min(now-brkLast,now-(+o.t||0),2*BRK_STEP))/1000;o.t=now;}
+  brkLast=now;
+  const due=o.s>=BRK_AFTER&&!o.shown;if(due)o.shown=true;
+  try{localStorage.setItem('sx-break',JSON.stringify(o));}catch(_){}
+  if(due)brkOpen();}
+setInterval(brkTick,BRK_STEP);
+document.addEventListener('visibilitychange',()=>{brkLast=Date.now();});
+/* where the popup goes: over a page in full screen (the Clock) inside it; a frame or video in full screen (a game's own
+   Full screen) cannot hold it, so full screen ends and it goes in the page */
+const brkHost=()=>{const f=document.fullscreenElement;return f&&!/^(IFRAME|VIDEO|CANVAS|IMG|EMBED|OBJECT)$/.test(f.tagName)?f:document.body;};
+function brkOpen(){if(document.getElementById('brk'))return;
+  const o=document.createElement('div');o.className='scrim qov';o.id='brk';
+  o.innerHTML=`<div class="popup" role="dialog" aria-modal="true" aria-labelledby="brk-h"><div class="head"><h2 class="heading" id="brk-h">Take a break</h2><button type="button" class="btn small" data-brk-x>Close</button></div>
+    <p>You have been on Saxon Planner for over 2 hours today.</p></div>`;
+  const h=brkHost();if(document.fullscreenElement&&h===document.body)document.exitFullscreen().catch(()=>{});
+  h.appendChild(o);}
+/* in or out of full screen while it shows: it moves with the page */
+document.addEventListener('fullscreenchange',()=>{const o=document.getElementById('brk'),h=brkHost();if(o&&o.parentNode!==h)h.appendChild(o);});
+function brkClose(){const o=document.getElementById('brk');if(o)o.remove();}
+document.addEventListener('click',e=>{if(e.target.closest('[data-brk-x]')||e.target.id==='brk')brkClose();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('brk')){e.preventDefault();e.stopPropagation();brkClose();}},true);
 const GAMES=[];
 if(SAFE)GAMES.length=0;
 /* FEATURED: the owner's hand-picked games, in this order: one row of five on Games, and the first five tiles on Home
@@ -16637,7 +16678,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"21dd364536","tinyfishing":"c84a031c15","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"5224e039ce","tag":"59c249675e","crossyroad":"6796a1d8ee","drivemad":"5307863a2b","gladihoppers":"aa4213cbc7","monkeymart":"ac0aec7174","ovo":"c4d566eddb","stickmanhook":"f8688b04bd","paperio":"22334ca748","smashkarts":"77b4e331a6","yohoho":"4125b7e33a","basketballrandom":"a22cc8eff4","houseofhazards":"a4b3b678c9","snake":"032b892f10","torahrunner":"dc4e05b960","knessetcombat":"3de8535be0","doom":"dadcb838b6","papaspizzeria":"eabb9e08cd","papasburgeria":"5f8f0158b2","papaswingeria":"4071c09bdf","papastacomia":"2ac559bb2d","papaspancakeria":"01b85d850f","pakistanrunner":"a7274d6ac4","departed":"f0ca10740e","retrobowl":"32de12e017","subwaysurfers":"2321a74d4d","tunnelrush":"0112e848a7","driftboss":"d167d222bd","fnae":"51d9cccacc","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"00b7b64e34","retrobowlcollege":"e8877dbc54","powerlineio":"18f08c19fb","janissarybattles":"44eeefe99e","tag2":"0799fa3b2c","cookieclicker":"f4ab107947","idlebreakout":"9954faea62","farflung":"f8feef4ce5","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"0d361347fb","extraplot":"40ed89be61","ngon":"5756ab3279","spacestationidle":"cbc77f90ac","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"ecf642a2de","adarkroom":"54095a4246","funkin":"2d3c56c257","noillirk":"7873cc1fdb","hextris":"6803217086","blockdrop":"90a59e499e","edelweiss":"08b6805cb3","wordl":"298e6404cf","rhythmism":"d4be2b9523","g2048":"b0329b0de5","jsracer":"1d9441bdc2","clumsy":"37e7fa1767","animalarena":"38e1a9059f","bitplanes":"66c4317749","chessformer":"1c877e4e14","diredecks":"f05b845e0e","drifthunters":"16bfe94692","duckduckclicker":"e0dbc5a066","gobble":"4646d965f8","golforbit":"a2c350c751","gunspin":"b6d820f3bf","helpnobrake":"2b608ee171","leveldevil":"7d5c169438","motox3m":"a240afea83","motox3m2":"d82e5fde15","scritchyscratchy":"5cf80fb754","shadowtrick":"80dca4467d","soccerbros":"35c1e3807c","vexx3m":"4f66953ae5","webdashers":"d969c4bca5","webecomewhatwebehold":"d0d843a48e","tycoon":"5b6b65f03a","territorial":"c6f0b17c82","bigtowertinysquare2":"13da16017d","brickgame":"35eb84bfe6","wordbomb":"c4ea36563d","narrowone":"4733a394da","datingkillmulator":"22fcc11d1e","impossiblequiz":"97b325f89e"};
+const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"21dd364536","tinyfishing":"c84a031c15","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"5224e039ce","tag":"59c249675e","crossyroad":"6796a1d8ee","drivemad":"5307863a2b","gladihoppers":"aa4213cbc7","monkeymart":"ac0aec7174","ovo":"c4d566eddb","stickmanhook":"f8688b04bd","paperio":"22334ca748","smashkarts":"77b4e331a6","yohoho":"4125b7e33a","basketballrandom":"a22cc8eff4","houseofhazards":"a4b3b678c9","snake":"032b892f10","torahrunner":"dc4e05b960","knessetcombat":"3de8535be0","doom":"dadcb838b6","papaspizzeria":"eabb9e08cd","papasburgeria":"5f8f0158b2","papaswingeria":"4071c09bdf","papastacomia":"2ac559bb2d","papaspancakeria":"01b85d850f","pakistanrunner":"a7274d6ac4","departed":"f0ca10740e","retrobowl":"32de12e017","subwaysurfers":"2321a74d4d","tunnelrush":"0112e848a7","driftboss":"d167d222bd","fnae":"51d9cccacc","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"00b7b64e34","retrobowlcollege":"e8877dbc54","powerlineio":"18f08c19fb","janissarybattles":"44eeefe99e","tag2":"0799fa3b2c","cookieclicker":"f4ab107947","idlebreakout":"9954faea62","farflung":"f8feef4ce5","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"0d361347fb","extraplot":"40ed89be61","ngon":"5756ab3279","spacestationidle":"cbc77f90ac","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"ecf642a2de","adarkroom":"54095a4246","funkin":"2d3c56c257","noillirk":"7873cc1fdb","hextris":"6803217086","blockdrop":"90a59e499e","edelweiss":"08b6805cb3","wordl":"298e6404cf","rhythmism":"d4be2b9523","g2048":"b0329b0de5","jsracer":"1d9441bdc2","clumsy":"37e7fa1767","animalarena":"38e1a9059f","bitplanes":"66c4317749","chessformer":"1c877e4e14","diredecks":"f05b845e0e","drifthunters":"16bfe94692","duckduckclicker":"e0dbc5a066","gobble":"4646d965f8","golforbit":"a2c350c751","gunspin":"b6d820f3bf","helpnobrake":"2b608ee171","leveldevil":"7d5c169438","motox3m":"a240afea83","motox3m2":"d82e5fde15","scritchyscratchy":"5cf80fb754","shadowtrick":"80dca4467d","soccerbros":"35c1e3807c","vexx3m":"4f66953ae5","webdashers":"d969c4bca5","webecomewhatwebehold":"d0d843a48e","tycoon":"5b6b65f03a","territorial":"c6f0b17c82","bigtowertinysquare2":"13da16017d","brickgame":"35eb84bfe6","wordbomb":"c4ea36563d","narrowone":"4733a394da","datingkillmulator":"22fcc11d1e","impossiblequiz":"97b325f89e","warknights":"34a2391291","polytrack":"3d085e8908"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -17769,7 +17810,7 @@ const gmDl=f=>!!(f&&f._gr&&f._gr.mode==='embed'&&gmNeed(f.title)>0);
    under 10). Their loading screen says the first load takes a while (.gm-lnote), so a player waits instead of giving
    up on a bar that looks stuck; the files are cached after that (jsDelivr sends them as immutable for a year) */
 const LONG_GAMES=new Set(['drifthunters','tanukisunset','funkin','fnae','smashkarts','golforbit','gladihoppers','gunspin',
-  'capitalist','webdashers','ovo','subwaysurfers','helpnobrake','snowrider','tunnelrush','houseofhazards','papaswingeria','papaspancakeria','bigtowertinysquare2']);
+  'capitalist','webdashers','ovo','subwaysurfers','helpnobrake','snowrider','tunnelrush','houseofhazards','papaswingeria','papaspancakeria','bigtowertinysquare2','warknights']);
 function gmStage(f,k){const st=f&&f._gr;if(!st||st.shown)return;const up=(GM_STAGES[k]||0)>(st.stage||0);st.stage=Math.max(st.stage||0,GM_STAGES[k]||0);
   /* a game still downloading once its save is in says Loading, not Almost ready (it shows when the files are in) */
   const say=k==='replied'&&gmDl(f)?'Loading':GM_SAY[k];
@@ -19675,8 +19716,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented|
    mode; after a reload in the mode, the one the tab came from, kept in sessionStorage sx-chfrom / sx-fmfrom; Home by
    default), and the mode's one history step ({sxch:1} or {sxfm:1}): entering pushes it, leaving any other way takes it
    back out through navPop, Back off it leaves the mode (modePop) and Forward onto it comes back. A reload on the step
-   stays in the mode (each mode's file reads history.state). Each mode keeps its own look: chat its own theme, the Forum
-   the planner's ---------- */
+   stays in the mode (each mode's file reads history.state). Both have the planner's light or dark (chat since
+   2026-12-19) ---------- */
 const MODE_FROM=['home','courses','calendar','advisory','assignments','resources','tools','tasks','news','absence','clock','settings','rewards'];
 const MODE_KEY={chat:'sxch',forum:'sxfm'},MODE_FROM_KEY={chat:'sx-chfrom',forum:'sx-fmfrom'};
 var MODE={from:{},popping:false};
