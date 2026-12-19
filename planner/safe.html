@@ -19721,7 +19721,8 @@ function modePop(s){
   document.addEventListener('pointerdown',()=>{
     const el=document.documentElement;
     if(document.fullscreenElement||!el.requestFullscreen)return;
-    el.requestFullscreen().catch(()=>{});
+    /* navigationUI 'show' asks Chrome to keep its tabs and address bar (a test, 2026-12-18: desktop Chrome may ignore it) */
+    el.requestFullscreen({navigationUI:'show'}).catch(()=>{});
   },true);
 })();
 /* ---------- today in history (built by tools/history.js from tools/history/picks.json; do not edit) ---------- */
