@@ -15,6 +15,8 @@ var ao=location.ancestorOrigins,TO=ao&&ao.length?(ATOLLS.indexOf(ao[0])>=0?[ao[0
 send=function(d){for(var i=0;i<TO.length;i++){try{parent.postMessage(d,TO[i]);}catch(e){}}};
 var m=/[#&]sxk=([^&]+)/.exec(location.hash),tok='';if(m){try{tok=decodeURIComponent(m[1]);}catch(e){}
 try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+/* a login handed over from an old address that the starter page could not save (storage blocked in this frame) */
+if(!tok&&window.__sxTok){tok=String(window.__sxTok);try{delete window.__sxTok;}catch(e){}}
 var ok=true;try{localStorage.setItem('__sxt','1');localStorage.removeItem('__sxt');}catch(e){ok=false;}
 var tell=function(v){send({sx:'token',t:v||''});};
 if(!ok){var mem={},own=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);},
@@ -37,7 +39,18 @@ else{var P=Storage.prototype,os=P.setItem,orm=P.removeItem;
 P.setItem=function(k,v){os.call(this,k,v);if(k==='sx-token'&&this===window.localStorage)tell(String(v));};
 P.removeItem=function(k){orm.call(this,k);if(k==='sx-token'&&this===window.localStorage)tell('');};}
 if(/^[a-z0-9_.-]{3,24}:[0-9a-f]{64}$/.test(tok)){try{if(!localStorage.getItem('sx-token'))localStorage.setItem('sx-token',tok);}catch(e){}}
-})();</script><script>/* runs outside script.google.com: the page's google.script.run calls go to the backend as plain web requests (no Google sign-in) */
+})();</script><script>(function(){var m=/[#&]h=([0-9a-f]{48})(?:&|$)/.exec(location.hash);if(!m)return;
+try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+var RE=/^[a-z0-9_.-]{3,24}:[0-9a-f]{64}$/,had='';try{had=localStorage.getItem('sx-token')||'';}catch(e){}
+var AUTH='https:'+'/'+'/script.google.com/macros/s/AKfycbyD2v6OsK-OSARQAf9Dc6fgx9Mzjri2kby-XYOWQMC4Bxv3Xq2lRwydToJYXPUjojn3wg/exec',rf='';try{rf=new URL(document.referrer).origin;}catch(e){}
+if(RE.test(had)||!AUTH||!window.fetch||['https:'+'/'+'/saxon-planner.web.app','https:'+'/'+'/bayou.web.app','https:'+'/'+'/atoll.web.app','https:'+'/'+'/atoil.web.app','https:'+'/'+'/saxonplanner.web.app','https:'+'/'+'/saxonpianner.web.app'].indexOf(rf)<0)return;
+fetch(AUTH,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',
+  body:JSON.stringify({fn:'rpcHandoffTake',args:[m[1]],site:location.hostname,framed:window.top!==window,via:''})})
+.then(function(r){return r.json();}).then(function(o){var t=o&&o.ok&&o.result&&o.result.token;
+  if(!RE.test(t||'')||(typeof passKey!=='undefined'&&passKey))return;
+  try{localStorage.setItem('sx-token',t);}catch(e){}
+  try{document.cookie='sx-token='+encodeURIComponent(t)+';max-age=315360000;path=/;SameSite=None;Secure';}catch(e){}
+  location.reload();}).catch(function(){});})();</script><script>/* runs outside script.google.com: the page's google.script.run calls go to the backend as plain web requests (no Google sign-in) */
 (function(){if(window.google&&window.google.script)return;
 var API='https:'+'/'+'/script.google.com/macros/s/AKfycbxDk0GrC7XrtoekZdrW4qPsffwxxuG0ujTopOYe5m3rzRPX1GOtbv9-aUtvaXAZlFLW/exec';
 var AUTH='https:'+'/'+'/script.google.com/macros/s/AKfycbyD2v6OsK-OSARQAf9Dc6fgx9Mzjri2kby-XYOWQMC4Bxv3Xq2lRwydToJYXPUjojn3wg/exec',AUTH_FNS={rpcLogin:1,rpcSignup:1,rpcAuthLogout:1,rpcNameFree:1,rpcAuthWarm:1},MAIN_TOO={rpcLogin:1,rpcSignup:1};
@@ -122,7 +135,7 @@ h.classList.add('sx-hold');h.setAttribute('data-theme',th==='dark'?'dark':'light
 setTimeout(function(){if(h.classList.contains('sx-hold'))h.classList.remove('sx-hold');},15000);}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Saxon Planner</title>
+<title>Due Process</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cg transform='rotate%28-10 48 50%29'%3E%3Crect x='26' y='18' width='54' height='70' rx='8' fill='%23AFAFAF'/%3E%3Crect x='24' y='15' width='54' height='69' rx='8' fill='%23FFFFFF'/%3E%3Crect x='71' y='26' width='6' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='71' y='39' width='6' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='71' y='52' width='6' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='71' y='65' width='6' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='30' y='81.5' width='38' height='2.2' rx='1.1' fill='%23E5E5E5'/%3E%3Crect x='20' y='12' width='54' height='66' rx='8' fill='%231CB0F6'/%3E%3Crect x='20' y='12' width='12' height='66' rx='6' fill='%231899D6'/%3E%3Crect x='28' y='12' width='4' height='66' fill='%231899D6'/%3E%3Crect x='39' y='26' width='28' height='18' rx='5' fill='%23FFFFFF'/%3E%3Crect x='44' y='31' width='18' height='3.4' rx='1.7' fill='%231CB0F6'/%3E%3Crect x='44' y='37' width='12' height='3.4' rx='1.7' fill='%231CB0F6'/%3E%3Cpath d='M56 76L64 76L64 91Q64 92 63.3 91.3L60.7 88.7Q60 88 59.3 88.7L56.7 91.3Q56 92 56 91Z' fill='%23FF4B4B'/%3E%3C/g%3E%3C/svg%3E">
 <!-- the font stylesheet loads on the side and swaps in (display=swap); the first paint waits for the faces at most 300 ms
      (html.sx-fw, below; owner 2026-12-17: no fallback font showing for a moment on a reload) -->
@@ -514,8 +527,7 @@ button.cpk-sw.on{outline:2px solid var(--fg);outline-offset:2px}
 /* ---------- 8. overlays: popup, sheet, toast, tip ---------- */
 /* the dim layer under a popup (.scrim qov: a popup in the page's own layer, section 10) */
 .scrim{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--s5);
-  background:var(--scrim)}
-.scrim{z-index:1500}
+  background:var(--scrim);z-index:1500}
 .popup{width:min(var(--popup),100%);max-height:calc(100dvh - 2 * var(--s5));overflow-y:auto;padding:var(--s6);
   border-radius:var(--r);background:var(--bg)}
 .sheet{position:fixed;inset:0;z-index:1200;overflow-y:auto;padding:var(--top) var(--gut);background:var(--bg)}
@@ -531,8 +543,7 @@ button.cpk-sw.on{outline:2px solid var(--fg);outline-offset:2px}
 /* a toast (the undo toast too, .toast undo-toast): as wide as its words up to the screen less its margins (left:50% alone
    would cap it at half the screen and break the words on a phone); its button never squeezes */
 .toast{position:fixed;left:50%;bottom:var(--s5);transform:translateX(-50%);display:flex;align-items:center;gap:var(--s3);
-  width:max-content;max-width:calc(100vw - 2 * var(--s4));padding:var(--s3) var(--s4);border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font-weight:700}
-.toast{z-index:2500}
+  width:max-content;max-width:calc(100vw - 2 * var(--s4));padding:var(--s3) var(--s4);border-radius:var(--r-sm);background:var(--fg);color:var(--bg);font-weight:700;z-index:2500}
 .toast .btn{flex:none;border-color:var(--bg);background:var(--fg);color:var(--bg)}
 .tip{position:absolute;z-index:70;max-width:300px;padding:var(--s3) var(--s4);border:2px solid var(--line);border-radius:var(--r-sm);
   background:var(--bg);color:var(--fg);font-size:var(--t-small)}
@@ -1217,7 +1228,6 @@ html.hm-dragging .wrap{overflow-anchor:none}
    Today's is a filled blue circle of that size at that same edge (never past it), its figures centred in it optically
    (DESIGN.md "Optical centring": --lift-body under the figures, --nx sideways by their weight); the phone's list gives
    every date that round space, a column of its own */
-.mgrid,.wgrid,.mlist{--dsz:calc(var(--s5) + var(--s1))}
 .dnum{display:inline-grid;place-items:center;flex:none;height:var(--dsz);padding:0 0 var(--lift-body);
   font:700 var(--t-body)/1 var(--display);color:var(--fg)}
 .mrow>.dnum,.today>.mhd>.dnum,.today>.whd .dnum{min-width:var(--dsz);border-radius:var(--r);
@@ -1234,8 +1244,8 @@ html.hm-dragging .wrap{overflow-anchor:none}
    lighter"), its date --fg2 in every view, a Saturday or Sunday of another month too. The weekday row is --soft. A
    school day in another month (.out) stays open; every day of another month fades everything on it, date, Green or Gold
    and items alike. A day under a dragged assignment, or the pointer in the month, takes the accent wash */
-.mgrid,.wgrid,.mlist{gap:2px;overflow:hidden;border:2px solid var(--line);border-radius:var(--r);background:var(--line)}
-.mgrid .dow{background:var(--soft)}
+.mgrid,.wgrid,.mlist{--dsz:calc(var(--s5) + var(--s1));gap:2px;overflow:hidden;border:2px solid var(--line);border-radius:var(--r);background:var(--line)}
+.mgrid .dow{padding:var(--s2) var(--s3);white-space:nowrap;overflow:hidden;font-size:var(--t-small);font-weight:700;color:var(--fg2);background:var(--soft)}
 .mcell,.wcol,.mrow{border:0;border-radius:0;background:var(--bg)}
 :is(.mcell,.wcol,.mrow).off{background:var(--off)}
 :is(.mcell,.wcol,.mrow).drop,.mcell:hover{background:var(--accent-soft)}
@@ -1247,7 +1257,6 @@ html.hm-dragging .wrap{overflow-anchor:none}
    at the right, holidays and events as quiet lines, then each assignment as a task box (below). Add shows on the day
    under the pointer. The weekday row is one style for all seven days (today is marked only by its date) */
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.mgrid .dow{padding:var(--s2) var(--s3);white-space:nowrap;overflow:hidden;font-size:var(--t-small);font-weight:700;color:var(--fg2)}
 .mcell{position:relative;display:flex;flex-direction:column;gap:var(--s2);min-width:0;min-height:calc(var(--s7) * 3);
   padding:var(--s2) var(--s3) var(--s3);overflow:hidden;overflow-wrap:anywhere;cursor:pointer}
 .mcell .cadd{margin-top:auto;align-self:flex-start;visibility:hidden}
@@ -1929,11 +1938,10 @@ button.ch-who{cursor:pointer}
 .nw-tabs+:not(.nw-tabs){margin-top:var(--s5)}
 
 @media (max-width:760px){
-  .chp{grid-template-columns:minmax(0,1fr)}
-  .chp.open .chs,.chp:not(.open) .chm{display:none}
   /* a phone: the list or the chat fills the window, a box --s3 from its edges with --s3 inside, so the three buttons
      keep their words on a 320 phone; Chats goes back to the list */
-  .chp{--chp:var(--s3)}
+  .chp{grid-template-columns:minmax(0,1fr);--chp:var(--s3)}
+  .chp.open .chs,.chp:not(.open) .chm{display:none}
   .chs,.chm{--chpad:var(--s3)}
   .ch-panel{left:var(--chpad);right:var(--chpad);width:auto}
 }
@@ -2171,7 +2179,6 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
 .scrim.rc-ov{z-index:1620;animation:rc-fade .2s ease-out}
 .scrim.rc-ov.out{opacity:0;transition:opacity .2s ease-in}
 @keyframes rc-fade{from{opacity:0}}
-.rc-waffle i{animation:rc-pop .4s cubic-bezier(.3,1.6,.6,1) calc(var(--i) * 5ms) backwards}
 @keyframes rc-pop{from{transform:scale(0);opacity:0}}
 .popup.rc-box{width:min(720px,100%);height:min(760px,calc(100dvh - 2 * var(--s5)));display:flex;flex-direction:column;gap:var(--s4);overflow:hidden}
 .rc-top{display:flex;align-items:center;gap:var(--s4)}
@@ -2185,7 +2192,7 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
 .rc-fx{flex:1;min-height:0;position:relative;margin-top:var(--s6);overflow:hidden}
 .rc-fx.bleed{margin-inline:calc(-1 * var(--s6))}
 .rc-waffle{display:grid;grid-template-columns:repeat(22,1fr);gap:var(--s1);align-content:start}
-.rc-waffle i{aspect-ratio:1;border-radius:var(--r-xs);background:var(--accent)}
+.rc-waffle i{aspect-ratio:1;border-radius:var(--r-xs);background:var(--accent);animation:rc-pop .4s cubic-bezier(.3,1.6,.6,1) calc(var(--i) * 5ms) backwards}
 .rc-row{overflow:hidden;padding:var(--s1) 0}
 .rc-track{display:flex;gap:var(--s5);width:max-content;padding-right:var(--s5);white-space:nowrap;animation:rc-slide var(--t) linear infinite}
 .rc-ctrack{animation:rc-rise var(--t) linear infinite}
@@ -2323,7 +2330,8 @@ html.no-v-forum [data-v=forum]{display:none!important}
 #v-forum .fm-pager:empty{display:none}
 /* page numbers are figures alone: no lift (DESIGN.md Optical centring) */
 #v-forum .fm-pager>.btn{padding-top:0}
-#v-forum .fm-post{display:flex;flex-direction:column;gap:var(--s3)}
+/* a post brought into view (a latest post opened from the sidebar) keeps a gap over it */
+#v-forum .fm-post{display:flex;flex-direction:column;gap:var(--s3);scroll-margin-top:var(--s4)}
 #v-forum .fm-ph{gap:var(--s3)}
 #v-forum .fm-x,#v-forum .fm-qx{white-space:pre-wrap;overflow-wrap:anywhere}
 #v-forum .fm-q{display:flex;flex-direction:column;gap:var(--s1);padding-left:var(--s4)}
@@ -2381,8 +2389,6 @@ html.no-v-forum [data-v=forum]{display:none!important}
 /* the display name prompt in the composer: the box takes the row's room, its buttons beside it (under it on a phone) */
 #v-forum .fm-dnrow{column-gap:var(--s3);row-gap:var(--s3)}
 #v-forum .fm-dnrow>.field{flex:1 1 14em;min-width:0}
-/* a post brought into view (a latest post opened from the sidebar) keeps a gap over it */
-#v-forum .fm-post{scroll-margin-top:var(--s4)}
 </style>
 <script>
 /* realtime.js: Saxon Planner's push layer, no dependencies, no external scripts.
@@ -2724,7 +2730,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
 <li><b>Home</b>: logging in opens it, and clicking Saxon Planner in the top bar returns to it. At the top left are the name and the address to share with <b>Share link</b> (Copy link where sharing isn't allowed). Under them are the day, what is happening right now on a school day (AP Spanish ends in 12 minutes, or the next class and when it starts), a line from the school calendar when there is one (No school Friday, 6 school days until spring break), something that happened on this day in history, then Sign the petition, <b>Edit home</b> and <b>Tutorial</b>. Below them are your widgets: your next assignments (work due today counts as upcoming, and a line such as 3 overdue opens Assignments with its Overdue column) beside a picture of Great Falls, quick links, other websites, today and the next school day, study sessions, and Jump back in, with the pages you opened most recently on this device first. <b>Edit home</b> lets you add widgets (Pages, Resources<span class="g-chat">, Chats, Notepad</span>, Picture and the rest), move them by dragging (on a touch screen, press and hold the widget first), make each one Full or Half the width of the page (the small ones also Quarter, two stacked in a half), or remove it. Two half widgets share a row, and a half widget stays half even with nothing beside it. <b>Section mode</b> shows just the names of your widgets, laid out as on Home (half widgets side by side), with Up, Down, the sizes and Remove; press it again to go back. <b>Done</b> keeps your changes, <b>Cancel</b> or Escape puts Home back as it was, and Defaults brings back the usual Home. On a phone Edit home always shows just the names. A Picture shows one of the planner's own photos; you can change it, remove it or add more. The Meme widget (add it with Add widget) shows today's meme in the same frame, a new one each day; click it to see it bigger. The Resources widget holds up to 12 resources you pick, and while one of your classes meets it shows that class's resources instead. The Notepad is kept only in this browser. Only Log out returns to the login page.</li>
 <li><b>Footer</b>: every page<span class="g-chat"> except Chat</span>, Your Classes and Jumpscare ends with saxon planner by yc and the address on the left, and tutorial, faq, terms, privacy and credits (who took the photos) on the right. Settings, Appearance, Footer turns it off everywhere but Home.</li>
 <li><b>Menu bar</b>: it steps aside while the lounge or a tool fills the screen, and for Desmos and the Clock. The button on the left edge (or <kbd>Esc</kbd>) brings you back.</li>
-<li><b>Login page</b>: A Share link button (Copy link where sharing isn't allowed) sits next to the address. Scroll down, or press What Saxon Planner does, for a short overview of what the planner does.</li>
+<li><b>Login page</b>: A Share link button (Copy link where sharing isn't allowed) sits next to the address. Scroll down, or press What it does, for a short overview of what the planner does.</li>
 </ul>
 
 <h3 class="name">Finding your Schoology link</h3>
@@ -2961,7 +2967,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
 
 <h3 class="name">Definitions</h3>
 <ol>
-<li>"Service" means the Saxon Planner website at saxonplanner.web.app, the same planner when it is served from any other address, and every feature made available within it, including the planner, calendar, assignments, To-do notes, resources and the public library, tools, chat, the Forum, the Lounge and the pages that describe them.</li>
+<li>"Service" means the Saxon Planner website at dueprocess.web.app (where it is also called Due Process), the same planner when it is served from any other address, and every feature made available within it, including the planner, calendar, assignments, To-do notes, resources and the public library, tools, chat, the Forum, the Lounge and the pages that describe them.</li>
 <li>"Account" means the registration you create with a username and a password, together with the information stored under it.</li>
 <li>"You" and "your" mean any person who accesses or uses the Service, whether signed in to an Account or not.</li>
 <li>"Your Content" means any text, files, documents, links, images, messages, assignment and study session cards, suggestions, shared levels or other material that you enter, upload, post, send or otherwise make available through the Service.</li>
@@ -3143,7 +3149,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
 
 <h3 class="name">Scope</h3>
 <ol>
-<li>This Policy applies to saxonplanner.web.app, to the same planner when it is served from any other address, and to every feature inside it, whether you use it with an Account or without signing in.</li>
+<li>This Policy applies to dueprocess.web.app, to the same planner when it is served from any other address, and to every feature inside it, whether you use it with an Account or without signing in.</li>
 <li>It does not apply to Third-Party Content, such as embedded Lounge titles, Desmos, Google Docs or other websites linked from the Service, which are governed by their owners' own privacy policies.</li>
 </ol>
 
@@ -3178,7 +3184,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
 <ol>
 <li>The Service keeps some information in your browser's storage so that it starts quickly, keeps working on poor connections and remembers your choices: your session token, theme and page choices, a copy of your Account's data and of recent chat messages, changes waiting to be sent to the server, the device identifier, the username in any shared link you arrived with, a guest code if you used the Lounge without an Account, downloaded Lounge files, and small preferences such as the last tab you used.</li>
 <li>Some information never leaves your device: the Notepad on Home and in Chat, and the music and video files you add to the Music and Watch tools, unless you play them to others in a room as described below.</li>
-<li>When the Service is opened through another address operated for it, such as atoll.web.app, that address may keep a copy of the page and of your sign-in in its own browser storage so that the Service can open on networks that block the main address.</li>
+<li>When the Service is opened through another address operated for it, such as lectern.web.app, that address may keep a copy of the page and of your sign-in in its own browser storage so that the Service can open on networks that block the main address.</li>
 <li>The Service sets no tracking cookies. Clearing your browser's site data signs you out and removes this information from the device.</li>
 </ol>
 
@@ -3264,15 +3270,15 @@ html.no-v-forum [data-v=forum]{display:none!important}
 <div id="gwarn" hidden role="dialog" aria-modal="true" aria-label="Log in to open the lounge"></div>
  <div class="sp-hero" id="sphero">
   <header class="bar sp-top">
-    <div class="brand sp-brand" aria-hidden="true"><i class="logo brand-logo" data-art="logo"></i></div>
-    <!-- signed out, the bar holds only Lounge (owner, 2026-12-04); it opens the guest window -->
-    <button type="button" class="btn small sp-mwrap" id="spgames" data-act-guestgames>lounge</button>
+    <!-- signed out, the planner is due process (owner, 2026-12-19); signed in, the bar's #brand names the school's planner -->
+    <div class="brand sp-brand" aria-hidden="true"><i class="logo brand-logo" data-art="logo"></i><span class="brand-w">due process</span></div>
+    <!-- no Lounge button here since 2026-12-19 (owner: "remove the lounge/games button from the login screen") -->
   </header>
   <div class="main sp-stage">
     <div class="split sp-split">
       <div class="stack sp-mid">
-        <h1 class="title sp-title"><span class="l1 sp-mv">Saxon</span> <span class="l2 sp-mv">Planner</span></h1>
-        <p class="row sp-url sp-mv"><a href="https://saxonplanner.web.app/" target="_blank" rel="noopener">saxonplanner.web.app</a><button type="button" class="btn small" data-sx-link aria-live="polite">Copy link</button></p>
+        <h1 class="title sp-title"><span class="l1 sp-mv">Your</span> <span class="l2 sp-mv">Planner</span></h1>
+        <p class="row sp-url sp-mv"><a href="https://dueprocess.web.app/" target="_blank" rel="noopener">dueprocess.web.app</a><button type="button" class="btn small" data-sx-link aria-live="polite">Copy link</button></p>
         <form class="box stack sp-gate" id="spgate" autocomplete="off" action="#" method="post">
           <input type="text" class="field" id="spuser" placeholder="Username" aria-label="Username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="24">
           <input type="password" class="field" id="spcode" placeholder="Password" aria-label="Password" maxlength="200">
@@ -3283,7 +3289,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
           <div class="row apart"><button type="button" class="btn sp-switch" id="spswitch">Sign up</button><button type="button" class="btn link" id="spforgot">Forgot my password</button></div>
         </form>
         <div class="row sp-legal" id="splegal"><button type="button" class="btn link" data-legal="terms">Terms</button><button type="button" class="btn link" data-legal="privacy">Privacy</button></div>
-        <button type="button" class="btn link sp-down" id="spdown">What Saxon Planner does</button>
+        <button type="button" class="btn link sp-down" id="spdown">What it does</button>
       </div>
       <img class="photo sp-art" data-photo="signin" alt="">
     </div>
@@ -4901,7 +4907,7 @@ function normalizeCourse(input){
      Every value is checked against the project's own Firebase hosts only (DOORS_APP_HOSTS / DOORS_PAIRS), so the panel can
      never point students at a domain the owner does not own; anything else falls back to the baked default. cleanDoors
      always returns a valid config, so a stored or sent value is safe to serve as is. ---------- */
-  SX.DOORS_APP_HOSTS = ['saxon-planner.web.app', 'bayou.web.app', 'saxonplanner.web.app', 'lectern.web.app'];
+  SX.DOORS_APP_HOSTS = ['dueprocess.web.app', 'saxon-planner.web.app', 'bayou.web.app', 'saxonplanner.web.app', 'lectern.web.app'];
   SX.DOORS_PAIRS = { atoll: ['atoil.web.app', 'atoll.web.app'], saxonplanner: ['saxonplanner.web.app', 'saxonpianner.web.app'] };
   SX.DOORS_DEFAULT = { sites: ['https://saxon-planner.web.app/', 'https://bayou.web.app/'], land: { atoll: 'atoil.web.app', saxonplanner: 'saxonplanner.web.app' } };
   SX.cleanDoors = function (d) {
@@ -6636,7 +6642,6 @@ function normalizeCourse(input){
   /* ---------- the daily meme: picked on the server from meme-api.com (r/wholesomememes) once a day ----------
      Only safe posts: not nsfw, not a spoiler, a still image or gif (no video), and no title words that do not belong at
      school. Best voted first; the image is downloaded on the server and handed to the page as a data URL. */
-  SX.MEME_API = 'https:' + '/' + '/meme-api.com/gimme/wholesomememes/30';
   /* school-friendly subreddits, one picked at random per fetch, so the days vary; well liked posts go first */
   SX.MEME_SUBS = ['wholesomememes', 'wholesomememes', 'HistoryMemes', 'mathmemes', 'physicsmemes', 'sciencememes', 'ProgrammerHumor', 'AnimalsBeingDerps'];
   SX.MEME_PER_DAY = 3;
@@ -7689,7 +7694,7 @@ function artFill(r){(r||document).querySelectorAll('[data-art]').forEach(e=>{if(
 /* the sister sites. On Google's Apps Script copy a link offers all three addresses (Firebase, Tinyurl,
    Google Script); everywhere else it goes straight to the Firebase site */
 const SITE_URLS={
-  planner:{Firebase:'atoll.web.app/',Tinyurl:'tinyurl.com/saxon-planner','Google Script':'script.google.com/macros/s/AKfycbxDk0GrC7XrtoekZdrW4qPsffwxxuG0ujTopOYe5m3rzRPX1GOtbv9-aUtvaXAZlFLW/exec'},
+  planner:{Firebase:'dueprocess.web.app/',Tinyurl:'tinyurl.com/saxon-planner','Google Script':'script.google.com/macros/s/AKfycbxDk0GrC7XrtoekZdrW4qPsffwxxuG0ujTopOYe5m3rzRPX1GOtbv9-aUtvaXAZlFLW/exec'},
   profegpt:{Firebase:'profegpt.web.app/',Tinyurl:'tinyurl.com/profe-gpt','Google Script':'script.google.com/macros/s/AKfycbzQJSe8rHdR9ZDTmpEfFtOtUaHbirB9jQd0rP8GuOYqA-5MNLCDGZYBfOPirBDVybsObQ/exec'},
   interpres:{Firebase:'canere.web.app/',Tinyurl:'tinyurl.com/interpres-latin','Google Script':'script.google.com/macros/s/AKfycbyfS0EeA5rlHcOyaDjO88BjaxAes0Zwvsh92wXzPKYgDciVoRuDa2eQXZ_eiJNECofn/exec'},
   ambicant:{Firebase:'ambicant.web.app/'},departed:{Firebase:'departed.web.app/'},jamborine:{Firebase:'jamborine.web.app/'},stonks:{Firebase:'brrr.web.app/'},scrapyard:{Firebase:'scrapyard-expo.web.app/'},
@@ -7704,8 +7709,6 @@ const sisU=u=>SX.sisterUrl(u,{profegpt:SITES.profegpt.replace(/\/$/,''),interpre
 function siteLinks(r){(r||document).querySelectorAll('a[data-site]').forEach(a=>{const u=SITES[a.dataset.site];if(u&&a.getAttribute('href')!==u)a.href=u;});}
 /* Departed is a game: the game-free build leaves it out of the site menus */
 if(SAFE)document.querySelectorAll('a[data-site="departed"],a[data-site="jamborine"],a[data-site="squawk"],a[data-site="ghoul"],a[data-site="bidgeon"],a[data-site="crossing"]').forEach(a=>a.remove());
-/* the game-free copy: the login page's bar holds only Games, so it doesn't show at all */
-if(SAFE){const mw=document.querySelector('#splash .sp-mwrap');if(mw)mw.hidden=true;}
 artFill(document);siteLinks(document);
 /* photographs (PHOTO keyed home, courses, calendar...: Home's a data URI, the others ASSET names of files): an <img
    data-photo="key"> gets its picture once PHOTO exists; until then it stays out of the layout (img[data-photo]:not([src])
@@ -8129,6 +8132,8 @@ function setToken(t){
   if(t){const gw=document.getElementById('gwarn');if(gw&&!gw.hidden&&typeof closeGuestWarn==='function')closeGuestWarn();}
   try{if(t)localStorage.setItem('sx-token',t);else{localStorage.removeItem('sx-token');localStorage.removeItem('sx-boot');}}catch(_){}
   try{document.cookie='sx-token='+(t?encodeURIComponent(t):'')+';max-age='+(t?315360000:0)+';path=/;SameSite=None;Secure';}catch(_){}
+  /* the tab's title follows (due process signed out, the school's planner signed in), unless the timer is showing in it */
+  try{if(!(TM&&TM.run)&&!tmTitleT)document.title=sxTitle();}catch(_){}
 }
 /* log in / sign up: resolves to {token,user} or {error} */
 /* both carry this browser's device id (the server credits a shared link only from a device never seen before); sign up also the code from an old shared link (silent, 08-sign-in-and-splash.js) */
@@ -11914,7 +11919,7 @@ function renderTools(){
 /* ---------- Timer (a Tools tab): focus and break rounds, or a plain countdown. Time left always comes from the end
    timestamp, so it stays right on other pages, in a background tab and across reloads (kept on this device in
    sx-timer). The end gets a soft chime, the tab's title and, if already allowed, a notification ---------- */
-const TM_KEY='sx-timer',TM_TITLE=document.title;
+const TM_KEY='sx-timer';
 let TM=null,tmEndT=0,tmTickT=0,tmAC=null,tmTitleT=0;
 function tmLoad(){if(TM)return TM;let v=null;try{v=JSON.parse(localStorage.getItem(TM_KEY)||'null');}catch(_){}
   const n=(x,d,hi)=>{x=Math.round(+x);return x>=1&&x<=hi?x:d;};v=v&&typeof v==='object'?v:{};
@@ -11938,7 +11943,7 @@ function tmHTML(){tmLoad();const fm=TM.mode==='focus',num=(id,v,lb,hi,more)=>`<d
 /* only the numbers, ring and buttons change while it runs */
 function tmPaint(){
   const c=document.getElementById('tm-card');
-  if(TM&&TM.run)document.title=tmFmt(tmLeft())+' '+tmPhase().toLowerCase()+' - '+TM_TITLE;
+  if(TM&&TM.run)document.title=tmFmt(tmLeft())+' '+tmPhase().toLowerCase()+' - '+sxTitle();
   if(!c)return;const left=tmLeft(),d=tmDur(),idle=!TM.run&&TM.left==null;
   const set=(sel,v)=>{const e=c.querySelector(sel);if(e&&e.textContent!==v)e.textContent=v;};
   set('.tm-t',tmFmt(left));set('.tm-ph',TM.mode==='count'?'':tmPhase());
@@ -11950,7 +11955,7 @@ function tmPaint(){
 }
 /* one wake-up at the end, and (only while it runs) one per second for the numbers */
 function tmArm(){clearTimeout(tmEndT);clearTimeout(tmTickT);
-  if(!TM||!TM.run){if(!tmTitleT)document.title=TM_TITLE;return;}
+  if(!TM||!TM.run){if(!tmTitleT)document.title=sxTitle();return;}
   const left=TM.end-Date.now();if(left<=0){tmFinish(left);return;}
   tmEndT=setTimeout(()=>tmFinish(TM.end-Date.now()),left);
   const tick=()=>{tmPaint();if(TM.run)tmTickT=setTimeout(tick,(tmLeft()%1000)||1000);};tick();}
@@ -11967,11 +11972,11 @@ function tmFinish(late){
   const msg=was==='count'?'Time\'s up':was==='focus'?'Focus done, time for a '+TM.b+' minute break':'Break over, back to focus';
   if(!quiet){tmChime();
     try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('Timer',{body:msg,tag:'sx-timer'});}catch(_){}
-    document.title=msg+' - '+TM_TITLE;clearTimeout(tmTitleT);
-    const back=()=>{clearTimeout(tmTitleT);tmTitleT=0;if(!TM.run)document.title=TM_TITLE;};
+    document.title=msg+' - '+sxTitle();clearTimeout(tmTitleT);
+    const back=()=>{clearTimeout(tmTitleT);tmTitleT=0;if(!TM.run)document.title=sxTitle();};
     if(document.hidden){tmTitleT=-1;document.addEventListener('visibilitychange',function v(){if(!document.hidden){document.removeEventListener('visibilitychange',v);tmTitleT=setTimeout(back,4000);}});}
     else tmTitleT=setTimeout(back,8000);}
-  else document.title=TM_TITLE;
+  else document.title=sxTitle();
   tmPaint();
 }
 function tmDo(a){tmLoad();const now=Date.now();
@@ -12269,15 +12274,20 @@ const HM_PAGES=[['courses','Courses','Every class with its period and what is co
 /* a page's box (Pages and jump back in): its name over its line */
 const hmPageBox=(k,cls,id)=>{const p=HM_PAGES.find(x=>x[0]===k);
   return `<button type="button" class="item ${cls}"${id?` id="${id}"`:''} data-home-go="${k}"><span class="name">${esc(p[1])}</span><span class="muted">${esc(p[2])}</span></button>`;};
-/* the address people copy and share is always atoll.web.app (the game-free copy shares its own address) */
-const HM_URL=location.hostname==='lectern.web.app'?'lectern.web.app':'atoll.web.app';
+/* the address people copy and share is always dueprocess.web.app (since 2026-12-19; every old address redirects there),
+   the game-free copy sharing its own address */
+const HM_URL=location.hostname==='lectern.web.app'?'lectern.web.app':'dueprocess.web.app';
+/* the planner's name: signed out it is due process, signed in the school's planner (owner, 2026-12-19). The tab's title */
+function sxTitle(){return passKey?'Saxon Planner':'Due Process';}
+/* a shared link carries the sharer's school (?s=<school id>, Langley's spelled out), so a sign up can start at that school */
+const shareSchool=()=>state.user?(schoolId()||'fcps-langley-hs'):'';
 /* Sharing (round 6, BA): the device's share sheet where this page may use it, otherwise a copy. The planner runs inside
    atoll's frame, which may not allow web-share, so SHARE_OK asks the frame's permissions as well. A button is labelled
    by what it will do (Share or Copy, never both side by side) and says Copied for 1.4 s after a copy */
 const SHARE_OK=!!navigator.share&&!(document.featurePolicy&&document.featurePolicy.allowsFeature&&!document.featurePolicy.allowsFeature('web-share'));
 /* the one place a shared address is built: the front door, never location.href (the frame sits in an about:blank tab),
    never with a referral */
-const shareLink=()=>'https:'+SLASH2+HM_URL+'/';
+const shareLink=()=>'https:'+SLASH2+HM_URL+'/'+(shareSchool()?'?s='+encodeURIComponent(shareSchool()):'');
 /* resolves true once the text is on the clipboard. The fallback (a frame without clipboard-write) fills the copy event
    instead of selecting a hidden box, so focus stays put: an assignment being edited stays open */
 function sxCopy(s){
@@ -13389,11 +13399,12 @@ const PC_SW=['#4b9af3','#ff4b4b','#ff9600','#e5a400','#58cc02','#00b8a9','#5b6cf
    then tutorial, faq, terms, privacy and credits on the right, under every page and on the Lounge, Tools, Suggestions and
    Guide pages (Appearance: footerOff hides it everywhere but Home). Jumpscare, the Clock, Chat and Your Classes fill the
    screen or stand apart, so they get none */
-const footSigHTML=()=>`<div class="foot-sig"><span class="foot-name">saxon planner <span class="foot-by">by yc</span></span><span class="foot-site">${HM_URL}</span></div>`;
+/* out: the login page's footer, which names the planner as signed out (due process) */
+const footSigHTML=out=>`<div class="foot-sig"><span class="foot-name">${out?'due process':'saxon planner'} <span class="foot-by">by yc</span></span><span class="foot-site">${HM_URL}</span></div>`;
 function footHTML(){return footSigHTML()+'<div class="foot-links">'+[['data-act-tut','tutorial'],['data-act="faq"','faq'],['data-legal="terms"','terms'],['data-legal="privacy"','privacy'],['data-photo-credits','credits']]
   .map(([a,n])=>`<button type="button" class="sx-fl" ${a}>${n}</button>`).join('')+'</div>';}
 /* the login page's footer: the same signature beside its terms, privacy and credits */
-document.querySelectorAll('#splash .lp-foot').forEach(f=>{if(!f.querySelector('.foot-sig'))f.insertAdjacentHTML('afterbegin',footSigHTML());});
+document.querySelectorAll('#splash .lp-foot').forEach(f=>{if(!f.querySelector('.foot-sig'))f.insertAdjacentHTML('afterbegin',footSigHTML(1));});
 /* the footer takes the shared .foot look (sx-foot, sx-fl and sx-ov stay as the hooks the scripts look for) */
 function footSync(v){
   const f=document.getElementById('sxfoot');if(!f)return;if(!f.classList.contains('foot'))f.classList.add('foot');
@@ -13634,7 +13645,7 @@ document.addEventListener('click',e=>{
     render();return;}
   /* Share beside an address, and Share link where a friend is missing: the planner's address (sxShare) */
   const sl=e.target.closest('[data-sx-link]');
-  if(sl)sxShare({title:'Saxon Planner',url:shareLink()},sl);
+  if(sl)sxShare({title:sxTitle(),url:shareLink()},sl);
 });
 /* Full screen on the Clock: only the clock on the screen, until Escape or the same button */
 document.addEventListener('click',e=>{if(!e.target.closest('[data-ck-fs]'))return;const v=document.getElementById('v-clock');
@@ -13876,6 +13887,7 @@ function render(){
 }
 (function boot(){
   themePref('sx-theme');
+  if(passKey)document.title=sxTitle();
   try{state.extended=localStorage.getItem('sx-extended')!=='0';}catch(_){}
   try{const md=localStorage.getItem('sx-mode');if(md&&['all','hw','exam','notdue','notes'].includes(md))state.mode=md;}catch(_){}
   try{const t=localStorage.getItem('sx-tab');if(t&&['home','calendar','courses','advisory','assignments','resources','tools','chat','absence','news','tasks','clock'].includes(t))state.view=t;}catch(_){}
@@ -13918,7 +13930,7 @@ let splashShow=null,splashLeave=null,splashMode=null;
    white bars like log out's, then the bouncing badge */
 function coverWait(cov){
   let on=true,raf=0,word=null,waves=0,dvd=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,rnd=(a,b)=>a+Math.random()*(b-a);
-  const start=setTimeout(()=>{if(!on)return;cov.classList.add('wait');word=document.createElement('p');word.className='sp-word';word.textContent='saxon planner';cov.appendChild(word);
+  const start=setTimeout(()=>{if(!on)return;cov.classList.add('wait');word=document.createElement('p');word.className='sp-word';word.textContent='due process';cov.appendChild(word);
     if(reduce)return;
     let n=0,next=0;const t0=performance.now();
     const bar=k=>{const f=Math.min(1,k/9),wd=(14-12.4*f)*rnd(.8,1.2),t=rnd(560,680);
@@ -13939,7 +13951,7 @@ function coverWait(cov){
       const W0=cov.clientWidth,H0=cov.clientHeight,BASE=Math.max(120,Math.min(200,Math.hypot(W0,H0)*.11)),MAXV=1400,MAXB=12;
       let mul=1,streak=0,last=0;const boxes=[];
       const paint=b=>{const [c,e]=COL[b.ci];b.d.style.setProperty('--dc',c);b.d.style.setProperty('--de',e);b.d.style.setProperty('--dg',c+'55');};
-      const add=(x,y,from)=>{const d=document.createElement('div');d.className='sp-dvd';d.innerHTML='<span class="dv-i">'+logo+'</span><span>saxon planner</span>';
+      const add=(x,y,from)=>{const d=document.createElement('div');d.className='sp-dvd';d.innerHTML='<span class="dv-i">'+logo+'</span><span>due process</span>';
         const b={d,ci:boxes.length%COL.length,x:0,y:0,ux:0,uy:0};paint(b);cov.appendChild(d);
         const w=d.offsetWidth,h=d.offsetHeight;b.x=x==null?(W0-w)/2:Math.max(0,Math.min(cov.clientWidth-w,x));b.y=y==null?(H0-h)/2:Math.max(0,Math.min(cov.clientHeight-h,y));
         /* the first badge goes at 45 degrees like the real DVD logo; a new one leaves its parent the other way across at its own
@@ -13980,6 +13992,10 @@ function refStored(){let r='';try{r=localStorage.getItem('sx-ref')||'';}catch(_)
 function sxRefArrived(r){r=String(r||'').trim().toLowerCase();if(!REF_RE.test(r)||passKey)return;
   try{localStorage.setItem('sx-ref',r);}catch(_){}if(splashRef)splashRef(r);}
 try{const q=new URLSearchParams(location.search).get('ref');if(q)sxRefArrived(q);}catch(_){}
+/* a shared link's school (?s=<school id>, shareLink/refLink): kept on this device as sx-sref for the school picker after
+   a sign up (Your Classes), until an account is logged into here */
+try{const q=SX.cleanSchool(new URLSearchParams(location.search).get('s')||'')||(new URLSearchParams(location.search).get('s')==='fcps-langley-hs'?'fcps-langley-hs':'');
+  if(q&&!passKey)localStorage.setItem('sx-sref',q);}catch(_){}
 if(window.SX_REF)sxRefArrived(window.SX_REF);
 (function splash(){
   const sp=document.getElementById('splash'),gate=document.getElementById('spgate'),user=document.getElementById('spuser'),
@@ -14307,7 +14323,7 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
       if(instant)return true;
       if(!v||!v.token)return false;
       if(!su)boxSetup(name,pw,!!sq);
-      try{localStorage.removeItem('sx-ref');}catch(_){}
+      try{localStorage.removeItem('sx-ref');if(!su)localStorage.removeItem('sx-sref');}catch(_){}
       setToken(v.token);state.user=v.user;
       trackAuth(su?'up-ok':'in-ok');
       resetAccountState();
@@ -14330,7 +14346,7 @@ if(window.SX_REF)sxRefArrived(window.SX_REF);
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-act-home]')&&state.user){state.setup=false;goHome();}});
   /* the bar's Games button opens the guest games window (data-act-guestgames, 12-games-list-and-guests.js) */
   /* Share link (or Copy link) on the login page is the shared [data-sx-link] button (sxShare, 07-home.js) */
-  /* What Saxon Planner does, under the form, glides down to the overview (the page scrolls freely the rest of the time) */
+  /* What it does, under the form, glides down to the overview (the page scrolls freely the rest of the time) */
   const docTop=()=>document.getElementById('spmore').offsetTop;
   const glide=y=>sp.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   document.getElementById('spdown').addEventListener('click',e=>{e.stopPropagation();glide(docTop());});
@@ -14832,7 +14848,6 @@ const chLgAv=(lg,nm)=>{const p=String(lg||'').split('|'),col=/^#[0-9a-f]{6}$/i.t
   return `<span class="ch-av ch-gl${p[1]?' em':''}"${st?` style="${st}"`:''}>${esc(g)}</span>`;};
 /* a group shows its logo only once someone chose its colour or emoji (Group settings) */
 const chGrpAv=id=>{const cv=chConv(id),c=CH.conv[id],lg=cv&&cv.lg!==undefined?cv.lg:chLg(c&&c.info);return lg?chLgAv(lg,chTitle(id)):'';};
-const chAvId=(id,n,grp)=>id==='inbox'?chSysAv():grp&&/^g/.test(id)?chGrpAv(id):chAv(n,grp);
 /* your own picture in a conversation: it is a button that opens the avatar picker */
 const chAvOwn=()=>`<button type="button" class="ch-avw" data-chav aria-label="Edit your avatar" title="Edit your avatar">${chAv(me())}</button>`;
 const chTime=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?chHM(t):chF('md',{month:'short',day:'numeric'}).format(t);};
@@ -16636,7 +16651,6 @@ const labelWord=l=>LABEL_WORD[l]||l;
    an account with no referral sees the Multiplayer and Online tiles locked and the server refuses its rooms. Social games never lock */
 const mpLocked=()=>!!(state.user&&state.user.mpLock&&state.user.mpUnlocked===false);
 const gameLocked=x=>!!(x&&(x.labels.includes('Multiplayer')||x.labels.includes('Online'))&&!x.labels.includes('Social')&&mpLocked());
-const HOSTED_URL='https:'+SLASH2+'script.google.com/macros/s/AKfycbxDk0GrC7XrtoekZdrW4qPsffwxxuG0ujTopOYe5m3rzRPX1GOtbv9-aUtvaXAZlFLW/exec';
 /* the notice above the games while any is locked: a soft band (id gm-lock: a locked tile scrolls up to it) */
 function gmLockPanel(){
   return `<div class="band gm-lock" id="gm-lock"><p class="name">Rooms are paused</p>
@@ -16678,7 +16692,7 @@ async function loadGame(id){
    kept under id|hash and used only when the page asks for that same hash. A fetched file is stored only when its own
    hash matches what the page expects, so an updated game is never served from an old copy. Up to GF_KEEP characters
    in all, the least recently opened go first. Without IndexedDB or a stamp it simply fetches, as before */
-const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"21dd364536","tinyfishing":"c84a031c15","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"5224e039ce","tag":"59c249675e","crossyroad":"6796a1d8ee","drivemad":"5307863a2b","gladihoppers":"aa4213cbc7","monkeymart":"ac0aec7174","ovo":"c4d566eddb","stickmanhook":"f8688b04bd","paperio":"22334ca748","smashkarts":"77b4e331a6","yohoho":"4125b7e33a","basketballrandom":"a22cc8eff4","houseofhazards":"a4b3b678c9","snake":"032b892f10","torahrunner":"dc4e05b960","knessetcombat":"3de8535be0","doom":"dadcb838b6","papaspizzeria":"eabb9e08cd","papasburgeria":"5f8f0158b2","papaswingeria":"4071c09bdf","papastacomia":"2ac559bb2d","papaspancakeria":"01b85d850f","pakistanrunner":"a7274d6ac4","departed":"f0ca10740e","retrobowl":"32de12e017","subwaysurfers":"2321a74d4d","tunnelrush":"0112e848a7","driftboss":"d167d222bd","fnae":"51d9cccacc","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"00b7b64e34","retrobowlcollege":"e8877dbc54","powerlineio":"18f08c19fb","janissarybattles":"44eeefe99e","tag2":"0799fa3b2c","cookieclicker":"f4ab107947","idlebreakout":"9954faea62","farflung":"f8feef4ce5","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"0d361347fb","extraplot":"40ed89be61","ngon":"5756ab3279","spacestationidle":"cbc77f90ac","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"ecf642a2de","adarkroom":"54095a4246","funkin":"2d3c56c257","noillirk":"7873cc1fdb","hextris":"6803217086","blockdrop":"90a59e499e","edelweiss":"08b6805cb3","wordl":"298e6404cf","rhythmism":"d4be2b9523","g2048":"b0329b0de5","jsracer":"1d9441bdc2","clumsy":"37e7fa1767","animalarena":"38e1a9059f","bitplanes":"66c4317749","chessformer":"1c877e4e14","diredecks":"f05b845e0e","drifthunters":"16bfe94692","duckduckclicker":"e0dbc5a066","gobble":"4646d965f8","golforbit":"a2c350c751","gunspin":"b6d820f3bf","helpnobrake":"2b608ee171","leveldevil":"7d5c169438","motox3m":"a240afea83","motox3m2":"d82e5fde15","scritchyscratchy":"5cf80fb754","shadowtrick":"80dca4467d","soccerbros":"35c1e3807c","vexx3m":"4f66953ae5","webdashers":"d969c4bca5","webecomewhatwebehold":"d0d843a48e","tycoon":"5b6b65f03a","territorial":"c6f0b17c82","bigtowertinysquare2":"13da16017d","brickgame":"35eb84bfe6","wordbomb":"c4ea36563d","narrowone":"4733a394da","datingkillmulator":"22fcc11d1e","impossiblequiz":"97b325f89e","warknights":"34a2391291","polytrack":"3d085e8908"};
+const GAME_VER={"lander":"395a089953","pipworks":"d1dfbdb6ce","solitaire":"f19ebdfa9d","geohunter":"bcae96dedf","chess":"7be3df8912","gartic":"b1ec7c3942","guessbuild":"b4026002ae","imposter":"dbfb9c006f","poker":"b9845ea995","soundboard":"be2e2cab71","capitalist":"21dd364536","tinyfishing":"c84a031c15","krillion":"1bdd0d5cbf","voteout":"611c31214a","getaway":"5224e039ce","tag":"59c249675e","crossyroad":"6796a1d8ee","drivemad":"5307863a2b","gladihoppers":"aa4213cbc7","monkeymart":"ac0aec7174","ovo":"c4d566eddb","stickmanhook":"f8688b04bd","paperio":"22334ca748","smashkarts":"77b4e331a6","yohoho":"4125b7e33a","basketballrandom":"a22cc8eff4","houseofhazards":"a4b3b678c9","snake":"032b892f10","torahrunner":"dc4e05b960","knessetcombat":"a5368c67d7","doom":"eda3c7113e","papaspizzeria":"f1dfcde038","papasburgeria":"9b4016bcf9","papaswingeria":"db11abb237","papastacomia":"2f00f343c5","papaspancakeria":"579ba43b37","pakistanrunner":"a7274d6ac4","departed":"f0ca10740e","retrobowl":"32de12e017","subwaysurfers":"2321a74d4d","tunnelrush":"0112e848a7","driftboss":"d167d222bd","fnae":"51d9cccacc","meditation":"e4340b5059","crashout":"85c3ba3826","snowrider":"00b7b64e34","retrobowlcollege":"e8877dbc54","powerlineio":"18f08c19fb","janissarybattles":"44eeefe99e","tag2":"0799fa3b2c","cookieclicker":"f4ab107947","idlebreakout":"9954faea62","farflung":"a50035f624","cards":"d5a203be39","jamborine":"f1726655f3","stonks":"6773030a79","scrapyard":"0ffbee3592","tanukisunset":"db42f02789","extraplot":"40ed89be61","ngon":"5756ab3279","spacestationidle":"cbc77f90ac","squawk":"94dd25caac","bidgeon":"5b74b212c8","haunt":"9dc4dc59b5","lckmanager":"ecf642a2de","adarkroom":"54095a4246","funkin":"2d3c56c257","noillirk":"7873cc1fdb","hextris":"6803217086","blockdrop":"90a59e499e","edelweiss":"08b6805cb3","wordl":"298e6404cf","rhythmism":"d4be2b9523","g2048":"b0329b0de5","jsracer":"1d9441bdc2","clumsy":"37e7fa1767","animalarena":"38e1a9059f","bitplanes":"66c4317749","chessformer":"1c877e4e14","diredecks":"f05b845e0e","drifthunters":"16bfe94692","duckduckclicker":"e0dbc5a066","gobble":"4646d965f8","golforbit":"a2c350c751","gunspin":"b6d820f3bf","helpnobrake":"2b608ee171","leveldevil":"7d5c169438","motox3m":"a240afea83","motox3m2":"d82e5fde15","scritchyscratchy":"5cf80fb754","shadowtrick":"80dca4467d","soccerbros":"35c1e3807c","vexx3m":"4f66953ae5","webdashers":"d969c4bca5","webecomewhatwebehold":"d0d843a48e","tycoon":"5b6b65f03a","territorial":"c6f0b17c82","bigtowertinysquare2":"13da16017d","brickgame":"35eb84bfe6","wordbomb":"c4ea36563d","narrowone":"4733a394da","datingkillmulator":"22fcc11d1e","impossiblequiz":"4520815545","warknights":"34a2391291","polytrack":"3d085e8908"};
 const GF_KEEP=24e6;let gfDbP=null;
 function gfDb(){if(gfDbP)return gfDbP;gfDbP=new Promise((res,rej)=>{try{const q=indexedDB.open('sx-game',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('f');q.result.createObjectStore('m');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(0);}catch(e){rej(e);}});
@@ -17033,7 +17047,7 @@ function dashPaint(){
     ${tutEnded&&NB.tutSkip?card('Where they skip the tutorial','',list(NB.skipAt,top(NB.skipAt,10))):''}
     ${card('First lounge title they open','',list(NB.firstGame||{},top(NB.firstGame||{},8),gname))}`;
   const hostHTML=(()=>{if(!DB.hosts||!Object.keys(DB.hosts).length)return none();
-    const HN={'saxonplanner.web.app':'saxonplanner, first degree','atoll.web.app':'atoll, second degree','saxon-planner.web.app':'saxon-planner, direct or before atoll was counted','script.google.com':'Apps Script link'};
+    const HN={'dueprocess.web.app':'dueprocess, since 2026-12-19','saxonplanner.web.app':'saxonplanner, first degree','atoll.web.app':'atoll, second degree','saxon-planner.web.app':'saxon-planner, direct or before atoll was counted','script.google.com':'Apps Script link'};
     const hk=Object.keys(DB.hosts).sort((a,b)=>DB.hosts[b].accounts-DB.hosts[a].accounts||DB.hosts[b].days-DB.hosts[a].days),hm={};hk.forEach(k=>{hm[k]=DB.hosts[k].accounts;});
     return list(hm,hk.slice(0,10),k=>HN[k]||k.replace(/\.web\.app$/,''));})();
   /* one table: each row a site, each column a period; the big number is different browsers, the small line is visits */
@@ -17136,9 +17150,8 @@ async function openRoles(){
    20 s leaves the copy as it is, or, with no copy yet, shows Try again instead of loading forever. Something being typed
    is never wiped: then only the Recently signed up column is redrawn */
 const RL_WAIT=20000;
-const rlB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const rlUnz=r=>r&&typeof r.zg==='string'?new Response(new Blob([rlB64(r.zg)]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(JSON.parse)
-  :r&&typeof r.z==='string'?JSON.parse(new TextDecoder().decode(rlB64(r.z))):r;
+const rlUnz=r=>r&&typeof r.zg==='string'?new Response(new Blob([b64d(r.zg)]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(JSON.parse)
+  :r&&typeof r.z==='string'?JSON.parse(new TextDecoder().decode(b64d(r.z))):r;
 const rlAsk=op=>Promise.race([api('/api/roles',{method:'POST',body:JSON.stringify({op})}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),RL_WAIT))]);
 const rlBusy=d=>[...d.querySelectorAll('input[type="text"],textarea')].some(x=>x.value||x===document.activeElement);
 function rolesLoad(){
@@ -19852,13 +19865,12 @@ function fmUp(){fmNav(FM.pos.t||FM.pos.compose?{b:FM.pos.b}:{});}
    hidden in Appearance. Every way in shows the sidebar on a phone (the boards' screen), unless a board or topic was
    asked for from outside (fmNav); a reload on the mode's step stays in it, on the screen it showed ---------- */
 const fmModeWant=()=>!!(state.user&&!state.setup&&state.view==='forum'&&!pageHidden('forum'));
-const fmPhone=()=>matchMedia('(max-width:760px)').matches;
 function fmModeSync(){
   fmAccount();fmIdle();
   const on=fmModeWant(),early=FM.early;
   if(FM.early&&(on||state.user||!passKey))FM.early=false;
   if(!modeSet('forum',on,early))return;
-  if(on&&!FM.go&&!early&&fmPhone())FM.pos={b:'',t:'',pg:1,compose:false};
+  if(on&&!FM.go&&!early&&chPhone())FM.pos={b:'',t:'',pg:1,compose:false};
   FM.go=false;
 }
 {let hs=null;try{hs=history.state;}catch(_){}
@@ -20270,7 +20282,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closes
    never used for an account (README, Auth). A page in the menu (#v-rewards), drawn from state.user,
    which every data load refreshes, so it asks the server nothing itself. */
 /* the link: the front door with ?ref=<your code> (the code is the username; atoll passes ?ref= on to the planner, which keeps it for the sign-up) */
-const refLink=()=>state.user?'https:'+SLASH2+HM_URL+'/?ref='+encodeURIComponent(state.user.refCode||state.user.name):'';
+const refLink=()=>state.user?'https:'+SLASH2+HM_URL+'/?ref='+encodeURIComponent(state.user.refCode||state.user.name)+'&s='+encodeURIComponent(shareSchool()):'';
 /* a tier reached: the owner has every one, an administrator the Forum's */
 function rwOk(k){const u=state.user;return !!u&&SX.refOk(k,u.referred,!!u.owner||(k==='forum'&&isAdminUser()));}
 function renderRewards(){
