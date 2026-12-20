@@ -191,6 +191,8 @@ if(L.rel==='stylesheet')go();else L.addEventListener('load',function(){setTimeou
      lighter, which made the lit thing the darkest spot on the page) */
   --spot:rgb(0 0 0 / .4);
   --display:'Fredoka','Nunito',system-ui,sans-serif; --text:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  /* code to paste (the menu's bookmark popup only): the device's own monospace, no third loaded face */
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --t-small:15px; --t-body:17px; --t-box:clamp(24px,2.4vw,30px); --t-title:clamp(32px,5vw,48px); --t-display:clamp(56px,8vw,112px);
   /* optical centring (round 6, measured on the ink): a glyph centred in a shape is centred by its ink, not its line box.
      Fredoka's capitals and figures sit under the middle of their line box (.035em at --t-body, .02em at --t-small, the
@@ -2293,6 +2295,13 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
 /* the break reminder (11-suggestions-and-account.js, brkOpen): over everything a student can be using, games and chat
    mode included, as high as the game warning */
 #brk{z-index:3000}
+/* the menu's bookmark popup (only in a Google Doc or Sheet, fillOpen): over Games and the Guide like the recap; the three
+   steps numbered; the code in a grey box without an edge, full width, broken anywhere so it never scrolls across, and
+   kept to six lines so Copy stays in view */
+#fill{z-index:1620}
+.fill-steps{list-style:decimal;padding-left:var(--s5)}
+.fill-code{display:block;max-height:calc(var(--t-small) * 1.5 * 6 + 2 * var(--s3));overflow-y:auto;padding:var(--s3) var(--s4);border-radius:var(--r-sm);
+  background:var(--soft);color:var(--fg);font:400 var(--t-small)/1.5 var(--mono);overflow-wrap:anywhere;word-break:break-all}
 /* ---------- area: forum, rewards and profile cards ---------- */
 /* The Forum (2026-12-16, docs/forum.md), a full-screen mode like chat since 2026-12-17 (html.forum-mode): chat's sidebar
    box and the box beside it (area-chat.css .chp, .chs, .chm), the box's screens across its full width, no reading-width
@@ -2963,12 +2972,12 @@ html.no-v-forum [data-v=forum]{display:none!important}
 </template>
 
 <template id="terms-tpl">
-<p class="muted">Last updated December 17, 2026.</p>
-<p>These Terms and Conditions (the "Terms") are a binding agreement between you and the operator of Saxon Planner (the "Operator", "we", "us" or "our"). They set out the rules for using the Service, the permissions you give the Operator, the limits of the Operator's responsibility and how disagreements are resolved. Please read them carefully, together with the <button type="button" class="btn link" data-legal="privacy">Privacy Policy</button>, before you create an account or use the Service.</p>
+<p class="muted">Last updated December 19, 2026.</p>
+<p>These Terms and Conditions (the "Terms") are a binding agreement between you and the operator of Due Process (the "Operator", "we", "us" or "our"). They set out the rules for using the Service, the permissions you give the Operator, the limits of the Operator's responsibility and how disagreements are resolved. Please read them carefully, together with the <button type="button" class="btn link" data-legal="privacy">Privacy Policy</button>, before you create an account or use the Service.</p>
 
 <h3 class="name">Definitions</h3>
 <ol>
-<li>"Service" means the Saxon Planner website at dueprocess.web.app (where it is also called Due Process), the same planner when it is served from any other address, and every feature made available within it, including the planner, calendar, assignments, To-do notes, resources and the public library, tools, chat, the Forum, the Lounge and the pages that describe them.</li>
+<li>"Service" means the Due Process website at dueprocess.web.app (where it is also called Saxon Planner), the same planner when it is served from any other address, and every feature made available within it, including the planner, calendar, assignments, To-do notes, resources and the public library, tools, chat, the Forum, the Lounge and the pages that describe them.</li>
 <li>"Account" means the registration you create with a username and a password, together with the information stored under it.</li>
 <li>"You" and "your" mean any person who accesses or uses the Service, whether signed in to an Account or not.</li>
 <li>"Your Content" means any text, files, documents, links, images, messages, assignment and study session cards, suggestions, shared levels or other material that you enter, upload, post, send or otherwise make available through the Service.</li>
@@ -2986,7 +2995,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
 
 <h3 class="name">About the Service</h3>
 <ol>
-<li>Saxon Planner is a free, non-commercial homework planner built and run by a student as an independent project. It is not affiliated with, endorsed by or operated by Fairfax County Public Schools, Langley High School, Schoology, PowerSchool, Google, GitHub or the publishers of any Lounge title or site that appears inside it.</li>
+<li>Due Process is a free, non-commercial homework planner built and run by a student as an independent project. It is not affiliated with, endorsed by or operated by Fairfax County Public Schools, Langley High School, Schoology, PowerSchool, Google, GitHub or the publishers of any Lounge title or site that appears inside it.</li>
 <li>The Service is provided as a convenience and does not replace your school's official systems. Due dates, grades, schedules and announcements from your teachers and your school always take precedence over anything shown in the Service.</li>
 <li>The Service is provided free of charge. The Operator may add, change, suspend or remove any feature, Lounge title or tool, or limit access to any part of the Service, at any time and for any reason, including the limits of the free hosting and storage on which the Service runs.</li>
 </ol>
@@ -3079,7 +3088,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
 
 <h3 class="name">Intellectual property</h3>
 <ol>
-<li>The Service, including its software, design, text, graphics and the Saxon Planner name and logo, belongs to the Operator or its licensors and is protected by copyright and other laws. Apart from Your Content, nothing in these Terms gives you any right in it.</li>
+<li>The Service, including its software, design, text, graphics and the Due Process and Saxon Planner names and logo, belongs to the Operator or its licensors and is protected by copyright and other laws. Apart from Your Content, nothing in these Terms gives you any right in it.</li>
 <li>Subject to these Terms, the Operator gives you a personal, limited, non-exclusive, non-transferable and revocable permission to use the Service for your own non-commercial purposes. You must not copy, modify, distribute, sell or lease any part of the Service, except as these Terms or an applicable open-source license allows.</li>
 <li>Lounge titles, names, artwork and trademarks of others that appear in the Service belong to their respective owners, who are not affiliated with the Operator.</li>
 <li>If you believe that material in the Service infringes your copyright or other rights, send a notice through Suggestions that identifies the work, the material you object to and where it appears, and states that you are the owner of the rights or are authorized to act for the owner. The Operator will review each notice promptly and remove or credit material where appropriate.</li>
@@ -3146,7 +3155,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
 
 <template id="privacy-tpl">
 <p class="muted">Last updated December 19, 2026.</p>
-<p>This Privacy Policy describes the information that Saxon Planner (the "Service") collects when you use it, how that information is used, stored and shared, how long it is kept and the choices you have. The Service is run by its operator (the "Operator", "we" or "us"). Words defined in the <button type="button" class="btn link" data-legal="terms">Terms and Conditions</button> have the same meaning here. In brief, the Service collects only what it needs to work, does not ask for your name or email address, does not sell or rent your information, shows no advertising and uses no third-party analytics or tracking cookies.</p>
+<p>This Privacy Policy describes the information that Due Process (the "Service") collects when you use it, how that information is used, stored and shared, how long it is kept and the choices you have. The Service is run by its operator (the "Operator", "we" or "us"). Words defined in the <button type="button" class="btn link" data-legal="terms">Terms and Conditions</button> have the same meaning here. In brief, the Service collects only what it needs to work, does not ask for your name or email address, does not sell or rent your information, shows no advertising and uses no third-party analytics or tracking cookies.</p>
 
 <h3 class="name">Scope</h3>
 <ol>
@@ -3369,7 +3378,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
       <div class="row"><button type="button" class="btn" id="lpgo">Log in or sign up</button></div>
     </div>
   </section>
-  <footer class="foot lp-foot"><div class="foot-links"><button type="button" data-legal="terms">terms</button><button type="button" data-legal="privacy">privacy</button><button type="button" data-photo-credits>credits</button></div></footer>
+  <footer class="foot lp-foot"><div class="foot-links"><a href="/terms" data-legal="terms">terms</a><a href="/privacy" data-legal="privacy">privacy</a><button type="button" data-photo-credits>credits</button></div></footer>
  </div>
 </div>
 <header class="bar topbar">
@@ -3422,6 +3431,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
         <button type="button" class="mm-row" data-act-docs>guide</button>
         <button type="button" class="mm-row" data-fs-toggle role="menuitemcheckbox" aria-checked="false" hidden>full screen</button>
         <button type="button" class="mm-row" id="msugg" data-act-sugg>suggestions</button>
+        <button type="button" class="mm-row" data-fill-tab hidden>bookmark</button>
         <div class="row mm-acct" id="macct"><span class="muted mm-who" id="mwho"></span><button type="button" class="btn small mm-out" data-act="logout"><span>log out</span></button></div>
       </div>
     </div>
@@ -7736,6 +7746,10 @@ themeRowSync();new MutationObserver(themeRowSync).observe(document.documentEleme
 function fsRowSync(){const on=!!document.fullscreenElement;
   document.querySelectorAll('[data-fs-toggle]').forEach(b=>{b.hidden=!document.fullscreenEnabled;b.setAttribute('aria-checked',String(on));});}
 fsRowSync();document.addEventListener('fullscreenchange',fsRowSync);
+/* the one check for the planner's window in a Google Doc or Sheet (the add-on's sidebar window and its full window): the
+   top of its frames is docs.google.com. The menu's bookmark button (how to make the planner fill the tab) shows only there */
+function inGoogleDocs(){try{const a=location.ancestorOrigins;return !!a&&a.length>0&&a[a.length-1]==='https:'+SLASH2+'docs.google.com';}catch(_){return false;}}
+document.querySelectorAll('[data-fill-tab]').forEach(b=>{b.hidden=!inGoogleDocs();});
 const LOCAL_ORIGIN='http:'+SLASH2+'localhost:8741';
 /* Schoology screenshots for the iCal link steps (Your Classes and the Guide), redrawn as vector art so they stay sharp at any width */
 const SHOT_SVG=(()=>{
@@ -10945,6 +10959,29 @@ document.addEventListener('click',e=>{
   }
 });
 
+/* ---------- the menu's bookmark button (only in a Google Doc or Sheet, inGoogleDocs in 01-start.js) ----------
+   a popup with the Doc guide's three steps for the Fill tab bookmark, which makes the planner's window fill the whole tab.
+   FILL_TAB_CODE is the bookmark's one copy (the Doc guide's bookmarklet); Apps Script cuts a string at a double slash, so
+   the one in its pattern is SLASH2 */
+const FILL_TAB_CODE=String.raw`javascript:(function(){var d=document,L=[].slice.call(d.querySelectorAll('iframe')),f=L.filter(function(x){return /\/macros`+'\\'+SLASH2+String.raw`.test(x.src)})[0];if(!f){L.sort(function(p,q){var r=p.getBoundingClientRect(),s=q.getBoundingClientRect();return s.width*s.height-r.width*r.height});f=L[0]}if(!f)return;if(f.hasAttribute('data-sx-fill')){if(window.__sxFillObs)window.__sxFillObs.disconnect();f.setAttribute('style',f.getAttribute('data-sx-fill'));f.removeAttribute('data-sx-fill');return}f.setAttribute('data-sx-fill',f.getAttribute('style')||'');var S='position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;z-index:2147483647!important;border:0!important;margin:0!important';var go=function(){if(f.getAttribute('style')!==S)f.setAttribute('style',S)};go();window.__sxFillObs=new MutationObserver(go);window.__sxFillObs.observe(f,{attributes:true,attributeFilter:['style']});try{f.contentWindow.focus()}catch(e){}})();`;
+function fillOpen(){if(document.getElementById('fill'))return;closeNavMenus();
+  const o=document.createElement('div');o.className='scrim qov';o.id='fill';
+  o.innerHTML=`<div class="popup stack fill-box" role="dialog" aria-modal="true" aria-labelledby="fill-h"><div class="head"><h2 class="heading" id="fill-h">fill the whole tab</h2><button type="button" class="btn small" data-fill-x>Close</button></div>
+    <ol class="stack fill-steps"><li>Show the bookmarks bar: Cmd+Shift+B on a Mac, Ctrl+Shift+B on Windows or a Chromebook.</li>
+    <li>Right-click the bookmarks bar, Add page, name it Fill tab, paste the code as the URL.</li>
+    <li>When the planner window is open, click Fill tab, click again to go back.</li></ol>
+    <code class="fill-code">${esc(FILL_TAB_CODE)}</code>
+    <div class="row"><button type="button" class="btn" data-fill-copy aria-live="polite">Copy</button></div></div>`;
+  document.body.appendChild(o);}
+function fillClose(){const o=document.getElementById('fill');if(o)o.remove();}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-fill-tab]')){e.stopPropagation();fillOpen();return;}
+  if(e.target.closest('[data-fill-x]')||e.target.id==='fill'){fillClose();return;}
+  const b=e.target.closest('[data-fill-copy]');if(!b)return;
+  sxCopy(FILL_TAB_CODE).then(ok=>{b.textContent=ok?'Copied':'Couldn\'t copy';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Copy';},1400);});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('fill')){e.preventDefault();e.stopPropagation();fillClose();}},true);
+
 /* ---------- the bar: the page words that fit, the rest in the menu ---------- */
 const navEl=document.getElementById('tabs'),trowEl=document.getElementById('trow'),menuBtn=document.getElementById('menubtn'),
   mMenu=document.getElementById('mmenu'),mGear=document.getElementById('mgear');
@@ -13417,8 +13454,13 @@ const PC_SW=['#4b9af3','#ff4b4b','#ff9600','#e5a400','#58cc02','#00b8a9','#5b6cf
    screen or stand apart, so they get none */
 /* out: the login page's footer, which names the planner as signed out (due process) */
 const footSigHTML=out=>`<div class="foot-sig"><span class="foot-name">${out?'due process':'saxon planner'} <span class="foot-by">by yc</span></span><span class="foot-site">${HM_URL}</span></div>`;
+/* terms and privacy are real links (/terms, /privacy, the public pages tools/legal-pages.js writes; Google's OAuth check
+   looks for them): a plain click opens the in-page page as before, a middle, Ctrl or Cmd click opens the public page */
 function footHTML(){return footSigHTML()+'<div class="foot-links">'+[['data-act-tut','tutorial'],['data-act="faq"','faq'],['data-legal="terms"','terms'],['data-legal="privacy"','privacy'],['data-photo-credits','credits']]
-  .map(([a,n])=>`<button type="button" class="sx-fl" ${a}>${n}</button>`).join('')+'</div>';}
+  .map(([a,n])=>{const l=/legal="(\w+)"/.exec(a);return l?`<a href="/${l[1]}" class="sx-fl" ${a}>${n}</a>`:`<button type="button" class="sx-fl" ${a}>${n}</button>`;}).join('')+'</div>';}
+/* a click on a real link that the browser should handle itself (another button, or Ctrl, Cmd, Shift or Alt held: a new tab
+   or window), which the in-page handlers leave alone */
+const linkOwnClick=(e,el)=>el.tagName==='A'&&!!(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey);
 /* the login page's footer: the same signature beside its terms, privacy and credits */
 document.querySelectorAll('#splash .lp-foot').forEach(f=>{if(!f.querySelector('.foot-sig'))f.insertAdjacentHTML('afterbegin',footSigHTML(1));});
 /* the footer takes the shared .foot look (sx-foot, sx-fl and sx-ov stay as the hooks the scripts look for) */
@@ -13440,7 +13482,7 @@ function footOv(){
 ['games','sugg','docs'].forEach(id=>{const e=document.getElementById(id);if(e)new MutationObserver(footOv).observe(e,{childList:true,subtree:id==='games'});});
 /* a footer link on Games, Tools, Suggestions or the Guide: terms, privacy and credits go through nav.go (21-nav.js; from the
    Guide, Terms and Privacy swap in the same page); tutorial and faq close the page first, then open as usual */
-window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.sx-ov .sx-fl');if(!t)return;
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.sx-ov .sx-fl');if(!t||linkOwnClick(e,t))return;
   const go=t.dataset.legal||(t.hasAttribute('data-photo-credits')?'credits':'');
   if(go){e.preventDefault();e.stopImmediatePropagation();navGo(go);return;}
   navClose('');},true);
@@ -14802,7 +14844,7 @@ function openLegal(kind){
   if(was){d.scrollTop=0;docsSwap({sxDocs:'legal'});return;}
   docsShow();docsPush({sxDocs:'legal'});
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(!b||!/^(terms|privacy)$/.test(b.dataset.legal))return;e.preventDefault();e.stopPropagation();navGo(b.dataset.legal);},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(!b||!/^(terms|privacy)$/.test(b.dataset.legal)||linkOwnClick(e,b))return;e.preventDefault();e.stopPropagation();navGo(b.dataset.legal);},true);
 /* closing by hand also takes the page's steps back out of the history (their popstate finds the page closed) */
 function closeDocs(fromPop){
   const d=document.getElementById('docs');if(d.hidden)return;d.hidden=true;
@@ -17762,11 +17804,11 @@ function pgCloseAll(keep){
 }
 var pgToTools=false;
 function pgBackTools(){if(!pgToTools)return;pgToTools=false;if(pgOpenNow())return;openTools();}
-/* the page under a full page laid over it (the Guide, Terms and Privacy, credits, the FAQ, Games and Tools, Suggestions,
+/* the page under a full page laid over it (the Guide, Terms and Privacy, credits, the FAQ, the menu's bookmark popup, Games and Tools, Suggestions,
    Administration, Dashboard) takes no clicks or focus, so Tab goes from the open page to the bar and back, never
    into the page hidden behind. One rule for all of them, kept in step by watching them open and close */
 function wrapInertSync(){const w=document.querySelector('.wrap');if(!w)return;
-  const on=pgOpenNow()||!document.getElementById('docs').hidden||!!document.getElementById('pcred')||!!document.getElementById('faq');
+  const on=pgOpenNow()||!document.getElementById('docs').hidden||!!document.getElementById('pcred')||!!document.getElementById('faq')||!!document.getElementById('fill');
   if(w.inert!==on)w.inert=on;}
 {const mo=new MutationObserver(wrapInertSync);mo.observe(document.body,{childList:true});
   ['docs'].concat(pgIds()).forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']});});}
@@ -19612,6 +19654,7 @@ function navNow(){
   if(on('games'))open.push(g.querySelector('.tl-pick')?'tools':'games');
   ['sugg','roles','dash','desmos'].forEach(id=>{if(on(id))open.push(id);});
   if(document.getElementById('faq'))open.push('faq');
+  if(document.getElementById('fill'))open.push('fill');
   if(RC.ov)open.push('recap');
   /* a profile card (25-cards.js), a friend's classes and the Send to a friend, Catch me up and Send assignments popup
      (10-tasks-and-sharing.js) */
@@ -19659,7 +19702,7 @@ function navGo(t){
   if(!t||(!t.sheet&&!t.view))return;
   if(!state.user&&(t.view||t.sheet==='games'||t.sheet==='dash'))return;
   closeNavMenus();
-  closeFaq();
+  closeFaq();fillClose();
   if(RC.ov)rcClose();
   navClose(t.sheet||'');
   /* a target with a step of its own (the Guide, Terms, Privacy; chat mode, 09-chat.js chModeSync) opens once the steps
@@ -19704,6 +19747,7 @@ function navStepOut(){const on=id=>{const e=document.getElementById(id);return !
   if(document.getElementById('fc-ov'))return fcClose();
   if(document.getElementById('pc-ov'))return pcClose();
   if(RC.ov)return rcClose();
+  if(document.getElementById('fill'))return fillClose();
   if(document.getElementById('faq'))return closeFaq();
   if(document.getElementById('pcred'))return photoCreditsClose();
   if(on('roles'))return closeRoles();
