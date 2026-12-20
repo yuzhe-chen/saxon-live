@@ -191,7 +191,8 @@ if(L.rel==='stylesheet')go();else L.addEventListener('load',function(){setTimeou
      lighter, which made the lit thing the darkest spot on the page) */
   --spot:rgb(0 0 0 / .4);
   --display:'Fredoka','Nunito',system-ui,sans-serif; --text:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
-  /* code to paste (the menu's bookmark popup only): the device's own monospace, no third loaded face */
+  /* code to paste (only the public Fill tab page, dueprocess.web.app/fill, tools/legal-pages.js, which copies these tokens):
+     the device's own monospace, no third loaded face */
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --t-small:15px; --t-body:17px; --t-box:clamp(24px,2.4vw,30px); --t-title:clamp(32px,5vw,48px); --t-display:clamp(56px,8vw,112px);
   /* optical centring (round 6, measured on the ink): a glyph centred in a shape is centred by its ink, not its line box.
@@ -294,6 +295,8 @@ html:not(.kb) :focus-visible{outline:none}
    lifted to the middle of its x-height, section 6); the page's accent on hover and while its menu is open */
 .bar .btn{border-color:var(--line);color:var(--fg2)}
 .bar .btn[aria-expanded=true]{border-color:var(--accent-fg);color:var(--accent-fg)}
+/* the login bar's full screen (#spfs) is filled while the page is full screen, as the menu's full screen row is */
+.bar .btn[aria-checked=true],.bar .btn[aria-checked=true]:hover{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
 .main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:none;padding:var(--top) var(--gut)}
 .main>*{max-width:var(--shell);margin-left:auto;margin-right:auto}
 /* the footer: space sets it apart, no line (round 4: no divider lines anywhere). On the left the signature, as ProfeGPT's
@@ -2295,13 +2298,6 @@ html.gm-idle #games .gm-side:not(.gm-load ~ .gm-side){opacity:0;pointer-events:n
 /* the break reminder (11-suggestions-and-account.js, brkOpen): over everything a student can be using, games and chat
    mode included, as high as the game warning */
 #brk{z-index:3000}
-/* the menu's bookmark popup (only in a Google Doc or Sheet, fillOpen): over Games and the Guide like the recap; the three
-   steps numbered; the code in a grey box without an edge, full width, broken anywhere so it never scrolls across, and
-   kept to six lines so Copy stays in view */
-#fill{z-index:1620}
-.fill-steps{list-style:decimal;padding-left:var(--s5)}
-.fill-code{display:block;max-height:calc(var(--t-small) * 1.5 * 6 + 2 * var(--s3));overflow-y:auto;padding:var(--s3) var(--s4);border-radius:var(--r-sm);
-  background:var(--soft);color:var(--fg);font:400 var(--t-small)/1.5 var(--mono);overflow-wrap:anywhere;word-break:break-all}
 /* ---------- area: forum, rewards and profile cards ---------- */
 /* The Forum (2026-12-16, docs/forum.md), a full-screen mode like chat since 2026-12-17 (html.forum-mode): chat's sidebar
    box and the box beside it (area-chat.css .chp, .chs, .chm), the box's screens across its full width, no reading-width
@@ -3331,7 +3327,11 @@ html.no-v-forum [data-v=forum]{display:none!important}
   <header class="bar sp-top">
     <!-- signed out, the planner is due process (owner, 2026-12-19); signed in, the bar's #brand names the school's planner -->
     <div class="brand sp-brand" aria-hidden="true"><i class="logo brand-logo" data-art="logo"></i><span class="brand-w">due process</span></div>
-    <!-- no Lounge button here since 2026-12-19 (owner: "remove the lounge/games button from the login screen") -->
+    <!-- no Lounge button here since 2026-12-19 (owner: "remove the lounge/games button from the login screen"); in its
+         place full screen (owner, 2026-12-20: "add a fullscreen button in the menu bar (where lounge was) when signed
+         out"): the menu's full screen row's [data-fs-toggle], so fsRowSync (01-start.js) hides it where full screen is
+         not allowed and keeps aria-checked, and 05-settings-faq-nav.js's click handler toggles it -->
+    <button type="button" class="btn small" id="spfs" data-fs-toggle role="switch" aria-checked="false" hidden>full screen</button>
   </header>
   <div class="main sp-stage">
     <div class="split sp-split">
@@ -3458,7 +3458,8 @@ html.no-v-forum [data-v=forum]{display:none!important}
          fit in the bar come first (.mtab, hidden while in the bar), then the other pages, events, help and settings, then the account.
          Rows stay direct children of #mmenu (menuMark reads :scope>). The rows fill the two columns in order, so full screen
          (after guide, shown only where the browser allows it) puts suggestions under guide, and while it is hidden
-         suggestions takes its place under dark mode -->
+         suggestions takes its place under dark mode; own tab (last, only inside a Google Doc or Sheet window) takes the
+         next free slot -->
     <div class="drop">
       <button type="button" class="btn small" id="menubtn" aria-haspopup="true" aria-expanded="false" aria-controls="mmenu">menu</button>
       <div class="menu right mmenu" id="mmenu" aria-hidden="true">
@@ -3487,7 +3488,7 @@ html.no-v-forum [data-v=forum]{display:none!important}
         <button type="button" class="mm-row" data-act-docs>guide</button>
         <button type="button" class="mm-row" data-fs-toggle role="menuitemcheckbox" aria-checked="false" hidden>full screen</button>
         <button type="button" class="mm-row" id="msugg" data-act-sugg>suggestions</button>
-        <button type="button" class="mm-row" data-fill-tab hidden>bookmark</button>
+        <button type="button" class="mm-row" data-own-tab hidden>own tab</button>
         <div class="row mm-acct" id="macct"><span class="muted mm-who" id="mwho"></span><button type="button" class="btn small mm-out" data-act="logout"><span>log out</span></button></div>
       </div>
     </div>
@@ -7802,10 +7803,11 @@ themeRowSync();new MutationObserver(themeRowSync).observe(document.documentEleme
 function fsRowSync(){const on=!!document.fullscreenElement;
   document.querySelectorAll('[data-fs-toggle]').forEach(b=>{b.hidden=!document.fullscreenEnabled;b.setAttribute('aria-checked',String(on));});}
 fsRowSync();document.addEventListener('fullscreenchange',fsRowSync);
-/* the one check for the planner's window in a Google Doc or Sheet (the add-on's sidebar window and its full window): the
-   top of its frames is docs.google.com. The menu's bookmark button (how to make the planner fill the tab) shows only there */
-function inGoogleDocs(){try{const a=location.ancestorOrigins;return !!a&&a.length>0&&a[a.length-1]==='https:'+SLASH2+'docs.google.com';}catch(_){return false;}}
-document.querySelectorAll('[data-fill-tab]').forEach(b=>{b.hidden=!inGoogleDocs();});
+/* the menu's own tab button: only where the planner runs inside a Google Doc or Sheet window (the top of its frames is
+   docs.google.com). A click posts {sx:'own-tab'} to the window's page (Planner.html in ~/Cursor/planner-doc), which opens
+   a new tab and writes the planner into it, signed in */
+function inGoogleDocs(){try{const a=location.ancestorOrigins;return window.parent!==window&&!!a&&a.length>0&&a[a.length-1]==='https:'+SLASH2+'docs.google.com';}catch(_){return false;}}
+document.querySelectorAll('[data-own-tab]').forEach(b=>{b.hidden=!inGoogleDocs();});
 const LOCAL_ORIGIN='http:'+SLASH2+'localhost:8741';
 /* Schoology screenshots for the iCal link steps (Your Classes and the Guide), redrawn as vector art so they stay sharp at any width */
 const SHOT_SVG=(()=>{
@@ -11015,30 +11017,8 @@ document.addEventListener('click',e=>{
     if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
     else document.documentElement.requestFullscreen().catch(()=>{});
   }
+  if(e.target.closest('[data-own-tab]')){try{window.parent.postMessage({sx:'own-tab'},'*');}catch(_){}}
 });
-
-/* ---------- the menu's bookmark button (only in a Google Doc or Sheet, inGoogleDocs in 01-start.js) ----------
-   a popup with the Doc guide's three steps for the Fill tab bookmark, which makes the planner's window fill the whole tab.
-   FILL_TAB_CODE is the bookmark's one copy (the Doc guide's bookmarklet); Apps Script cuts a string at a double slash, so
-   the one in its pattern is SLASH2 */
-const FILL_TAB_CODE=String.raw`javascript:(function(){var d=document,L=[].slice.call(d.querySelectorAll('iframe')),f=L.filter(function(x){return /\/macros`+'\\'+SLASH2+String.raw`.test(x.src)})[0];if(!f){L.sort(function(p,q){var r=p.getBoundingClientRect(),s=q.getBoundingClientRect();return s.width*s.height-r.width*r.height});f=L[0]}if(!f)return;if(f.hasAttribute('data-sx-fill')){if(window.__sxFillObs)window.__sxFillObs.disconnect();f.setAttribute('style',f.getAttribute('data-sx-fill'));f.removeAttribute('data-sx-fill');return}f.setAttribute('data-sx-fill',f.getAttribute('style')||'');var S='position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;z-index:2147483647!important;border:0!important;margin:0!important';var go=function(){if(f.getAttribute('style')!==S)f.setAttribute('style',S)};go();window.__sxFillObs=new MutationObserver(go);window.__sxFillObs.observe(f,{attributes:true,attributeFilter:['style']});try{f.contentWindow.focus()}catch(e){}})();`;
-function fillOpen(){if(document.getElementById('fill'))return;closeNavMenus();
-  const o=document.createElement('div');o.className='scrim qov';o.id='fill';
-  o.innerHTML=`<div class="popup stack fill-box" role="dialog" aria-modal="true" aria-labelledby="fill-h"><div class="head"><h2 class="heading" id="fill-h">fill the whole tab</h2><button type="button" class="btn small" data-fill-x>Close</button></div>
-    <ol class="stack fill-steps"><li>Show the bookmarks bar: Cmd+Shift+B on a Mac, Ctrl+Shift+B on Windows or a Chromebook.</li>
-    <li>Right-click the bookmarks bar, Add page, name it Fill tab, paste the code as the URL.</li>
-    <li>When the planner window is open, click Fill tab, click again to go back.</li></ol>
-    <code class="fill-code">${esc(FILL_TAB_CODE)}</code>
-    <div class="row"><button type="button" class="btn" data-fill-copy aria-live="polite">Copy</button></div></div>`;
-  document.body.appendChild(o);}
-function fillClose(){const o=document.getElementById('fill');if(o)o.remove();}
-document.addEventListener('click',e=>{
-  if(e.target.closest('[data-fill-tab]')){e.stopPropagation();fillOpen();return;}
-  if(e.target.closest('[data-fill-x]')||e.target.id==='fill'){fillClose();return;}
-  const b=e.target.closest('[data-fill-copy]');if(!b)return;
-  sxCopy(FILL_TAB_CODE).then(ok=>{b.textContent=ok?'Copied':'Couldn\'t copy';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Copy';},1400);});
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('fill')){e.preventDefault();e.stopPropagation();fillClose();}},true);
 
 /* ---------- the bar: the page words that fit, the rest in the menu ---------- */
 const navEl=document.getElementById('tabs'),trowEl=document.getElementById('trow'),menuBtn=document.getElementById('menubtn'),
@@ -17974,11 +17954,11 @@ function pgCloseAll(keep){
 }
 var pgToTools=false;
 function pgBackTools(){if(!pgToTools)return;pgToTools=false;if(pgOpenNow())return;openTools();}
-/* the page under a full page laid over it (the Guide, Terms and Privacy, credits, the FAQ, the menu's bookmark popup, Games and Tools, Suggestions,
+/* the page under a full page laid over it (the Guide, Terms and Privacy, credits, the FAQ, Games and Tools, Suggestions,
    Administration, Dashboard) takes no clicks or focus, so Tab goes from the open page to the bar and back, never
    into the page hidden behind. One rule for all of them, kept in step by watching them open and close */
 function wrapInertSync(){const w=document.querySelector('.wrap');if(!w)return;
-  const on=pgOpenNow()||!document.getElementById('docs').hidden||!!document.getElementById('pcred')||!!document.getElementById('faq')||!!document.getElementById('fill');
+  const on=pgOpenNow()||!document.getElementById('docs').hidden||!!document.getElementById('pcred')||!!document.getElementById('faq');
   if(w.inert!==on)w.inert=on;}
 {const mo=new MutationObserver(wrapInertSync);mo.observe(document.body,{childList:true});
   ['docs'].concat(pgIds()).forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']});});}
@@ -19824,7 +19804,6 @@ function navNow(){
   if(on('games'))open.push(g.querySelector('.tl-pick')?'tools':'games');
   ['sugg','roles','dash','desmos'].forEach(id=>{if(on(id))open.push(id);});
   if(document.getElementById('faq'))open.push('faq');
-  if(document.getElementById('fill'))open.push('fill');
   if(RC.ov)open.push('recap');
   /* a profile card (25-cards.js), a friend's classes and the Send to a friend, Catch me up and Send assignments popup
      (10-tasks-and-sharing.js) */
@@ -19872,7 +19851,7 @@ function navGo(t){
   if(!t||(!t.sheet&&!t.view))return;
   if(!state.user&&(t.view||t.sheet==='games'||t.sheet==='dash'))return;
   closeNavMenus();
-  closeFaq();fillClose();
+  closeFaq();
   if(RC.ov)rcClose();
   navClose(t.sheet||'');
   /* a target with a step of its own (the Guide, Terms, Privacy; chat mode, 09-chat.js chModeSync) opens once the steps
@@ -19917,7 +19896,6 @@ function navStepOut(){const on=id=>{const e=document.getElementById(id);return !
   if(document.getElementById('fc-ov'))return fcClose();
   if(document.getElementById('pc-ov'))return pcClose();
   if(RC.ov)return rcClose();
-  if(document.getElementById('fill'))return fillClose();
   if(document.getElementById('faq'))return closeFaq();
   if(document.getElementById('pcred'))return photoCreditsClose();
   if(on('roles'))return closeRoles();
